@@ -209,9 +209,15 @@ function boardDraw(kind,target){
   }
   ctx.restore();
  });
+ paintSelection(kind,ctx);
 }
 function point(cv,e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
 function hit(kind,p){const arr=boards[kind];for(let i=arr.length-1;i>=0;i--){const o=arr[i];if(["arrow","line","zone"].includes(o.type)){const minX=Math.min(o.x,o.x2)-14,maxX=Math.max(o.x,o.x2)+14,minY=Math.min(o.y,o.y2)-14,maxY=Math.max(o.y,o.y2)+14;if(p.x>=minX&&p.x<=maxX&&p.y>=minY&&p.y<=maxY)return i}else if(Math.hypot(p.x-o.x,p.y-o.y)<27)return i}return -1}
+const selectedObjects={tactico:[],fisica:[]},clipboard={tactico:[],fisica:[]};
+function copySelected(k){if(!selectedObjects[k].length){aviso("Primero seleccioná uno o más elementos.");return}clipboard[k]=selectedObjects[k].map(o=>JSON.parse(JSON.stringify(o)));aviso(clipboard[k].length+" elemento(s) copiado(s).")}
+function pasteSelected(k){if(!clipboard[k].length){aviso("No hay elementos copiados.");return}checkpoint(k);const pasted=clipboard[k].map(o=>({...JSON.parse(JSON.stringify(o)),x:o.x+24,y:o.y+24,...(Number.isFinite(o.x2)?{x2:o.x2+24,y2:o.y2+24}:{})}));boards[k].push(...pasted);selectedObjects[k]=pasted;boardDraw(k);aviso(pasted.length+" elemento(s) pegado(s).")}
+function constrainedEndpoint(k,tool,start,p){if(k!=="fisica"||!["arrow","line"].includes(tool))return p;const mode=$("fisicaArrowAngle")?.value||"free";if(mode==="free")return p;const degrees=mode==="custom"?Number($("fisicaCustomAngle")?.value||0):Number(mode);const radians=degrees*Math.PI/180,length=Math.hypot(p.x-start.x,p.y-start.y);return{x:start.x+Math.cos(radians)*length,y:start.y+Math.sin(radians)*length}}
+function paintSelection(k,ctx){if(k!=="fisica")return;selectedObjects[k].forEach(o=>{ctx.save();ctx.strokeStyle="#f47721";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(o.x-23,o.y-23,46,46);ctx.restore()})}
 function checkpoint(k){history[k].push(JSON.stringify(boards[k]));if(history[k].length>60)history[k].shift();future[k]=[]}
 function undo(k){if(!history[k].length)return;future[k].push(JSON.stringify(boards[k]));boards[k]=JSON.parse(history[k].pop());boardDraw(k)}
 function redo(k){if(!future[k].length)return;history[k].push(JSON.stringify(boards[k]));boards[k]=JSON.parse(future[k].pop());boardDraw(k)}
@@ -222,6 +228,13 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
   if(!canEdit())return;
   const p=point(cv,e),tool=tools[k];
   if(cv.setPointerCapture){try{cv.setPointerCapture(e.pointerId)}catch(err){}}
+  if(tool==="select"){
+   const index=hit(k,p);if(index<0){if(!e.shiftKey){selectedObjects[k]=[];boardDraw(k)}return}
+   const obj=boards[k][index],chosen=selectedObjects[k].slice(),already=chosen.includes(obj);
+   if(e.shiftKey){if(already)chosen.splice(chosen.indexOf(obj),1);else chosen.push(obj);selectedObjects[k]=chosen;boardDraw(k);return}
+   if(!already){selectedObjects[k]=[obj];boardDraw(k)}
+   checkpoint(k);drag[k]={moveSelection:true,lastX:p.x,lastY:p.y};return;
+  }
   if(tool==="move"){
    const index=hit(k,p);if(index<0)return;
    checkpoint(k);drag[k]={move:true,index,lastX:p.x,lastY:p.y};return;
@@ -231,7 +244,7 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
    checkpoint(k);boards[k].splice(index,1);boardDraw(k);return;
   }
   if(["arrow","line","zone"].includes(tool)){
-   checkpoint(k);drag[k]={draw:true};
+   checkpoint(k);drag[k]={draw:true,start:{x:p.x,y:p.y},tool};
    boards[k].push({type:tool,x:p.x,y:p.y,x2:p.x,y2:p.y,color:colors[k]});
   }else{
    checkpoint(k);
@@ -247,6 +260,11 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
  cv.addEventListener("pointermove",e=>{
   const d=drag[k];if(!d)return;
   const p=point(cv,e);
+  if(d.moveSelection){
+   const dx=p.x-d.lastX,dy=p.y-d.lastY;
+   selectedObjects[k].forEach(o=>{o.x+=dx;o.y+=dy;if(Number.isFinite(o.x2)){o.x2+=dx;o.y2+=dy}});
+   d.lastX=p.x;d.lastY=p.y;boardDraw(k);return;
+  }
   if(d.move){
    const o=boards[k][d.index];if(!o){drag[k]=null;return}
    const dx=p.x-d.lastX,dy=p.y-d.lastY;
@@ -256,7 +274,8 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
   }
   if(d.draw){
    const o=boards[k][boards[k].length-1];if(!o)return;
-   o.x2=p.x;o.y2=p.y;boardDraw(k);
+   const endpoint=constrainedEndpoint(k,d.tool,d.start,p);
+   o.x2=endpoint.x;o.y2=endpoint.y;boardDraw(k);
   }
  });
  const end=()=>{if(drag[k]){drag[k]=null;boardDraw(k)}};
