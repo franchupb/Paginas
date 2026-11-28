@@ -180,8 +180,9 @@ function boardDraw(kind,target){
  (boards[kind]||[]).forEach(o=>{
   ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
   if(o.type==="arrow"||o.type==="line"){
-   ctx.strokeStyle=o.color||"#ffdf42";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x2,o.y2);ctx.stroke();
-   if(o.type==="arrow"){const a=Math.atan2(o.y2-o.y,o.x2-o.x);ctx.beginPath();ctx.moveTo(o.x2,o.y2);ctx.lineTo(o.x2-18*Math.cos(a-.48),o.y2-18*Math.sin(a-.48));ctx.lineTo(o.x2-18*Math.cos(a+.48),o.y2-18*Math.sin(a+.48));ctx.closePath();ctx.fillStyle=o.color||"#ffdf42";ctx.fill()}
+   const pts=Array.isArray(o.points)&&o.points.length>1?o.points:[{x:o.x,y:o.y},{x:o.x2,y:o.y2}];
+   ctx.strokeStyle=o.color||(o.type==="arrow"?"#ffdf42":"#1687e8");ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(pt=>ctx.lineTo(pt.x,pt.y));ctx.stroke();
+   if(o.type==="arrow"){const last=pts[pts.length-1],prev=pts[pts.length-2],a=Math.atan2(last.y-prev.y,last.x-prev.x);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x-18*Math.cos(a-.48),last.y-18*Math.sin(a-.48));ctx.lineTo(last.x-18*Math.cos(a+.48),last.y-18*Math.sin(a+.48));ctx.closePath();ctx.fillStyle=o.color||"#ffdf42";ctx.fill()}
   }else if(o.type==="zone"){
    const x=Math.min(o.x,o.x2),y=Math.min(o.y,o.y2),ww=Math.abs(o.x2-o.x),hh=Math.abs(o.y2-o.y);
    ctx.fillStyle=(o.color||"#ffe36a")+"33";ctx.strokeStyle=o.color||"#ffe36a";ctx.lineWidth=3;ctx.fillRect(x,y,ww,hh);ctx.strokeRect(x,y,ww,hh);
@@ -245,7 +246,7 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
   }
   if(["arrow","line","zone"].includes(tool)){
    checkpoint(k);drag[k]={draw:true,start:{x:p.x,y:p.y},tool};
-   boards[k].push({type:tool,x:p.x,y:p.y,x2:p.x,y2:p.y,color:colors[k]});
+   const freehand=k==="fisica"&&$("fisicaDrawStyle")?.value==="freehand";const strokeColor=k==="fisica"?(tool==="arrow"?$("fisicaArrowColor")?.value:$("fisicaLineColor")?.value):colors[k];boards[k].push({type:tool,x:p.x,y:p.y,x2:p.x,y2:p.y,color:strokeColor||colors[k],...(freehand?{points:[{x:p.x,y:p.y}]}:{})});
   }else{
    checkpoint(k);
    const o={type:tool,x:p.x,y:p.y,color:tool==="player"?colors.tactico:colors[k]};
@@ -275,7 +276,7 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
   if(d.draw){
    const o=boards[k][boards[k].length-1];if(!o)return;
    const endpoint=constrainedEndpoint(k,d.tool,d.start,p);
-   o.x2=endpoint.x;o.y2=endpoint.y;boardDraw(k);
+   o.x2=endpoint.x;o.y2=endpoint.y;if(Array.isArray(o.points)){const last=o.points[o.points.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>=2)o.points.push({x:p.x,y:p.y})}boardDraw(k);
   }
  });
  const end=()=>{if(drag[k]){drag[k]=null;boardDraw(k)}};
