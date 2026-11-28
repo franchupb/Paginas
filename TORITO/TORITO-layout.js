@@ -28,6 +28,7 @@
         ["TORITO-calendario.html", "Calendario", false],
         ["TORITO-planificacion.html", "Planificación", true],
         ["TORITO-gimnasio.html", "Gimnasio", false],
+        ["TORITO-biblioteca.html", "Biblioteca de ejercicios", true],
         ["TORITO-calculadora.html", "Calculadora", true]
       ]
     },
@@ -38,6 +39,7 @@
         ["TORITO-Partidos.html", "Partidos", false],
         ["TORITO-informes.html", "Informes", true],
         ["TORITO-estadisticas.html", "Estadísticas", true],
+        ["TORITO-video-analisis.html", "Análisis de video", true],
         ["TORITO-pizarra.html", "Pizarra táctica", true]
       ]
     },
@@ -48,7 +50,8 @@
         ["TORITO-testeos.html", "Planilla de testeos", false],
         ["TORITO-tiempos.html", "Tiempos", false],
         ["TORITO-encuestas.html", "Encuestas", false],
-        ["TORITO-lesiones.html", "Lesiones", false]
+        ["TORITO-lesiones.html", "Lesiones", false],
+        ["TORITO-psicologia.html", "Psicología deportiva", true]
       ]
     }
   ];
@@ -423,6 +426,30 @@
   // la selección de categoría. La página principal queda expresamente excluida.
   if (ARCHIVO_ACTUAL !== PRINCIPAL.toLowerCase()) {
     const paginas = {
+      "torito-biblioteca.html": {
+        controlesCategoria: ["selectorCategoria"],
+        ocultarSelectores: [".selector-categoria"],
+        selector: ".page-heading",
+        eyebrow: "ENTRENAMIENTO · BIBLIOTECA",
+        titulo: "Biblioteca de ejercicios",
+        descripcion: "Creá, representá y reutilizá tareas técnico-tácticas y de preparación física por categoría."
+      },
+      "torito-video-analisis.html": {
+        controlesCategoria: ["selectorCategoria"],
+        ocultarSelectores: ["#selectorCategoria"],
+        selector: ".page-heading",
+        eyebrow: "COMPETENCIA · ANÁLISIS",
+        titulo: "Análisis de video",
+        descripcion: "Organizá partidos, clips, observaciones y dibujos tácticos para analizar el juego."
+      },
+      "torito-psicologia.html": {
+        controlesCategoria: ["categoria", "categoriaFiltro"],
+        ocultarSelectores: ["#categoria", ".filters label:last-child"],
+        selector: ".page-heading",
+        eyebrow: "SEGUIMIENTO · PSICOLOGÍA",
+        titulo: "Psicología deportiva",
+        descripcion: "Registrá actividades y seguimientos deportivos con acceso limitado al personal autorizado."
+      },
       "torito-jugadoras.html": {
         controlesCategoria: ["categoriaPrincipal"],
         ocultarSelectores: [".selector-categoria-principal"],
@@ -585,7 +612,7 @@
       });
       function categoriasAutorizadas() {
         const p = window.TORITO_PERMISOS;
-        if (p && ["jugadora","cuerpo_tecnico"].includes(p.rol)) {
+        if (p && p.rol !== "admin") {
           const permitidas = new Set((p.categorias || []).map(normalizarCategoriaGlobal));
           return categorias.filter(c => permitidas.has(normalizarCategoriaGlobal(c)));
         }
