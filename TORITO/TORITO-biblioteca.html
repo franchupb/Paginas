@@ -209,7 +209,7 @@ function boardDraw(kind,target){
   }
   ctx.restore();
  });
- paintSelection(kind,ctx);
+ if(!target)paintSelection(kind,ctx);
 }
 function point(cv,e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
 function hit(kind,p){const arr=boards[kind];for(let i=arr.length-1;i>=0;i--){const o=arr[i];if(["arrow","line","zone"].includes(o.type)){const minX=Math.min(o.x,o.x2)-14,maxX=Math.max(o.x,o.x2)+14,minY=Math.min(o.y,o.y2)-14,maxY=Math.max(o.y,o.y2)+14;if(p.x>=minX&&p.x<=maxX&&p.y>=minY&&p.y<=maxY)return i}else if(Math.hypot(p.x-o.x,p.y-o.y)<27)return i}return -1}
@@ -217,7 +217,7 @@ const selectedObjects={tactico:[],fisica:[]},clipboard={tactico:[],fisica:[]};
 function copySelected(k){if(!selectedObjects[k].length){aviso("Primero seleccioná uno o más elementos.");return}clipboard[k]=selectedObjects[k].map(o=>JSON.parse(JSON.stringify(o)));aviso(clipboard[k].length+" elemento(s) copiado(s).")}
 function pasteSelected(k){if(!clipboard[k].length){aviso("No hay elementos copiados.");return}checkpoint(k);const pasted=clipboard[k].map(o=>({...JSON.parse(JSON.stringify(o)),x:o.x+24,y:o.y+24,...(Number.isFinite(o.x2)?{x2:o.x2+24,y2:o.y2+24}:{})}));boards[k].push(...pasted);selectedObjects[k]=pasted;boardDraw(k);aviso(pasted.length+" elemento(s) pegado(s).")}
 function constrainedEndpoint(k,tool,start,p){if(k!=="fisica"||!["arrow","line"].includes(tool))return p;const mode=$("fisicaArrowAngle")?.value||"free";if(mode==="free")return p;const degrees=mode==="custom"?Number($("fisicaCustomAngle")?.value||0):Number(mode);const radians=degrees*Math.PI/180,length=Math.hypot(p.x-start.x,p.y-start.y);return{x:start.x+Math.cos(radians)*length,y:start.y+Math.sin(radians)*length}}
-function paintSelection(k,ctx){if(k!=="fisica")return;selectedObjects[k].forEach(o=>{ctx.save();ctx.strokeStyle="#f47721";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(o.x-23,o.y-23,46,46);ctx.restore()})}
+function paintSelection(k,ctx){if(k!=="fisica")return;selectedObjects[k].forEach(o=>{ctx.save();ctx.strokeStyle="#f47721";ctx.lineWidth=2;ctx.setLineDash([5,4]);if(Number.isFinite(o.x2)){const x=Math.min(o.x,o.x2),y=Math.min(o.y,o.y2);ctx.strokeRect(x-7,y-7,Math.abs(o.x2-o.x)+14,Math.abs(o.y2-o.y)+14)}else ctx.strokeRect(o.x-23,o.y-23,46,46);ctx.restore()})}
 function checkpoint(k){history[k].push(JSON.stringify(boards[k]));if(history[k].length>60)history[k].shift();future[k]=[]}
 function undo(k){if(!history[k].length)return;future[k].push(JSON.stringify(boards[k]));boards[k]=JSON.parse(history[k].pop());boardDraw(k)}
 function redo(k){if(!future[k].length)return;history[k].push(JSON.stringify(boards[k]));boards[k]=JSON.parse(future[k].pop());boardDraw(k)}
