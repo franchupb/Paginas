@@ -2800,7 +2800,7 @@ function normalizarEjercicioBiblioteca(ejercicio) {
     id, nombre,
     categoria: String(ejercicio.categoria || ""),
     area: String(ejercicio.area || ""),
-    areaKey: ejercicio.areaKey === "fisica" ? "fisica" : "tactico",
+    areaKey: ejercicio.areaKey === "fisica" || normalizarTexto(ejercicio.area).includes("preparacion") ? "fisica" : "tactico",
     duracion: String(ejercicio.duracion || ""),
     objetivo: String(ejercicio.objetivo || ejercicio.desarrollo || ""),
     desarrollo: String(ejercicio.desarrollo || ejercicio.objetivo || ""),
@@ -3365,7 +3365,8 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
   if (Array.isArray(bloquesGuardados)) {
     const hayDatosEnBloques = bloquesGuardados.some(bloque =>
       Boolean(String(bloque?.contenido ?? bloque?.texto ?? "").trim()) ||
-      Boolean(String(bloque?.duracion ?? "").trim())
+      Boolean(String(bloque?.duracion ?? "").trim()) ||
+      Boolean(bloque?.ejercicioBiblioteca?.id)
     );
 
     if (hayDatosEnBloques || !textoAntiguo.trim()) {
@@ -3403,7 +3404,8 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         Object.prototype.hasOwnProperty.call(bloque, "areaPasadas") ||
         Object.prototype.hasOwnProperty.call(bloque, "cantidadSaltos") ||
         Object.prototype.hasOwnProperty.call(bloque, "notaAnterior") ||
-        Object.prototype.hasOwnProperty.call(bloque, "descripcion")
+        Object.prototype.hasOwnProperty.call(bloque, "descripcion") ||
+        Object.prototype.hasOwnProperty.call(bloque, "ejercicioBiblioteca")
       )
     );
 
@@ -5259,7 +5261,7 @@ function crearHTMLLecturaFisica(bloque, indiceBloque) {
   const notaAnterior = String(bloque?.notaAnterior ?? "").trim();
   const explicacion = String(bloque?.descripcion ?? "").trim();
 
-  if (!descripcion && !duracion && !notaAnterior && !explicacion) {
+  if (!descripcion && !duracion && !notaAnterior && !explicacion && !bloque?.ejercicioBiblioteca?.id) {
     return "";
   }
 
