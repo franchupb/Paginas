@@ -105,7 +105,7 @@ function createObject(type,p){
 function applyProps(){
   const objs=selected();if(!objs.length)return;
   checkpoint("fisica");
-  objs.forEach(o=>{o.color=$p("physColor").value;o.fill=$p("physFill").value;o.stroke=$p("physStroke").value;o.strokeWidth=Number($p("physWidth").value);o.rotation=Number($p("physRotation").value)||0;const z=Number($p("physSize").value);if(!Number.isFinite(o.x2)){o.w=z;o.h=Math.max(18,z*.72);o.size=z}if(["line","arrow","doublearrow","zone","freehand"].includes(o.type))o.arrow=$p("physArrow").value});
+  objs.forEach(o=>{o.color=$p("physColor").value;o.fill=$p("physFill").value;o.stroke=$p("physStroke").value;o.strokeWidth=Number($p("physWidth").value);o.rotation=Number($p("physRotation").value)||0;const z=Number($p("physSize").value),old=o.w||o.size||42,ratio=z/old;if(Number.isFinite(o.x2)){const cx=(o.x+o.x2)/2,cy=(o.y+o.y2)/2;o.x=cx+(o.x-cx)*ratio;o.y=cy+(o.y-cy)*ratio;o.x2=cx+(o.x2-cx)*ratio;o.y2=cy+(o.y2-cy)*ratio;if(Array.isArray(o.points))o.points=o.points.map(p=>({x:cx+(p.x-cx)*ratio,y:cy+(p.y-cy)*ratio}))}o.w=z;o.h=Math.max(18,z*.72);o.size=z;if(["line","arrow","doublearrow","zone","freehand"].includes(o.type))o.arrow=$p("physArrow").value});
   renderPhysicalBoard();
 }
 function addAction(action){
@@ -168,7 +168,7 @@ cv.addEventListener("pointermove",e=>{
    d.objects.forEach(q=>{q.x+=dx;q.y+=dy;if(Number.isFinite(q.x2)){q.x2+=dx;q.y2+=dy}if(Array.isArray(q.points))q.points=q.points.map(pt=>({x:pt.x+dx,y:pt.y+dy}))});
    d.last=target;
  }else if(d.mode==="resize"){
-   o.w=Math.max(12,Math.abs(p.x-o.x));o.h=Math.max(12,Math.abs(p.y-o.y));o.x2=p.x;o.y2=p.y;
+   o.w=Math.max(12,Math.abs(p.x-o.x)*2);o.h=Math.max(12,Math.abs(p.y-o.y)*2);
  }else if(d.mode==="draw"){
    o.x2=p.x;o.y2=p.y;
    if(o.type==="freehand"){const last=o.points[o.points.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>2)o.points.push(p)}
@@ -189,6 +189,8 @@ window.addEventListener("keydown",e=>{
 });
 const originalSetTab=window.setTab;
 if(typeof originalSetTab==="function")window.setTab=function(name){originalSetTab(name);if(name==="fisica")requestAnimationFrame(renderPhysicalBoard)};
+const oldReset=window.resetForm;if(typeof oldReset==="function")window.resetForm=function(k){oldReset(k);if(k==="fisica"){setSelection([]);renderPhysicalBoard()}};
+const oldEdit=window.editRecord;if(typeof oldEdit==="function")window.editRecord=function(r){oldEdit(r);if(r?.areaKey==="fisica"){setSelection([]);renderPhysicalBoard()}};
 chooseTool("select");
 renderPhysicalBoard();
 })();
