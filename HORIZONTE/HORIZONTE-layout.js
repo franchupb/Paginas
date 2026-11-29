@@ -33,9 +33,9 @@
       paginas: [
         ["HORIZONTE - Calendario.html", "Calendario", false],
         ["HORIZONTE - Planificación.html", "Planificación", true],
+        ["HORIZONTE - Biblioteca.html", "Biblioteca Ejercicios", true],
         ["HORIZONTE - Gimnasio.html", "Gimnasio", false],
-        ["HORIZONTE - Calculadora.html", "Calculadora", true],
-        ["HORIZONTE - Biblioteca.html", "Biblioteca Ejercicios", true]
+        ["HORIZONTE - Calculadora.html", "Calculadora", true]
       ]
     },
     {
@@ -45,17 +45,17 @@
         ["HORIZONTE - Partidos.html", "Partidos", false],
         ["HORIZONTE - Informes.html", "Informes", true],
         ["HORIZONTE - Estadísticas.html", "Estadísticas", true],
-        ["HORIZONTE - Pizarra.html", "Pizarra táctica", true],
-        ["HORIZONTE - Vídeo análisis.html", "Vídeo análisis", true]
+        ["HORIZONTE - Vídeo análisis.html", "Video Análisis", true],
+        ["HORIZONTE - Pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["HORIZONTE - Testeos.html", "Planilla de testeos", false],
-        ["HORIZONTE - Tiempos.html", "Tiempos", false],
         ["HORIZONTE - Encuestas.html", "Encuestas", false],
+        ["HORIZONTE - Tiempos.html", "Tiempos", false],
+        ["HORIZONTE - Testeos.html", "Planilla de testeos", false],
         ["HORIZONTE - Lesiones.html", "Lesiones", false],
         ["HORIZONTE - Psicología.html", "Psicología", true]
       ]
