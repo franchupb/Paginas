@@ -1183,6 +1183,40 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
  .board-studio>.controlbar>.rival-formation select{width:56px!important}
 }
 
+
+/* La cancha conserva siempre la proporción real 900 x 520 de Biblioteca. */
+.board-studio .pitch-wrap{
+ align-items:center!important;justify-content:center!important;
+}
+.board-studio .pitch{
+ flex:0 1 auto!important;width:min(100%,calc((100dvh - 190px)*1.73077))!important;
+ height:auto!important;min-height:0!important;max-height:100%!important;
+ aspect-ratio:900/520!important;
+}
+body.immersive .board-studio .pitch{
+ width:min(100%,calc((100dvh - 70px)*1.73077))!important;
+ height:auto!important;max-height:100%!important;aspect-ratio:900/520!important;
+}
+body.immersive .board-studio>.controlbar{
+ grid-template-columns:minmax(165px,auto) minmax(0,1fr) minmax(120px,auto) auto 30px!important;
+ grid-template-areas:"own tools rival save immersive"!important;
+}
+body.immersive .board-studio>.controlbar>.save-group{grid-area:save!important}
+@media(max-width:680px){
+ .board-studio .pitch{width:100%!important;height:auto!important;max-height:100%!important}
+ body.immersive .board-studio .pitch{width:100%!important;height:auto!important;max-height:100%!important}
+ body.immersive .board-studio>.controlbar{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 58px 29px!important;
+  grid-template-areas:"tools tools tools tools" "own rival save immersive"!important;
+ }
+}
+@media(max-width:390px){
+ body.immersive .board-studio>.controlbar{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px 28px!important;
+  grid-template-areas:"tools tools tools tools" "own rival save immersive"!important;
+ }
+}
+
 </style>
 </head>
 <body>
