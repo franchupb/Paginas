@@ -907,9 +907,14 @@
     }, true);
   }
 
+  // La única excepción es Página Principal: allí el menú inicia abierto.
+  // En todas las demás páginas inicia cerrado, siguiendo el estándar TORITO.
+  const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
+  const esPaginaPrincipal = archivoActual === "banco-pagina principal.html";
+
   function ajustarPantalla() {
-    if (window.innerWidth <= 760) sidebar.classList.add("oculto");
-    else sidebar.classList.remove("oculto");
+    if (esPaginaPrincipal) sidebar.classList.remove("oculto");
+    else sidebar.classList.add("oculto");
     actualizarEstado();
   }
 
