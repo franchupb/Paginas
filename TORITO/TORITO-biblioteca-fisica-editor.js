@@ -118,10 +118,13 @@ function addAction(action){
  if(action==="duplicate"){if(!objs.length)return;checkpoint("fisica");const a=objs.map(o=>({...clone(o),x:o.x+20,y:o.y+20}));boards.fisica.push(...a);setSelection(a);renderPhysicalBoard();return}
  if(action==="delete"){if(!objs.length)return;checkpoint("fisica");boards.fisica=boards.fisica.filter(o=>!objs.includes(o));setSelection([]);renderPhysicalBoard();return}
  if(action==="front"||action==="back"){if(!objs.length)return;checkpoint("fisica");boards.fisica=boards.fisica.filter(o=>!objs.includes(o));if(action==="front")boards.fisica.push(...objs);else boards.fisica.unshift(...objs);renderPhysicalBoard();return}
- if(action==="centerX"||action==="centerY"||action==="left"||action==="right"){
+ if(["centerX","centerY","left","right","top","bottom","distributeX","distributeY"].includes(action)){
    if(!objs.length)return;checkpoint("fisica");
    const bounds=objs.map(selectedBounds),minX=Math.min(...bounds.map(b=>b.x)),maxX=Math.max(...bounds.map(b=>b.x+b.w)),minY=Math.min(...bounds.map(b=>b.y)),maxY=Math.max(...bounds.map(b=>b.y+b.h));
-   objs.forEach((o,i)=>{const b=bounds[i];if(action==="centerX")o.x+=W/2-(b.x+b.w/2);if(action==="centerY")o.y+=H/2-(b.y+b.h/2);if(action==="left")o.x+=minX-b.x;if(action==="right")o.x+=maxX-(b.x+b.w)});
+   const groupCenterX=(minX+maxX)/2,groupCenterY=(minY+maxY)/2;
+   if(action==="distributeX"&&objs.length>2){const order=objs.map((o,i)=>({o,b:bounds[i]})).sort((a,b)=>a.b.x-b.b.x),total=order.reduce((n,v)=>n+v.b.w,0),gap=(maxX-minX-total)/(order.length-1);let cursor=minX;order.forEach(v=>{v.o.x+=cursor-v.b.x;cursor+=v.b.w+gap})}
+   else if(action==="distributeY"&&objs.length>2){const order=objs.map((o,i)=>({o,b:bounds[i]})).sort((a,b)=>a.b.y-b.b.y),total=order.reduce((n,v)=>n+v.b.h,0),gap=(maxY-minY-total)/(order.length-1);let cursor=minY;order.forEach(v=>{v.o.y+=cursor-v.b.y;cursor+=v.b.h+gap})}
+   else objs.forEach((o,i)=>{const b=bounds[i];if(action==="centerX")o.x+=groupCenterX-(b.x+b.w/2);if(action==="centerY")o.y+=groupCenterY-(b.y+b.h/2);if(action==="left")o.x+=minX-b.x;if(action==="right")o.x+=maxX-(b.x+b.w);if(action==="top")o.y+=minY-b.y;if(action==="bottom")o.y+=maxY-(b.y+b.h)});
    renderPhysicalBoard();return;
  }
  if(action==="zoomIn"||action==="zoomOut"||action==="zoomReset"){zoom=action==="zoomReset"?1:clamp(zoom+(action==="zoomIn"?.1:-.1),.6,1.8);cv.style.width=(zoom*100)+"%";cv.style.maxWidth="none";return}
