@@ -1142,6 +1142,47 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 @media(max-width:900px){.save-board-btn{min-height:27px;padding:0 7px;font-size:8px}.save-status{max-width:95px;font-size:7px}}
 @media(max-width:680px){#division{width:76px!important;min-width:76px!important}.save-status{display:none}}
 
+
+/* Barra común de cinco zonas: categoría, herramientas, rival, guardado y pantalla inmersiva */
+.board-studio>.controlbar{
+ display:grid!important;
+ grid-template-columns:minmax(165px,auto) minmax(0,1fr) minmax(120px,auto) auto 30px!important;
+ grid-template-areas:"own tools rival save immersive"!important;
+ align-items:center!important;gap:5px!important;
+}
+.board-studio>.controlbar>.own-formation{grid-area:own!important}
+.board-studio>.controlbar>.top-tools{grid-area:tools!important}
+.board-studio>.controlbar>.rival-formation{grid-area:rival!important}
+.board-studio>.controlbar>.save-group{grid-area:save!important;display:flex;align-items:center;gap:5px;min-width:0}
+.board-studio>.controlbar>.immersive-launch{grid-area:immersive!important}
+.save-status{max-width:110px}
+@media(max-width:900px){
+ .board-studio>.controlbar{grid-template-columns:140px minmax(0,1fr) 112px 60px 29px!important;gap:3px!important}
+ .board-studio>.controlbar>.save-group{gap:3px}
+}
+@media(max-width:680px){
+ .board-studio>.controlbar{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 58px 29px!important;
+  grid-template-areas:"tools tools tools tools" "own rival save immersive"!important;
+  gap:4px!important;padding:4px 6px!important;
+ }
+ .board-studio>.controlbar>.own-formation,.board-studio>.controlbar>.rival-formation{min-width:0;gap:3px}
+ .board-studio>.controlbar>.own-formation .control-label{font-size:6px}
+ .board-studio>.controlbar>.own-formation select{min-width:0!important;width:63px!important;padding:0 3px!important}
+ .board-studio>.controlbar>.own-formation #division{width:58px!important;min-width:58px!important}
+ .board-studio>.controlbar>.rival-formation select{min-width:0!important;width:62px!important}
+ .board-studio>.controlbar>.save-group{justify-content:center}
+ .save-board-btn{width:54px;min-width:54px;padding:0 4px!important}
+ .save-status{display:none!important}
+}
+@media(max-width:420px){
+ .board-studio>.controlbar>.own-formation .control-label{display:none}
+ .board-studio>.controlbar>.own-formation select{width:65px!important}
+ .board-studio>.controlbar>.own-formation #division{width:58px!important}
+ .board-studio>.controlbar>.rival-formation .control-label{font-size:6px}
+ .board-studio>.controlbar>.rival-formation select{width:56px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1176,7 +1217,7 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 <div class="quick-history" aria-label="Historial de edición"><button class="quick-history-btn" id="undo" data-accion="editar" type="button" title="Deshacer" aria-label="Deshacer">↶</button><button class="quick-history-btn" id="redo" data-accion="editar" type="button" title="Rehacer" aria-label="Rehacer">↷</button></div>
 </div>
 <div class="control-group rival-formation"><span class="control-label">RIVAL</span><select id="formationRival" data-accion="editar" aria-label="Formación rival"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option><option>5-3-2</option></select><button class="add-rival-btn" id="addRival" data-accion="editar" type="button" title="Agregar formación rival" aria-label="Agregar formación rival" aria-pressed="false">✓</button></div>
-<button class="save-board-btn" id="saveBoard" data-accion="editar" type="button" title="Guardar la pizarra">Guardar</button><span class="save-status" id="saveStatus" role="status" aria-live="polite">Sin guardar</span>
+<div class="save-group"><button class="save-board-btn" id="saveBoard" data-accion="editar" type="button" title="Guardar la pizarra">Guardar</button><span class="save-status" id="saveStatus" role="status" aria-live="polite">Sin guardar</span></div>
 <button class="immersive-launch" id="toggleImmersive" type="button" aria-pressed="false" title="Activar modo inmersivo" aria-label="Activar modo inmersivo"><span>⛶</span><small>Modo inmersivo</small></button>
 </div>
 <div class="workspace">
@@ -1258,7 +1299,7 @@ function normalizarJugadores(d){
  return list.slice(0,60).filter(function(p){return p&&typeof p==="object";}).map(function(p,i){
   var team=p.team||(p.equipo==="opponent"?"rival":"own");if(team==="opponent")team="rival";
   var id=String(p.id||((team==="rival"?"rival-":"own-")+(i+1)));
-  legacyPlayerMeta[id]={nombre:String(p.nombre||p.name||""),arquero:p.arquero===true||p.arquero==="true"||p.goalkeeper===true};
+  var oldMeta=Array.isArray(d.jugadores)?d.jugadores[i]||{}:{};legacyPlayerMeta[id]={nombre:String(p.nombre||p.name||oldMeta.nombre||""),arquero:p.arquero===true||p.arquero==="true"||p.goalkeeper===true||oldMeta.arquero===true||oldMeta.arquero==="true"};
   return{id:id,team:team==="rival"?"rival":"own",number:String(p.number||p.numero||i+1),x:porcentaje(p.x!=null?p.x:p.left,.5),y:porcentaje(p.y!=null?p.y:p.top,.5)};
  });
 }
