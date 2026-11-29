@@ -2808,13 +2808,12 @@ function normalizarEjercicioBiblioteca(ejercicio) {
     espacio: String(ejercicio.espacio || ""),
     intensidad: String(ejercicio.intensidad || ""),
     materiales: String(ejercicio.materiales || ""),
-    variantes: String(ejercicio.variantes || ""),
-    boardData: Array.isArray(ejercicio.boardData) ? clonarObjeto(ejercicio.boardData) : []
+    variantes: String(ejercicio.variantes || "")
   };
 }
 
 function normalizarCategoriaEjercicio(valor) {
-  return normalizarTexto(valor).replace(/\\s+/g, " ");
+  return normalizarTexto(valor).replace(/\s+/g, " ");
 }
 
 async function cargarCatalogoEjerciciosBiblioteca(categoria) {
