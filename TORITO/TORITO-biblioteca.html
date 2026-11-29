@@ -407,7 +407,7 @@ async function submitExercise(k,e){
    if(estado)estado.textContent="Falta completar el nombre o el objetivo.";
    return;
   }
-  const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase().replace(/\\s+/g," ");
+  const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
   const permitidas=normCategoria(window.TORITO_PERMISOS.rol)==="admin"
    ?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]
    :(window.TORITO_PERMISOS.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>normCategoria(v)===normCategoria(c))).filter(Boolean);
