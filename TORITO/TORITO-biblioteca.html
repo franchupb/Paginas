@@ -119,17 +119,9 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 
 
 
-/* Orden de paneles: espacio de diseño a la izquierda y constructor a la derecha */
-.physical-workspace>section:nth-child(1){order:2}
-.physical-workspace>section:nth-child(2){order:1}
-
-/* Herramientas técnico-tácticas con la misma distribución horizontal que preparación física */
-.tactical-toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 10px;padding:10px;border:1px solid #e5e8ed;border-radius:13px;background:linear-gradient(145deg,#fbfcfe,#f4f6f9)}
-.tactical-toolbox .tool-group{min-width:0;padding:10px;border:1px solid #e6e9ee;border-radius:10px;background:#fff}
-.tactical-toolbox .tool-group-label{display:block;margin:0 0 8px;color:#8a919b;font-size:9px;font-weight:900;letter-spacing:1px}
-.tactical-toolbox .tool-group-buttons{display:flex;flex-wrap:wrap;gap:6px}
-.tactical-toolbox .tool{min-height:34px;padding:7px 9px;font-size:10px}
-@media(max-width:560px){.tactical-toolbox{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px}.tactical-toolbox .tool-group{padding:7px 5px}.tactical-toolbox .tool{min-height:32px;padding:6px 5px;font-size:9px;white-space:normal}}
+/* Preparación física: espacio de diseño a la izquierda y constructor a la derecha */
+#view-fisica .physical-workspace>section:nth-child(1){order:2}
+#view-fisica .physical-workspace>section:nth-child(2){order:1}
 
 /* Editor visual de preparación física */
 .phys-editor{margin:12px 0 14px;padding:13px;border:1px solid #e5e8ed;border-radius:13px;background:linear-gradient(145deg,#fbfcfe,#f4f6f9)}
