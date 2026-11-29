@@ -887,10 +887,14 @@
     }, true);
   }
 
+  // La única excepción es Página Principal: allí el menú inicia abierto.
+  // En todas las demás páginas (incluida Biblioteca) inicia cerrado.
+  const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
+  const esPaginaPrincipal = archivoActual === "torito-pagina principal.html";
+
   function ajustarPantalla() {
-    // Al entrar a cualquier página, la barra lateral comienza cerrada
-    // tanto en escritorio como en dispositivos móviles.
-    sidebar.classList.add("oculto");
+    if (esPaginaPrincipal) sidebar.classList.remove("oculto");
+    else sidebar.classList.add("oculto");
     actualizarEstado();
   }
 
@@ -902,7 +906,7 @@
     }
   });
   ajustarPantalla();
-  window.addEventListener("resize", ajustarPantalla);
+  window.addEventListener("resize", actualizarEstado);
 
   // Señala que la barra lateral común ya está construida.
   window.TORITO_LAYOUT_LISTO = true;
