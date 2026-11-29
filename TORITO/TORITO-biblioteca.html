@@ -209,7 +209,19 @@ const canDelete=()=>!!window.TORITO_PERMISOS?.puedeEliminar;
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
 function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
-async function saveRecord(r){persistLocal();if(window.__clubModuleCloud){setSyncState("sync");try{await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}catch(e){console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("error");return false}}setSyncState("local");return true}
+async function saveRecord(r){
+ if(!persistLocal())return false;
+ if(window.__clubModuleCloud){
+  setSyncState("sync");
+  try{await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}
+  catch(e){
+   console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("error");
+   const detail=e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
+   aviso("No se pudo guardar en la nube: "+detail);return false;
+  }
+ }
+ setSyncState("local");return true
+}
 async function removeRecord(id){if(window.__clubModuleCloud){setSyncState("sync");try{await window.__clubModuleCloud.remove(id);setSyncState("ok");return true}catch(e){console.error(e);setSyncState("error");return false}}return true}
 function setTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tabview").forEach(v=>v.hidden=v.id!=="view-"+name);if(name==="biblioteca"){render();$("detalle").innerHTML="";return}requestAnimationFrame(()=>boardDraw(name))}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));document.querySelectorAll("[data-tab]").forEach(b=>{if(!b.classList.contains("tab"))b.addEventListener("click",()=>setTab(b.dataset.tab))});
@@ -344,7 +356,21 @@ document.querySelectorAll("[data-board-color]").forEach(s=>s.addEventListener("c
 function formData(kind){const g=id=>$(id+"-"+kind)?.value.trim()||"";const prev=registros.find(x=>String(x.id)===String(g("id")))||{};const tactical=kind==="tactico";if(!tactical)return {...prev,id:g("id")||"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,9),nombre:g("nombre"),categoria:$("selectorCategoria")?.value||prev.categoria||"Todas",area:"Preparación Física",areaKey:"fisica",duracion:g("duracion"),objetivo:g("objetivo"),desarrollo:g("objetivo"),boardData:boards.fisica.map(x=>({...x})),favorito:!!prev.favorito,creadoEn:prev.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()};return {...prev,id:g("id")||"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,9),nombre:g("nombre"),categoria:$("selectorCategoria")?.value||prev.categoria||"Todas",area:"Técnico - Táctico",areaKey:kind,organizacion:g("organizacion"),espacio:g("espacio"),duracion:prev.duracion||"",intensidad:g("intensidad"),materiales:g("materiales"),objetivo:g("objetivo"),desarrollo:g("objetivo"),variantes:g("variantes"),boardData:boards[kind].map(x=>({...x})),favorito:!!prev.favorito,creadoEn:prev.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()}}
 function resetForm(k){$("form-"+k).reset();$("id-"+k).value="";boards[k]=[];history[k]=[];future[k]=[];boardDraw(k);$("guardar-"+k).textContent=k==="tactico"?"Guardar tarea":"Guardar ejercicio"}
 function editRecord(r){if(!canEdit()){aviso("Tu perfil tiene permiso de consulta.");return}const k=r.areaKey==="fisica"?"fisica":"tactico";setTab(k);if(k==="fisica"){$("nombre-fisica").value=r.nombre||"";$("objetivo-fisica").value=r.objetivo||r.desarrollo||"";$("duracion-fisica").value=r.duracion||""}else ["nombre","categoria","area","organizacion","espacio","duracion","materiales","objetivo","desarrollo","variantes"].forEach(f=>{const el=$(f+"-"+k);if(el)el.value=r[f]||""});$("id-"+k).value=r.id;boards[k]=Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[];history[k]=[];future[k]=[];boardDraw(k);$("guardar-"+k).textContent="Guardar cambios";$("form-"+k).scrollIntoView({behavior:"smooth",block:"start"})}
-async function submitExercise(k,e){e.preventDefault();if(!canEdit()){aviso("Tu perfil no tiene permiso para crear o editar ejercicios.");return}const r=formData(k);if(!r.nombre||!r.objetivo){aviso("Completá el nombre y el objetivo / contenido del ejercicio.");return}const idx=registros.findIndex(x=>String(x.id)===String(r.id));if(idx>=0)registros[idx]=r;else registros.unshift(r);const saved=await saveRecord(r);resetForm(k);setTab("biblioteca");aviso(saved?"Ejercicio guardado correctamente.": "Se guardó en este dispositivo; falta sincronizar con la nube.")}
+async function submitExercise(k,e){
+ e.preventDefault();
+ if(!canEdit()){aviso("Tu perfil no tiene permiso para crear o editar ejercicios.");return}
+ const r=formData(k);
+ if(!r.nombre||!r.objetivo){aviso("Completá el nombre y el objetivo / contenido del ejercicio.");return}
+ const permitidas=window.TORITO_PERMISOS?.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(window.TORITO_PERMISOS?.categorias||[]);
+ if(!permitidas.includes(r.categoria)){aviso("No se pudo guardar: la categoría seleccionada no coincide con las categorías habilitadas para tu usuario. Elegí una categoría válida.");return}
+ const saved=await saveRecord(r);
+ if(!saved){return}
+ const idx=registros.findIndex(x=>String(x.id)===String(r.id));
+ if(idx>=0)registros[idx]=r;else registros.unshift(r);
+ persistLocal();render();
+ resetForm(k);setTab("biblioteca");
+ aviso(window.__clubModuleCloud?"Ejercicio guardado y sincronizado correctamente.":"Ejercicio guardado en este dispositivo.");
+}
 ["tactico","fisica"].forEach(k=>$("form-"+k).addEventListener("submit",e=>submitExercise(k,e)));
 document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",()=>resetForm(b.dataset.reset)));
 function render(){if(!$("busqueda"))return;
