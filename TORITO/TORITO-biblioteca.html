@@ -213,16 +213,18 @@ function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.st
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
 async function saveRecord(r){
  if(!persistLocal())return false;
- if(window.__clubModuleCloud){
-  setSyncState("sync");
-  try{await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}
-  catch(e){
-   console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("error");
-   const detail=e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
-   aviso("No se pudo guardar en la nube: "+detail);return false;
-  }
+ if(!window.__clubModuleCloud){
+  cloudError=true;setSyncState("error");
+  aviso("Firebase todavía no está conectado. El ejercicio no se guardó; recargá la página y volvé a intentarlo.");
+  return false;
  }
- setSyncState("local");return true
+ setSyncState("sync");
+ try{await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}
+ catch(e){
+  console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("error");
+  const detail=e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
+  aviso("No se pudo guardar en la nube: "+detail);return false;
+ }
 }
 async function removeRecord(id){if(window.__clubModuleCloud){setSyncState("sync");try{await window.__clubModuleCloud.remove(id);setSyncState("ok");return true}catch(e){console.error(e);setSyncState("error");return false}}return true}
 function setTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tabview").forEach(v=>v.hidden=v.id!=="view-"+name);if(name==="biblioteca"){render();$("detalle").innerHTML="";return}requestAnimationFrame(()=>boardDraw(name))}
