@@ -1804,11 +1804,9 @@
       capaSidebar.addEventListener("click", cerrarSidebarMovil);
 
       function ajustarSidebarPorPantalla() {
-        if (esPantallaMovil()) {
-          sidebar.classList.add("oculto");
-        } else {
-          sidebar.classList.remove("oculto");
-        }
+        // Jugadoras debe iniciar siempre con la barra lateral cerrada,
+        // tanto en escritorio como en dispositivos móviles.
+        sidebar.classList.add("oculto");
         actualizarEstadoSidebar();
       }
       window.addEventListener("resize", ajustarSidebarPorPantalla);
