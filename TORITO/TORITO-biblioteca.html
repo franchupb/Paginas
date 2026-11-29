@@ -397,7 +397,6 @@ async function submitExercise(k,e){
   return;
  }
  guardadosEnCurso.add(k);
- const textoOriginal=btn?.textContent||"Guardar ejercicio";
  if(btn){btn.disabled=true;btn.textContent="Guardando…"}
  if(estado)estado.textContent="Guardando el ejercicio en la nube…";
  try{
@@ -444,6 +443,7 @@ async function submitExercise(k,e){
  const form=$("form-"+k);
  if(form)form.addEventListener("submit",e=>submitExercise(k,e));
 });
+document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",()=>resetForm(b.dataset.reset)));
 function render(){if(!$("busqueda"))return;
  const q=$("busqueda").value.toLowerCase().trim(),a=$("filtroArea").value,sort=$("orden")?.value||"recent",fav=$("soloFavoritos")?.checked||false,categoria=$("selectorCategoria")?.value||"";
  let rows=registros.filter(r=>(!categoria||normalizarCategoriaBiblioteca(r.categoria)==="todas"||normalizarCategoriaBiblioteca(r.categoria)===normalizarCategoriaBiblioteca(categoria))&&(!a||r.areaKey===a)&&(!fav||r.favorito)&&(!q||[r.nombre,r.area,r.objetivo,r.desarrollo,r.materiales,r.organizacion,r.variantes,r.duracion].join(" ").toLowerCase().includes(q)));
