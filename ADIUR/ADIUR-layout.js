@@ -45,9 +45,9 @@
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["ADIUR-testeos.html", "Planilla de testeos", false],
-        ["ADIUR-tiempos.html", "Tiempos", false],
         ["ADIUR-encuestas.html", "Encuestas", false],
+        ["ADIUR-tiempos.html", "Tiempos", false],
+        ["ADIUR-testeos.html", "Planilla de testeos", false],
         ["lesiones.html", "Lesiones", false]
       ]
     }
