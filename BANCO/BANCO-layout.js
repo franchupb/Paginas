@@ -33,9 +33,9 @@
       paginas: [
         ["BANCO-calendario.html", "Calendario", false],
         ["BANCO-planificacion.html", "Planificación", true],
+        ["BANCO-biblioteca.html", "Biblioteca Ejercicios", true],
         ["BANCO-gimnasio.html", "Gimnasio", false],
-        ["BANCO-calculadora.html", "Calculadora", true],
-        ["BANCO-biblioteca.html", "Biblioteca Ejercicios", true]
+        ["BANCO-calculadora.html", "Calculadora", true]
       ]
     },
     {
@@ -45,17 +45,17 @@
         ["BANCO-Partidos.html", "Partidos", false],
         ["BANCO-informes.html", "Informes", true],
         ["BANCO-estadisticas.html", "Estadísticas", true],
-        ["BANCO-pizarra.html", "Pizarra táctica", true],
-        ["BANCO-video-analisis.html", "Vídeo análisis", true]
+        ["BANCO-video-analisis.html", "Video Análisis", true],
+        ["BANCO-pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["BANCO-testeos.html", "Planilla de testeos", false],
-        ["BANCO-tiempos.html", "Tiempos", false],
         ["BANCO-encuestas.html", "Encuestas", false],
+        ["BANCO-tiempos.html", "Tiempos", false],
+        ["BANCO-testeos.html", "Planilla de testeos", false],
         ["BANCO-lesiones.html", "Lesiones", false],
         ["BANCO-psicologia.html", "Psicología", true]
       ]
