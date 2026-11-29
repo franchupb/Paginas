@@ -172,7 +172,11 @@ cv.addEventListener("pointermove",e=>{
    d.objects.forEach(q=>{q.x+=dx;q.y+=dy;if(Number.isFinite(q.x2)){q.x2+=dx;q.y2+=dy}if(Array.isArray(q.points))q.points=q.points.map(pt=>({x:pt.x+dx,y:pt.y+dy}))});
    d.last=target;
  }else if(d.mode==="resize"){
-   o.w=Math.max(12,Math.abs(p.x-o.x)*2);o.h=Math.max(12,Math.abs(p.y-o.y)*2);
+   if(Number.isFinite(o.x2)){
+     const old=d.origin;
+     o.x2=p.x;o.y2=p.y;
+     if(o.type==="freehand"&&Array.isArray(old.points)){const sx=(p.x-old.x)/(old.x2-old.x||1),sy=(p.y-old.y)/(old.y2-old.y||1);o.points=old.points.map(pt=>({x:old.x+(pt.x-old.x)*sx,y:old.y+(pt.y-old.y)*sy}))}
+   }else{o.w=Math.max(12,Math.abs(p.x-o.x)*2);o.h=Math.max(12,Math.abs(p.y-o.y)*2)}
  }else if(d.mode==="draw"){
    o.x2=p.x;o.y2=p.y;
    if(o.type==="freehand"){const last=o.points[o.points.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>2)o.points.push(p)}
