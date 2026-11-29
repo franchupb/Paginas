@@ -206,7 +206,7 @@ let registros=[],toastTimer,cloudReady=false,cloudError=false;
 const boards={tactico:[],fisica:[]},history={tactico:[],fisica:[]},future={tactico:[],fisica:[]},tools={tactico:"player",fisica:"move"},colors={tactico:"#ffdf42",fisica:"#ffdf42"},drag={};
 const canEdit=()=>!!window.TORITO_PERMISOS?.puedeEditar;
 const canDelete=()=>!!window.TORITO_PERMISOS?.puedeEliminar;
-const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase().replace(/\\s+/g," ");
+const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
 const categoriaCanonicaBiblioteca=v=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(v))||String(v||"").trim();
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
 function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
@@ -363,7 +363,7 @@ async function submitExercise(k,e){
  if(!canEdit()){aviso("Tu perfil no tiene permiso para crear o editar ejercicios.");return}
  const r=formData(k);
  if(!r.nombre||!r.objetivo){aviso("Completá el nombre y el objetivo / contenido del ejercicio.");return}
- const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();const permitidas=normCategoria(window.TORITO_PERMISOS?.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(window.TORITO_PERMISOS?.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>normCategoria(v)===normCategoria(c))).filter(Boolean);
+ const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const permitidas=normCategoria(window.TORITO_PERMISOS?.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(window.TORITO_PERMISOS?.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>normCategoria(v)===normCategoria(c))).filter(Boolean);
  if(!permitidas.some(c=>normCategoria(c)===normCategoria(r.categoria))){aviso("No se pudo guardar: la categoría seleccionada no coincide con las categorías habilitadas para tu usuario. Elegí una categoría válida.");return}
  const saved=await saveRecord(r);
  if(!saved){return}
@@ -408,12 +408,12 @@ const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp
 const db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
 let unsubscribeCloud=null;
 window.__clubModuleCloud={
- save:r=>{const p=window.TORITO_PERMISOS;const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();const esAdmin=norm(p?.rol)==="admin";if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));return setDoc(doc(db,nombreColeccion,String(r.id)),r);},
+ save:r=>{const p=window.TORITO_PERMISOS;const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const esAdmin=norm(p?.rol)==="admin";if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));return setDoc(doc(db,nombreColeccion,String(r.id)),r);},
  remove:id=>{if(!window.TORITO_PERMISOS?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));return deleteDoc(doc(db,nombreColeccion,String(id)));}
 };
 function iniciarBibliotecaNube(){
  const p=window.TORITO_PERMISOS;if(!p)return;
- const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();const permitidas=norm(p.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>norm(v)===norm(c))).filter(Boolean);
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const permitidas=norm(p.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>norm(v)===norm(c))).filter(Boolean);
  if(!permitidas.length)return;
  if(unsubscribeCloud)unsubscribeCloud();
  const consulta=query(collection(db,nombreColeccion),where("categoria","in",permitidas));
