@@ -16,6 +16,7 @@ const snapPoint = p => {
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const clone = o => JSON.parse(JSON.stringify(o));
 const selectedBounds = o => {
+  if(Array.isArray(o.points)&&o.points.length>1){const xs=o.points.map(p=>p.x),ys=o.points.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
   if (Number.isFinite(o.x2)) return {x:Math.min(o.x,o.x2),y:Math.min(o.y,o.y2),w:Math.abs(o.x2-o.x),h:Math.abs(o.y2-o.y)};
   const w=o.w||o.size||42,h=o.h||o.size||42;
   return {x:o.x-w/2,y:o.y-h/2,w,h};
@@ -150,7 +151,7 @@ cv.addEventListener("pointerdown",e=>{
  if(["line","arrow","doublearrow","zone","rect","ellipse","triangle","diamond","freehand"].includes(active)){
    const type=active==="arrow"||active==="doublearrow"?"line":active;
    const o=createObject(type,p);o.x2=p.x;o.y2=p.y;
-   if(type==="line")o.arrow=active==="doublearrow"?"both":$p("physArrow").value;
+   if(type==="line")o.arrow=active==="doublearrow"?"both":(active==="arrow"&&$p("physArrow").value==="none"?"end":$p("physArrow").value);
    if(type==="freehand")o.points=[p];
    boards.fisica.push(o);setSelection([o]);dragState={mode:"draw",obj:o,start:p,last:p};
  } else if(active==="text"){
@@ -176,7 +177,7 @@ cv.addEventListener("pointermove",e=>{
  $p("physCoordinates").textContent="X "+Math.round(p.x/W*100)+" · Y "+Math.round(p.y/H*100);
  renderPhysicalBoard();
 },{capture:true});
-const endPointer=e=>{if(dragState){e.stopImmediatePropagation();dragState=null;guides=[];renderPhysicalBoard()}};
+const endPointer=e=>{if(dragState){e.stopImmediatePropagation();if(dragState.mode==="draw"&&["rect","ellipse","triangle","diamond"].includes(dragState.obj.type)){delete dragState.obj.x2;delete dragState.obj.y2}dragState=null;guides=[];renderPhysicalBoard()}};
 cv.addEventListener("pointerup",endPointer,{capture:true});cv.addEventListener("pointercancel",endPointer,{capture:true});
 cv.addEventListener("click",e=>{e.stopImmediatePropagation()},{capture:true});
 window.addEventListener("keydown",e=>{
