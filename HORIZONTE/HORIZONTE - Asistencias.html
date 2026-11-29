@@ -2486,15 +2486,11 @@ function ajustarSidebarPorPantalla() {
   const capa = document.getElementById("capaSidebar");
   const boton = document.getElementById("botonMenu");
 
-  if (window.innerWidth <= 760) {
-    sidebar.classList.add("oculto");
-    capa.classList.remove("visible");
-    boton.setAttribute("aria-expanded", "false");
-  } else {
-    sidebar.classList.remove("oculto");
-    capa.classList.remove("visible");
-    boton.setAttribute("aria-expanded", "true");
-  }
+  // Asistencia debe iniciar siempre con la barra lateral cerrada,
+  // independientemente del ancho de pantalla.
+  sidebar.classList.add("oculto");
+  capa.classList.remove("visible");
+  boton.setAttribute("aria-expanded", "false");
 }
 
 window.addEventListener("resize", ajustarSidebarPorPantalla);
