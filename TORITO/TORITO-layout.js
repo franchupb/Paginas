@@ -888,8 +888,9 @@
   }
 
   function ajustarPantalla() {
-    if (window.innerWidth <= 760) sidebar.classList.add("oculto");
-    else sidebar.classList.remove("oculto");
+    // Al entrar a cualquier página, la barra lateral comienza cerrada
+    // tanto en escritorio como en dispositivos móviles.
+    sidebar.classList.add("oculto");
     actualizarEstado();
   }
 
