@@ -38,6 +38,8 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 @media(max-width:420px){.hero-mark{display:none}.hero-library{padding:23px 20px}.tab{font-size:9px}.tab:before{display:none}}
 
 .tactico-form textarea{min-height:66px;resize:vertical}.pitch-choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #e7e9ed;border-radius:10px}.pitch-choices>span{font-size:11px;font-weight:800;color:#666;margin-right:5px}.pitch-choice{border:1px solid #d9dde3;background:#fff;color:#444;border-radius:8px;padding:9px 13px;font-weight:800;cursor:pointer}.pitch-choice.active{background:#171717;border-color:#171717;color:#fff}.tactico-tools{display:flex;gap:7px;flex-wrap:wrap}.tactico-tools .tool{padding:9px 12px}.sync-status{padding:7px 10px;border:1px solid #ffffff55;border-radius:20px;background:#ffffff16;font-weight:800}.sync-status[data-state="error"]{background:#fff;color:#a00000}.sync-status[data-state="ok"]{background:#ffffff;color:#176b38}.board-color{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #e4e7eb;border-radius:7px;background:#fff;color:#555;font:700 10px Arial}.board-color input{width:28px;height:22px;padding:0;border:0;background:transparent}.favorite-filter{display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e4e7eb;border-radius:8px;color:#555;font-size:11px;font-weight:700}.favorite-filter input{width:auto;min-height:auto}.tool:disabled,.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}@media(max-width:760px){.hero-meta .sync-status{order:4}}\n
+.form-save-status{margin:0;color:#68707c;font-size:11px;line-height:1.5}.form-save-status:empty{display:none}button:disabled{opacity:.55;cursor:not-allowed}
+
 /* Pizarra táctica: diseño simple y funcional */
 .tactical-board-panel{padding:18px!important;background:#fff;border:1px solid #e5e7eb!important}
 .tactical-board-heading{display:block;padding:0 0 12px;background:none;color:inherit;border-bottom:1px solid #eceff2}
@@ -144,7 +146,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 <div class="selector-categoria" hidden><label for="selectorCategoria">Categoría</label><select id="selectorCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
 <section class="page-heading hero-library"><div class="hero-copy"><span class="hero-kicker">CENTRO DE ENTRENAMIENTO · TORITO</span><h2>Diseñá. Entrená.<br><em>Mejorá.</em></h2><p>Un espacio de trabajo para planificar tareas, construir ejercicios visuales y organizar el conocimiento del cuerpo técnico.</p><div class="hero-meta"><span class="sync-status" id="syncState" data-state="local">Guardado local</span><span><b>01</b> Crear tareas</span><span><b>02</b> Representar</span><span><b>03</b> Guardar y reutilizar</span></div></div><div class="hero-mark"><div class="hero-circle"><span>TRAINING</span><strong>LAB</strong><small>TORITO</small></div><div class="hero-tag">CUERPO TÉCNICO</div></div></section>
 <nav class="tabs" aria-label="Secciones de biblioteca"><button class="tab active" data-tab="tactico" data-step="01">Técnico - Táctico</button><button class="tab" data-tab="fisica" data-step="02">Preparación Física</button><button class="tab" data-tab="biblioteca" data-step="03">Ejercicios guardados</button></nav>
-<section class="tabview" id="view-tactico"><div class="workspace tactical-workspace"><section class="panel tactical-board-panel"><div class="tactical-board-heading"><div><h3>Pizarra táctica</h3><p class="muted" style="margin:5px 0 0">Agregá elementos y dibujá directamente sobre la cancha completa.</p></div></div><div class="tactical-tools-heading"><span>HERRAMIENTAS</span><small>Seleccioná un elemento y dibujá sobre la cancha</small></div><div class="tactical-toolbox" data-board="tactico"><div class="tool-group"><span class="tool-group-label">AGREGAR ELEMENTOS</span><div class="tool-group-buttons"><button class="tool active" data-tool="player" type="button"><span class="tool-icon" aria-hidden="true">●</span>Jugadoras</button><button class="tool" data-tool="cone" type="button"><span class="tool-icon" aria-hidden="true">▲</span>Cono</button><button class="tool" data-tool="ball" type="button"><span class="tool-icon" aria-hidden="true">⚽</span>Pelota</button></div></div><div class="tool-group"><span class="tool-group-label">DIBUJAR</span><div class="tool-group-buttons"><button class="tool" data-tool="arrow" type="button"><span class="tool-icon" aria-hidden="true">➜</span>Flecha</button><button class="tool" data-tool="line" type="button"><span class="tool-icon" aria-hidden="true">／</span>Línea</button><button class="tool" data-tool="zone" type="button"><span class="tool-icon" aria-hidden="true">▱</span>Zona</button><button class="tool" data-tool="text" type="button"><span class="tool-icon" aria-hidden="true">T</span>Texto</button></div></div><div class="tool-group"><span class="tool-group-label">EDITAR</span><div class="tool-group-buttons"><button class="tool" data-tool="move" type="button"><span class="tool-icon" aria-hidden="true">✥</span>Mover</button><button class="tool" data-tool="erase" type="button"><span class="tool-icon" aria-hidden="true">⌫</span>Borrar</button></div></div></div><div class="board-actions tactical-actions"><label class="player-color-control" for="playerColor" hidden>Color de jugadora <input id="playerColor" type="color" value="#f7fbff" aria-label="Elegir color de jugadora"></label><span class="tactical-actions-spacer"></span><button class="btn light small" data-board-action="undo" data-kind="tactico" type="button">↶ Deshacer</button><button class="btn light small" data-board-action="redo" data-kind="tactico" type="button">↷ Rehacer</button><button class="btn danger small" data-board-action="clear" data-kind="tactico" type="button" aria-label="Borrar todos los elementos de la cancha">Borrar todo</button></div><div class="board-wrap"><canvas class="board" id="board-tactico" width="900" height="520" aria-label="Pizarra táctica interactiva"></canvas></div><p class="board-help">Jugadoras, conos y pelotas: tocá la cancha para agregarlos. Flecha, línea y zona: arrastrá para dibujar. Texto: tocá donde quieras ubicarlo.</p></section><section class="panel"><h3>Diseño del ejercicio</h3><p class="muted">Completá los datos esenciales de la tarea.</p><form class="form exercise-form tactico-form" id="form-tactico"><input type="hidden" id="id-tactico"><label class="full">Nombre del ejercicio<textarea id="nombre-tactico" required maxlength="100" rows="2" placeholder="Escribí el nombre del ejercicio"></textarea></label><label class="full">Objetivo<textarea id="objetivo-tactico" rows="4" placeholder="¿Qué queremos trabajar?"></textarea></label><label class="full">Jugadoras<textarea id="organizacion-tactico" rows="3" placeholder="Cantidad, distribución, equipos o roles"></textarea></label><label class="full">Espacio de juego<textarea id="espacio-tactico" rows="2" placeholder="Dimensiones y sector de cancha"></textarea></label><div class="actions full"><button class="btn primary" type="submit" id="guardar-tactico">Guardar ejercicio</button><button class="btn light" type="button" data-reset="tactico">Limpiar</button></div></form></section></div></section><section class="tabview" id="view-fisica" hidden><div class="workspace"><section class="panel"><h3>Constructor de preparación física</h3><p class="muted">Definí el ejercicio y representá libremente su organización.</p><form class="form exercise-form" id="form-fisica"><input type="hidden" id="id-fisica"><label class="full">Nombre del ejercicio<input id="nombre-fisica" required maxlength="100" placeholder="Ej. Circuito de velocidad y coordinación"></label><label class="full">Objetivo / contenido<textarea id="objetivo-fisica" rows="4" required maxlength="1200" placeholder="¿Qué se busca trabajar y cómo se desarrolla el contenido?"></textarea></label><label class="full">Duración / volumen<input id="duracion-fisica" maxlength="120" placeholder="Ej. 3 series de 6 repeticiones · 20 minutos"></label><div class="actions full"><button class="btn primary" type="submit" id="guardar-fisica">Guardar ejercicio</button><button class="btn light" type="button" data-reset="fisica">Limpiar</button></div></form></section><section class="panel"><h3>Espacio de diseño del ejercicio</h3><p class="muted">Un lienzo blanco y libre para ubicar materiales, recorridos y consignas.</p><div class="phys-editor" id="physEditor">
+<section class="tabview" id="view-tactico"><div class="workspace tactical-workspace"><section class="panel tactical-board-panel"><div class="tactical-board-heading"><div><h3>Pizarra táctica</h3><p class="muted" style="margin:5px 0 0">Agregá elementos y dibujá directamente sobre la cancha completa.</p></div></div><div class="tactical-tools-heading"><span>HERRAMIENTAS</span><small>Seleccioná un elemento y dibujá sobre la cancha</small></div><div class="tactical-toolbox" data-board="tactico"><div class="tool-group"><span class="tool-group-label">AGREGAR ELEMENTOS</span><div class="tool-group-buttons"><button class="tool active" data-tool="player" type="button"><span class="tool-icon" aria-hidden="true">●</span>Jugadoras</button><button class="tool" data-tool="cone" type="button"><span class="tool-icon" aria-hidden="true">▲</span>Cono</button><button class="tool" data-tool="ball" type="button"><span class="tool-icon" aria-hidden="true">⚽</span>Pelota</button></div></div><div class="tool-group"><span class="tool-group-label">DIBUJAR</span><div class="tool-group-buttons"><button class="tool" data-tool="arrow" type="button"><span class="tool-icon" aria-hidden="true">➜</span>Flecha</button><button class="tool" data-tool="line" type="button"><span class="tool-icon" aria-hidden="true">／</span>Línea</button><button class="tool" data-tool="zone" type="button"><span class="tool-icon" aria-hidden="true">▱</span>Zona</button><button class="tool" data-tool="text" type="button"><span class="tool-icon" aria-hidden="true">T</span>Texto</button></div></div><div class="tool-group"><span class="tool-group-label">EDITAR</span><div class="tool-group-buttons"><button class="tool" data-tool="move" type="button"><span class="tool-icon" aria-hidden="true">✥</span>Mover</button><button class="tool" data-tool="erase" type="button"><span class="tool-icon" aria-hidden="true">⌫</span>Borrar</button></div></div></div><div class="board-actions tactical-actions"><label class="player-color-control" for="playerColor" hidden>Color de jugadora <input id="playerColor" type="color" value="#f7fbff" aria-label="Elegir color de jugadora"></label><span class="tactical-actions-spacer"></span><button class="btn light small" data-board-action="undo" data-kind="tactico" type="button">↶ Deshacer</button><button class="btn light small" data-board-action="redo" data-kind="tactico" type="button">↷ Rehacer</button><button class="btn danger small" data-board-action="clear" data-kind="tactico" type="button" aria-label="Borrar todos los elementos de la cancha">Borrar todo</button></div><div class="board-wrap"><canvas class="board" id="board-tactico" width="900" height="520" aria-label="Pizarra táctica interactiva"></canvas></div><p class="board-help">Jugadoras, conos y pelotas: tocá la cancha para agregarlos. Flecha, línea y zona: arrastrá para dibujar. Texto: tocá donde quieras ubicarlo.</p></section><section class="panel"><h3>Diseño del ejercicio</h3><p class="muted">Completá los datos esenciales de la tarea.</p><form class="form exercise-form tactico-form" id="form-tactico"><input type="hidden" id="id-tactico"><label class="full">Nombre del ejercicio<textarea id="nombre-tactico" required maxlength="100" rows="2" placeholder="Escribí el nombre del ejercicio"></textarea></label><label class="full">Objetivo<textarea id="objetivo-tactico" rows="4" placeholder="¿Qué queremos trabajar?"></textarea></label><label class="full">Jugadoras<textarea id="organizacion-tactico" rows="3" placeholder="Cantidad, distribución, equipos o roles"></textarea></label><label class="full">Espacio de juego<textarea id="espacio-tactico" rows="2" placeholder="Dimensiones y sector de cancha"></textarea></label><p class="full form-save-status" id="estado-guardado-tactico" role="status" aria-live="polite">Verificando tu sesión y tus permisos…</p><div class="actions full"><button class="btn primary" type="submit" id="guardar-tactico" disabled>Guardar ejercicio</button><button class="btn light" type="button" data-reset="tactico">Limpiar</button></div></form></section></div></section><section class="tabview" id="view-fisica" hidden><div class="workspace"><section class="panel"><h3>Constructor de preparación física</h3><p class="muted">Definí el ejercicio y representá libremente su organización.</p><form class="form exercise-form" id="form-fisica"><input type="hidden" id="id-fisica"><label class="full">Nombre del ejercicio<input id="nombre-fisica" required maxlength="100" placeholder="Ej. Circuito de velocidad y coordinación"></label><label class="full">Objetivo / contenido<textarea id="objetivo-fisica" rows="4" required maxlength="1200" placeholder="¿Qué se busca trabajar y cómo se desarrolla el contenido?"></textarea></label><label class="full">Duración / volumen<input id="duracion-fisica" maxlength="120" placeholder="Ej. 3 series de 6 repeticiones · 20 minutos"></label><p class="full form-save-status" id="estado-guardado-fisica" role="status" aria-live="polite">Verificando tu sesión y tus permisos…</p><div class="actions full"><button class="btn primary" type="submit" id="guardar-fisica" disabled>Guardar ejercicio</button><button class="btn light" type="button" data-reset="fisica">Limpiar</button></div></form></section><section class="panel"><h3>Espacio de diseño del ejercicio</h3><p class="muted">Un lienzo blanco y libre para ubicar materiales, recorridos y consignas.</p><div class="phys-editor" id="physEditor">
  <div class="phys-editor-head"><div><strong>ESTUDIO DE DISEÑO · PREPARACIÓN FÍSICA</strong><br><small>Lienzo 100 × 100 · selección múltiple · alineación inteligente</small></div><span class="count" id="physSelectionCount">0 objetos</span></div>
  <div class="phys-editor-toolbar">
   <div class="phys-tool-group"><strong>SELECCIÓN Y DIBUJO</strong><div class="phys-tool-buttons">
@@ -360,23 +362,88 @@ document.querySelectorAll("[data-board-color]").forEach(s=>s.addEventListener("c
 function formData(kind){const g=id=>$(id+"-"+kind)?.value.trim()||"";const prev=registros.find(x=>String(x.id)===String(g("id")))||{};const tactical=kind==="tactico";const categoria=categoriaCanonicaBiblioteca($("selectorCategoria")?.value||prev.categoria||"");if(!tactical)return {...prev,id:g("id")||"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,9),nombre:g("nombre"),categoria,area:"Preparación Física",areaKey:"fisica",duracion:g("duracion"),objetivo:g("objetivo"),desarrollo:g("objetivo"),boardData:boards.fisica.map(x=>({...x})),favorito:!!prev.favorito,creadoEn:prev.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()};return {...prev,id:g("id")||"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,9),nombre:g("nombre"),categoria,area:"Técnico - Táctico",areaKey:kind,organizacion:g("organizacion"),espacio:g("espacio"),duracion:prev.duracion||"",intensidad:g("intensidad"),materiales:g("materiales"),objetivo:g("objetivo"),desarrollo:g("objetivo"),variantes:g("variantes"),boardData:boards[kind].map(x=>({...x})),favorito:!!prev.favorito,creadoEn:prev.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()}}
 function resetForm(k){$("form-"+k).reset();$("id-"+k).value="";boards[k]=[];history[k]=[];future[k]=[];boardDraw(k);$("guardar-"+k).textContent=k==="tactico"?"Guardar tarea":"Guardar ejercicio"}
 function editRecord(r){if(!canEdit()){aviso("Tu perfil tiene permiso de consulta.");return}const k=r.areaKey==="fisica"?"fisica":"tactico";setTab(k);if(k==="fisica"){$("nombre-fisica").value=r.nombre||"";$("objetivo-fisica").value=r.objetivo||r.desarrollo||"";$("duracion-fisica").value=r.duracion||""}else ["nombre","categoria","area","organizacion","espacio","duracion","materiales","objetivo","desarrollo","variantes"].forEach(f=>{const el=$(f+"-"+k);if(el)el.value=r[f]||""});$("id-"+k).value=r.id;boards[k]=Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[];history[k]=[];future[k]=[];boardDraw(k);$("guardar-"+k).textContent="Guardar cambios";$("form-"+k).scrollIntoView({behavior:"smooth",block:"start"})}
+const guardadosEnCurso=new Set();
+function actualizarEstadoPermisosBiblioteca(){
+ const p=window.TORITO_PERMISOS;
+ ["tactico","fisica"].forEach(k=>{
+  const btn=$("guardar-"+k),estado=$("estado-guardado-"+k);
+  if(!btn)return;
+  if(!p){
+   btn.disabled=true;
+   if(estado)estado.textContent="Verificando tu sesión y tus permisos…";
+  }else if(!p.puedeEditar){
+   btn.disabled=true;
+   if(estado)estado.textContent="Tu perfil tiene permiso de consulta. No puede crear ni editar ejercicios.";
+  }else{
+   btn.disabled=guardadosEnCurso.has(k);
+   if(estado)estado.textContent="Podés crear y guardar ejercicios en las categorías habilitadas para tu perfil.";
+  }
+ });
+}
+window.addEventListener("torito-permisos-listos",actualizarEstadoPermisosBiblioteca);
+actualizarEstadoPermisosBiblioteca();
 async function submitExercise(k,e){
  e.preventDefault();
- if(!canEdit()){aviso("Tu perfil no tiene permiso para crear o editar ejercicios.");return}
- const r=formData(k);
- if(!r.nombre||!r.objetivo){aviso("Completá el nombre y el objetivo / contenido del ejercicio.");return}
- const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const permitidas=normCategoria(window.TORITO_PERMISOS?.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(window.TORITO_PERMISOS?.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>normCategoria(v)===normCategoria(c))).filter(Boolean);
- if(!permitidas.some(c=>normCategoria(c)===normCategoria(r.categoria))){aviso("No se pudo guardar: la categoría seleccionada no coincide con las categorías habilitadas para tu usuario. Elegí una categoría válida.");return}
- const saved=await saveRecord(r);
- if(!saved){return}
- const idx=registros.findIndex(x=>String(x.id)===String(r.id));
- if(idx>=0)registros[idx]=r;else registros.unshift(r);
- persistLocal();render();
- resetForm(k);setTab("biblioteca");
- aviso(window.__clubModuleCloud?"Ejercicio guardado y sincronizado correctamente.":"Ejercicio guardado en este dispositivo.");
+ const btn=$("guardar-"+k),estado=$("estado-guardado-"+k);
+ if(guardadosEnCurso.has(k))return;
+ if(!window.TORITO_PERMISOS){
+  aviso("Estamos verificando tu sesión y tus permisos. Esperá unos segundos y volvé a intentar.");
+  if(estado)estado.textContent="Todavía estamos verificando tus permisos.";
+  return;
+ }
+ if(!canEdit()){
+  aviso("Tu perfil tiene permiso de consulta y no puede crear ni editar ejercicios.");
+  if(estado)estado.textContent="Tu perfil no tiene habilitada la edición de la biblioteca.";
+  return;
+ }
+ guardadosEnCurso.add(k);
+ const textoOriginal=btn?.textContent||"Guardar ejercicio";
+ if(btn){btn.disabled=true;btn.textContent="Guardando…"}
+ if(estado)estado.textContent="Guardando el ejercicio en la nube…";
+ try{
+  const r=formData(k);
+  if(!r.nombre||!r.objetivo){
+   aviso("Completá el nombre y el objetivo / contenido del ejercicio.");
+   if(estado)estado.textContent="Falta completar el nombre o el objetivo.";
+   return;
+  }
+  const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase().replace(/\\s+/g," ");
+  const permitidas=normCategoria(window.TORITO_PERMISOS.rol)==="admin"
+   ?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]
+   :(window.TORITO_PERMISOS.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>normCategoria(v)===normCategoria(c))).filter(Boolean);
+  if(!permitidas.some(c=>normCategoria(c)===normCategoria(r.categoria))){
+   aviso("No se pudo guardar: elegí una categoría habilitada para tu perfil.");
+   if(estado)estado.textContent="La categoría seleccionada no está habilitada para tu perfil.";
+   return;
+  }
+  const saved=await saveRecord(r);
+  if(!saved){
+   if(estado)estado.textContent="No se completó el guardado. Revisá el mensaje de error y volvé a intentar.";
+   return;
+  }
+  const idx=registros.findIndex(x=>String(x.id)===String(r.id));
+  if(idx>=0)registros[idx]=r;else registros.unshift(r);
+  if(!persistLocal())console.warn("El ejercicio quedó guardado en Firestore, pero no se pudo actualizar la copia local.");
+  render();
+  resetForm(k);
+  setTab("biblioteca");
+  aviso("Ejercicio guardado y sincronizado correctamente.");
+ }catch(error){
+  console.error("TORITO biblioteca: error inesperado al guardar el ejercicio:",error);
+  aviso("Ocurrió un error al guardar: "+(error?.message||"error inesperado")+". Revisá la consola si vuelve a suceder.");
+  if(estado)estado.textContent="Se produjo un error inesperado. El formulario conserva los datos para que no los pierdas.";
+ }finally{
+  guardadosEnCurso.delete(k);
+  if(btn){
+   btn.textContent=$("id-"+k)?.value?"Guardar cambios":(k==="tactico"?"Guardar tarea":"Guardar ejercicio");
+  }
+  actualizarEstadoPermisosBiblioteca();
+ }
 }
-["tactico","fisica"].forEach(k=>$("form-"+k).addEventListener("submit",e=>submitExercise(k,e)));
-document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",()=>resetForm(b.dataset.reset)));
+["tactico","fisica"].forEach(k=>{
+ const form=$("form-"+k);
+ if(form)form.addEventListener("submit",e=>submitExercise(k,e));
+});
 function render(){if(!$("busqueda"))return;
  const q=$("busqueda").value.toLowerCase().trim(),a=$("filtroArea").value,sort=$("orden")?.value||"recent",fav=$("soloFavoritos")?.checked||false,categoria=$("selectorCategoria")?.value||"";
  let rows=registros.filter(r=>(!categoria||normalizarCategoriaBiblioteca(r.categoria)==="todas"||normalizarCategoriaBiblioteca(r.categoria)===normalizarCategoriaBiblioteca(categoria))&&(!a||r.areaKey===a)&&(!fav||r.favorito)&&(!q||[r.nombre,r.area,r.objetivo,r.desarrollo,r.materiales,r.organizacion,r.variantes,r.duracion].join(" ").toLowerCase().includes(q)));
