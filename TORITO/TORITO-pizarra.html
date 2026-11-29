@@ -372,7 +372,7 @@ body{
 .main:fullscreen .pitch-workspace{flex:1 1 auto;min-height:0;grid-template-columns:150px minmax(0,1fr);gap:10px}
 .main:fullscreen .drawing-tools{align-content:center;overflow-y:auto;flex-wrap:nowrap}
 .main:fullscreen .pitch-area{min-height:0;height:100%;padding:0;overflow:hidden}
-.main:fullscreen .pitch{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:1470/980;flex:0 1 auto}
+.main:fullscreen .pitch{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:900/520;flex:0 1 auto}
 .main:fullscreen .drawing-options{flex:0 0 auto;margin:6px 0 0;padding:7px}
 .main:fullscreen .legend{display:none}
 @media(max-width:700px){.main:fullscreen{padding:5px}.main:fullscreen .controls{max-height:24vh;overflow:auto}.main:fullscreen .pitch-workspace{grid-template-columns:112px minmax(0,1fr);gap:5px}.main:fullscreen .tool-btn{white-space:normal;padding:7px 4px;font-size:10px}.main:fullscreen .drawing-options{gap:5px}}
@@ -467,7 +467,7 @@ body{
     1470 x 980
 
     Por lo tanto:
-    1470 / 980 = 1.5
+    900 / 520 = 1.5
   */
 
   width:min(100%, 1200px);
@@ -1704,8 +1704,19 @@ body{background:#f2f4f6;color:var(--coach-ink)}
     <div class="pitch-workspace">
       <div class="pitch-area">
         <div class="pitch" id="pitch">
-          <img id="pitchImage" class="pitch-image" src="TORITO-cancha completa.jpg" alt="Cancha">
-          <svg class="pitch-drawings" id="pitchDrawings" viewBox="0 0 1000 666.6667" preserveAspectRatio="none" aria-label="Dibujos tácticos"></svg>
+          <svg id="pitchImage" class="pitch-image" viewBox="0 0 900 520" preserveAspectRatio="none" role="img" aria-label="Cancha de fútbol">
+            <rect x="0" y="0" width="900" height="520" fill="#4c9b61"/>
+            <g fill="none" stroke="#ffffff" stroke-width="3">
+              <rect x="18" y="18" width="864" height="484"/>
+              <path d="M450 18V502"/>
+              <circle cx="450" cy="260" r="75"/>
+              <rect x="18" y="155" width="125" height="210"/>
+              <rect x="757" y="155" width="125" height="210"/>
+              <rect x="18" y="205" width="48" height="110"/>
+              <rect x="834" y="205" width="48" height="110"/>
+            </g>
+          </svg>
+          <svg class="pitch-drawings" id="pitchDrawings" viewBox="0 0 900 520" preserveAspectRatio="none" aria-label="Dibujos tácticos"></svg>
           <div class="pitch-overlay" id="pitchOverlay"></div>
       <aside class="drawing-drawer" id="drawingDrawer" aria-label="Herramientas de dibujo">
         <div class="drawing-toolbar drawing-tools" aria-label="Herramientas de dibujo">
@@ -2041,26 +2052,10 @@ let offsetY = 0;
 ========================= */
 
 function cambiarCancha(){
-
-  const tipo =
-    document.getElementById(
-      "tipoCancha"
-    ).value;
-
-
-  if(tipo === "mitad"){
-
-    pitchImage.src =
-      "TORITO-mitad de cancha.jpg";
-
-  }
-  else{
-
-    pitchImage.src =
-      "TORITO-cancha completa.jpg";
-
-  }
-
+  const tipo = document.getElementById("tipoCancha").value;
+  // Mismo trazado de 900 x 520 que Técnico-Táctico en Biblioteca.
+  // En "mitad" se muestra el sector izquierdo del mismo campo.
+  pitchImage.setAttribute("viewBox", tipo === "mitad" ? "0 0 450 520" : "0 0 900 520");
 }
 
 
@@ -2815,7 +2810,7 @@ const svgDibujos=document.getElementById("pitchDrawings");
 let herramientaDibujo="select", dibujoActivo=null, puntosLinea=[], manoAlzada=false;
 const SVG_NS="http://www.w3.org/2000/svg";
 function svgEl(tag,attrs){const el=document.createElementNS(SVG_NS,tag);Object.keys(attrs).forEach(k=>el.setAttribute(k,String(attrs[k])));return el;}
-function puntoDibujo(e){const r=svgDibujos.getBoundingClientRect();if(!r.width||!r.height)return{x:500,y:333.3333};return {x:Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000)),y:Math.max(0,Math.min(666.6667,(e.clientY-r.top)/r.height*666.6667))};}
+function puntoDibujo(e){const r=svgDibujos.getBoundingClientRect();if(!r.width||!r.height)return{x:450,y:260};return {x:Math.max(0,Math.min(900,(e.clientX-r.left)/r.width*900)),y:Math.max(0,Math.min(520,(e.clientY-r.top)/r.height*520))};}
 function estiloDibujo(){const c=document.getElementById("colorDibujo").value||"#f47721";return {stroke:c,"stroke-width":document.getElementById("grosorDibujo").value||"5","stroke-linecap":"round","stroke-linejoin":"round",fill:document.getElementById("rellenoDibujo").checked?c:"none","fill-opacity":"0.28"};}
 function seleccionarHerramienta(t){if(["select","arrow","circle","triangle","cross","square","freehand","polyline"].indexOf(t)<0)return;if(t!=="polyline"&&puntosLinea.length)finalizarLinea();herramientaDibujo=t;pitch.classList.toggle("drawing-active",t!=="select");document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));document.getElementById("ayudaDibujo").textContent=t==="polyline"?"Marcá los vértices con clic y presioná Terminar línea.":t==="select"?"Seleccionar: mové jugadoras y pelota sobre la cancha.":"Marcá recorridos, coberturas y espacios. El estilo se aplica al próximo trazo.";}
 function iniciarDibujo(e){if(herramientaDibujo==="select")return;e.preventDefault();const p=puntoDibujo(e),st=estiloDibujo();
