@@ -33,9 +33,9 @@
       paginas: [
         ["SAN TELMO-calendario.html", "Calendario", false],
         ["SAN TELMO-planificacion.html", "Planificación", true],
+        ["SAN TELMO-biblioteca.html", "Biblioteca Ejercicios", true],
         ["SAN TELMO-gimnasio.html", "Gimnasio", false],
-        ["SAN TELMO-calculadora.html", "Calculadora", true],
-        ["SAN TELMO-biblioteca.html", "Biblioteca Ejercicios", true]
+        ["SAN TELMO-calculadora.html", "Calculadora", true]
       ]
     },
     {
@@ -45,17 +45,17 @@
         ["SAN TELMO-Partidos.html", "Partidos", false],
         ["SAN TELMO-informes.html", "Informes", true],
         ["SAN TELMO-estadisticas.html", "Estadísticas", true],
-        ["SAN TELMO-pizarra.html", "Pizarra táctica", true],
-        ["SAN TELMO-video-analisis.html", "Vídeo análisis", true]
+        ["SAN TELMO-video-analisis.html", "Video Análisis", true],
+        ["SAN TELMO-pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["SAN TELMO-testeos.html", "Planilla de testeos", false],
-        ["SAN TELMO-tiempos.html", "Tiempos", false],
         ["SAN TELMO-encuestas.html", "Encuestas", false],
+        ["SAN TELMO-tiempos.html", "Tiempos", false],
+        ["SAN TELMO-testeos.html", "Planilla de testeos", false],
         ["SAN TELMO-lesiones.html", "Lesiones", false],
         ["SAN TELMO-psicologia.html", "Psicología", true]
       ]
