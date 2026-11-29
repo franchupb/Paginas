@@ -27,8 +27,8 @@
       paginas: [
         ["TORITO-calendario.html", "Calendario", false],
         ["TORITO-planificacion.html", "Planificación", true],
+        ["TORITO-biblioteca.html", "Biblioteca Ejercicios", true],
         ["TORITO-gimnasio.html", "Gimnasio", false],
-        ["TORITO-biblioteca.html", "Biblioteca de ejercicios", true],
         ["TORITO-calculadora.html", "Calculadora", true]
       ]
     },
@@ -39,7 +39,7 @@
         ["TORITO-Partidos.html", "Partidos", false],
         ["TORITO-informes.html", "Informes", true],
         ["TORITO-estadisticas.html", "Estadísticas", true],
-        ["TORITO-video-analisis.html", "Análisis de video", true],
+        ["TORITO-video-analisis.html", "Video Análisis", true],
         ["TORITO-pizarra.html", "Pizarra táctica", true]
       ]
     },
@@ -47,11 +47,11 @@
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["TORITO-testeos.html", "Planilla de testeos", false],
-        ["TORITO-tiempos.html", "Tiempos", false],
         ["TORITO-encuestas.html", "Encuestas", false],
+        ["TORITO-tiempos.html", "Tiempos", false],
+        ["TORITO-testeos.html", "Planilla de testeos", false],
         ["TORITO-lesiones.html", "Lesiones", false],
-        ["TORITO-psicologia.html", "Psicología deportiva", true]
+        ["TORITO-psicologia.html", "Psicología", true]
       ]
     }
   ];
