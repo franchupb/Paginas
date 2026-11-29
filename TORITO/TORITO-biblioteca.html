@@ -406,12 +406,12 @@ const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp
 const db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
 let unsubscribeCloud=null;
 window.__clubModuleCloud={
- save:r=>{const p=window.TORITO_PERMISOS;if(!p?.puedeEditar) return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));if(p.rol!=="admin"&&!(p.categorias||[]).includes(r.categoria))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en esa categoría."));return setDoc(doc(db,nombreColeccion,String(r.id)),r);},
+ save:r=>{const p=window.TORITO_PERMISOS;const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();const esAdmin=norm(p?.rol)==="admin";if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));return setDoc(doc(db,nombreColeccion,String(r.id)),r);},
  remove:id=>{if(!window.TORITO_PERMISOS?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));return deleteDoc(doc(db,nombreColeccion,String(id)));}
 };
 function iniciarBibliotecaNube(){
  const p=window.TORITO_PERMISOS;if(!p)return;
- const permitidas=p.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]);
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();const permitidas=norm(p.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>norm(v)===norm(c))).filter(Boolean);
  if(!permitidas.length)return;
  if(unsubscribeCloud)unsubscribeCloud();
  const consulta=query(collection(db,nombreColeccion),where("categoria","in",permitidas));
