@@ -27,6 +27,7 @@
       paginas: [
         ["ADIUR-calendario.html", "Calendario", false],
         ["ADIUR-planificacion.html", "Planificación", true],
+        ["ADIUR-biblioteca.html", "Biblioteca Ejercicios", true],
         ["ADIUR-gimnasio.html", "Gimnasio", false],
         ["ADIUR-calculadora.html", "Calculadora", true]
       ]
@@ -38,6 +39,7 @@
         ["ADIUR-Partidos.html", "Partidos", false],
         ["ADIUR-informes.html", "Informes", true],
         ["ADIUR-estadisticas.html", "Estadísticas", true],
+        ["ADIUR-video-analisis.html", "Video Análisis", true],
         ["ADIUR-pizarra.html", "Pizarra táctica", true]
       ]
     },
@@ -48,7 +50,8 @@
         ["ADIUR-encuestas.html", "Encuestas", false],
         ["ADIUR-tiempos.html", "Tiempos", false],
         ["ADIUR-testeos.html", "Planilla de testeos", false],
-        ["lesiones.html", "Lesiones", false]
+        ["lesiones.html", "Lesiones", false],
+        ["ADIUR-psicologia.html", "Psicología", true]
       ]
     }
   ];
