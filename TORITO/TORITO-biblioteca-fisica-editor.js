@@ -86,7 +86,14 @@ function renderPhysicalBoard(target) {
     if(guides.length){ctx.save();ctx.strokeStyle="#0ea5e9";ctx.lineWidth=1;ctx.setLineDash([5,5]);guides.forEach(g=>{ctx.beginPath();if(g.axis==="x"){ctx.moveTo(g.value,0);ctx.lineTo(g.value,H)}else{ctx.moveTo(0,g.value);ctx.lineTo(W,g.value)}ctx.stroke()});ctx.restore()}
   }
 }
-boardDraw = function(kind,target){if(kind==="fisica")renderPhysicalBoard(target);else {const c=target||$p("board-"+kind);if(!c)return;const old=window.__physicalRenderOverride;window.__physicalRenderOverride=false;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#4c9b61";ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(18,18,c.width-36,c.height-36);ctx.beginPath();ctx.moveTo(c.width/2,18);ctx.lineTo(c.width/2,c.height-18);ctx.stroke();(boards[kind]||[]).forEach(o=>drawObject(ctx,o));}};
+const originalBoardDraw = boardDraw;
+boardDraw = function(kind,target){
+  if(kind==="fisica") return renderPhysicalBoard(target);
+  // Técnico-Táctico conserva el renderizado completo de la cancha original:
+  // perímetro, mitad, círculo central y áreas. Evita que el editor físico
+  // reemplace accidentalmente esas líneas por una versión simplificada.
+  return originalBoardDraw(kind,target);
+};
 function canvasPoint(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 function findHit(p){for(let i=boards.fisica.length-1;i>=0;i--){const o=boards.fisica[i],b=selectedBounds(o);if(p.x>=b.x-8&&p.x<=b.x+b.w+8&&p.y>=b.y-8&&p.y<=b.y+b.h+8)return o}return null}
 function snapWithGuides(p,o){
