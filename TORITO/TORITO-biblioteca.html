@@ -361,8 +361,8 @@ async function submitExercise(k,e){
  if(!canEdit()){aviso("Tu perfil no tiene permiso para crear o editar ejercicios.");return}
  const r=formData(k);
  if(!r.nombre||!r.objetivo){aviso("Completá el nombre y el objetivo / contenido del ejercicio.");return}
- const permitidas=window.TORITO_PERMISOS?.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(window.TORITO_PERMISOS?.categorias||[]);
- if(!permitidas.includes(r.categoria)){aviso("No se pudo guardar: la categoría seleccionada no coincide con las categorías habilitadas para tu usuario. Elegí una categoría válida.");return}
+ const normCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();const permitidas=normCategoria(window.TORITO_PERMISOS?.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(window.TORITO_PERMISOS?.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>normCategoria(v)===normCategoria(c))).filter(Boolean);
+ if(!permitidas.some(c=>normCategoria(c)===normCategoria(r.categoria))){aviso("No se pudo guardar: la categoría seleccionada no coincide con las categorías habilitadas para tu usuario. Elegí una categoría válida.");return}
  const saved=await saveRecord(r);
  if(!saved){return}
  const idx=registros.findIndex(x=>String(x.id)===String(r.id));
