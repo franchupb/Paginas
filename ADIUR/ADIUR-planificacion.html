@@ -598,22 +598,44 @@ button:disabled {
 }
 
 .navegacion-microciclo {
-  display: flex;
-  align-items: flex-end;
-  justify-self: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
   grid-column: 1 / -1;
   width: 100%;
-  max-width: 1120px;
+  min-width: 0;
+}
+
+.selector-microciclo-centrado {
+  grid-column: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
 }
 
 .control-microciclo {
-  flex: 1 1 360px;
+  flex: 0 1 360px;
+  width: min(360px, 42vw);
   min-width: 150px;
+  text-align: center;
 }
 
-.navegacion-microciclo > .boton {
+.control-microciclo label {
+  text-align: center;
+}
+
+.botones-microciclo-derecha {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.botones-microciclo-derecha > .boton {
   flex: 0 0 auto;
   min-height: 44px;
   white-space: nowrap;
@@ -716,6 +738,9 @@ button:disabled {
 .estado-guardado {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
   gap: 8px;
   min-height: 18px;
   margin-bottom: 16px;
@@ -1904,18 +1929,33 @@ button:disabled {
   }
 
   .navegacion-microciclo {
-    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
     width: 100%;
-    max-width: none;
-    gap: 6px;
+  }
+
+  .selector-microciclo-centrado {
+    grid-column: 1;
+    justify-content: flex-start;
+    gap: 5px;
+    min-width: 0;
   }
 
   .navegacion-microciclo .control-microciclo {
     flex: 1 1 110px;
+    width: auto;
     min-width: 0;
   }
 
-  .navegacion-microciclo > .boton {
+  .botones-microciclo-derecha {
+    grid-column: 2;
+    justify-self: end;
+    gap: 5px;
+  }
+
+  .botones-microciclo-derecha > .boton {
     flex: 0 1 auto;
     min-width: 0;
     min-height: 42px;
@@ -1923,7 +1963,7 @@ button:disabled {
     font-size: 10px;
   }
 
-  .navegacion-microciclo .boton-agregar .mas {
+  .botones-microciclo-derecha .boton-agregar .mas {
     width: 17px;
     height: 17px;
     font-size: 13px;
@@ -2478,51 +2518,55 @@ button:disabled {
 
         <div class="navegacion-microciclo">
 
-          <button
-            type="button"
-            class="boton-flecha-microciclo"
-            onclick="cambiarSemana(-1)"
-            aria-label="Microciclo anterior"
-            title="Microciclo anterior"
-          >‹</button>
+          <div class="selector-microciclo-centrado">
+            <button
+              type="button"
+              class="boton-flecha-microciclo"
+              onclick="cambiarSemana(-1)"
+              aria-label="Microciclo anterior"
+              title="Microciclo anterior"
+            >‹</button>
 
-          <div class="campo-control control-microciclo">
-            <label for="selectMicrociclo">MICROCICLO</label>
-            <select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select>
+            <div class="campo-control control-microciclo">
+              <label for="selectMicrociclo">MICROCICLOS</label>
+              <select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select>
+            </div>
+
+            <button
+              type="button"
+              class="boton-flecha-microciclo"
+              onclick="cambiarSemana(1)"
+              aria-label="Microciclo siguiente"
+              title="Microciclo siguiente"
+            >›</button>
           </div>
 
-          <button
-            type="button"
-            class="boton-flecha-microciclo"
-            onclick="cambiarSemana(1)"
-            aria-label="Microciclo siguiente"
-            title="Microciclo siguiente"
-          >›</button>
+          <div class="botones-microciclo-derecha">
+            <button
+              type="button"
+              class="boton boton-agregar"
+              id="botonAgregarSesion"
+              onclick="agregarSesion()"
+            >
+              <span class="mas">+</span>
+              AGREGAR SESIÓN
+            </button>
 
-          <button
-            type="button"
-            class="boton boton-agregar"
-            id="botonAgregarSesion"
-            onclick="agregarSesion()"
-          >
-            <span class="mas">+</span>
-            AGREGAR SESIÓN
-          </button>
+            <button
+              type="button"
+              class="boton boton-principal"
+              id="botonGuardarSemana"
+              onclick="guardarSemana()"
+            >✓ Guardar microciclo</button>
 
-          <button
-            type="button"
-            class="boton boton-principal"
-            id="botonGuardarSemana"
-            onclick="guardarSemana()"
-          >✓ Guardar microciclo</button>
-
-          <button
-            type="button"
-            class="boton boton-secundario"
-            id="botonEditarSemana"
-            onclick="editarSemana()"
-            hidden
-          >✎ Editar microciclo</button>
+            <button
+              type="button"
+              class="boton boton-secundario"
+              id="botonEditarSemana"
+              onclick="editarSemana()"
+              hidden
+            >✎ Editar microciclo</button>
+          </div>
 
         </div>
 
@@ -5146,7 +5190,7 @@ function actualizarEstadoMicrociclo() {
 
   if (!modoEdicion && microcicloGuardado) {
     estado.classList.add("microciclo-guardado");
-    texto.textContent = "Guardado · Solo lectura";
+    texto.textContent = "Guardado";
     return;
   }
 
