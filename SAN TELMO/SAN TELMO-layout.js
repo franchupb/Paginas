@@ -559,8 +559,8 @@
         descripcion: "Creá, clasificá y conservá ejercicios para la preparación física y el trabajo técnico del plantel."
       },
       "san telmo-psicologia.html": {
-        controlesCategoria: ["categoria"],
-        ocultarSelectores: [],
+        controlesCategoria: ["categoria", "categoriaFiltro"],
+        ocultarSelectores: [".filters label:last-child"],
         selector: ".page-heading",
         eyebrow: "RENDIMIENTOS · PSICOLOGÍA",
         titulo: "Psicología deportiva",
