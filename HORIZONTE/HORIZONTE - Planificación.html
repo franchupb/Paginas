@@ -2714,11 +2714,10 @@ button:disabled {
           <p>Elegí las categorías cuya planificación querés eliminar. También se quitarán sus actividades vinculadas del calendario.</p>
         </div>
         <div class="reinicio-categorias" id="seleccionCategoriasReinicio">
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 10" checked><span>Sub 10</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 12" checked><span>Sub 12</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 14" checked><span>Sub 14</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 16" checked><span>Sub 16</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera" checked><span>Primera</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera Masc" checked><span>Primera Masc</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera Fem" checked><span>Primera Fem</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Reserva Masc" checked><span>Reserva Masc</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Reserva Fem" checked><span>Reserva Fem</span></label>
         </div>
         <div class="reinicio-pie">
           <span class="reinicio-ayuda">Vas a confirmar tu contraseña antes de borrar los datos.</span>
@@ -3173,7 +3172,7 @@ function detectarRivalEnTexto(texto) {
 function detectarCompeticionEnTexto(texto, categoria) {
   const normalizado = normalizarTexto(texto);
   const opciones = COMPETICIONES_POR_DIVISION[categoria] ||
-    COMPETICIONES_POR_DIVISION["Sub 16"];
+    COMPETICIONES_POR_DIVISION["Primera Fem"];
 
   if (normalizado.includes("copa oro") && opciones.includes("Copa Oro - ARF")) {
     return "Copa Oro - ARF";
@@ -3225,7 +3224,7 @@ function obtenerClavePreferenciaCategoria() {
     usuario = "";
   }
 
-  return "divisionPreferidaADIUR_" +
+  return "divisionPreferidaSANTELMO_" +
     normalizarUsuario(usuario || "entrenador");
 }
 
@@ -3240,7 +3239,7 @@ function obtenerCategoriaPredeterminada() {
     console.warn("No se pudo leer la categoría preferida.");
   }
 
-  return "Sub 16";
+  return "Primera Fem";
 }
 
 function guardarPreferenciaCategoria() {
@@ -3672,7 +3671,7 @@ function normalizarSesion(registro, indicePredeterminado) {
 
 function crearSesionesPredeterminadas(numeroSemana, categoria) {
   if (
-    categoria === "Sub 16" &&
+    categoria === "Primera Fem" &&
     Array.isArray(microciclosData[numeroSemana])
   ) {
     const originales = microciclosData[numeroSemana];
@@ -3714,7 +3713,7 @@ function crearSesionesPredeterminadas(numeroSemana, categoria) {
   }
 
   const dias = DIAS_BASE_POR_CATEGORIA[categoria] ||
-    DIAS_BASE_POR_CATEGORIA["Sub 16"];
+    DIAS_BASE_POR_CATEGORIA["Primera Fem"];
 
   const cantidad = CANTIDAD_SESIONES_BASE[categoria] || 4;
 
@@ -4469,7 +4468,7 @@ function obtenerEstadoRegistroSemana(registro, categoria, numero) {
     return "Borrador";
   }
 
-  if (categoria === "Sub 16" && microciclosData[numero]) {
+  if (categoria === "Primera Fem" && microciclosData[numero]) {
     return "Histórico";
   }
 
@@ -4614,7 +4613,7 @@ function crearOpcionesIntensidad(valor) {
 
 function crearOpcionesCompeticiones(valor) {
   const opciones = COMPETICIONES_POR_DIVISION[categoriaActual] ||
-    COMPETICIONES_POR_DIVISION["Sub 16"];
+    COMPETICIONES_POR_DIVISION["Primera Fem"];
 
   const completas = [...opciones];
 
