@@ -4193,17 +4193,9 @@ async function confirmarReinicioMicrociclos(evento) {
     const almacen = cargarAlmacen();
     categoriasSeleccionadas.forEach(categoria => { delete almacen[categoria]; });
 
-    // Limpiar únicamente las actividades de Planificación de esas categorías.
-    const actividades = leerActividadesCalendario();
-    categoriasSeleccionadas.forEach(categoria => {
-      const grupo = actividades[categoria];
-      if (!grupo || typeof grupo !== "object" || Array.isArray(grupo)) return;
-      Object.keys(grupo).forEach(fecha => {
-        const actividad = grupo[fecha];
-        if (actividad && actividad.origen === ORIGEN_PLANIFICACION) delete grupo[fecha];
-      });
-      if (!Object.keys(grupo).length) delete actividades[categoria];
-    });
+    // El reinicio también vacía por completo el calendario compartido:
+    // se eliminan actividades de planificación y cualquier carga manual.
+    const actividades = {};
 
     await window.guardarPlanificacionEnNube(almacen);
     localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacen));
@@ -4223,7 +4215,7 @@ async function confirmarReinicioMicrociclos(evento) {
     }
 
     cerrarModalReinicioMicrociclos();
-    mostrarNotificacion("Se reinició la planificación de: " + categoriasSeleccionadas.join(", ") + ".");
+    mostrarNotificacion("Se reinició la planificación de: " + categoriasSeleccionadas.join(", ") + " y se vació todo el calendario.");
   } catch (error) {
     console.error("No se pudo reiniciar la planificación:", error);
     mostrarNotificacion(
