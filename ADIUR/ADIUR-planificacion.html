@@ -5168,20 +5168,41 @@ function actualizarControlesEdicion() {
 }
 
 function renderizarSemana() {
-  document.getElementById("selectCategoria").value = categoriaActual;
+  // Dibujar primero las sesiones: un fallo en un selector o indicador
+  // secundario no debe dejar vacía la planificación.
+  const grilla = document.getElementById("gridMicrociclo");
+  if (!grilla) {
+    console.error("No se encontró el contenedor de los días: #gridMicrociclo");
+    return;
+  }
 
-  actualizarSelectorSemana();
-  actualizarReferenciaMD();
-  actualizarEstadoMicrociclo();
-  actualizarBotonAgregar();
-  actualizarControlesEdicion();
+  grilla.innerHTML = sesionesActuales.map((sesion, indice) =>
+    modoEdicion
+      ? crearTarjetaSesion(sesion, indice)
+      : crearTarjetaSesionSoloLectura(sesion, indice)
+  ).join("");
 
-  document.getElementById("gridMicrociclo").innerHTML =
-    sesionesActuales.map((sesion, indice) =>
-      modoEdicion
-        ? crearTarjetaSesion(sesion, indice)
-        : crearTarjetaSesionSoloLectura(sesion, indice)
-    ).join("");
+  // Actualizar los controles por separado para que ninguno impida
+  // que se muestren los días y sesiones.
+  const tareasSecundarias = [
+    () => {
+      const selectorCategoria = document.getElementById("selectCategoria");
+      if (selectorCategoria) selectorCategoria.value = categoriaActual;
+    },
+    actualizarSelectorSemana,
+    actualizarReferenciaMD,
+    actualizarEstadoMicrociclo,
+    actualizarBotonAgregar,
+    actualizarControlesEdicion
+  ];
+
+  tareasSecundarias.forEach(tarea => {
+    try {
+      tarea();
+    } catch (error) {
+      console.error("No se pudo actualizar un control de Planificación:", error);
+    }
+  });
 }
 
 /* =====================================================
