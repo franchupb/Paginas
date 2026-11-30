@@ -5784,6 +5784,11 @@ function actualizarEstadoMicrociclo() {
   const estado = document.getElementById("estadoMicrociclo");
   const texto = document.getElementById("textoEstadoMicrociclo");
 
+  // Estos indicadores no están presentes en la versión actual de la cabecera.
+  // Si se agregan en otra variante, se actualizan; si no, no deben frenar
+  // el renderizado completo del microciclo.
+  if (!estado || !texto) return;
+
   estado.classList.remove(
     "con-partido",
     "con-suspendido",
