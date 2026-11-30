@@ -3151,7 +3151,6 @@ function guardarPreferenciaCategoria() {
 
 function crearBloquesTTTVacios() {
   return [
-    { contenido: "", duracion: "" },
     { contenido: "", duracion: "" }
   ];
 }
@@ -3173,7 +3172,6 @@ function crearBloqueFisicoVacio() {
 
 function crearBloquesFisicosVacios() {
   return [
-    crearBloqueFisicoVacio(),
     crearBloqueFisicoVacio()
   ];
 }
@@ -3193,17 +3191,19 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
         duracion: normalizarDuracion(bloque?.duracion)
       }));
 
-      while (bloques.length < 2) {
-        bloques.push({ contenido: "", duracion: "" });
+      while (bloques.length > 1) {
+        const ultimo = bloques[bloques.length - 1];
+        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim()) break;
+        bloques.pop();
       }
 
+      if (!bloques.length) bloques.push({ contenido: "", duracion: "" });
       return bloques;
     }
   }
 
   return [
-    { contenido: textoAntiguo, duracion: "" },
-    { contenido: "", duracion: "" }
+    { contenido: textoAntiguo, duracion: "" }
   ];
 }
 
@@ -3257,10 +3257,25 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         };
       });
 
-      while (bloques.length < 2) {
-        bloques.push(crearBloqueFisicoVacio());
+      while (bloques.length > 1) {
+        const ultimo = bloques[bloques.length - 1];
+        const ultimoTieneDatos = Boolean(
+          ultimo.tipo ||
+          ultimo.duracion ||
+          (ultimo.testeosSeleccionados || []).length ||
+          ultimo.diaRutina ||
+          ultimo.semanaRutina ||
+          ultimo.areaPasadas ||
+          ultimo.cantidadPasadas ||
+          ultimo.metrosPasada ||
+          ultimo.cantidadSaltos ||
+          String(ultimo.notaAnterior || "").trim()
+        );
+        if (ultimoTieneDatos) break;
+        bloques.pop();
       }
 
+      if (!bloques.length) bloques.push(crearBloqueFisicoVacio());
       return bloques;
     }
 
@@ -3278,10 +3293,13 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         notaAnterior: bloque.texto
       }));
 
-      while (convertidos.length < 2) {
-        convertidos.push(crearBloqueFisicoVacio());
+      while (convertidos.length > 1) {
+        const ultimo = convertidos[convertidos.length - 1];
+        if (ultimo.duracion || String(ultimo.notaAnterior || "").trim()) break;
+        convertidos.pop();
       }
 
+      if (!convertidos.length) convertidos.push(crearBloqueFisicoVacio());
       return convertidos;
     }
   }
