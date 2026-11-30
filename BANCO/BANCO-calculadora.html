@@ -1771,7 +1771,21 @@ hr {
     </section>
 
     <section class="panel panel-herramientas" aria-label="Herramientas complementarias de la calculadora">
-      <div class="tab-panel" id="panelAreas" role="tabpanel" aria-label="Áreas funcionales">
+      <div class="tabs-calculadora" role="tablist" aria-label="Herramientas de entrenamiento">
+        <button class="tab-calculadora activa" id="tabVolumen" type="button" role="tab"
+          aria-selected="true" aria-controls="panelVolumen" data-tab-target="panelVolumen">
+          Calculadora de volúmenes
+        </button>
+        <button class="tab-calculadora" id="tabAreas" type="button" role="tab"
+          aria-selected="false" aria-controls="panelAreas" data-tab-target="panelAreas" tabindex="-1">
+          Áreas funcionales
+        </button>
+      </div>
+
+      <div class="tab-panel" id="panelVolumen" role="tabpanel" aria-labelledby="tabVolumen">
+      </div>
+
+      <div class="tab-panel" id="panelAreas" role="tabpanel" aria-labelledby="tabAreas" hidden>
         <div class="preview-pdf-card">
           <div class="preview-pdf-info">
             <h3>Referencia de áreas funcionales</h3>
@@ -2183,7 +2197,7 @@ window.aplicarCalculadoraNube = datos => {
     console.warn("No se pudo guardar la copia local recuperada de la calculadora.", error);
   }
   if (typeof renderDays === "function") renderDays();
-  if (typeof actualizarCalculadoraVolumen === "function") actualizarCalculadoraVolumen();
+  if ($("volumeDesired") && typeof actualizarCalculadoraVolumen === "function") actualizarCalculadoraVolumen();
 };
 
 let huboCambiosEnDias = false;
@@ -3105,6 +3119,7 @@ function formatearVolumen(valor) {
 }
 
 function actualizarCalculadoraVolumen() {
+  if (!$("volumeDesired")) return;
   const valorIngresado = $("volumeDesired").value.trim();
 
   if (
