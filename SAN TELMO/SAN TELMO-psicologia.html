@@ -79,7 +79,7 @@ main.main{padding-top:30px}
 /* Estructura simplificada: historial + accesos */
 .page-heading{margin-bottom:20px}
 .btn-nuevo-registro{white-space:nowrap;min-width:145px;min-height:43px;font-size:12px}
-.form-modal[hidden]{display:none!important}
+.form-modal[hidden]{display:none!important}#jugadoraWrap[hidden]{display:none!important}
 .form-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px;background:#1119;backdrop-filter:blur(3px)}
 .form-modal-content{position:relative;width:min(760px,100%);max-height:calc(100vh - 44px);overflow:auto;border-radius:18px}
 .form-modal-content>.panel{margin:0;max-height:none;border-radius:18px;box-shadow:0 20px 70px #0003}
@@ -140,7 +140,7 @@ const KEY="santelmo_psicologia_v1",fields=["tipo","fecha","categoria","jugadora"
 let records=[],toastTimer=null,cloudReady=false,canEdit=false,canDelete=false;
 function notify(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2800)}
 function values(){const data={};fields.forEach(id=>data[id]=$(id).value.trim());return data}
-function togglePlayer(){const individual=$("tipo").value==="Informe individual";$("jugadoraWrap").hidden=!individual;$("jugadora").required=individual;if(!individual)$("jugadora").value=""}
+function togglePlayer(){const individual=$("tipo").value==="Informe individual";const wrap=$("jugadoraWrap");wrap.hidden=!individual;wrap.style.display=individual?"":"none";$("jugadora").required=individual;if(!individual)$("jugadora").value=""}
 function fill(r){fields.forEach(id=>$(id).value=r[id]??"");togglePlayer()}
 function cerrarModalRegistro(){$("formModal").hidden=true;document.body.style.overflow=""}
 function abrirModalRegistro(){$("formModal").hidden=false;document.body.style.overflow="hidden";$("panelFormulario").scrollIntoView({block:"start"});}
