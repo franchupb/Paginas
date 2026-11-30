@@ -112,6 +112,7 @@ button,input,select,textarea{font-family:inherit}
 @media(max-width:760px){.contenido{padding:16px}.jugadora-bienvenida{align-items:flex-start;padding:17px;gap:12px}.bienvenida-icono{width:43px;height:43px;border-radius:13px}.jugadora-bienvenida h3{font-size:19px}.encuestas-grid{grid-template-columns:1fr}.ct-resumen{grid-template-columns:1fr 1fr}.ct-resumen .resumen-card:last-child{grid-column:1/-1}.ct-navegacion{grid-template-columns:1fr;gap:8px}.ct-tab{padding:11px}.selector-periodo{display:block}.selector-periodo .campo{margin-bottom:12px}.escala-rpe{grid-template-columns:repeat(6,minmax(0,1fr))}.periodo-acciones .btn{flex:1 1 100%}}
 @media(max-width:420px){.ct-resumen{grid-template-columns:1fr 1fr}.resumen-card{padding:13px}.resumen-card strong{font-size:23px}.panel{padding:15px}.form-acciones .btn{width:100%}}
 
+#ctResultados{scroll-margin-top:100px}
 </style>
 </head>
 <body>
@@ -207,7 +208,7 @@ function iniciarMenu(){
  btn.addEventListener("click",()=>{side.classList.toggle("oculto");sync()});overlay.addEventListener("click",()=>{side.classList.add("oculto");sync()});
  window.addEventListener("resize",()=>{if(mobile())side.classList.add("oculto");else side.classList.remove("oculto");sync()});if(mobile())side.classList.add("oculto");sync();
 }
-function iniciarPestanasCT(){document.querySelectorAll("[data-ct-tab]").forEach(b=>b.addEventListener("click",()=>{ctTab=b.dataset.ctTab;document.querySelectorAll("[data-ct-tab]").forEach(x=>x.classList.toggle("activa",x===b));["publicaciones","resultados"].forEach(v=>$("ct"+v[0].toUpperCase()+v.slice(1)).classList.toggle("oculto",v!==ctTab));if(ctTab==="resultados")poblarSelectorResultados()}))}
+function iniciarPestanasCT(){document.querySelectorAll("[data-ct-tab]").forEach(b=>b.addEventListener("click",()=>{ctTab=b.dataset.ctTab;document.querySelectorAll("[data-ct-tab]").forEach(x=>x.classList.toggle("activa",x===b));["publicaciones","resultados"].forEach(v=>$("ct"+v[0].toUpperCase()+v.slice(1)).classList.toggle("oculto",v!==ctTab));if(ctTab==="resultados")poblarSelectorResultados()}));if(location.hash==="#ctResultados")document.querySelector('[data-ct-tab="resultados"]')?.click()}
 function activo(p){return !/inactivo|baja|desvinculada/i.test(p.estado||"Activo")}
 function jugadorasDe(cat){return plantel.filter(p=>p.nombre&&categoriaKey(p.categoria)===categoriaKey(cat)&&activo(p)).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),"es"))}
 function periodoCat(){return periodos.filter(p=>categoriaKey(p.categoria)===categoriaKey(categoriaActiva)).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""))}
