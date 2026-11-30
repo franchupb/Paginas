@@ -4013,8 +4013,10 @@ function obtenerSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual){
       sesiones = guardada.sesiones.map((sesion, indice) =>
         normalizarSesion(sesion, indice)
       );
-      sesionesPersonalizadas=guardada.sesionesPersonalizadas===true||
-        (guardada.sesionesPersonalizadas!==false&&toritoSesionesTienenContenido(sesiones));
+      // Los borradores automáticos antiguos también se marcaban como personalizados.
+      // Solo conservarlos si contienen trabajo real o si ya fueron publicados.
+      sesionesPersonalizadas=toritoSesionesTienenContenido(sesiones)||
+        (guardada.sesionesPersonalizadas===true&&confirmada);
     }
   }
 
