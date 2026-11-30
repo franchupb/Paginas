@@ -1384,41 +1384,71 @@ select:focus{border-color:var(--naranja);box-shadow:0 0 0 3px #f4772118}
 .swatch{width:17px;height:17px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c8cbd0;cursor:pointer}
 .swatch.active{outline:2px solid var(--naranja);outline-offset:2px}
 .width-control{display:flex;flex-direction:column;gap:5px;color:#858990;font-size:8px;font-weight:900;text-align:center}
-.width<main class="main" id="main">
-<div class="pizarra-shell">
-<section class="intro"><div><div class="kicker">SAN BENITO FEMENINO · COMPETENCIA</div><h2>Pizarra táctica</h2><p>Diseñá movimientos, organizá estructuras y visualizá cada fase del juego.</p></div><div class="intro-tag">● ESPACIO DE TRABAJO TÁCTICO</div></section>
-<section class="studio" aria-label="Pizarra táctica">
+.width-control input{width:100%;accent-color:var(--naranja)}
+.pitch-stage{display:flex;flex-direction:column;min-width:0;padding:12px;background:#fff}
+.pitch-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#777;font-size:9px}
+.pitch-meta strong{color:#282828;font-size:10px;letter-spacing:.6px}
+.pitch-meta span{display:flex;align-items:center;gap:6px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#36a56c}
+.pitch-wrap{display:flex;align-items:center;justify-content:center;min-width:0;min-height:360px;padding:8px;border:1px solid #e4e8e4;border-radius:10px;background:#f3f5f3}
+.pitch{position:relative;width:100%;aspect-ratio:3/2;max-height:calc(100vh - 290px);min-height:300px;overflow:hidden;border:2px solid #3b4c40;border-radius:3px;background-color:var(--verde);background-image:linear-gradient(90deg,#ffffff22 50%,transparent 50%);background-size:12.5% 100%;box-shadow:0 5px 15px #1b2a1c18;touch-action:none}
+.field-svg,.drawing-canvas,#players{position:absolute;inset:0;width:100%;height:100%}
+.field-svg{pointer-events:none}.drawing-canvas{touch-action:none}#players{pointer-events:none}
+.player{position:absolute;z-index:3;display:grid;place-items:center;width:42px;height:42px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;background:#f47721;box-shadow:0 2px 7px #10271955,0 0 0 1px #a94c17;color:#fff;cursor:grab;touch-action:none;user-select:none;pointer-events:auto;transition:box-shadow .12s,transform .12s}
+.player:before{position:absolute;inset:4px;border:1px solid #ffffffa6;border-radius:50%;content:"";pointer-events:none}
+.player-number{position:relative;z-index:1;font-size:13px;font-weight:800;letter-spacing:-.3px;color:#fff;text-shadow:0 1px 1px #71300c}
+.player.rival{background:#343b43;box-shadow:0 2px 7px #10271955,0 0 0 1px #20252a}
+.player.rival .player-number{text-shadow:0 1px 1px #111}
+.player.selected{outline:2px solid #202020;outline-offset:4px;transform:translate(-50%,-50%) scale(1.08)}
+.pitch-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px 0;color:#777;font-size:9px}
+.pitch-footer strong{color:#222}
+.studio-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--borde);background:#fbfbfc;color:#888;font-size:8px;font-weight:800;letter-spacing:.7px}
+.studio-foot .shortcuts{font-weight:600;letter-spacing:0}
+body.immersive{overflow:hidden;background:#f5f6f7}
+body.immersive .barra-superior,body.immersive #sidebar,body.immersive .capa-sidebar,body.immersive .intro{display:none!important}
+body.immersive .contenedor{display:block;min-height:0}
+body.immersive .main{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh;overflow:auto;padding:8px!important;background:#f5f6f7}
+body.immersive .pizarra-shell{display:flex;flex-direction:column;width:100%;height:100%;max-width:none}
+body.immersive .studio{display:flex;flex:1;flex-direction:column;min-height:0}
+body.immersive .workspace{flex:1;min-height:0}
+body.immersive .pitch-stage{min-height:0}
+body.immersive .pitch-wrap{flex:1;min-height:0}
+body.immersive .pitch{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+@media(max-width:900px){.main{padding:13px}.workspace{grid-template-columns:58px minmax(0,1fr)}.pitch-wrap{min-height:280px}.pitch{min-height:250px;max-height:none}.player{width:35px;height:35px}}
+@media(max-width:620px){.main{padding:9px}.intro{margin-bottom:10px}.intro-tag{display:none}.studio{border-radius:10px}.studio-head{align-items:flex-start;padding:10px}.actions{justify-content:flex-end}.actions .btn{min-height:31px;padding:0 8px;font-size:9px}.brand small{font-size:7px}.controlbar{gap:8px;padding:9px}.control-group{flex:1;min-width:0}.control-group select{flex:1;min-width:0;width:100%}.control-label{font-size:8px}.separator{display:none}.control-actions{width:100%;justify-content:space-between}.workspace{grid-template-columns:1fr}.toolrail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:7px;border-right:0;border-bottom:1px solid var(--borde)}.rail-label{grid-column:1/-1;margin:2px}.tool{min-height:42px}.tool span{font-size:17px}.rail-divider{display:none}.palette{grid-column:1/-1;display:flex;justify-content:center;gap:14px;padding:7px}.width-control{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:0 8px}.width-control input{flex:1}.pitch-stage{padding:8px}.pitch-wrap{min-height:0;padding:3px}.pitch{min-height:0;aspect-ratio:3/2}.player{width:28px;height:28px}.player-number{font-size:10px}.pitch-footer{font-size:8px}.studio-foot{font-size:7px}.shortcuts{display:none!important}body.immersive .pitch{height:auto;aspect-ratio:3/2}}
+@media(max-width:380px){.brand strong{font-size:9px}.actions .btn{padding:0 6px}.icon-btn{width:30px}.player{width:25px;height:25px}.player-number{font-size:9px}}
+@media print{.barra-superior,#sidebar,.capa-sidebar,.intro,.studio-head,.controlbar,.toolrail,.rival-strip,.studio-foot{display:none!important}.main{margin:0;padding:0!important;background:#fff}.studio{border:0;box-shadow:none}.pitch-stage{padding:0}.pitch-wrap{padding:0;border:0}.pitch{width:100%;max-height:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
-<section class="studio board-studio" aria-label="Pizarra táctica">
-
-<div class="controlbar" aria-label="Barra superior de herramientas">
-<div class="control-group formation-control own-formation"><span class="control-label">SAN BENITO</span><select id="formationOwn" aria-label="Formación SAN BENITO"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option><option>5-3-2</option></select></div>
-<div class="top-tools" aria-label="Herramientas de dibujo">
-<button class="tool active" data-tool="select" type="button" title="Mover fichas"><span>↖</span><small>Mover</small></button>
-<button class="tool" data-tool="line" type="button" title="Dibujar una línea"><span>／</span><small>Línea</small></button>
-<button class="tool" data-tool="arrow" type="button" title="Dibujar una flecha"><span>➜</span><small>Flecha</small></button>
-<button class="tool" data-tool="dash" type="button" title="Dibujar un trazo discontinuo"><span>┄</span><small>Trazo</small></button>
-<button class="tool" data-tool="free" type="button" title="Dibujar a mano alzada"><span>✎</span><small>Lápiz</small></button>
-<button class="tool" data-tool="zone" type="button" title="Dibujar una zona"><span>◯</span><small>Zona</small></button>
-<span class="top-separator"></span>
-<div class="palette" aria-label="Color de dibujo"><button class="swatch active" data-color="#f47721" style="background:#f47721" aria-label="Naranja" type="button"></button><button class="swatch" data-color="#e53935" style="background:#e53935" aria-label="Rojo" type="button"></button><button class="swatch" data-color="#171717" style="background:#171717" aria-label="Negro" type="button"></button></div>
-<span class="top-separator history-separator"></span>
-<div class="quick-history" aria-label="Historial de edición"><button class="quick-history-btn" id="undo" type="button" title="Deshacer" aria-label="Deshacer">↶</button><button class="quick-history-btn" id="redo" type="button" title="Rehacer" aria-label="Rehacer">↷</button></div>
-</div>
-<div class="control-group rival-formation"><span class="control-label">RIVAL</span><select id="formationRival" aria-label="Formación rival"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option><option>5-3-2</option></select><button class="add-rival-btn" id="addRival" type="button" title="Agregar formación rival" aria-label="Agregar formación rival" aria-pressed="false">✓</button></div>
-<button class="immersive-launch" id="toggleImmersive" type="button" aria-pressed="false" title="Activar modo inmersivo" aria-label="Activar modo inmersivo"><span>⛶</span><small>Modo inmersivo</small></button>
-</div>
-<div class="workspace">
-<section class="pitch-stage">
-<div class="pitch-wrap"><div class="pitch" id="pitch">
-<svg class="field-svg" id="fieldSvg" viewBox="0 0 900 520" preserveAspectRatio="none" aria-hidden="true"></svg><canvas class="drawing-canvas" id="draw"></canvas><div id="players"></div>
-</div></div>
-
-<span id="status" class="status-hidden" aria-live="polite">11 posiciones iniciales listas</span>
-</section>
-</div>
-</section>
-</main>flex:0 0 25px;min-height:25px;margin:0;padding:0 12px;background:#f4f5f4;font-size:8px}
+/* ===== REDISEÑO FULL-SCREEN · PIZARRA COMO SUPERFICIE PRINCIPAL ===== */
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{background:#f7f7f7}
+.contenedor{min-height:calc(100dvh - 84px)!important;height:calc(100dvh - 84px)!important}
+.main{display:flex;flex:1;min-width:0;min-height:0;height:calc(100dvh - 84px);padding:0!important;background:#f7f7f7!important}
+.pizarra-shell{display:flex;flex:1;flex-direction:column;width:100%;max-width:none;height:100%;min-height:0;margin:0}
+.intro{display:none!important}
+.studio{display:flex;flex:1;flex-direction:column;min-height:0;height:100%;overflow:hidden;border:0;border-radius:0;background:#f7f7f7;box-shadow:none}
+.studio-head{flex:0 0 48px;min-height:48px;padding:6px 15px;border-bottom:1px solid #e6e6e6;background:#fff}
+.brand{gap:8px}.brand-mark{width:29px;height:29px;border-radius:8px;font-size:13px}
+.brand strong{font-size:10px}.brand small{font-size:8px}
+.actions{gap:5px}.actions .btn{min-height:30px;padding:0 9px;font-size:9px;border-radius:7px}
+.controlbar{flex:0 0 auto;min-height:43px;gap:9px;padding:5px 12px;border-bottom:1px solid #e6e6e6;background:#fff}
+.control-group{gap:7px}.control-label{font-size:8px}
+.controlbar select,.rival-strip select{height:29px;min-width:90px;font-size:9px;border-radius:6px}
+.control-actions{gap:5px}.control-actions .btn{min-height:29px;padding:0 9px;font-size:9px;border-radius:6px}
+.control-actions .icon-btn{width:29px;height:29px;min-height:29px;border-radius:6px;font-size:15px}
+.rival-strip{flex:0 0 auto;min-height:37px;padding:4px 12px;background:#fff8f3}
+.rival-strip .btn{min-height:28px;padding:0 9px;font-size:9px}
+.workspace{display:grid;grid-template-columns:58px minmax(0,1fr);flex:1;min-height:0;overflow:hidden;background:#f7f7f7}
+.toolrail{z-index:5;gap:4px;padding:9px 5px;border-right:1px solid #e4e4e4;background:#fff}
+.rail-label{margin:2px 0 5px;font-size:7px;letter-spacing:.8px}
+.tool{min-height:44px;gap:3px;border-radius:7px}
+.tool span{font-size:18px}.tool small{font-size:7px}
+.rail-divider{margin:4px 2px}
+.palette{grid-template-columns:repeat(2,15px);gap:8px;padding:4px 0}
+.swatch{width:15px;height:15px}
+.width-control{gap:4px;font-size:7px}
+.pitch-stage{display:flex;flex:1;min-width:0;min-height:0;padding:0;background:#f4f5f4}
+.pitch-meta{flex:0 0 25px;min-height:25px;margin:0;padding:0 12px;background:#f4f5f4;font-size:8px}
 .pitch-meta strong{font-size:9px}
 .pitch-wrap{display:flex;flex:1;align-items:stretch;justify-content:stretch;min-width:0;min-height:0;padding:7px 10px 4px;border:0;border-radius:0;background:#f4f5f4}
 .pitch{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;border:2px solid #35483a;border-radius:2px;background-color:#dcebdc;background-image:linear-gradient(90deg,#ffffff20 50%,transparent 50%);background-size:10% 100%;box-shadow:0 4px 14px #17271b18}
@@ -2553,460 +2583,41 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
      CONTENIDO
 ========================= -->
 
-<main
-  class="main"
-  id="main">
-
-
-  <div class="page-header">
-
-    <h2>
-      Pizarra táctica
-    </h2>
-
-    <p>
-      Diseñá y guardá movimientos tácticos para SAN BENITO Femenino.
-    </p>
-
-  </div>
-
-
-
-  <!-- CONTROLES -->
-
-  <section class="controls match-controls" aria-label="Configuración y acciones de la pizarra">
-
-
-    <div class="control">
-
-      <label>
-        División
-      </label>
-
-      <select id="division">
-
-        <option>
-          Sub 10
-        </option>
-
-        <option>
-          Sub 12
-        </option>
-
-        <option>
-          Sub 14
-        </option>
-
-        <option>
-          Sub 16
-        </option>
-
-        <option>
-          Primera
-        </option>
-
-      </select>
-
-    </div>
-
-
-
-    <div class="control">
-
-      <label>
-        Cancha
-      </label>
-
-      <select
-        id="tipoCancha"
-        onchange="cambiarCancha()">
-
-        <option value="completa">
-          Cancha completa
-        </option>
-
-        <option value="mitad">
-          Mitad de cancha
-        </option>
-
-      </select>
-
-    </div>
-
-
-
-    <div class="control">
-
-      <label>
-        Formación propia
-      </label>
-
-      <select
-        id="formacionPropia"
-        onchange="cargarFormacionPropia()">
-
-        <option value="433">
-          4-3-3
-        </option>
-
-        <option value="442">
-          4-4-2
-        </option>
-
-        <option value="4231">
-          4-2-3-1
-        </option>
-
-        <option value="352">
-          3-5-2
-        </option>
-
-        <option value="343">
-          3-4-3
-        </option>
-
-        <option value="451">
-          4-5-1
-        </option>
-
-      </select>
-
-    </div>
-
-
-
-    <div class="control">
-
-      <label>
-        Formación rival
-      </label>
-
-      <select
-        id="formacionRival"
-        onchange="cargarFormacionRival()">
-
-        <option value="ninguna">
-          Sin formación
-        </option>
-
-        <option value="433">
-          4-3-3
-        </option>
-
-        <option value="442">
-          4-4-2
-        </option>
-
-        <option value="4231">
-          4-2-3-1
-        </option>
-
-        <option value="352">
-          3-5-2
-        </option>
-
-        <option value="343">
-          3-4-3
-        </option>
-
-        <option value="451">
-          4-5-1
-        </option>
-
-      </select>
-
-    </div>
-
-
-
-    <div class="quick-actions" aria-label="Acciones rápidas">
-    <button
-      class="btn btn-orange"
-      onclick="agregarRival()" title="Agregar una jugadora rival">
-
-      ＋ Rival
-
-    </button>
-
-
-
-    <button
-      class="btn btn-light"
-      onclick="agregarJugadorPropio()" title="Agregar una jugadora de SAN BENITO">
-
-      ＋ SAN BENITO
-
-    </button>
-
-
-
-    <button
-      class="btn btn-blue"
-      onclick="agregarPelota()" title="Agregar la pelota a la cancha">
-
-      ⚽ Pelota
-
-    </button>
-
-
-
-    <button class="btn btn-blue" id="pantallaCompletaBtn" type="button" onclick="alternarPantallaCompleta()">⛶ Presentar</button>
-
-    <button
-      class="btn btn-dark"
-      id="guardarPizarraBtn"
-      onclick="guardarPizarra()">
-
-      Guardar pizarra
-
-    </button>
-
-    <span
-      class="save-status"
-      id="estadoGuardadoPizarra"
-      role="status"
-      aria-live="polite">
-      Preparando guardado...
-    </span>
-
-
-
-    <button
-      class="btn btn-red"
-      onclick="limpiarPizarra()">
-
-      Limpiar pizarra
-
-    </button>
-    </div>
-
-
-  </section>
-
-
-
-  <!-- PIZARRA -->
-
-  <section class="board-wrapper">
-
-
-    <div class="board-top">
-
-      <div class="board-heading">
-        <div class="board-kicker">SAN BENITO FEMENINO · ANÁLISIS DE JUEGO</div>
-        <div class="board-title">Pizarra de situación</div>
-      </div>
-
-      <div class="board-help">
-        Arrastrá las piezas · Elegí una herramienta para marcar movimientos
-      </div>
-
-    </div>
-
-
-
-    <div class="pitch-workspace">
-      <div class="pitch-area">
-        <div class="pitch" id="pitch">
-          <img id="pitchImage" class="pitch-image" src="SAN BENITO-cancha completa.jpg" alt="Cancha">
-          <svg class="pitch-drawings" id="pitchDrawings" viewBox="0 0 1000 666.6667" preserveAspectRatio="none" aria-label="Dibujos tácticos"></svg>
-          <div class="pitch-overlay" id="pitchOverlay"></div>
-      <aside class="drawing-drawer" id="drawingDrawer" aria-label="Herramientas de dibujo">
-        <div class="drawing-toolbar drawing-tools" aria-label="Herramientas de dibujo">
-          <button type="button" class="tool-btn active" data-tool="select" title="Seleccionar y mover" aria-label="Seleccionar y mover" onclick="seleccionarHerramienta(this.dataset.tool)">↖</button>
-          <button type="button" class="tool-btn" data-tool="arrow" title="Flecha" aria-label="Flecha" onclick="seleccionarHerramienta(this.dataset.tool)">➜</button>
-          <button type="button" class="tool-btn" data-tool="circle" title="Círculo" aria-label="Círculo" onclick="seleccionarHerramienta(this.dataset.tool)">○</button>
-          <button type="button" class="tool-btn" data-tool="triangle" title="Triángulo" aria-label="Triángulo" onclick="seleccionarHerramienta(this.dataset.tool)">△</button>
-          <button type="button" class="tool-btn" data-tool="cross" title="Cruzar" aria-label="Cruzar" onclick="seleccionarHerramienta(this.dataset.tool)">✕</button>
-          <button type="button" class="tool-btn" data-tool="square" title="Cuadrado" aria-label="Cuadrado" onclick="seleccionarHerramienta(this.dataset.tool)">□</button>
-          <button type="button" class="tool-btn" data-tool="freehand" title="Mano alzada" aria-label="Mano alzada" onclick="seleccionarHerramienta(this.dataset.tool)">〰</button>
-          <button type="button" class="tool-btn" data-tool="polyline" title="Línea por puntos" aria-label="Línea por puntos" onclick="seleccionarHerramienta(this.dataset.tool)">⌁</button>
-        </div>
-        <div class="drawing-toolbar drawing-options" aria-label="Formato del trazado">
-          <label title="Color del trazo"><input type="color" id="colorDibujo" value="#f47721" aria-label="Color del dibujo"></label>
-          <label title="Activar o desactivar relleno"><input type="checkbox" id="rellenoDibujo" aria-label="Relleno">◩</label>
-          <label title="Grosor del trazo"><select id="grosorDibujo" aria-label="Grosor"><option value="3">1</option><option value="5" selected>2</option><option value="8">3</option></select></label>
-          <button type="button" class="tool-btn" title="Terminar línea" aria-label="Terminar línea" onclick="finalizarLinea()">✓</button>
-          <button type="button" class="tool-btn" title="Deshacer último trazo" aria-label="Deshacer último trazo" onclick="deshacerDibujo()">↶</button>
-          <button type="button" class="tool-btn" title="Borrar dibujos" aria-label="Borrar dibujos" onclick="limpiarDibujos()">⌫</button>
-          <span class="board-help" id="ayudaDibujo" role="status" aria-live="polite">Elegí una herramienta para marcar la jugada.</span>
-        </div>
-      </aside>
-        </div>
-      </div>
-
-
-    </div>
-
-    <div class="legend">
-
-
-      <div class="legend-item">
-
-        <span
-          class="legend-circle legend-own">
-        </span>
-
-        Jugadoras SAN BENITO
-
-      </div>
-
-
-      <div class="legend-item">
-
-        <span
-          class="legend-circle legend-opponent">
-        </span>
-
-        Jugadoras rivales
-
-      </div>
-
-
-      <div class="legend-item">
-
-        <span
-          class="legend-circle legend-goalkeeper">
-        </span>
-
-        Arquera
-
-      </div>
-
-
-      <div class="legend-item">
-
-        ⚽ Pelota
-
-      </div>
-
-
-    </div>
-
-  </section>
-
-
-</main>
-
-
-
-<!-- =========================
-     MODAL
-========================= -->
-
-<div
-  class="modal-bg"
-  id="modalJugador">
-
-
-  <div class="modal">
-
-
-    <h3>
-      Agregar jugador
-    </h3>
-
-
-    <div class="modal-row">
-
-      <label>
-        Nombre
-      </label>
-
-      <input
-        type="text"
-        id="nombreJugador"
-        placeholder="Ej. Bianca">
-
-    </div>
-
-
-
-    <div class="modal-row">
-
-      <label>
-        Número
-      </label>
-
-      <input
-        type="number"
-        id="numeroJugador"
-        min="1"
-        max="99"
-        value="10">
-
-    </div>
-
-
-
-    <div class="modal-row">
-
-      <label>
-        Equipo
-      </label>
-
-      <select id="tipoJugador">
-
-        <option value="own">
-          SAN BENITO
-        </option>
-
-        <option value="opponent">
-          Rival
-        </option>
-
-      </select>
-
-    </div>
-
-
-
-    <div class="modal-row">
-
-      <label>
-        Posición
-      </label>
-
-      <select id="posicionJugador">
-
-        <option value="campo">
-          Jugadora de campo
-        </option>
-
-        <option value="arquera">
-          Arquera
-        </option>
-
-      </select>
-
-    </div>
-
-
-
-    <div class="modal-buttons">
-
-      <button
-        class="btn btn-light"
-        onclick="cerrarModal()">
-
-        Cancelar
-
-      </button>
-
-
-      <button
-        class="btn btn-orange"
-        onclick="crearJugadorManual()">
-
-        Agregar
-
-      </button>
-
-    </div>
-
-  </div>
-
+<main class="main" id="main">
+<div class="pizarra-shell">
+<section class="intro"><div><div class="kicker">SAN BENITO FEMENINO · COMPETENCIA</div><h2>Pizarra táctica</h2><p>Diseñá movimientos, organizá estructuras y visualizá cada fase del juego.</p></div><div class="intro-tag">● ESPACIO DE TRABAJO TÁCTICO</div></section>
+<section class="studio" aria-label="Pizarra táctica">
+
+<section class="studio board-studio" aria-label="Pizarra táctica">
+
+<div class="controlbar" aria-label="Barra superior de herramientas">
+<div class="control-group formation-control own-formation"><span class="control-label">SAN BENITO</span><select id="formationOwn" aria-label="Formación SAN BENITO"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option><option>5-3-2</option></select></div>
+<div class="top-tools" aria-label="Herramientas de dibujo">
+<button class="tool active" data-tool="select" type="button" title="Mover fichas"><span>↖</span><small>Mover</small></button>
+<button class="tool" data-tool="line" type="button" title="Dibujar una línea"><span>／</span><small>Línea</small></button>
+<button class="tool" data-tool="arrow" type="button" title="Dibujar una flecha"><span>➜</span><small>Flecha</small></button>
+<button class="tool" data-tool="dash" type="button" title="Dibujar un trazo discontinuo"><span>┄</span><small>Trazo</small></button>
+<button class="tool" data-tool="free" type="button" title="Dibujar a mano alzada"><span>✎</span><small>Lápiz</small></button>
+<button class="tool" data-tool="zone" type="button" title="Dibujar una zona"><span>◯</span><small>Zona</small></button>
+<span class="top-separator"></span>
+<div class="palette" aria-label="Color de dibujo"><button class="swatch active" data-color="#f47721" style="background:#f47721" aria-label="Naranja" type="button"></button><button class="swatch" data-color="#e53935" style="background:#e53935" aria-label="Rojo" type="button"></button><button class="swatch" data-color="#171717" style="background:#171717" aria-label="Negro" type="button"></button></div>
+<span class="top-separator history-separator"></span>
+<div class="quick-history" aria-label="Historial de edición"><button class="quick-history-btn" id="undo" type="button" title="Deshacer" aria-label="Deshacer">↶</button><button class="quick-history-btn" id="redo" type="button" title="Rehacer" aria-label="Rehacer">↷</button></div>
 </div>
+<div class="control-group rival-formation"><span class="control-label">RIVAL</span><select id="formationRival" aria-label="Formación rival"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option><option>5-3-2</option></select><button class="add-rival-btn" id="addRival" type="button" title="Agregar formación rival" aria-label="Agregar formación rival" aria-pressed="false">✓</button></div>
+<button class="immersive-launch" id="toggleImmersive" type="button" aria-pressed="false" title="Activar modo inmersivo" aria-label="Activar modo inmersivo"><span>⛶</span><small>Modo inmersivo</small></button>
+</div>
+<div class="workspace">
+<section class="pitch-stage">
+<div class="pitch-wrap"><div class="pitch" id="pitch">
+<svg class="field-svg" id="fieldSvg" viewBox="0 0 900 520" preserveAspectRatio="none" aria-hidden="true"></svg><canvas class="drawing-canvas" id="draw"></canvas><div id="players"></div>
+</div></div>
+
+<span id="status" class="status-hidden" aria-live="polite">11 posiciones iniciales listas</span>
+</section>
+</div>
+</section>
+</main>
 
 
 
