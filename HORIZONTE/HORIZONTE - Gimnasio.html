@@ -2528,14 +2528,10 @@ a:focus-visible,
           </div>
 
           <div class="campo campo-semanas">
-            <label for="semanas"><span class="punto-label"></span>DURACIÓN DEL BLOQUE (2 A 7 SEMANAS)</label>
+            <label for="semanas"><span class="punto-label"></span>DURACIÓN DEL BLOQUE (3 A 4 SEMANAS)</label>
             <select id="semanas">
-              <option value="2">2 Semanas</option>
               <option value="3">3 Semanas</option>
               <option value="4" selected>4 Semanas</option>
-              <option value="5">5 Semanas</option>
-              <option value="6">6 Semanas</option>
-              <option value="7">7 Semanas</option>
             </select>
           </div>
 
@@ -2545,6 +2541,7 @@ a:focus-visible,
               <option value="1">1 bloque</option>
               <option value="2">2 bloques</option>
               <option value="3" selected>3 bloques</option>
+              <option value="4">4 bloques</option>
             </select>
           </div>
         </div>
@@ -2569,7 +2566,7 @@ a:focus-visible,
       <h3 id="tituloEditor">Nueva rutina</h3>
 
       <p class="descripcion" id="descripcionEditor">
-        Potencia configurada con ondulación semanal específica (2 a 7 semanas) y 3 días de estímulo neural diferenciado.
+        Potencia configurada con ondulación semanal específica (3 a 4 semanas) y 3 días de estímulo neural diferenciado.
       </p>
 
       <div class="aviso oculto" id="avisoJugador">
@@ -2967,12 +2964,14 @@ function crearEjercicio(nombre = "") {
 function crearRutina() {
   return {
     nombre: "", guardada: false, semanas: 4,
-    bloquesActivos: { potencia: false, principales: false, complementarios: false },
-    nombresBloques: { potencia: "Ejercicios de potencia", principales: "Ejercicios principales", complementarios: "Ejercicios complementarios" },
+    bloquesActivos: { potencia: false, principales: false, complementarios: false, adicional: false },
+    nombresBloques: { potencia: "Ejercicios de potencia", principales: "Ejercicios principales", complementarios: "Ejercicios complementarios", adicional: "Bloque adicional" },
     rmPotencia1: "", rmPotencia2: "",
     potencia: [crearEjercicio("")],
     principales: [crearEjercicio("")],
     complementarios: [crearEjercicio("")],
+    adicional: [crearEjercicio("")],
+    cantidadBloques: 3,
     actualizada: new Date().toISOString(),
     seccionesDinamicasInicializadas: true
   };
@@ -2981,7 +2980,7 @@ function crearRutina() {
 function rutinaTieneDatos(rutina) {
   if (!rutina || typeof rutina !== "object") return false;
   if (String(rutina.nombre || "").trim() && !/^(rutina|espacio)\s+\d+$/i.test(String(rutina.nombre).trim())) return true;
-  return ["potencia","principales","complementarios"].some(key =>
+  return ["potencia","principales","complementarios","adicional"].some(key =>
     (Array.isArray(rutina[key]) ? rutina[key] : []).some(ej => {
       if (!ej) return false;
       if (String(ej.nombre || "").trim()) return true;
@@ -3025,13 +3024,14 @@ function normalizarRutina(rutina) {
   if (typeof base.guardada !== "boolean") base.guardada = rutinaTieneDatos(base);
   base.nombre = String(base.nombre || "");
   const semNum = Number(base.semanas);
-  base.semanas = semNum >= 2 && semNum <= 7 ? semNum : 4;
+  base.semanas = semNum >= 3 && semNum <= 4 ? semNum : 4;
   const bloquesNum = Number(base.cantidadBloques);
-  base.cantidadBloques = bloquesNum >= 1 && bloquesNum <= 3 ? bloquesNum : 3;
+  base.cantidadBloques = bloquesNum >= 1 && bloquesNum <= 4 ? bloquesNum : 3;
   base.nombresBloques = {
     potencia: String(base.nombresBloques?.potencia || "Ejercicios de potencia"),
     principales: String(base.nombresBloques?.principales || "Ejercicios principales"),
-    complementarios: String(base.nombresBloques?.complementarios || "Ejercicios complementarios")
+    complementarios: String(base.nombresBloques?.complementarios || "Ejercicios complementarios"),
+    adicional: String(base.nombresBloques?.adicional || "Bloque adicional")
   };
   base.rmPotencia1 = String(base.rmPotencia1 || "");
   base.rmPotencia2 = String(base.rmPotencia2 || "");
@@ -3044,14 +3044,16 @@ function normalizarRutina(rutina) {
   base.potencia = normalizarSeccion(base.potencia,1);
   base.principales = normalizarSeccion(base.principales,1);
   base.complementarios = normalizarSeccion(base.complementarios,1);
+  base.adicional = normalizarSeccion(base.adicional,1);
   if (!base.bloquesActivos || typeof base.bloquesActivos !== "object") {
     const tiene = key => (base[key] || []).some(ej => String(ej?.nombre || "").trim());
-    base.bloquesActivos = {potencia:tiene("potencia"),principales:tiene("principales"),complementarios:tiene("complementarios")};
+    base.bloquesActivos = {potencia:tiene("potencia"),principales:tiene("principales"),complementarios:tiene("complementarios"),adicional:tiene("adicional")};
   } else {
     base.bloquesActivos = {
       potencia:base.bloquesActivos.potencia === true,
       principales:base.bloquesActivos.principales === true,
-      complementarios:base.bloquesActivos.complementarios === true
+      complementarios:base.bloquesActivos.complementarios === true,
+      adicional:base.bloquesActivos.adicional === true
     };
   }
   base.seccionesDinamicasInicializadas = true;
@@ -3189,7 +3191,7 @@ function combinarRutinaGeneralEIndividual(general, individual) {
 
   // La estructura y los bloques activos provienen de la rutina general.
   // Los valores manuales individuales ya cargados se conservan.
-  ["potencia","principales","complementarios"].forEach(seccion => {
+  ["potencia","principales","complementarios","adicional"].forEach(seccion => {
     resultado[seccion] = resultado[seccion].map((ejercicio, indice) => {
       const personal = anterior[seccion]?.[indice];
       if (!personal) return ejercicio;
@@ -3401,7 +3403,8 @@ function renderizarEditor() {
   const bloques = [
     {key:"potencia",numero:"01",titulo:rutinaActual.nombresBloques.potencia},
     {key:"principales",numero:"02",titulo:rutinaActual.nombresBloques.principales},
-    {key:"complementarios",numero:"03",titulo:rutinaActual.nombresBloques.complementarios}
+    {key:"complementarios",numero:"03",titulo:rutinaActual.nombresBloques.complementarios},
+    {key:"adicional",numero:"04",titulo:rutinaActual.nombresBloques.adicional}
   ].slice(0, rutinaActual.cantidadBloques || 3);
   bloques.forEach(bloque => {
     const activo = rutinaActual.bloquesActivos[bloque.key] === true;
@@ -3539,7 +3542,7 @@ function guardarBorradorActual() {
 
 function cambiarCantidadBloques() {
   if (!puedeEditarEstructura() || !rutinaActual) return;
-  rutinaActual.cantidadBloques = Math.max(1,Math.min(3,Number(cantidadBloquesSelect.value)||3));
+  rutinaActual.cantidadBloques = Math.max(1,Math.min(4,Number(cantidadBloquesSelect.value)||3));
   guardarBorradorActual();
   renderizarEditor();
   mostrarEstado("Cantidad de bloques actualizada.");
@@ -3680,7 +3683,8 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
   const bloques = [
     {key:"potencia",title:escapar(normalizada.nombresBloques.potencia).toUpperCase()},
     {key:"principales",title:escapar(normalizada.nombresBloques.principales).toUpperCase()},
-    {key:"complementarios",title:escapar(normalizada.nombresBloques.complementarios).toUpperCase()}
+    {key:"complementarios",title:escapar(normalizada.nombresBloques.complementarios).toUpperCase()},
+    {key:"adicional",title:escapar(normalizada.nombresBloques.adicional).toUpperCase()}
   ].slice(0,normalizada.cantidadBloques || 3).filter(b=>normalizada.bloquesActivos[b.key]);
   const personaHTML = `
     <div class="planilla-persona">
@@ -3703,7 +3707,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
 
 function construirMiniatura(rutina) {
   const n=normalizarRutina(copiarObjeto(rutina));
-  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()}].slice(0,n.cantidadBloques || 3).filter(b=>n.bloquesActivos[b.key]);
+  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()},{key:"adicional",title:escaparHTML(n.nombresBloques.adicional).toUpperCase()}].slice(0,n.cantidadBloques || 3).filter(b=>n.bloquesActivos[b.key]);
   return `<div class="miniatura-vista"><div class="miniatura-vista-titulo">PLANIFICACIÓN MANUAL · ${n.semanas} SEMANAS</div>${bloques.map(b=>`<div class="mini-bloque" style="padding:6px 0;font-weight:900;">${b.title}</div>${(n[b.key]||[]).map(e=>`<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:9px;"><strong>${escaparHTML(e.nombre||"Ejercicio pendiente")}</strong></div>`).join("")}`).join("")||'<div class="sin-ejercicios">Sin bloques activados</div>'}</div>`;
 }
 
