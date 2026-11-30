@@ -2409,6 +2409,22 @@ button:disabled {
 .cabecera-planilla.torito-barra-microciclo{display:grid;grid-template-columns:minmax(210px,1fr) minmax(320px,1.15fr) minmax(300px,1fr);align-items:center;gap:16px;margin:0 0 20px;padding:0}.torito-estado-config{display:flex;align-items:center;gap:12px;min-width:0}.torito-estado-config .boton-configuracion-temporada{width:54px;height:54px;flex:0 0 54px;border:0;border-radius:13px;background:#263e60;color:#fff;box-shadow:0 3px 9px #172a451f;font-size:25px}.torito-estado-config .boton-configuracion-temporada:hover{background:#1c304d}.torito-estado-config .estado-guardado{margin:0;min-width:0;font-size:12px}
 .selector-microciclo-centrado{display:flex;align-items:flex-end;justify-content:center;gap:9px;min-width:0}.selector-microciclo-centrado .control-microciclo{flex:1;min-width:0;max-width:520px}.selector-microciclo-centrado .control-microciclo label{text-align:center;font-size:11px;letter-spacing:.7px}.selector-microciclo-centrado .control-microciclo select{width:100%;min-width:0;min-height:55px;padding:12px 42px 12px 14px;border:1px solid #e0e4e9;border-radius:13px;font-size:13px;font-weight:850}.selector-microciclo-centrado .boton-flecha-microciclo{width:55px;height:55px;flex-basis:55px;border-radius:13px;font-size:27px}.botones-microciclo-derecha{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;min-width:0}.botones-microciclo-derecha .boton{min-height:55px;padding:11px 17px;font-size:13px;border-radius:12px}.botones-microciclo-derecha .boton-principal{background:#f47721}.botones-microciclo-derecha .boton-agregar{color:#dc5e0b;border-color:#ffc49f}
 @media(max-width:1100px){.cabecera-planilla.torito-barra-microciclo{grid-template-columns:1fr 1.25fr;gap:14px}.botones-microciclo-derecha{grid-column:1/-1;justify-content:flex-end}}@media(max-width:760px){.cabecera-planilla.torito-barra-microciclo{display:flex;flex-direction:column;align-items:stretch;gap:13px}.torito-estado-config{width:100%}.torito-estado-config .boton-configuracion-temporada{width:48px;height:48px;flex-basis:48px}.selector-microciclo-centrado{width:100%;gap:6px}.selector-microciclo-centrado .control-microciclo select{min-height:48px;font-size:11px;padding:9px 28px 9px 9px}.selector-microciclo-centrado .boton-flecha-microciclo{width:44px;height:48px;flex-basis:44px}.botones-microciclo-derecha{display:grid;grid-template-columns:1fr 1fr}.botones-microciclo-derecha .boton{min-height:46px;padding:9px 10px;font-size:11px;white-space:normal}}
+/* Cabecera de planificación: identidad visual uniforme con el resto del módulo */
+.contenido>.cabecera-pagina{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:192px;margin:0 0 26px;padding:34px 36px;border:1px solid #f18a43;border-radius:24px;background:linear-gradient(112deg,#e95c08 0%,#f47721 62%,#ff9148 100%);box-shadow:0 14px 30px #172a4510;color:#fff}
+.contenido>.cabecera-pagina:after{content:"";position:absolute;z-index:-1;right:10%;top:-220px;width:360px;height:360px;border:1px solid #ffffff32;border-radius:50%;box-shadow:0 0 0 35px #ffffff10,0 0 0 75px #ffffff08}
+.contenido>.cabecera-pagina .etiqueta-seccion{color:#fff3e8;font-size:11px;letter-spacing:1.8px}
+.contenido>.cabecera-pagina .etiqueta-seccion:before{content:"";display:inline-block;width:27px;height:2px;margin:0 10px 3px 0;background:#fff}
+.contenido>.cabecera-pagina h2{color:#fff;font-size:34px;letter-spacing:-.8px}
+.contenido>.cabecera-pagina .descripcion-pagina{max-width:720px;color:#fff8f1}
+.temporada-periodo-con-dias{display:block;grid-column:1/-1;padding-top:10px}
+.temporada-periodo-con-dias>strong{display:block;margin-bottom:9px}
+.temporada-dias{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.temporada-dia{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:35px;padding:7px 10px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#515967;font-size:11px;font-weight:800;cursor:pointer;user-select:none}
+.temporada-dia input{position:absolute;opacity:0;pointer-events:none}
+.temporada-dia:has(input:checked){border-color:#f47721;background:#fff1e7;color:#b84b06;box-shadow:inset 0 0 0 1px #f47721}
+.temporada-dia:focus-within{outline:2px solid #f7a36c;outline-offset:2px}
+.temporada-dias-ayuda{margin:8px 0 0;color:#737984;font-size:11px;line-height:1.45}
+@media(max-width:760px){.contenido>.cabecera-pagina{min-height:160px;padding:25px 21px;border-radius:18px}.contenido>.cabecera-pagina h2{font-size:27px}.contenido>.cabecera-pagina .descripcion-pagina{font-size:13px}.temporada-dia{min-width:calc(25% - 6px);flex:1}}
 </style>
 <script src="TORITO-permisos.js?v=20261125-categorias1"></script>
 </head>
@@ -2589,9 +2605,9 @@ button:disabled {
     <form id="formConfiguracionTemporada" onsubmit="toritoGuardarConfiguracionTemporada(event)">
       <section class="temporada-seccion">
         <h4>Períodos de la temporada</h4>
-        <div class="temporada-periodo"><strong>Pretemporada</strong><div class="temporada-fechas"><div class="temporada-campo"><label for="toritoPretemporadaDesde">DESDE</label><input type="date" id="toritoPretemporadaDesde" required></div><div class="temporada-campo"><label for="toritoPretemporadaHasta">HASTA</label><input type="date" id="toritoPretemporadaHasta" disabled></div></div></div>
-        <div class="temporada-periodo"><strong>Temporada</strong><div class="temporada-fechas"><div class="temporada-campo"><label for="toritoTemporadaDesde">DESDE</label><input type="date" id="toritoTemporadaDesde" required></div><div class="temporada-campo"><label for="toritoTemporadaHasta">HASTA</label><input type="date" id="toritoTemporadaHasta" required></div></div></div>
-        <div class="temporada-periodo"><strong>Postemporada</strong><div class="temporada-fechas"><div class="temporada-campo"><label for="toritoPostemporadaDesde">DESDE</label><input type="date" id="toritoPostemporadaDesde" disabled></div><div class="temporada-campo"><label for="toritoPostemporadaHasta">HASTA</label><input type="date" id="toritoPostemporadaHasta" required></div></div></div>
+        <div class="temporada-periodo"><strong>Pretemporada</strong><div class="temporada-fechas"><div class="temporada-campo"><label for="toritoPretemporadaDesde">DESDE</label><input type="date" id="toritoPretemporadaDesde" required></div><div class="temporada-campo"><label for="toritoPretemporadaHasta">HASTA</label><input type="date" id="toritoPretemporadaHasta" disabled></div></div><div class="temporada-periodo-con-dias"><strong>Días predeterminados de entrenamiento</strong><div class="temporada-dias" id="diasPretemporada"></div><p class="temporada-dias-ayuda">Elegí al menos 4 días para contemplar las categorías con cuatro sesiones semanales. Sub 10 y Sub 12 utilizarán los primeros 3 días seleccionados.</p></div></div>
+        <div class="temporada-periodo"><strong>Temporada</strong><div class="temporada-fechas"><div class="temporada-campo"><label for="toritoTemporadaDesde">DESDE</label><input type="date" id="toritoTemporadaDesde" required></div><div class="temporada-campo"><label for="toritoTemporadaHasta">HASTA</label><input type="date" id="toritoTemporadaHasta" required></div></div><div class="temporada-periodo-con-dias"><strong>Días predeterminados de entrenamiento</strong><div class="temporada-dias" id="diasTemporada"></div></div></div>
+        <div class="temporada-periodo"><strong>Postemporada</strong><div class="temporada-fechas"><div class="temporada-campo"><label for="toritoPostemporadaDesde">DESDE</label><input type="date" id="toritoPostemporadaDesde" disabled></div><div class="temporada-campo"><label for="toritoPostemporadaHasta">HASTA</label><input type="date" id="toritoPostemporadaHasta" required></div></div><div class="temporada-periodo-con-dias"><strong>Días predeterminados de entrenamiento</strong><div class="temporada-dias" id="diasPostemporada"></div></div></div>
       </section>
       <section class="temporada-seccion temporada-inicio">
         <h4>Inicio del microciclo</h4>
@@ -3758,8 +3774,11 @@ function normalizarSesion(registro, indicePredeterminado) {
    SESIONES PREDETERMINADAS
 ===================================================== */
 
-function crearSesionesPredeterminadas(numeroSemana, categoria) {
+function crearSesionesPredeterminadas(numeroSemana, categoria, fechaInicio = obtenerFechaPredeterminada(numeroSemana, cicloMicrocicloActual)) {
+  const diasConfigurados=toritoObtenerDiasParaSemana(fechaInicio,categoria);
+  const estaEnMacrociclo=Boolean(toritoObtenerPeriodoPorFecha(fechaInicio));
   if (
+    !estaEnMacrociclo &&
     categoria === "Sub 16" &&
     Array.isArray(microciclosData[numeroSemana])
   ) {
@@ -3801,10 +3820,8 @@ function crearSesionesPredeterminadas(numeroSemana, categoria) {
     });
   }
 
-  const dias = DIAS_BASE_POR_CATEGORIA[categoria] ||
-    DIAS_BASE_POR_CATEGORIA["Sub 16"];
-
-  const cantidad = CANTIDAD_SESIONES_BASE[categoria] || 4;
+  const dias=diasConfigurados;
+  const cantidad=Math.min(CANTIDAD_SESIONES_BASE[categoria]||4,dias.length);
 
   return dias.slice(0, cantidad).map((dia, indice) => {
     let intensidad = "media";
@@ -3886,13 +3903,10 @@ function migrarSesionesAntiguas(listaAntigua, categoria) {
   });
 }
 
-function ajustarSesionesBaseCategoria(sesiones, categoria) {
-  if (categoria !== "Sub 10" && categoria !== "Sub 12") {
-    return sesiones;
-  }
-
-  const diasBase = DIAS_BASE_POR_CATEGORIA[categoria];
-  const cantidadBase = CANTIDAD_SESIONES_BASE[categoria];
+function ajustarSesionesBaseCategoria(sesiones, categoria, fechaInicio) {
+  if (categoria !== "Sub 10" && categoria !== "Sub 12") return sesiones;
+  const diasBase=toritoObtenerDiasParaSemana(fechaInicio,categoria);
+  const cantidadBase=diasBase.length;
 
   const extras = sesiones.filter(sesion => sesion.extra);
   const baseDisponibles = sesiones.filter(sesion => !sesion.extra);
@@ -4000,19 +4014,19 @@ function obtenerSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
   }
 
   if (!Array.isArray(sesiones)) {
-    sesiones = crearSesionesPredeterminadas(numeroSemana, categoria);
+    sesiones = crearSesionesPredeterminadas(numeroSemana, categoria, fechaInicio);
   }
 
-  const diasBase = DIAS_BASE_POR_CATEGORIA[categoria] || [0, 1, 4, 5];
-  const cantidadBase = CANTIDAD_SESIONES_BASE[categoria] || 4;
+  const diasBase=toritoObtenerDiasParaSemana(fechaInicio,categoria);
+  const cantidadBase=diasBase.length;
 
   sesiones = sesiones.map((sesion, indice) =>
     normalizarSesion(sesion, indice)
   );
 
-  if (!sesionesPersonalizadas) {
-    sesiones = ajustarSesionesBaseCategoria(sesiones, categoria);
-    while (sesiones.length < cantidadBase) sesiones.push(crearSesionVacia(diasBase[sesiones.length] ?? 0));
+  if (!sesionesPersonalizadas && !confirmada) {
+    sesiones = ajustarSesionesBaseCategoria(sesiones,categoria,fechaInicio);
+    while(sesiones.length<cantidadBase)sesiones.push(crearSesionVacia(diasBase[sesiones.length]??0));
   }
   return {
     fechaInicio: normalizarALunes(fechaInicio),
@@ -4451,6 +4465,22 @@ function sincronizarCalendarioSemana() {
    CONFIGURACIÓN DE TEMPORADA
 ===================================================== */
 
+const TORITO_DIAS_OPCIONES=[{i:0,n:"Dom"},{i:1,n:"Lun"},{i:2,n:"Mar"},{i:3,n:"Mié"},{i:4,n:"Jue"},{i:5,n:"Vie"},{i:6,n:"Sáb"}];
+function toritoNormalizarDiasPredeterminados(dias,fallback=[0,1,4,5]){
+ const lista=Array.isArray(dias)?[...new Set(dias.map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))].sort((a,b)=>a-b):[];
+ return lista.length>=4?lista:fallback.slice();
+}
+function toritoRenderizarSelectoresDias(config){
+ [["pretemporada","diasPretemporada"],["temporada","diasTemporada"],["postemporada","diasPostemporada"]].forEach(([periodo,id])=>{const cont=document.getElementById(id);if(!cont)return;const seleccion=toritoNormalizarDiasPredeterminados(config.diasPredeterminados?.[periodo],[0,1,4,5]);cont.innerHTML=TORITO_DIAS_OPCIONES.map(d=>'<label class="temporada-dia"><input type="checkbox" name="dias-'+periodo+'" value="'+d.i+'" '+(seleccion.includes(d.i)?"checked":"")+'><span>'+d.n+'</span></label>').join("");});
+}
+function toritoLeerSelectoresDias(){
+ const salida={};for(const periodo of ["pretemporada","temporada","postemporada"]){salida[periodo]=[...document.querySelectorAll('input[name="dias-'+periodo+'"]:checked')].map(c=>Number(c.value));if(salida[periodo].length<4){mostrarNotificacion("Elegí al menos 4 días para "+periodo+".");return null;}}return salida;
+}
+function toritoObtenerDiasParaSemana(fechaISO,categoria){
+ const config=toritoCargarConfiguracionTemporadaLocal(),periodo=toritoObtenerPeriodoPorFecha(fechaISO),seleccion=periodo&&config.diasPredeterminados?.[periodo.toLowerCase()];
+ const base=Array.isArray(seleccion)&&seleccion.length>=4?seleccion:(DIAS_BASE_POR_CATEGORIA[categoria]||DIAS_BASE_POR_CATEGORIA["Sub 16"]);
+ return base.slice(0,(CANTIDAD_SESIONES_BASE[categoria]||4));
+}
 function toritoConfiguracionTemporadaPredeterminada() {
   return {
     fechaInicio: "2027-01-18",
@@ -4459,7 +4489,8 @@ function toritoConfiguracionTemporadaPredeterminada() {
     temporadaDesde: "",
     temporadaHasta: "",
     postemporadaDesde: "",
-    postemporadaHasta: ""
+    postemporadaHasta: "",
+    diasPredeterminados: { pretemporada:[0,1,4,5], temporada:[0,1,4,5], postemporada:[0,1,4,5] }
   };
 }
 
@@ -4475,7 +4506,12 @@ function toritoCargarConfiguracionTemporadaLocal() {
       temporadaDesde: valor.temporadaDesde || "",
       temporadaHasta: valor.temporadaHasta || "",
       postemporadaDesde: valor.temporadaHasta ? sumarDiasISO(valor.temporadaHasta, 1) : (valor.postemporadaDesde || ""),
-      postemporadaHasta: valor.postemporadaHasta || ""
+      postemporadaHasta: valor.postemporadaHasta || "",
+      diasPredeterminados: {
+        pretemporada: toritoNormalizarDiasPredeterminados(valor.diasPredeterminados?.pretemporada, [0,1,4,5]),
+        temporada: toritoNormalizarDiasPredeterminados(valor.diasPredeterminados?.temporada, [0,1,4,5]),
+        postemporada: toritoNormalizarDiasPredeterminados(valor.diasPredeterminados?.postemporada, [0,1,4,5])
+      }
     };
   } catch (error) {
     console.warn("No se pudo leer la configuración local de temporada.", error);
@@ -4488,7 +4524,7 @@ function toritoAplicarConfiguracionTemporada(configuracion) {
   const inicio=config.pretemporadaDesde||config.fechaInicio||"2027-01-18",fechaInicio=fechaISOaObjeto(inicio);
   if(!fechaInicio||fechaInicio.getDay()!==1||fechaInicio.getFullYear()<2027)return false;
   FECHA_REINICIO_MICROCICLO=inicio;CICLO_NUEVO=String(fechaInicio.getFullYear());
-  const normalizada={fechaInicio:FECHA_REINICIO_MICROCICLO,pretemporadaDesde:FECHA_REINICIO_MICROCICLO,pretemporadaHasta:config.temporadaDesde?sumarDiasISO(config.temporadaDesde,-1):(config.pretemporadaHasta||""),temporadaDesde:config.temporadaDesde||"",temporadaHasta:config.temporadaHasta||"",postemporadaDesde:config.temporadaHasta?sumarDiasISO(config.temporadaHasta,1):(config.postemporadaDesde||""),postemporadaHasta:config.postemporadaHasta||""};
+  const normalizada={fechaInicio:FECHA_REINICIO_MICROCICLO,pretemporadaDesde:FECHA_REINICIO_MICROCICLO,pretemporadaHasta:config.temporadaDesde?sumarDiasISO(config.temporadaDesde,-1):(config.pretemporadaHasta||""),temporadaDesde:config.temporadaDesde||"",temporadaHasta:config.temporadaHasta||"",postemporadaDesde:config.temporadaHasta?sumarDiasISO(config.temporadaHasta,1):(config.postemporadaDesde||""),postemporadaHasta:config.postemporadaHasta||"",diasPredeterminados:{pretemporada:toritoNormalizarDiasPredeterminados(config.diasPredeterminados?.pretemporada,[0,1,4,5]),temporada:toritoNormalizarDiasPredeterminados(config.diasPredeterminados?.temporada,[0,1,4,5]),postemporada:toritoNormalizarDiasPredeterminados(config.diasPredeterminados?.postemporada,[0,1,4,5])}};
   localStorage.setItem(CLAVE_CONFIGURACION_TEMPORADA,JSON.stringify(normalizada));return true;
 }
 function toritoObtenerRangoMacrociclo(){
@@ -4551,6 +4587,7 @@ function toritoAbrirConfiguracionTemporada() {
     const campo = document.getElementById(id);
     if (campo) campo.onchange = toritoSincronizarCamposTemporada;
   });
+  toritoRenderizarSelectoresDias(config);
   toritoSincronizarCamposTemporada();
   document.getElementById("modalConfiguracionTemporada").classList.add("abierto");
 }
@@ -4570,8 +4607,10 @@ async function toritoGuardarConfiguracionTemporada(evento) {
     temporadaDesde: document.getElementById("toritoTemporadaDesde").value,
     temporadaHasta: document.getElementById("toritoTemporadaHasta").value,
     postemporadaDesde: document.getElementById("toritoPostemporadaDesde").value,
-    postemporadaHasta: document.getElementById("toritoPostemporadaHasta").value
+    postemporadaHasta: document.getElementById("toritoPostemporadaHasta").value,
+    diasPredeterminados: toritoLeerSelectoresDias()
   };
+  if(!config.diasPredeterminados)return;
   if (!config.fechaInicio || !fechaISOaObjeto(config.fechaInicio)) {
     mostrarNotificacion("Ingresá una fecha válida para iniciar la Semana 1.");
     return;
