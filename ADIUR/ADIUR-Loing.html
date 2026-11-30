@@ -728,8 +728,8 @@
 
         .boton-escudo img {
             display: block;
-            width: 100%;
-            height: 100%;
+            width: 76%;
+            height: 76%;
             object-fit: contain;
             border-radius: 50%;
             overflow: hidden;
@@ -826,8 +826,17 @@
             transition: opacity 0.7s ease 0.15s;
         }
 
-        .detalle-izquierdo { 
+        .detalle-izquierdo {
+            left: clamp(22px, 5vw, 78px);
+            right: auto;
+            text-align: left;
             isolation: isolate;
+        }
+
+        .detalle-izquierdo .detalle-linea {
+            margin-left: 0;
+            margin-right: auto;
+            background: linear-gradient(90deg, #ffffff, rgba(255,255,255,0.25));
         }
         
         .detalle-izquierdo > * {
@@ -928,7 +937,7 @@
 
 
     
-    <div class="detalle-lateral detalle-derecho" aria-hidden="true">
+    <div class="detalle-lateral detalle-izquierdo" aria-hidden="true">
         <span class="detalle-linea"></span>
         <strong>UNIÓN<br>PASIÓN<br>COMPROMISO</strong>
         <span>Orgullo de pertenecer</span>
@@ -957,10 +966,6 @@
             </div>
 
             <h1>ADIUR FEMENINO</h1>
-
-            <p class="subtitulo">
-                Pasión, compromiso y trabajo en equipo
-            </p>
 
             <div class="separador" aria-hidden="true"></div>
 
