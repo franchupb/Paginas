@@ -513,6 +513,14 @@
         titulo: "Tiempos y rendimiento físico",
         descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar."
       },
+      "adiur-psicologia.html": {
+        controlesCategoria: ["categoria", "categoriaFiltro"],
+        ocultarSelectores: [".filters label:last-child"],
+        selector: ".page-heading",
+        eyebrow: "RENDIMIENTOS · PSICOLOGÍA",
+        titulo: "Psicología deportiva",
+        descripcion: "Consultá los historiales de acompañamiento y las respuestas Wellness del plantel."
+      },
       "adiur-encuestas.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: ["#bloqueCategoria"],
