@@ -7,9 +7,9 @@
 
 <style>
 :root {
-  --naranja: #173e70;
-  --naranja-oscuro: #102b4e;
-  --naranja-claro: #e8f5fa;
+  --naranja: #f47721;
+  --naranja-oscuro: #dc5e0b;
+  --naranja-claro: #fff0e6;
   --negro: #171717;
   --gris: #f4f5f7;
   --gris-texto: #747474;
@@ -18,8 +18,8 @@
   --verde-fondo: #e3f7eb;
   --amarillo: #996500;
   --amarillo-fondo: #fff3cd;
-  --rojo: #173e70;
-  --rojo-fondo: #e8f5fa;
+  --rojo: #c62828;
+  --rojo-fondo: #fde9e9;
   --azul: #2464c5;
   --azul-fondo: #e8f0ff;
   --suspendido: #777777;
@@ -75,7 +75,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 3px solid #173e7066;
+  outline: 3px solid #f4772166;
   outline-offset: 2px;
 }
 
@@ -479,7 +479,7 @@ button:disabled {
 .campo-control input:focus {
   outline: none;
   border-color: var(--naranja);
-  box-shadow: 0 0 0 3px #173e7012;
+  box-shadow: 0 0 0 3px #f4772112;
 }
 
 .campo-control select:hover {
@@ -590,29 +590,84 @@ button:disabled {
 ===================================================== */
 
 .cabecera-planilla {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr);
+  align-items: end;
   gap: 16px;
   margin-bottom: 13px;
 }
 
 .navegacion-microciclo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.microciclo-lado-izquierdo {
+  grid-column: 1;
+  justify-self: start;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.microciclo-lado-izquierdo > .estado-guardado {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.selector-microciclo-centrado {
+  grid-column: 2;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
   gap: 8px;
-  flex: 1 1 470px;
-  max-width: 640px;
   min-width: 0;
 }
 
 .control-microciclo {
-  flex: 1;
+  flex: 0 1 360px;
+  width: min(360px, 42vw);
+  min-width: 150px;
+  text-align: center;
+}
+
+.control-microciclo label {
+  text-align: center;
+}
+
+.botones-microciclo-derecha {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
   min-width: 0;
 }
 
+.botones-microciclo-derecha > .boton {
+  flex: 0 0 auto;
+  min-height: 44px;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
 .control-microciclo select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  text-align-last: center;
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid #e1e4e8;
@@ -632,7 +687,7 @@ button:disabled {
 .control-microciclo select:focus {
   outline: none;
   border-color: var(--naranja);
-  box-shadow: 0 0 0 3px #173e7012;
+  box-shadow: 0 0 0 3px #f4772112;
 }
 
 .boton-flecha-microciclo {
@@ -663,6 +718,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  grid-column: 3;
   gap: 8px;
   flex-wrap: wrap;
   min-width: 0;
@@ -707,6 +763,9 @@ button:disabled {
 .estado-guardado {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
   gap: 8px;
   min-height: 18px;
   margin-bottom: 16px;
@@ -930,11 +989,17 @@ button:disabled {
 }
 
 .acciones-cabecera-dia {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.acciones-cabecera-dia .boton-eliminar-sesion {
+  flex: 0 0 28px;
+  flex-shrink: 0;
 }
 
 .etiqueta-md {
@@ -1059,7 +1124,7 @@ button:disabled {
 .campo textarea:focus {
   outline: none;
   border-color: var(--naranja);
-  box-shadow: 0 0 0 3px #173e7010;
+  box-shadow: 0 0 0 3px #f4772110;
 }
 
 .campo input[readonly] {
@@ -1739,7 +1804,13 @@ button:disabled {
   }
 
   .cabecera-planilla {
+    grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
+  }
+
+  .navegacion-microciclo,
+  .acciones-planilla {
+    grid-column: 1;
   }
 
   .navegacion-microciclo {
@@ -1882,16 +1953,60 @@ button:disabled {
   }
 
   .cabecera-planilla {
+    display: flex;
     align-items: stretch;
     flex-direction: column;
     gap: 13px;
   }
 
   .navegacion-microciclo {
-    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 5px;
     width: 100%;
-    max-width: none;
-    gap: 6px;
+  }
+
+  .navegacion-microciclo > .estado-guardado {
+    grid-column: 1;
+    align-self: end;
+    min-height: 42px;
+    font-size: 9px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .selector-microciclo-centrado {
+    grid-column: 2;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .navegacion-microciclo .control-microciclo {
+    flex: 1 1 110px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .botones-microciclo-derecha {
+    grid-column: 3;
+    justify-self: end;
+    gap: 5px;
+  }
+
+  .botones-microciclo-derecha > .boton {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+
+  .botones-microciclo-derecha .boton-agregar .mas {
+    width: 17px;
+    height: 17px;
+    font-size: 13px;
   }
 
   .boton-flecha-microciclo {
@@ -2298,22 +2413,8 @@ button:disabled {
   }
 }
 
-.opcion-pruebas-ttt,.opcion-test-fisico{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e8ec;border-radius:9px;background:#fff;color:#343840;font-size:12px;line-height:1.4}.opcion-pruebas-ttt{margin-top:12px;background:#fffaf6;border-color:#f3d7c4;font-weight:750}.opcion-pruebas-ttt input,.opcion-test-fisico input{width:17px;height:17px;flex:0 0 17px;accent-color:#173e70}.lista-testeos-fisicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.opcion-test-fisico{align-items:flex-start}.opcion-test-fisico span{display:flex;flex-direction:column;gap:3px}.opcion-test-fisico small{color:#656b75;font-size:11px}.aviso-testeos-vacios{margin:0;padding:10px;border:1px dashed #e3c7b4;border-radius:8px;color:#7a6253;font-size:11px;line-height:1.5}
+.opcion-pruebas-ttt,.opcion-test-fisico{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e8ec;border-radius:9px;background:#fff;color:#343840;font-size:12px;line-height:1.4}.opcion-pruebas-ttt{margin-top:12px;background:#fffaf6;border-color:#f3d7c4;font-weight:750}.opcion-pruebas-ttt input,.opcion-test-fisico input{width:17px;height:17px;flex:0 0 17px;accent-color:#f47721}.lista-testeos-fisicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.opcion-test-fisico{align-items:flex-start}.opcion-test-fisico span{display:flex;flex-direction:column;gap:3px}.opcion-test-fisico small{color:#656b75;font-size:11px}.aviso-testeos-vacios{margin:0;padding:10px;border:1px dashed #e3c7b4;border-radius:8px;color:#7a6253;font-size:11px;line-height:1.5}
 
-.ayuda-rivales{display:block;margin-top:7px;color:#697386;font-size:11px;line-height:1.45}.lista-rivales-torneo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;max-height:230px;overflow:auto;padding:10px;border:1px solid #e1e5eb;border-radius:10px;background:#fff}.opcion-rival-torneo{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 6px;border-radius:7px;font-size:12px;font-weight:650;cursor:pointer}.opcion-rival-torneo:hover{background:#f5f7fa}.opcion-rival-torneo input{width:16px;height:16px;flex:0 0 16px;accent-color:var(--azul)}.opcion-rival-torneo span{overflow-wrap:anywhere}.agregar-rival-personalizado{margin-top:12px}.agregar-rival-personalizado>label{display:block;margin-bottom:6px;font-size:11px;font-weight:850;letter-spacing:.35px}.fila-agregar-rival{display:flex;gap:8px;align-items:stretch}.fila-agregar-rival input{flex:1;min-width:0}.boton-agregar-rival{flex:0 0 auto;padding:0 14px;border:0;border-radius:8px;background:var(--azul);color:#fff;font-size:12px;font-weight:800;cursor:pointer}.boton-agregar-rival:hover{filter:brightness(.94)}.preview-rivales-lista{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}.preview-rival-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #dce6f8;border-radius:999px;background:#fff;font-size:12px}.preview-rival-chip img{width:38px;height:38px;flex:0 0 38px;object-fit:contain}.preview-rival-chip{gap:9px;padding:7px 12px;font-size:13px}@media(max-width:520px){.lista-rivales-torneo{grid-template-columns:1fr}.fila-agregar-rival{flex-direction:column}.boton-agregar-rival{min-height:40px}}
-
-/* Barra de microciclos y configuración */
-.cabecera-planilla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);align-items:end;gap:16px;margin-bottom:13px}
-.navegacion-microciclo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;grid-column:1/-1;width:100%;min-width:0;max-width:none;flex:none}
-.microciclo-lado-izquierdo{grid-column:1;justify-self:start;align-self:end;display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
-.microciclo-lado-izquierdo>.estado-guardado{display:flex;align-items:center;min-height:44px;width:auto;max-width:100%;margin:0;white-space:nowrap}
-.selector-microciclo-centrado{grid-column:2;display:flex;align-items:flex-end;justify-content:center;gap:8px;min-width:0}
-.selector-microciclo-centrado .control-microciclo{flex:0 1 360px;width:min(360px,42vw);min-width:150px;text-align:center}
-.selector-microciclo-centrado .control-microciclo label{text-align:center}
-.acciones-planilla{grid-column:3;justify-self:end;display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;min-width:0;flex-wrap:wrap}
-.boton-configuracion-microciclo{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #263b59;border-radius:10px;background:#263b59;color:#fff;font-size:22px;box-shadow:0 2px 7px #263b5930;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
-.boton-configuracion-microciclo:hover{background:#344f73;border-color:#344f73;transform:translateY(-1px)}
-@media(max-width:900px){.cabecera-planilla{grid-template-columns:1fr}.navegacion-microciclo{grid-template-columns:1fr;gap:12px}.microciclo-lado-izquierdo,.selector-microciclo-centrado,.acciones-planilla{grid-column:1;justify-self:stretch}.microciclo-lado-izquierdo{justify-content:flex-start}.selector-microciclo-centrado{grid-row:1}.acciones-planilla{justify-content:flex-start}.selector-microciclo-centrado .control-microciclo{width:min(100%,420px)}}
 /* Configuración integral de microciclos */
 .boton-configuracion-microciclo{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #263b59;border-radius:10px;background:#263b59;color:#fff;font-size:22px;box-shadow:0 2px 7px #263b5930;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .boton-configuracion-microciclo:hover{background:#344f73;border-color:#344f73;transform:translateY(-1px)}
@@ -2483,20 +2584,13 @@ button:disabled {
         <div class="campo-control panel-categoria">
           <label for="selectCategoria">CATEGORÍA DEL PLANTEL</label>
           <select id="selectCategoria" onchange="seleccionarCategoria(this.value)">
-            <option value="Primera Masc">Primera Masc</option>
-              <option value="Primera Fem" selected>Primera Fem</option>
-              <option value="Reserva Masc">Reserva Masc</option>
-              <option value="Reserva Fem">Reserva Fem</option>
+            <option value="Sub 10">Sub 10</option>
+            <option value="Sub 12">Sub 12</option>
+            <option value="Sub 14">Sub 14</option>
+            <option value="Sub 16">Sub 16</option>
+            <option value="Primera">Primera</option>
           </select>
         </div>
-      </div>
-    </section>
-
-    <section class="panel-md">
-      <div class="icono-md">MD</div>
-      <div class="texto-md">
-        <strong>Referencia de partido · Match Day</strong>
-        <p id="textoReferenciaMD">Seleccioná PARTIDO en la sesión correspondiente para calcular automáticamente las referencias MD de las demás sesiones.</p>
       </div>
     </section>
 
@@ -2507,6 +2601,7 @@ button:disabled {
         <!-- SELECTOR DE MICROCICLO EN EL LUGAR DEL TÍTULO SEMANAL -->
 
         <div class="navegacion-microciclo">
+
           <div class="microciclo-lado-izquierdo">
             <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirConfiguracionMicrociclo()" aria-label="Configuración" title="Configuración" hidden>⚙️</button>
             <div class="estado-guardado" aria-live="polite">
@@ -2514,68 +2609,72 @@ button:disabled {
               <span id="estadoGuardado">Los cambios se guardan automáticamente en este navegador.</span>
             </div>
           </div>
+
           <div class="selector-microciclo-centrado">
+            <button
+              type="button"
+              class="boton-flecha-microciclo"
+              onclick="cambiarSemana(-1)"
+              aria-label="Microciclo anterior"
+              title="Microciclo anterior"
+            >‹</button>
 
-          <button
-            type="button"
-            class="boton-flecha-microciclo"
-            onclick="cambiarSemana(-1)"
-            aria-label="Microciclo anterior"
-            title="Microciclo anterior"
-          >‹</button>
+            <div class="campo-control control-microciclo">
+              <label for="selectMicrociclo">MICROCICLOS</label>
+              <select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select>
+            </div>
 
-          <div class="campo-control control-microciclo">
-            <label for="selectMicrociclo">MICROCICLO</label>
-            <select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select>
+            <button
+              type="button"
+              class="boton-flecha-microciclo"
+              onclick="cambiarSemana(1)"
+              aria-label="Microciclo siguiente"
+              title="Microciclo siguiente"
+            >›</button>
           </div>
 
-          <button
-            type="button"
-            class="boton-flecha-microciclo"
-            onclick="cambiarSemana(1)"
-            aria-label="Microciclo siguiente"
-            title="Microciclo siguiente"
-          >›</button>
+          <div class="botones-microciclo-derecha">
+            <button
+              type="button"
+              class="boton boton-agregar"
+              id="botonAgregarSesion"
+              onclick="agregarSesion()"
+            >
+              <span class="mas">+</span>
+              AGREGAR SESIÓN
+            </button>
 
+            <button
+              type="button"
+              class="boton boton-principal"
+              id="botonGuardarSemana"
+              onclick="guardarSemana()"
+            >✓ Guardar microciclo</button>
+
+            <button
+              type="button"
+              class="boton boton-secundario"
+              id="botonEditarSemana"
+              onclick="editarSemana()"
+              hidden
+            >✎ Editar microciclo</button>
           </div>
+
         </div>
 
-        <div class="acciones-planilla">
+        <div class="acciones-planilla" hidden>
 
           <div class="estado-microciclo" id="estadoMicrociclo">
             <span class="punto"></span>
             <span id="textoEstadoMicrociclo">Planificación semanal</span>
           </div>
 
-          <button
-            type="button"
-            class="boton boton-principal"
-            id="botonGuardarSemana"
-            onclick="guardarSemana()"
-          >✓ Guardar microciclo</button>
-
-          <button
-            type="button"
-            class="boton boton-agregar"
-            id="botonAgregarSesion"
-            onclick="agregarSesion()"
-          >
-            <span class="mas">+</span>
-            AGREGAR SESIÓN
-          </button>
-
-          <button
-            type="button"
-            class="boton boton-secundario"
-            id="botonEditarSemana"
-            onclick="editarSemana()"
-            hidden
-          >✎ Editar microciclo</button>
-
         </div>
       </div>
 
+      
 
+          
 
       <div class="aviso-solo-lectura" id="avisoSoloLectura" hidden>
         <span class="icono-lectura">✓</span>
@@ -2586,16 +2685,6 @@ button:disabled {
 
     </section>
 
-    <section class="ayuda-planificacion">
-      <div class="ayuda-icono">i</div>
-      <div>
-        <strong>Planificación conectada con el calendario</strong>
-        <p>
-          Las sesiones se guardan automáticamente como borrador mientras editás. Al guardar el microciclo, los días se muestran en modo de consulta. Los entrenamientos publican sus contenidos, duraciones e intensidad; los partidos publican el rival, el escudo y el torneo.
-        </p>
-      </div>
-    </section>
-
     <footer class="pie-pagina">HORIZONTE · Planificación de microciclos</footer>
 
   </main>
@@ -2603,11 +2692,59 @@ button:disabled {
 
 <div id="mensajeFlotante" class="mensaje-flotante" role="status" aria-live="polite"></div>
 
+<div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos" onclick="if(event.target===this)cerrarModalReinicioMicrociclos()">
+  <div class="modal-reinicio-contenido">
+    <h3 id="tituloReinicioMicrociclos">Configuración de la temporada</h3>
+    <p>Configurá el calendario general de trabajo. Las semanas ya guardadas conservarán sus fechas.</p>
+    <form id="formConfiguracionMicrociclo" onsubmit="guardarConfiguracionMicrociclo(event)">
+      <section class="configuracion-seccion">
+        <h4>Períodos de la temporada</h4>
+        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta" disabled></div></div></div>
+        <div class="configuracion-periodo"><strong>Temporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="temporadaDesde">DESDE</label><input type="date" id="temporadaDesde"></div><div class="configuracion-campo"><label for="temporadaHasta">HASTA</label><input type="date" id="temporadaHasta"></div></div></div>
+        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde" disabled></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
+      </section>
+      <section class="configuracion-seccion configuracion-inicio-microciclo">
+        <h4>Inicio del microciclo</h4>
+        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required disabled></div>
+        <p>Esta fecha se actualiza automáticamente con el inicio de la pretemporada.</p>
+      </section>
+      <section class="configuracion-seccion configuracion-reinicio">
+        <div class="configuracion-reinicio-texto">
+          <h4>Reiniciar microciclos</h4>
+          <p>Elegí las categorías cuya planificación querés eliminar. También se quitarán sus actividades vinculadas del calendario.</p>
+        </div>
+        <div class="reinicio-categorias" id="seleccionCategoriasReinicio">
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 10" checked><span>Sub 10</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 12" checked><span>Sub 12</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 14" checked><span>Sub 14</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 16" checked><span>Sub 16</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera" checked><span>Primera</span></label>
+        </div>
+        <div class="reinicio-pie">
+          <span class="reinicio-ayuda">Vas a confirmar tu contraseña antes de borrar los datos.</span>
+          <button type="button" class="boton-reinicio-iniciar" onclick="mostrarConfirmacionReinicio()">Reiniciar microciclos</button>
+        </div>
+      </section>
+      <div id="zonaConfirmacionReinicio" class="zona-confirmacion-reinicio" hidden>
+        <div class="configuracion-campo">
+          <label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label>
+          <input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Ingresá tu contraseña">
+        </div>
+      </div>
+      <div class="modal-reinicio-acciones">
+        <button type="button" class="boton-reinicio-cancelar" onclick="cerrarModalReinicioMicrociclos()">Cancelar</button>
+        <button type="submit" class="boton-configuracion-guardar" id="botonGuardarConfiguracionMicrociclo">Guardar configuración</button>
+        <button type="button" class="boton-reinicio-confirmar" id="botonConfirmarReinicioMicrociclos" onclick="confirmarReinicioMicrociclos(event)" hidden>Confirmar reinicio</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 "use strict";
 
 // =====================================================
-// CONEXIÓN FIREBASE - PLANIFICACIÓN SANTELMO
+// CONEXIÓN FIREBASE - PLANIFICACIÓN ADIUR
 // =====================================================
 
 window.firebasePlanificacionReady = (async () => {
@@ -2688,7 +2825,6 @@ window.firebasePlanificacionReady = (async () => {
 
 const CLAVE_PLANIFICACION = "microciclosPlanificacionSANTELMO_Sub16_v1";
 const CLAVE_CALENDARIO = "actividadesSANTELMO";
-const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosHORIZONTE_v1";
 const ORIGEN_PLANIFICACION = "planificacionMicrocicloSANTELMO";
 
 const CATEGORIAS = ["Primera Masc", "Primera Fem", "Reserva Masc", "Reserva Fem"];
@@ -2760,15 +2896,12 @@ const CANTIDAD_SESIONES_BASE = {
   "Reserva Fem": 4
 };
 
-const SEMANA_REFERENCIA = 39;
-const FECHA_REFERENCIA = "2026-10-19";
-let FECHA_REINICIO_MICROCICLO = "2027-01-18";
-const CICLO_ANTERIOR = "2026";
-const CICLO_NUEVO = "2027";
+const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosHORIZONTE_v1";
+let SEMANA_REFERENCIA = 1;
+let FECHA_REFERENCIA = cargarConfiguracionMicrociclo().fechaInicio;
 
 let categoriaActual = "Primera Fem";
 let semanaActual = 39;
-let cicloMicrocicloActual = CICLO_ANTERIOR;
 let fechaInicioActual = FECHA_REFERENCIA;
 let sesionesActuales = [];
 let temporizadorMensaje = null;
@@ -2983,38 +3116,23 @@ function formatearRangoMicrociclo(fechaInicioISO) {
 
   if (!fechaInicio) return "Fechas pendientes";
 
-  const fechaFinalISO = sumarDiasISO(fechaInicioISO, 6);
-  const mesInicio = fechaInicio
-    .toLocaleDateString("es-AR", { month: "short" })
-    .replace(".", "")
-    .toLowerCase();
+  const fechaFinal = fechaISOaObjeto(sumarDiasISO(fechaInicioISO, 6));
+  if (!fechaFinal) return "Fechas pendientes";
 
-  const diaInicio = String(fechaInicio.getDate()).padStart(2, "0");
-  const fechaInicioCorta = `${diaInicio}-${mesInicio}`;
-  const fechaFinal = formatearFecha(fechaFinalISO, true);
+  const fechaCorta = fecha => {
+    const dia = fecha.getDate();
+    const mes = fecha
+      .toLocaleDateString("es-AR", { month: "short" })
+      .replace(".", "");
+    return `${dia} ${mes.charAt(0).toUpperCase()}${mes.slice(1)}`;
+  };
 
-  return `${fechaInicioCorta} al ${fechaFinal}`;
+  return `${fechaCorta(fechaInicio)} - ${fechaCorta(fechaFinal)}`;
 }
 
-function obtenerClaveSemana(numeroSemana, ciclo = cicloMicrocicloActual) {
-  return ciclo === CICLO_NUEVO ? `${CICLO_NUEVO}-S${numeroSemana}` : String(numeroSemana);
-}
-function obtenerIdMicrocicloActual() {
-  return ORIGEN_PLANIFICACION + ":" + categoriaActual +
-    (cicloMicrocicloActual === CICLO_NUEVO ? ":" + obtenerClaveSemana(semanaActual) : ":S" + semanaActual);
-}
-function obtenerFechaPredeterminada(numeroSemana, ciclo = cicloMicrocicloActual) {
-  if (ciclo === CICLO_NUEVO) return sumarDiasISO(FECHA_REINICIO_MICROCICLO, (numeroSemana - 1) * 7);
-  return sumarDiasISO(FECHA_REFERENCIA, (numeroSemana - SEMANA_REFERENCIA) * 7);
-}
-function obtenerSemanaDesdeFecha(fechaISO) {
-  const lunes = normalizarALunes(fechaISO);
-  const nuevo = lunes >= FECHA_REINICIO_MICROCICLO;
-  const base = fechaISOaObjeto(nuevo ? FECHA_REINICIO_MICROCICLO : FECHA_REFERENCIA);
-  const actual = fechaISOaObjeto(lunes);
-  const diferencia = Math.round((actual - base) / (7 * 24 * 60 * 60 * 1000));
-  return nuevo ? { ciclo: CICLO_NUEVO, numero: diferencia + 1 }
-    : { ciclo: CICLO_ANTERIOR, numero: SEMANA_REFERENCIA + diferencia };
+function obtenerFechaPredeterminada(numeroSemana) {
+  const diferencia = (numeroSemana - SEMANA_REFERENCIA) * 7;
+  return sumarDiasISO(FECHA_REFERENCIA, diferencia);
 }
 
 function obtenerDiaIndex(texto) {
@@ -3055,26 +3173,26 @@ function detectarRivalEnTexto(texto) {
 function detectarCompeticionEnTexto(texto, categoria) {
   const normalizado = normalizarTexto(texto);
   const opciones = COMPETICIONES_POR_DIVISION[categoria] ||
-    COMPETICIONES_POR_DIVISION["Primera Fem"];
+    COMPETICIONES_POR_DIVISION["Sub 16"];
 
-  if (normalizado.includes("copa oro") && opciones.includes("Copa Oro")) {
-    return "Copa Oro";
+  if (normalizado.includes("copa oro") && opciones.includes("Copa Oro - ARF")) {
+    return "Copa Oro - ARF";
   }
 
-  if (normalizado.includes("copa plata") && opciones.includes("Copa Plata")) {
-    return "Copa Plata";
+  if (normalizado.includes("copa plata") && opciones.includes("Copa Plata - ARF")) {
+    return "Copa Plata - ARF";
   }
 
-  if (normalizado.includes("copa argentina") && opciones.includes("Copa Argentina")) {
-    return "Copa Argentina";
+  if (normalizado.includes("copa santa fe") && opciones.includes("Copa Santa Fe")) {
+    return "Copa Santa Fe";
   }
 
-  if (normalizado.includes("amistoso") && opciones.includes("Amistoso")) {
-    return "Amistoso";
+  if (normalizado.includes("regional") && opciones.includes("Torneo Regional AFA")) {
+    return "Torneo Regional AFA";
   }
 
-  if ((categoria === "Primera Masc" || categoria === "Primera Fem") && opciones.includes("Fase regular")) {
-    return "Fase regular";
+  if (categoria === "Primera" && opciones.includes("Fase Regular - ARF")) {
+    return "Fase Regular - ARF";
   }
 
   return opciones[0];
@@ -3102,12 +3220,12 @@ function obtenerClavePreferenciaCategoria() {
   let usuario = "";
 
   try {
-    usuario = localStorage.getItem("usuarioSANTELMO") || "";
+    usuario = localStorage.getItem("bibliotecaTesteosSANTELMO") || "";
   } catch (error) {
     usuario = "";
   }
 
-  return "divisionPreferidaSANTELMO_" +
+  return "divisionPreferidaADIUR_" +
     normalizarUsuario(usuario || "entrenador");
 }
 
@@ -3122,7 +3240,7 @@ function obtenerCategoriaPredeterminada() {
     console.warn("No se pudo leer la categoría preferida.");
   }
 
-  return "Primera Fem";
+  return "Sub 16";
 }
 
 function guardarPreferenciaCategoria() {
@@ -3139,7 +3257,6 @@ function guardarPreferenciaCategoria() {
 
 function crearBloquesTTTVacios() {
   return [
-    { contenido: "", duracion: "" },
     { contenido: "", duracion: "" }
   ];
 }
@@ -3161,7 +3278,6 @@ function crearBloqueFisicoVacio() {
 
 function crearBloquesFisicosVacios() {
   return [
-    crearBloqueFisicoVacio(),
     crearBloqueFisicoVacio()
   ];
 }
@@ -3181,17 +3297,19 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
         duracion: normalizarDuracion(bloque?.duracion)
       }));
 
-      while (bloques.length < 2) {
-        bloques.push({ contenido: "", duracion: "" });
+      while (bloques.length > 1) {
+        const ultimo = bloques[bloques.length - 1];
+        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim()) break;
+        bloques.pop();
       }
 
+      if (!bloques.length) bloques.push({ contenido: "", duracion: "" });
       return bloques;
     }
   }
 
   return [
-    { contenido: textoAntiguo, duracion: "" },
-    { contenido: "", duracion: "" }
+    { contenido: textoAntiguo, duracion: "" }
   ];
 }
 
@@ -3245,10 +3363,25 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         };
       });
 
-      while (bloques.length < 2) {
-        bloques.push(crearBloqueFisicoVacio());
+      while (bloques.length > 1) {
+        const ultimo = bloques[bloques.length - 1];
+        const ultimoTieneDatos = Boolean(
+          ultimo.tipo ||
+          ultimo.duracion ||
+          (ultimo.testeosSeleccionados || []).length ||
+          ultimo.diaRutina ||
+          ultimo.semanaRutina ||
+          ultimo.areaPasadas ||
+          ultimo.cantidadPasadas ||
+          ultimo.metrosPasada ||
+          ultimo.cantidadSaltos ||
+          String(ultimo.notaAnterior || "").trim()
+        );
+        if (ultimoTieneDatos) break;
+        bloques.pop();
       }
 
+      if (!bloques.length) bloques.push(crearBloqueFisicoVacio());
       return bloques;
     }
 
@@ -3266,10 +3399,13 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         notaAnterior: bloque.texto
       }));
 
-      while (convertidos.length < 2) {
-        convertidos.push(crearBloqueFisicoVacio());
+      while (convertidos.length > 1) {
+        const ultimo = convertidos[convertidos.length - 1];
+        if (ultimo.duracion || String(ultimo.notaAnterior || "").trim()) break;
+        convertidos.pop();
       }
 
+      if (!convertidos.length) convertidos.push(crearBloqueFisicoVacio());
       return convertidos;
     }
   }
@@ -3416,8 +3552,6 @@ function crearSesionVacia(diaSemana = 0, intensidad = "media") {
     fisicoBloques: crearBloquesFisicosVacios(),
     pruebasTTT: false,
     rival: "",
-    rivales: [],
-    tipoPartido: "partido",
     competicion: "",
     activa: false,
     extra: false
@@ -3521,9 +3655,7 @@ function normalizarSesion(registro, indicePredeterminado) {
     tttBloques,
     fisicoBloques,
     pruebasTTT: original.pruebasTTT === true,
-    tipoPartido: original.tipoPartido === "torneo" ? "torneo" : "partido",
-    rivales: normalizarListaRivales(original.rivales, original.rival || ""),
-    rival: normalizarListaRivales(original.rivales, original.rival || "")[0] || original.rival || "",
+    rival: original.rival || "",
     competicion: original.competicion || original.torneo || "",
     activa,
     extra: Boolean(original.extra)
@@ -3540,7 +3672,7 @@ function normalizarSesion(registro, indicePredeterminado) {
 
 function crearSesionesPredeterminadas(numeroSemana, categoria) {
   if (
-    categoria === "Primera Fem" &&
+    categoria === "Sub 16" &&
     Array.isArray(microciclosData[numeroSemana])
   ) {
     const originales = microciclosData[numeroSemana];
@@ -3582,7 +3714,7 @@ function crearSesionesPredeterminadas(numeroSemana, categoria) {
   }
 
   const dias = DIAS_BASE_POR_CATEGORIA[categoria] ||
-    DIAS_BASE_POR_CATEGORIA["Primera Fem"];
+    DIAS_BASE_POR_CATEGORIA["Sub 16"];
 
   const cantidad = CANTIDAD_SESIONES_BASE[categoria] || 4;
 
@@ -3619,7 +3751,7 @@ function cargarAlmacen() {
     }
 
     if (Object.keys(datos).some(clave => /^\d+$/.test(clave))) {
-      return { "Primera Fem": datos };
+      return { "Sub 16": datos };
     }
 
     return datos;
@@ -3629,11 +3761,12 @@ function cargarAlmacen() {
   }
 }
 
-function obtenerRegistroSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
+function obtenerRegistroSemana(numeroSemana, categoria) {
   const almacen = cargarAlmacen();
   const semanas = almacen[categoria];
+
   if (!semanas || typeof semanas !== "object") return null;
-  return semanas[obtenerClaveSemana(numeroSemana, ciclo)] || null;
+  return semanas[String(numeroSemana)] || null;
 }
 
 function migrarSesionesAntiguas(listaAntigua, categoria) {
@@ -3667,7 +3800,7 @@ function migrarSesionesAntiguas(listaAntigua, categoria) {
 }
 
 function ajustarSesionesBaseCategoria(sesiones, categoria) {
-  if (categoria !== "Primera Masc" && categoria !== "Primera Fem" && categoria !== "Reserva Masc" && categoria !== "Reserva Fem") {
+  if (categoria !== "Sub 10" && categoria !== "Sub 12") {
     return sesiones;
   }
 
@@ -3756,17 +3889,16 @@ function ajustarSesionesBaseCategoria(sesiones, categoria) {
   return [...sesionesBaseAjustadas, ...extrasAjustadas];
 }
 
-function obtenerSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
-  const guardada = obtenerRegistroSemana(numeroSemana, categoria, ciclo);
-  let fechaInicio = obtenerFechaPredeterminada(numeroSemana, ciclo);
+function obtenerSemana(numeroSemana, categoria) {
+  const guardada = obtenerRegistroSemana(numeroSemana, categoria);
+
+  let fechaInicio = obtenerFechaPredeterminada(numeroSemana);
   let sesiones = null;
   let confirmada = false;
-  let sesionesPersonalizadas = false;
 
   if (guardada && !Array.isArray(guardada) && typeof guardada === "object") {
     fechaInicio = guardada.fechaInicio || fechaInicio;
     confirmada = guardada.guardada === true;
-    sesionesPersonalizadas = guardada.sesionesPersonalizadas === true;
 
     if (Array.isArray(guardada.sesiones)) {
       sesiones = guardada.sesiones.map((sesion, indice) =>
@@ -3790,15 +3922,18 @@ function obtenerSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
     normalizarSesion(sesion, indice)
   );
 
-  if (!sesionesPersonalizadas) {
-    sesiones = ajustarSesionesBaseCategoria(sesiones, categoria);
-    while (sesiones.length < cantidadBase) sesiones.push(crearSesionVacia(diasBase[sesiones.length] ?? 0));
+  sesiones = ajustarSesionesBaseCategoria(sesiones, categoria);
+
+  while (sesiones.length < cantidadBase) {
+    sesiones.push(
+      crearSesionVacia(diasBase[sesiones.length] ?? 0)
+    );
   }
+
   return {
     fechaInicio: normalizarALunes(fechaInicio),
     sesiones,
-    guardada: confirmada,
-    sesionesPersonalizadas
+    guardada: confirmada
   };
 }
 
@@ -3816,15 +3951,10 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
 
     sesionesActuales.forEach(actualizarCamposLegado);
 
-    const claveSemanaActual = obtenerClaveSemana(semanaActual);
-    const registroAnterior = almacen[categoriaActual][claveSemanaActual];
-    const actualizadoEn = Math.max(Date.now(), Number(registroAnterior?.actualizadoEn || 0) + 1);
-    almacen[categoriaActual][claveSemanaActual] = {
+    almacen[categoriaActual][String(semanaActual)] = {
       fechaInicio: fechaInicioActual,
       sesiones: sesionesActuales,
-      guardada: microcicloGuardado,
-      sesionesPersonalizadas: true,
-      actualizadoEn
+      guardada: microcicloGuardado
     };
 
     localStorage.setItem(
@@ -3935,14 +4065,15 @@ function editarSemana() {
   mostrarNotificacion("Microciclo habilitado para editar. Guardalo cuando termines.");
 }
 
+
 function cargarConfiguracionMicrociclo() {
   try {
     const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosHORIZONTE_v1") || "{}");
-    const inicioPretemporada = valor.pretemporadaDesde || valor.fechaInicio || "2027-01-18";
+    const inicioPretemporada = valor.pretemporadaDesde || valor.fechaInicio || "2026-10-19";
     return { fechaInicio: inicioPretemporada, pretemporadaDesde: inicioPretemporada, pretemporadaHasta: valor.pretemporadaHasta || "", temporadaDesde: valor.temporadaDesde || "", temporadaHasta: valor.temporadaHasta || "", postemporadaDesde: valor.temporadaHasta ? sumarDiasISO(valor.temporadaHasta, 1) : (valor.postemporadaDesde || ""), postemporadaHasta: valor.postemporadaHasta || "" };
   } catch (error) {
     console.warn("No se pudo leer la configuración de microciclos.", error);
-    return { fechaInicio: "2027-01-18", pretemporadaDesde: "2027-01-18", pretemporadaHasta: "", temporadaDesde: "", temporadaHasta: "", postemporadaDesde: "", postemporadaHasta: "" };
+    return { fechaInicio: "2026-10-19", pretemporadaDesde: "2026-10-19", pretemporadaHasta: "", temporadaDesde: "", temporadaHasta: "", postemporadaDesde: "", postemporadaHasta: "" };
   }
 }
 
@@ -3965,7 +4096,7 @@ function sincronizarFechasConfiguracionMicrociclo() {
 
 function tieneAccesoConfiguracionMicrociclo() {
   const rol = window.HORIZONTE_PERMISOS?.rol;
-  return rol === "admin" || rol === "coordinadora" || rol === "coordinador";
+  return rol === "admin" || rol === "coordinadora";
 }
 
 function actualizarAccesoBotonConfiguracionMicrociclo() {
@@ -3973,7 +4104,7 @@ function actualizarAccesoBotonConfiguracionMicrociclo() {
   if (boton) boton.hidden = !tieneAccesoConfiguracionMicrociclo();
 }
 
-window.addEventListener("horizonte-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
+window.addEventListener("adiur-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
 actualizarAccesoBotonConfiguracionMicrociclo();
 
 function abrirConfiguracionMicrociclo() {
@@ -4020,7 +4151,7 @@ function guardarConfiguracionMicrociclo(evento) {
   const completos=periodos.filter(([,desde,hasta])=>desde&&hasta);
   for(let i=1;i<completos.length;i++) if(completos[i][1]<=completos[i-1][2]) { mostrarNotificacion("Los períodos no pueden superponerse y deben respetar el orden cronológico."); return; }
   localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO,JSON.stringify(config));
-  FECHA_REINICIO_MICROCICLO=config.fechaInicio;
+  FECHA_REFERENCIA=config.fechaInicio; SEMANA_REFERENCIA=1;
   cerrarModalReinicioMicrociclos(); actualizarSelectorSemana();
   mostrarNotificacion("Configuración de temporada guardada.");
 }
@@ -4069,8 +4200,7 @@ async function confirmarReinicioMicrociclos(evento) {
 
     if (categoriasSeleccionadas.includes(categoriaActual)) {
       semanaActual = 1;
-      cicloMicrocicloActual = CICLO_NUEVO;
-      fechaInicioActual = obtenerFechaPredeterminada(1, CICLO_NUEVO);
+      fechaInicioActual = obtenerFechaPredeterminada(1);
       sesionesActuales = crearSesionesPredeterminadas(1, categoriaActual)
         .map((sesion, indice) => normalizarSesion(sesion, indice));
       microcicloGuardado = false;
@@ -4094,26 +4224,6 @@ async function confirmarReinicioMicrociclos(evento) {
     boton.disabled = false;
     boton.textContent = "Confirmar reinicio";
   }
-}
-
-function obtenerPeriodoPorFecha(fechaISO) {
-  const config = cargarConfiguracionMicrociclo();
-  const fecha = fechaISO;
-  if (!fecha) return "";
-
-  const finPretemporada = config.pretemporadaHasta ||
-    (config.temporadaDesde ? sumarDiasISO(config.temporadaDesde, -1) : "");
-  const inicioPostemporada = config.postemporadaDesde ||
-    (config.temporadaHasta ? sumarDiasISO(config.temporadaHasta, 1) : "");
-
-  if (config.pretemporadaDesde && fecha >= config.pretemporadaDesde &&
-      (!finPretemporada || fecha <= finPretemporada)) return "Pretemporada";
-  if (config.temporadaDesde && fecha >= config.temporadaDesde &&
-      (!config.temporadaHasta || fecha <= config.temporadaHasta)) return "Temporada";
-  if (inicioPostemporada && fecha >= inicioPostemporada &&
-      (!config.postemporadaHasta || fecha <= config.postemporadaHasta)) return "Postemporada";
-
-  return "";
 }
 
 function actualizarEstadoGuardado(texto, esError) {
@@ -4168,10 +4278,14 @@ function obtenerTextoParaCalendario(sesion, fecha) {
   }
 
   if (sesion.intensidad === "partido") {
-    const rivales = normalizarListaRivales(sesion.rivales, sesion.rival);
+    const rival = sesion.rival || "Rival a confirmar";
     const torneo = sesion.competicion || "Competición a confirmar";
-    const formato = sesion.tipoPartido === "torneo" ? "Torneo" : "Partido";
-    return ["Partido · " + categoriaActual, formato + " · " + torneo].join("\n");
+
+    return [
+      "Partido · " + categoriaActual,
+      torneo + " vs. " + rival,
+      "Fecha: " + formatearFecha(fecha, true)
+    ].join("\n");
   }
 
   const configuracion = obtenerConfiguracionIntensidad(sesion.intensidad);
@@ -4205,10 +4319,10 @@ function crearActividadCalendario(sesion, indice, fecha) {
   const configuracion = obtenerConfiguracionIntensidad(sesion.intensidad);
   const esPartido = sesion.intensidad === "partido";
   const esSuspendido = sesion.intensidad === "suspendido";
-  const rivales = esPartido ? normalizarListaRivales(sesion.rivales, sesion.rival) : [];
-  const club = esPartido ? obtenerClubPorNombre(rivales[0] || sesion.rival) : null;
+  const club = esPartido ? obtenerClubPorNombre(sesion.rival) : null;
 
-  const idMicrociclo = obtenerIdMicrocicloActual();
+  const idMicrociclo =
+    ORIGEN_PLANIFICACION + ":" + categoriaActual + ":S" + semanaActual;
 
   let titulo;
   let color;
@@ -4219,7 +4333,7 @@ function crearActividadCalendario(sesion, indice, fecha) {
     color = "gris";
     estado = "Suspendido";
   } else if (esPartido) {
-    titulo = (sesion.tipoPartido === "torneo" ? "Torneo · " : "Partido · ") + (rivales.length ? rivales.join(", ") : "Rival a confirmar");
+    titulo = "Partido · " + (sesion.rival || "Rival a confirmar");
     color = "azul";
     estado = "Partido";
   } else {
@@ -4235,7 +4349,7 @@ function crearActividadCalendario(sesion, indice, fecha) {
     id: idMicrociclo + ":sesion:" + indice,
     origen: ORIGEN_PLANIFICACION,
     microcicloId: idMicrociclo,
-    microcicloSemana: obtenerClaveSemana(semanaActual),
+    microcicloSemana: String(semanaActual),
     categoria: categoriaActual,
     division: categoriaActual,
     fecha,
@@ -4252,10 +4366,8 @@ function crearActividadCalendario(sesion, indice, fecha) {
     text: textoActividad,
     descripcion: textoActividad,
     actividad: textoActividad,
-    rival: esPartido ? (rivales[0] || sesion.rival || "") : "",
-    rivales: esPartido ? rivales : [],
-    equipoRival: esPartido ? (rivales[0] || sesion.rival || "") : "",
-    tipoPartido: esPartido ? (sesion.tipoPartido || "partido") : "",
+    rival: esPartido ? sesion.rival : "",
+    equipoRival: esPartido ? sesion.rival : "",
     competicion: esPartido ? sesion.competicion : "",
     torneo: esPartido ? sesion.competicion : "",
     escudoRival: imagenRival,
@@ -4288,7 +4400,8 @@ function sincronizarCalendarioSemana() {
 
   const actividadesCategoria = actividades[categoriaActual];
 
-  const idMicrociclo = obtenerIdMicrocicloActual();
+  const idMicrociclo =
+    ORIGEN_PLANIFICACION + ":" + categoriaActual + ":S" + semanaActual;
 
   Object.keys(actividadesCategoria).forEach(fecha => {
     const actividad = actividadesCategoria[fecha];
@@ -4299,8 +4412,7 @@ function sincronizarCalendarioSemana() {
       actividad.origen === ORIGEN_PLANIFICACION &&
       actividad.microcicloId === idMicrociclo
     ) {
-      if (actividad.actividadCalendarioOriginal) actividadesCategoria[fecha] = clonarObjeto(actividad.actividadCalendarioOriginal);
-      else delete actividadesCategoria[fecha];
+      delete actividadesCategoria[fecha];
     }
   });
 
@@ -4348,11 +4460,40 @@ function sincronizarCalendarioSemana() {
    SELECTOR DE MICROCICLOS
 ===================================================== */
 
-function obtenerEstadoRegistroSemana(registro, categoria, numero, ciclo = cicloMicrocicloActual) {
-  if (registro && registro.guardada === true) return "Guardada";
-  if (registro) return "Borrador";
-  if (ciclo === CICLO_ANTERIOR && categoria === "Primera Fem" && microciclosData[numero]) return "Histórico";
+function obtenerEstadoRegistroSemana(registro, categoria, numero) {
+  if (registro && registro.guardada === true) {
+    return "Guardada";
+  }
+
+  if (registro) {
+    return "Borrador";
+  }
+
+  if (categoria === "Sub 16" && microciclosData[numero]) {
+    return "Histórico";
+  }
+
   return "Nueva";
+}
+
+function obtenerPeriodoPorFecha(fechaISO) {
+  const config = cargarConfiguracionMicrociclo();
+  const fecha = fechaISO;
+  if (!fecha) return "";
+
+  const finPretemporada = config.pretemporadaHasta ||
+    (config.temporadaDesde ? sumarDiasISO(config.temporadaDesde, -1) : "");
+  const inicioPostemporada = config.postemporadaDesde ||
+    (config.temporadaHasta ? sumarDiasISO(config.temporadaHasta, 1) : "");
+
+  if (config.pretemporadaDesde && fecha >= config.pretemporadaDesde &&
+      (!finPretemporada || fecha <= finPretemporada)) return "Pretemporada";
+  if (config.temporadaDesde && fecha >= config.temporadaDesde &&
+      (!config.temporadaHasta || fecha <= config.temporadaHasta)) return "Temporada";
+  if (inicioPostemporada && fecha >= inicioPostemporada &&
+      (!config.postemporadaHasta || fecha <= config.postemporadaHasta)) return "Postemporada";
+
+  return "";
 }
 
 function actualizarSelectorSemana() {
@@ -4364,51 +4505,42 @@ function actualizarSelectorSemana() {
     .map(Number)
     .filter(numero => Number.isInteger(numero));
 
-  const opciones = [];
-  const legadas = Object.keys(semanasCategoria).filter(k => /^\d+$/.test(k)).map(Number);
-  const maxLegada = Math.max(cicloMicrocicloActual === CICLO_ANTERIOR ? 43 : 51,
-    cicloMicrocicloActual === CICLO_ANTERIOR ? semanaActual : 51, ...legadas);
-  for (let numero = Math.min(32, ...legadas); numero <= maxLegada; numero++) {
-    const clave = String(numero), registro = semanasCategoria[clave];
-    const fechaInicio = registro?.fechaInicio ? normalizarALunes(registro.fechaInicio) : obtenerFechaPredeterminada(numero, CICLO_ANTERIOR);
-    opciones.push({ clave, numero, ciclo: CICLO_ANTERIOR, fechaInicio, registro });
-  }
-  if (cicloMicrocicloActual === CICLO_NUEVO || Object.keys(semanasCategoria).some(k => /^2027-S\d+$/.test(k))) {
-    const nuevas = Object.keys(semanasCategoria).map(k => k.match(/^2027-S(\d+)$/)).filter(Boolean).map(m => Number(m[1]));
-    const maxNuevo = Math.max(43, semanaActual, ...nuevas);
-    for (let numero = 1; numero <= maxNuevo; numero++) {
-      const clave = obtenerClaveSemana(numero, CICLO_NUEVO), registro = semanasCategoria[clave];
-      const fechaInicio = registro?.fechaInicio ? normalizarALunes(registro.fechaInicio) : obtenerFechaPredeterminada(numero, CICLO_NUEVO);
-      opciones.push({ clave, numero, ciclo: CICLO_NUEVO, fechaInicio, registro });
-    }
-  }
-  opciones.sort((a,b) => a.fechaInicio.localeCompare(b.fechaInicio));
+  const minSemana = Math.min(32, semanaActual, ...semanasGuardadas);
+  const maxSemana = Math.max(43, semanaActual, ...semanasGuardadas);
+
   selector.innerHTML = "";
-  opciones.forEach(item => {
+
+  for (let numero = minSemana; numero <= maxSemana; numero++) {
     const opcion = document.createElement("option");
-    const estado = obtenerEstadoRegistroSemana(item.registro, categoriaActual, item.numero, item.ciclo);
-    opcion.value = item.clave;
-    const periodo = obtenerPeriodoPorFecha(item.fechaInicio);
-    opcion.textContent = `${periodo ? periodo + " · " : ""}Semana ${item.numero} · ${item.ciclo} · ${formatearRangoMicrociclo(item.fechaInicio)} · ${estado}`;
+    const registro = semanasCategoria[String(numero)];
+
+    const fechaInicio = registro && registro.fechaInicio
+      ? normalizarALunes(registro.fechaInicio)
+      : obtenerFechaPredeterminada(numero);
+
+    const rango = formatearRangoMicrociclo(fechaInicio);
+    const periodo = obtenerPeriodoPorFecha(fechaInicio);
+    const estado = obtenerEstadoRegistroSemana(registro, categoriaActual, numero);
+
+    opcion.value = String(numero);
+    opcion.textContent = `${periodo ? periodo + " · " : ""}Semana ${numero} • ${rango}`;
+
     selector.appendChild(opcion);
-  });
-  selector.value = obtenerClaveSemana(semanaActual);
+  }
+
+  selector.value = String(semanaActual);
 }
 
 function seleccionarSemana(valor) {
-  const clave = String(valor || "");
-  let numero, ciclo;
-  if (/^\d+$/.test(clave)) { numero = Number(clave); ciclo = CICLO_ANTERIOR; }
-  else {
-    const m = clave.match(/^2027-S(\d+)$/);
-    if (!m) return;
-    numero = Number(m[1]); ciclo = CICLO_NUEVO;
-  }
-  if (!Number.isInteger(numero) || numero < 1) return;
+  const numero = Number(valor);
+  if (!Number.isInteger(numero)) return;
+
+  // Guardar el microciclo que se está dejando sin cambiar su estado.
   guardarDatosAutomaticamente(false);
+
   semanaActual = numero;
-  cicloMicrocicloActual = ciclo;
-  const semana = obtenerSemana(semanaActual, categoriaActual, ciclo);
+
+  const semana = obtenerSemana(semanaActual, categoriaActual);
 
   fechaInicioActual = semana.fechaInicio;
   sesionesActuales = semana.sesiones;
@@ -4429,10 +4561,7 @@ function seleccionarSemana(valor) {
 }
 
 function cambiarSemana(desplazamiento) {
-  let numero = semanaActual + desplazamiento, ciclo = cicloMicrocicloActual;
-  if (ciclo === CICLO_ANTERIOR && numero >= 52) { ciclo = CICLO_NUEVO; numero = 1; }
-  else if (ciclo === CICLO_NUEVO && numero <= 0) { ciclo = CICLO_ANTERIOR; numero = 51; }
-  seleccionarSemana(obtenerClaveSemana(numero, ciclo));
+  seleccionarSemana(semanaActual + desplazamiento);
 }
 
 async function seleccionarCategoria(valor) {
@@ -4445,7 +4574,7 @@ async function seleccionarCategoria(valor) {
   guardarPreferenciaCategoria();
   await cargarCatalogoTesteos(categoriaActual);
 
-  const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActual);
+  const semana = obtenerSemana(semanaActual, categoriaActual);
 
   fechaInicioActual = semana.fechaInicio;
   sesionesActuales = semana.sesiones;
@@ -4485,7 +4614,7 @@ function crearOpcionesIntensidad(valor) {
 
 function crearOpcionesCompeticiones(valor) {
   const opciones = COMPETICIONES_POR_DIVISION[categoriaActual] ||
-    COMPETICIONES_POR_DIVISION["Primera Fem"];
+    COMPETICIONES_POR_DIVISION["Sub 16"];
 
   const completas = [...opciones];
 
@@ -4498,78 +4627,18 @@ function crearOpcionesCompeticiones(valor) {
   `).join("");
 }
 
-function normalizarListaRivales(valores, rivalLegado = "") {
-  const unicos = [...new Set((Array.isArray(valores) ? valores : []).map(v => String(v || "").trim()).filter(Boolean))];
-  if (!unicos.length && String(rivalLegado || "").trim()) unicos.push(String(rivalLegado).trim());
-  return unicos;
-}
-function crearOpcionesRivalUnico(valor = "") {
-  const seleccionado = String(valor || "").trim();
-  const conocidos = new Set(ESCUDOS_CLUBES.map(club => club.nombre));
-  const extras = seleccionado && !conocidos.has(seleccionado) ? [seleccionado] : [];
-  return `<option value="">Seleccionar club...</option>` +
-    [...ESCUDOS_CLUBES.map(club => club.nombre), ...extras]
-      .map(nombre => `<option value="${escaparHTML(nombre)}" ${seleccionado === nombre ? "selected" : ""}>${escaparHTML(nombre)}</option>`)
-      .join("");
-}
+function crearOpcionesRivales(valor) {
+  let html = '<option value="">Seleccioná un rival...</option>';
 
-function crearOpcionesRivalesTorneo(valores, rivalLegado = "", indice = 0) {
-  const seleccionados = new Set(normalizarListaRivales(valores, rivalLegado));
-  const conocidos = new Set(ESCUDOS_CLUBES.map(club => club.nombre));
-  const extras = [...seleccionados].filter(nombre => !conocidos.has(nombre));
-  return [...ESCUDOS_CLUBES.map(club => club.nombre), ...extras].map(nombre => `
-    <label class="opcion-rival-torneo">
-      <input type="checkbox" data-index="${indice}" data-field="rivalTorneoCheckbox" value="${escaparHTML(nombre)}" ${seleccionados.has(nombre) ? "checked" : ""}>
-      <span>${escaparHTML(nombre)}</span>
-    </label>
+  html += ESCUDOS_CLUBES.map(club => `
+    <option value="${escaparHTML(club.nombre)}" ${valor === club.nombre ? "selected" : ""}>${escaparHTML(club.nombre)}</option>
   `).join("");
-}
 
-function agregarRivalesPersonalizados(indice) {
-  if (!modoEdicion || !Number.isInteger(indice)) return;
-  const sesion = sesionesActuales[indice];
-  if (!sesion || sesion.intensidad !== "partido" || sesion.tipoPartido !== "torneo") return;
-
-  const campo = document.getElementById("nuevoRival-" + indice);
-  const nombres = String(campo?.value || "").split(/[;,\n]+/).map(nombre => nombre.trim()).filter(Boolean);
-  if (!nombres.length) {
-    mostrarNotificacion("Escribí al menos un equipo para agregar.");
-    campo?.focus();
-    return;
+  if (valor && !ESCUDOS_CLUBES.some(club => club.nombre === valor)) {
+    html += `<option value="${escaparHTML(valor)}" selected>${escaparHTML(valor)}</option>`;
   }
 
-  const actuales = normalizarListaRivales(sesion.rivales, sesion.rival);
-  const vistos = new Set(actuales.map(nombre => nombre.toLocaleLowerCase("es")));
-  const agregados = nombres.filter(nombre => {
-    const clave = nombre.toLocaleLowerCase("es");
-    if (vistos.has(clave)) return false;
-    vistos.add(clave);
-    return true;
-  });
-
-  if (!agregados.length) {
-    mostrarNotificacion("Ese equipo ya está seleccionado.");
-    campo.value = "";
-    return;
-  }
-
-  sesion.rivales = [...actuales, ...agregados];
-  sesion.rival = sesion.rivales[0] || "";
-  sesion.activa = true;
-  renderizarSemana();
-  guardarDatosAutomaticamente(false);
-  mostrarNotificacion(agregados.length === 1 ? "Equipo agregado al torneo." : agregados.length + " equipos agregados al torneo.");
-}
-function crearHTMLPreviewRivales(valores, rivalLegado = "", tipoPartido = "partido") {
-  const rivales = normalizarListaRivales(valores, rivalLegado);
-  if (!rivales.length) return crearHTMLPreviewRival("");
-  const lista = `<div class="preview-rivales-lista">${rivales.map(nombre => {
-    const club = obtenerClubPorNombre(nombre);
-    return `<span class="preview-rival-chip">${club ? `<img src="${escaparHTML(club.ruta)}" alt="" onerror="this.hidden=true">` : "⚽"}<strong>${escaparHTML(nombre)}</strong></span>`;
-  }).join("")}</div>`;
-  return tipoPartido === "torneo"
-    ? lista + `<span class="nombre-preview-rival">${rivales.length} rival${rivales.length === 1 ? "" : "es"} seleccionado${rivales.length === 1 ? "" : "s"}</span>`
-    : lista;
+  return html;
 }
 
 function crearOpcionesTipoFisico(valor) {
@@ -5019,39 +5088,24 @@ function renderizarContenidoSesion(sesion, indice) {
   if (sesion.intensidad === "partido") {
     return `
       <div class="bloque-partido">
-        <h5 class="titulo-bloque"><span class="numero-bloque">MD</span> INFORMACIÓN DEL PARTIDO / TORNEO</h5>
+        <h5 class="titulo-bloque">
+          <span class="numero-bloque">MD</span>
+          INFORMACIÓN DEL PARTIDO
+        </h5>
+
         <div class="campo" style="margin-bottom:12px">
-          <label for="campo-${indice}-tipoPartido">FORMATO DE LA JORNADA</label>
-          <select id="campo-${indice}-tipoPartido" data-index="${indice}" data-field="tipoPartido">
-            <option value="partido" ${sesion.tipoPartido !== "torneo" ? "selected" : ""}>Partido</option>
-            <option value="torneo" ${sesion.tipoPartido === "torneo" ? "selected" : ""}>Torneo (varios rivales)</option>
+          <label for="campo-${indice}-rival">NOMBRE DEL RIVAL</label>
+          <select id="campo-${indice}-rival" data-index="${indice}" data-field="rival" onchange="actualizarVistaRival(${indice})">
+            ${crearOpcionesRivales(sesion.rival)}
           </select>
         </div>
-        <div class="campo campo-rival-unico" style="margin-bottom:12px;${sesion.tipoPartido === "torneo" ? "display:none" : ""}">
-          <label for="campo-${indice}-rival">CLUB RIVAL</label>
-          <select id="campo-${indice}-rival" data-index="${indice}" data-field="rival" aria-describedby="ayudaRival-${indice}">
-            ${crearOpcionesRivalUnico(normalizarListaRivales(sesion.rivales, sesion.rival)[0] || "")}
-          </select>
-          <small id="ayudaRival-${indice}" class="ayuda-rivales">Elegí un solo club rival para este partido.</small>
+
+        <div class="preview-rival" id="previewRival-${indice}">
+          ${crearHTMLPreviewRival(sesion.rival)}
         </div>
-        <div class="campo campo-rivales-torneo" style="margin-bottom:12px;${sesion.tipoPartido === "torneo" ? "" : "display:none"}">
-          <label>EQUIPOS DEL TORNEO</label>
-          <div class="lista-rivales-torneo" id="listaRivalesTorneo-${indice}" aria-label="Equipos participantes del torneo">
-            ${crearOpcionesRivalesTorneo(sesion.rivales, sesion.rival, indice)}
-          </div>
-          <small class="ayuda-rivales">Tildá todos los equipos contra los que jugaron durante la jornada.</small>
-          <div class="agregar-rival-personalizado">
-            <label for="nuevoRival-${indice}">AGREGAR OTRO/S</label>
-            <div class="fila-agregar-rival">
-              <input id="nuevoRival-${indice}" type="text" placeholder="Nombre de uno o varios equipos" autocomplete="off" aria-label="Nombre de otro equipo">
-              <button type="button" class="boton-agregar-rival" onclick="agregarRivalesPersonalizados(${indice})">Agregar</button>
-            </div>
-            <small class="ayuda-rivales">Podés escribir varios nombres separados por coma.</small>
-          </div>
-        </div>
-        <div class="preview-rival" id="previewRival-${indice}">${crearHTMLPreviewRivales(sesion.rivales, sesion.rival, sesion.tipoPartido)}</div>
+
         <div class="campo" style="margin-top:12px">
-          <label for="campo-${indice}-competicion">TORNEO / COMPETICIÓN</label>
+          <label for="campo-${indice}-competicion">TIPO DE TORNEO</label>
           <select id="campo-${indice}-competicion" data-index="${indice}" data-field="competicion">
             ${crearOpcionesCompeticiones(sesion.competicion)}
           </select>
@@ -5218,21 +5272,37 @@ function renderizarContenidoSesionLectura(sesion, indice) {
   }
 
   if (sesion.intensidad === "partido") {
-    const rivales = normalizarListaRivales(sesion.rivales, sesion.rival);
+    const club = obtenerClubPorNombre(sesion.rival);
+    const rival = sesion.rival || "Rival a confirmar";
     const competicion = sesion.competicion || "Competición a confirmar";
-    const formato = sesion.tipoPartido === "torneo" ? "Torneo" : "Partido";
 
     return `
       <section class="lectura-seccion">
         <h5 class="lectura-titulo">
           <span class="lectura-numero">MD</span>
-          INFORMACIÓN DEL PARTIDO / TORNEO
+          INFORMACIÓN DEL PARTIDO
         </h5>
+
         <div class="lectura-partido">
-          <div class="preview-rival">${crearHTMLPreviewRivales(rivales, "", sesion.tipoPartido)}</div>
+          <div class="preview-rival">
+            ${club
+              ? `
+                <img
+                  class="imagen-rival"
+                  src="${escaparHTML(club.ruta)}"
+                  alt="Escudo de ${escaparHTML(club.nombre)}"
+                  onerror="this.style.display='none';"
+                >
+              `
+              : `<div class="placeholder-rival" aria-hidden="true">⚽</div>`
+            }
+            <span class="nombre-preview-rival">${escaparHTML(rival)}</span>
+          </div>
+
           <div class="lectura-etiquetas">
-            <span class="lectura-etiqueta"><strong>Formato:</strong> ${formato}</span>
-            <span class="lectura-etiqueta"><strong>Competición:</strong> ${escaparHTML(competicion)}</span>
+            <span class="lectura-etiqueta">
+              <strong>Torneo:</strong> ${escaparHTML(competicion)}
+            </span>
           </div>
         </div>
       </section>
@@ -5307,8 +5377,6 @@ function crearTarjetaSesion(sesion, indice) {
   const fecha = obtenerFechaDeSesion(sesion);
   const md = obtenerEtiquetaMD(sesion, indice);
 
-  const puedeEliminar = sesionesActuales.length > 0;
-
   return `
     <article class="tarjeta-dia" id="sesion-${indice}" data-intensidad="${sesion.intensidad}">
 
@@ -5325,15 +5393,14 @@ function crearTarjetaSesion(sesion, indice) {
           <div class="acciones-cabecera-dia">
             <span class="etiqueta-md ${md.clase}">${escaparHTML(md.texto)}</span>
 
-            ${puedeEliminar ? `
-              <button
-                type="button"
-                class="boton-eliminar-sesion"
-                onclick="eliminarSesion(${indice})"
-                title="Eliminar esta sesión"
-                aria-label="Eliminar sesión ${indice + 1}"
-              >×</button>
-            ` : ""}
+            <button
+              type="button"
+              class="boton-eliminar-sesion"
+              style="display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;flex:0 0 28px;width:28px;min-width:28px;height:28px;padding:0;border:1px solid #f2c9c9;border-radius:8px;background:#fff;color:#c62828;font-size:19px;font-weight:700;line-height:1;cursor:pointer;position:relative;z-index:2"
+              onclick="eliminarSesion(${indice})"
+              title="Eliminar este día"
+              aria-label="Eliminar ${escaparHTML(DIAS_SEMANA[sesion.diaSemana])}"
+            >×</button>
           </div>
         </div>
 
@@ -5409,6 +5476,14 @@ function crearTarjetaSesionSoloLectura(sesion, indice) {
 
           <div class="acciones-cabecera-dia">
             <span class="etiqueta-md ${md.clase}">${escaparHTML(md.texto)}</span>
+            <button
+              type="button"
+              class="boton-eliminar-sesion"
+              style="display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;flex:0 0 28px;width:28px;min-width:28px;height:28px;padding:0;border:1px solid #f2c9c9;border-radius:8px;background:#fff;color:#c62828;font-size:19px;font-weight:700;line-height:1;cursor:pointer;position:relative;z-index:2"
+              onclick="eliminarSesion(${indice})"
+              title="Eliminar este día"
+              aria-label="Eliminar ${escaparHTML(DIAS_SEMANA[sesion.diaSemana])}"
+            >×</button>
           </div>
         </div>
 
@@ -5456,7 +5531,7 @@ function actualizarEstadoMicrociclo() {
 
   if (!modoEdicion && microcicloGuardado) {
     estado.classList.add("microciclo-guardado");
-    texto.textContent = "Guardado · Solo lectura";
+    texto.textContent = "Guardado";
     return;
   }
 
@@ -5503,21 +5578,98 @@ function actualizarControlesEdicion() {
   aviso.hidden = modoEdicion;
 }
 
+function asegurarBotonesEliminarSesion() {
+  const grilla = document.getElementById("gridMicrociclo");
+  if (!grilla) return;
+
+  grilla.querySelectorAll(".tarjeta-dia").forEach((tarjeta, indice) => {
+    const acciones = tarjeta.querySelector(".acciones-cabecera-dia");
+    if (!acciones) return;
+
+    let boton = acciones.querySelector(".boton-eliminar-sesion");
+
+    // Un microciclo guardado queda bloqueado: no mostrar ni permitir
+    // eliminar días hasta que el usuario active nuevamente la edición.
+    if (!modoEdicion) {
+      if (boton) boton.remove();
+      return;
+    }
+
+    if (!boton) {
+      boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "boton-eliminar-sesion";
+      boton.textContent = "×";
+      boton.title = "Eliminar este día";
+      acciones.appendChild(boton);
+    }
+
+    boton.hidden = false;
+    boton.disabled = false;
+    boton.style.setProperty("display", "inline-flex", "important");
+    boton.style.setProperty("visibility", "visible", "important");
+    boton.style.setProperty("opacity", "1", "important");
+    boton.style.setProperty("align-items", "center", "important");
+    boton.style.setProperty("justify-content", "center", "important");
+    boton.style.setProperty("flex", "0 0 28px", "important");
+    boton.style.setProperty("width", "28px", "important");
+    boton.style.setProperty("min-width", "28px", "important");
+    boton.style.setProperty("height", "28px", "important");
+    boton.style.setProperty("padding", "0", "important");
+    boton.style.setProperty("border", "1px solid #f2c9c9", "important");
+    boton.style.setProperty("border-radius", "8px", "important");
+    boton.style.setProperty("background", "#fff", "important");
+    boton.style.setProperty("color", "#c62828", "important");
+    boton.style.setProperty("font-size", "19px", "important");
+    boton.style.setProperty("font-weight", "700", "important");
+    boton.style.setProperty("line-height", "1", "important");
+    boton.style.setProperty("cursor", "pointer", "important");
+    boton.style.setProperty("position", "relative", "important");
+    boton.style.setProperty("z-index", "2", "important");
+    boton.onclick = () => eliminarSesion(indice);
+  });
+}
+
 function renderizarSemana() {
-  document.getElementById("selectCategoria").value = categoriaActual;
+  // Dibujar primero las sesiones: un fallo en un selector o indicador
+  // secundario no debe dejar vacía la planificación.
+  const grilla = document.getElementById("gridMicrociclo");
+  if (!grilla) {
+    console.error("No se encontró el contenedor de los días: #gridMicrociclo");
+    return;
+  }
 
-  actualizarSelectorSemana();
-  actualizarReferenciaMD();
-  actualizarEstadoMicrociclo();
-  actualizarBotonAgregar();
-  actualizarControlesEdicion();
+  grilla.innerHTML = sesionesActuales.map((sesion, indice) =>
+    modoEdicion
+      ? crearTarjetaSesion(sesion, indice)
+      : crearTarjetaSesionSoloLectura(sesion, indice)
+  ).join("");
 
-  document.getElementById("gridMicrociclo").innerHTML =
-    sesionesActuales.map((sesion, indice) =>
-      modoEdicion
-        ? crearTarjetaSesion(sesion, indice)
-        : crearTarjetaSesionSoloLectura(sesion, indice)
-    ).join("");
+  // La cruz se garantiza desde el render general, incluso al guardar,
+  // recargar o volver a mostrar una semana en modo de solo lectura.
+  asegurarBotonesEliminarSesion();
+
+  // Actualizar los controles por separado para que ninguno impida
+  // que se muestren los días y sesiones.
+  const tareasSecundarias = [
+    () => {
+      const selectorCategoria = document.getElementById("selectCategoria");
+      if (selectorCategoria) selectorCategoria.value = categoriaActual;
+    },
+    actualizarSelectorSemana,
+    actualizarReferenciaMD,
+    actualizarEstadoMicrociclo,
+    actualizarBotonAgregar,
+    actualizarControlesEdicion
+  ];
+
+  tareasSecundarias.forEach(tarea => {
+    try {
+      tarea();
+    } catch (error) {
+      console.error("No se pudo actualizar un control de Planificación:", error);
+    }
+  });
 }
 
 /* =====================================================
@@ -5654,30 +5806,39 @@ function limpiarContenidoFisicoAnterior(indice, indiceBloque) {
 }
 
 /* =====================================================
-   ELIMINAR SESIÓN ADICIONAL
+   ELIMINAR DÍA DE LA PLANIFICACIÓN
 ===================================================== */
 
 function eliminarSesion(indice) {
-  if (!modoEdicion) {
-    mostrarNotificacion("Primero elegí Editar microciclo.");
-    return;
-  }
-
   const sesion = sesionesActuales[indice];
   if (!sesion) return;
+
+  const nombreDia = DIAS_SEMANA[sesion.diaSemana] || "este día";
   const confirmado = confirm(
-    "¿Querés eliminar esta sesión del microciclo?\n\n" +
-    "También se quitará del calendario si había sido publicada."
+    "¿Querés eliminar " + nombreDia + " de esta semana?\n\n" +
+    "Se quitarán también sus tareas y contenidos. Si estaba publicado, se actualizará el calendario."
   );
 
   if (!confirmado) return;
 
+  // Si el microciclo estaba guardado, habilitar la edición como parte
+  // de esta acción explícita de eliminación.
+  if (!modoEdicion) {
+    modoEdicion = true;
+    microcicloGuardado = false;
+  }
+
   sesionesActuales.splice(indice, 1);
 
   renderizarSemana();
-  guardarDatosAutomaticamente(false);
+  const guardado = guardarDatosAutomaticamente(false);
 
-  mostrarNotificacion("La sesión fue eliminada del microciclo y del calendario.");
+  if (!guardado) {
+    mostrarNotificacion("El día se quitó de la vista, pero no se pudo guardar. Revisá el almacenamiento.");
+    return;
+  }
+
+  mostrarNotificacion(nombreDia + " fue eliminado de la planificación.");
 }
 
 /* =====================================================
@@ -5902,29 +6063,6 @@ function procesarCambio(evento) {
     return;
   }
 
-  if (campo === "rival") {
-    const rival = String(elemento.value || "").trim();
-    sesionesActuales[indice].rival = rival;
-    sesionesActuales[indice].rivales = rival ? [rival] : [];
-    sesionesActuales[indice].activa = true;
-    actualizarVistaRival(indice);
-    guardarDatosAutomaticamente(false);
-    return;
-  }
-
-  if (campo === "rivalTorneoCheckbox") {
-    const lista = document.getElementById("listaRivalesTorneo-" + indice);
-    const rivales = lista
-      ? Array.from(lista.querySelectorAll('input[data-field="rivalTorneoCheckbox"]:checked')).map(input => input.value.trim()).filter(Boolean)
-      : [];
-    sesionesActuales[indice].rivales = normalizarListaRivales(rivales);
-    sesionesActuales[indice].rival = sesionesActuales[indice].rivales[0] || "";
-    sesionesActuales[indice].activa = true;
-    actualizarVistaRival(indice);
-    guardarDatosAutomaticamente(false);
-    return;
-  }
-
   if (campo === "diaSemana") {
     const nuevoDia = Number(elemento.value);
 
@@ -5971,22 +6109,6 @@ function procesarCambio(evento) {
   }
 
   sesionesActuales[indice][campo] = elemento.value;
-  if (campo === "tipoPartido") {
-    if (!["partido", "torneo"].includes(elemento.value)) return;
-    sesionesActuales[indice].tipoPartido = elemento.value;
-    const rivales = normalizarListaRivales(sesionesActuales[indice].rivales, sesionesActuales[indice].rival);
-    if (elemento.value === "partido") {
-      sesionesActuales[indice].rivales = rivales.slice(0, 1);
-      sesionesActuales[indice].rival = sesionesActuales[indice].rivales[0] || "";
-    } else {
-      sesionesActuales[indice].rivales = rivales;
-      sesionesActuales[indice].rival = rivales[0] || "";
-    }
-    sesionesActuales[indice].activa = true;
-    renderizarSemana();
-    guardarDatosAutomaticamente(false);
-    return;
-  }
   sesionesActuales[indice].activa = true;
 
   renderizarSemana();
@@ -6004,7 +6126,7 @@ function actualizarVistaRival(indice) {
   const preview = document.getElementById("previewRival-" + indice);
   if (!preview) return;
 
-  preview.innerHTML = crearHTMLPreviewRivales(sesion.rivales, sesion.rival, sesion.tipoPartido);
+  preview.innerHTML = crearHTMLPreviewRival(sesion.rival);
 }
 
 /* =====================================================
@@ -6040,12 +6162,12 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("usuarioSANTELMO");
+    localStorage.removeItem("bibliotecaTesteosSANTELMO");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
 
-  window.location.href = "HORIZONTE-Loing.html";
+  window.location.href = "ADIUR-Loing.html";
 }
 
 /* =====================================================
@@ -6056,7 +6178,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuarioSANTELMO");
+    const guardado = localStorage.getItem("bibliotecaTesteosSANTELMO");
 
     if (guardado) {
       try {
@@ -6123,7 +6245,46 @@ function inicializarPerfil() {
 async function inicializarPlanificacion() {
   inicializarPerfil();
 
-  // Recuperar los datos de Firebase antes de inicializar la página
+  // Mostrar inmediatamente la planificación local. La pantalla no debe
+  // quedar vacía mientras Firebase termina de iniciar o responde.
+  try {
+    categoriaActual = obtenerCategoriaPredeterminada();
+
+    const hoyLocal = new Date();
+    const hoyLocalISO = objetoAFechaISO(hoyLocal);
+    const lunesLocal = normalizarALunes(hoyLocalISO);
+    const fechaLocal = fechaISOaObjeto(lunesLocal);
+    const referenciaLocal = fechaISOaObjeto(FECHA_REFERENCIA);
+    const semanasLocales = Math.floor(
+      (fechaLocal - referenciaLocal) / (7 * 24 * 60 * 60 * 1000)
+    );
+
+    semanaActual = Math.max(1, SEMANA_REFERENCIA + semanasLocales);
+
+    const semanaLocal = obtenerSemana(semanaActual, categoriaActual);
+    fechaInicioActual = semanaLocal.fechaInicio;
+    sesionesActuales = semanaLocal.sesiones;
+    microcicloGuardado = Boolean(semanaLocal.guardada);
+    modoEdicion = !microcicloGuardado;
+
+    renderizarSemana();
+
+    const grillaLocal = document.getElementById("gridMicrociclo");
+    grillaLocal.addEventListener("input", procesarEntrada);
+    grillaLocal.addEventListener("change", procesarCambio);
+
+    actualizarEstadoGuardado(
+      microcicloGuardado
+        ? "Microciclo guardado · Modo de solo lectura."
+        : "Borrador disponible para editar. Los cambios se guardan automáticamente.",
+      false
+    );
+  } catch (error) {
+    console.error("No se pudo mostrar la planificación local:", error);
+  }
+
+  // La sincronización con Firebase continúa en segundo plano lógico:
+  // si tarda, los días locales ya están visibles.
   try {
 
     await window.firebasePlanificacionReady;
@@ -6153,25 +6314,13 @@ async function inicializarPlanificacion() {
           ...Object.keys(esObjeto(local) ? local : {}),
           ...Object.keys(esObjeto(nube) ? nube : {})
         ]);
-        // Las listas de sesiones personalizadas se reemplazan completas: unirlas
-        // por índice volvería a recuperar sesiones que el usuario eliminó.
-        const sesionesPersonalizadas = local?.sesionesPersonalizadas === true || nube?.sesionesPersonalizadas === true;
-        const fuenteSesiones = Number(local?.actualizadoEn || 0) >= Number(nube?.actualizadoEn || 0) ? local : nube;
         claves.forEach(clave => {
           const tieneLocal = esObjeto(local) && Object.prototype.hasOwnProperty.call(local, clave);
           const tieneNube = esObjeto(nube) && Object.prototype.hasOwnProperty.call(nube, clave);
-          if (clave === "sesiones" && sesionesPersonalizadas) {
-            resultado[clave] = Array.isArray(fuenteSesiones?.sesiones) ? fuenteSesiones.sesiones : [];
-          } else {
-            resultado[clave] = tieneLocal && tieneNube
-              ? combinarSinPerderDatos(local[clave], nube[clave])
-              : tieneNube ? nube[clave] : local[clave];
-          }
+          resultado[clave] = tieneLocal && tieneNube
+            ? combinarSinPerderDatos(local[clave], nube[clave])
+            : tieneNube ? nube[clave] : local[clave];
         });
-        if (sesionesPersonalizadas) {
-          resultado.sesionesPersonalizadas = true;
-          resultado.actualizadoEn = Number(fuenteSesiones?.actualizadoEn || 0);
-        }
         return resultado;
       }
 
@@ -6204,17 +6353,21 @@ async function inicializarPlanificacion() {
   categoriaActual = obtenerCategoriaPredeterminada();
   await cargarCatalogoTesteos(categoriaActual);
 
-// Calcular el microciclo por semanas calendario (lunes a domingo).
-// El lunes 18/01/2027 inicia un ciclo nuevo y vuelve a Semana 1.
+// Calcular automáticamente el microciclo según la fecha actual
 const hoy = new Date();
 const hoyISO = objetoAFechaISO(hoy);
 const lunesActual = normalizarALunes(hoyISO);
-const referenciaSemana = obtenerSemanaDesdeFecha(lunesActual);
 
-cicloMicrocicloActual = referenciaSemana.ciclo;
-semanaActual = referenciaSemana.numero;
+const fechaActual = fechaISOaObjeto(lunesActual);
+const fechaReferencia = fechaISOaObjeto(FECHA_REFERENCIA);
 
-const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActual);
+const diferenciaSemanas = Math.floor(
+  (fechaActual - fechaReferencia) / (7 * 24 * 60 * 60 * 1000)
+);
+
+semanaActual = SEMANA_REFERENCIA + diferenciaSemanas;
+
+  const semana = obtenerSemana(semanaActual, categoriaActual);
 
   fechaInicioActual = semana.fechaInicio;
   sesionesActuales = semana.sesiones;
@@ -6222,12 +6375,6 @@ const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActua
   modoEdicion = !microcicloGuardado;
 
   renderizarSemana();
-
-  document.getElementById("gridMicrociclo")
-    .addEventListener("input", procesarEntrada);
-
-  document.getElementById("gridMicrociclo")
-    .addEventListener("change", procesarCambio);
 
   actualizarEstadoGuardado(
     microcicloGuardado
@@ -6257,52 +6404,5 @@ document.addEventListener("DOMContentLoaded", inicializarPlanificacion);
 
 
 <script type="module" src="HORIZONTE-layout.js?v=20261128-cabecera2"></script>
-<div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos" onclick="if(event.target===this)cerrarModalReinicioMicrociclos()">
-  <div class="modal-reinicio-contenido">
-    <h3 id="tituloReinicioMicrociclos">Configuración de la temporada</h3>
-    <p>Configurá el calendario general de trabajo. Las semanas ya guardadas conservarán sus fechas.</p>
-    <form id="formConfiguracionMicrociclo" onsubmit="guardarConfiguracionMicrociclo(event)">
-      <section class="configuracion-seccion">
-        <h4>Períodos de la temporada</h4>
-        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta" disabled></div></div></div>
-        <div class="configuracion-periodo"><strong>Temporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="temporadaDesde">DESDE</label><input type="date" id="temporadaDesde"></div><div class="configuracion-campo"><label for="temporadaHasta">HASTA</label><input type="date" id="temporadaHasta"></div></div></div>
-        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde" disabled></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
-      </section>
-      <section class="configuracion-seccion configuracion-inicio-microciclo">
-        <h4>Inicio del microciclo</h4>
-        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required disabled></div>
-        <p>Esta fecha se actualiza automáticamente con el inicio de la pretemporada.</p>
-      </section>
-      <section class="configuracion-seccion configuracion-reinicio">
-        <div class="configuracion-reinicio-texto">
-          <h4>Reiniciar microciclos</h4>
-          <p>Elegí las categorías cuya planificación querés eliminar. También se quitarán sus actividades vinculadas del calendario.</p>
-        </div>
-        <div class="reinicio-categorias" id="seleccionCategoriasReinicio">
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera Masc" checked><span>Primera Masc</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera Fem" checked><span>Primera Fem</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Reserva Masc" checked><span>Reserva Masc</span></label>
-          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Reserva Fem" checked><span>Reserva Fem</span></label>
-        </div>
-        <div class="reinicio-pie">
-          <span class="reinicio-ayuda">Vas a confirmar tu contraseña antes de borrar los datos.</span>
-          <button type="button" class="boton-reinicio-iniciar" onclick="mostrarConfirmacionReinicio()">Reiniciar microciclos</button>
-        </div>
-      </section>
-      <div id="zonaConfirmacionReinicio" class="zona-confirmacion-reinicio" hidden>
-        <div class="configuracion-campo">
-          <label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label>
-          <input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Ingresá tu contraseña">
-        </div>
-      </div>
-      <div class="modal-reinicio-acciones">
-        <button type="button" class="boton-reinicio-cancelar" onclick="cerrarModalReinicioMicrociclos()">Cancelar</button>
-        <button type="submit" class="boton-configuracion-guardar" id="botonGuardarConfiguracionMicrociclo">Guardar configuración</button>
-        <button type="button" class="boton-reinicio-confirmar" id="botonConfirmarReinicioMicrociclos" onclick="confirmarReinicioMicrociclos(event)" hidden>Confirmar reinicio</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 </body>
 </html>
