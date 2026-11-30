@@ -5187,6 +5187,13 @@ function crearTarjetaSesionSoloLectura(sesion, indice) {
 
           <div class="acciones-cabecera-dia">
             <span class="etiqueta-md ${md.clase}">${escaparHTML(md.texto)}</span>
+            <button
+              type="button"
+              class="boton-eliminar-sesion"
+              onclick="eliminarSesion(${indice})"
+              title="Eliminar este día"
+              aria-label="Eliminar ${escaparHTML(DIAS_SEMANA[sesion.diaSemana])}"
+            >×</button>
           </div>
         </div>
 
@@ -5457,11 +5464,6 @@ function limpiarContenidoFisicoAnterior(indice, indiceBloque) {
 ===================================================== */
 
 function eliminarSesion(indice) {
-  if (!modoEdicion) {
-    mostrarNotificacion("Primero elegí Editar microciclo.");
-    return;
-  }
-
   const sesion = sesionesActuales[indice];
   if (!sesion) return;
 
@@ -5473,10 +5475,22 @@ function eliminarSesion(indice) {
 
   if (!confirmado) return;
 
+  // Si el microciclo estaba guardado, habilitar la edición como parte
+  // de esta acción explícita de eliminación.
+  if (!modoEdicion) {
+    modoEdicion = true;
+    microcicloGuardado = false;
+  }
+
   sesionesActuales.splice(indice, 1);
 
   renderizarSemana();
-  guardarDatosAutomaticamente(false);
+  const guardado = guardarDatosAutomaticamente(false);
+
+  if (!guardado) {
+    mostrarNotificacion("El día se quitó de la vista, pero no se pudo guardar. Revisá el almacenamiento.");
+    return;
+  }
 
   mostrarNotificacion(nombreDia + " fue eliminado de la planificación.");
 }
