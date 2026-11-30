@@ -4641,6 +4641,10 @@ async function toritoGuardarConfiguracionTemporada(evento) {
     return;
   }
   const fechaInicio = fechaISOaObjeto(config.fechaInicio);
+  if (fechaInicio.getFullYear() < 2027) {
+    mostrarNotificacion("La nueva pretemporada debe comenzar en 2027 o en un año posterior para no mezclarse con la temporada histórica 2026.");
+    return;
+  }
   if (fechaInicio.getDay() !== 1) {
     mostrarNotificacion("La Semana 1 debe comenzar un lunes. Elegí el lunes correspondiente.");
     return;
