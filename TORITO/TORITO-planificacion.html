@@ -2848,6 +2848,7 @@ function renderizarFichaEjercicioBiblioteca(ejercicio, titulo = "EJERCICIO DE LA
   const seleccionado = obtenerEjercicioBibliotecaSeleccionado(ejercicio);
   if (!seleccionado) return "";
   const detalles = [
+    seleccionado.subcategoria ? "Tipo: " + seleccionado.subcategoria : "",
     seleccionado.objetivo,
     seleccionado.organizacion ? "Organización: " + seleccionado.organizacion : "",
     seleccionado.espacio ? "Espacio: " + seleccionado.espacio : "",
@@ -2870,9 +2871,9 @@ function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, sele
   const clave = claveFiltroEjercicioBiblioteca(indice, grupo, indiceBloque);
   const filtros = filtrosEjerciciosBiblioteca[clave] || {};
   const areaFija = areaFiltro || "";
-  const area = areaFija || filtros.area || actual?.areaKey || "";
+  const area = areaFija || (Object.prototype.hasOwnProperty.call(filtros, "area") ? filtros.area : actual?.areaKey || "");
   const subcategorias = area ? (SUBCATEGORIAS_EJERCICIOS[area] || []) : [];
-  const subcategoria = filtros.subcategoria || actual?.subcategoria || "";
+  const subcategoria = Object.prototype.hasOwnProperty.call(filtros, "subcategoria") ? filtros.subcategoria : actual?.subcategoria || "";
   const opciones = catalogoEjerciciosBiblioteca.filter(ejercicio => (!area || ejercicio.areaKey === area) && (!subcategoria || normalizarTexto(ejercicio.subcategoria || "Sin clasificar") === normalizarTexto(subcategoria)));
   if (actual && !opciones.some(ejercicio => ejercicio.id === actual.id)) opciones.unshift(actual);
   const opcionesHTML = opciones.map(ejercicio => `<option value="${escaparHTML(ejercicio.id)}" ${ejercicio.id === actual?.id ? "selected" : ""}>${escaparHTML(ejercicio.nombre)}${ejercicio.categoria ? " · " + escaparHTML(ejercicio.categoria) : ""}</option>`).join("");
