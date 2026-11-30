@@ -3005,17 +3005,18 @@ function formatearRangoMicrociclo(fechaInicioISO) {
 
   if (!fechaInicio) return "Fechas pendientes";
 
-  const fechaFinalISO = sumarDiasISO(fechaInicioISO, 6);
-  const mesInicio = fechaInicio
-    .toLocaleDateString("es-AR", { month: "short" })
-    .replace(".", "")
-    .toLowerCase();
+  const fechaFinal = fechaISOaObjeto(sumarDiasISO(fechaInicioISO, 6));
+  if (!fechaFinal) return "Fechas pendientes";
 
-  const diaInicio = String(fechaInicio.getDate()).padStart(2, "0");
-  const fechaInicioCorta = `${diaInicio}-${mesInicio}`;
-  const fechaFinal = formatearFecha(fechaFinalISO, true);
+  const fechaCorta = fecha => {
+    const dia = fecha.getDate();
+    const mes = fecha
+      .toLocaleDateString("es-AR", { month: "short" })
+      .replace(".", "");
+    return `${dia} ${mes.charAt(0).toUpperCase()}${mes.slice(1)}`;
+  };
 
-  return `${fechaInicioCorta} al ${fechaFinal}`;
+  return `${fechaCorta(fechaInicio)} - ${fechaCorta(fechaFinal)}`;
 }
 
 function obtenerFechaPredeterminada(numeroSemana) {
@@ -4211,7 +4212,7 @@ function actualizarSelectorSemana() {
     const estado = obtenerEstadoRegistroSemana(registro, categoriaActual, numero);
 
     opcion.value = String(numero);
-    opcion.textContent = `Semana ${numero} · ${rango} · ${estado}`;
+    opcion.textContent = `Semana ${numero} • ${rango}`;
 
     selector.appendChild(opcion);
   }
