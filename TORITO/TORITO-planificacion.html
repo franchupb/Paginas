@@ -3245,8 +3245,10 @@ function obtenerClaveSemana(numeroSemana, ciclo = cicloMicrocicloActual) {
   return anio === CICLO_ANTERIOR ? String(numeroSemana) : `${anio}-S${numeroSemana}`;
 }
 function obtenerIdMicrocicloActual() {
-  return ORIGEN_PLANIFICACION + ":" + categoriaActual +
-    (cicloMicrocicloActual === CICLO_NUEVO ? ":" + obtenerClaveSemana(semanaActual) : ":S" + semanaActual);
+  const claveCiclo = cicloMicrocicloActual === CICLO_ANTERIOR
+    ? "S" + semanaActual
+    : obtenerClaveSemana(semanaActual, cicloMicrocicloActual);
+  return ORIGEN_PLANIFICACION + ":" + categoriaActual + ":" + claveCiclo;
 }
 function obtenerFechaPredeterminada(numeroSemana, ciclo = cicloMicrocicloActual) {
   const anio = String(ciclo || CICLO_ANTERIOR);
