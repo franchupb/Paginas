@@ -2407,7 +2407,7 @@ button:disabled {
 @media(max-width:600px){.modal-temporada-contenido{padding:18px}.temporada-periodo{grid-template-columns:1fr;gap:7px}.temporada-fechas{gap:8px}.temporada-modal-acciones button{flex:1}}
 .torito-panel-compartido{background:linear-gradient(112deg,#e95c08 0%,#f47721 62%,#ff9148 100%)!important}.torito-panel-compartido:after{border-color:#ffffff28!important;box-shadow:0 0 0 35px #ffffff0c,0 0 0 75px #ffffff08!important}.torito-panel-eyebrow,.torito-panel-control label{color:#fff4e9!important}.torito-panel-eyebrow:before{background:#fff!important}.torito-panel-titulo{color:#fff!important}.torito-panel-descripcion{color:#fff8f2!important}.torito-panel-control{background:#ffffff12!important;border-color:#ffffff55!important}
 .cabecera-planilla.torito-barra-microciclo{display:grid;grid-template-columns:minmax(210px,1fr) minmax(320px,1.15fr) minmax(300px,1fr);align-items:center;gap:16px;margin:0 0 20px;padding:0}.torito-estado-config{display:flex;align-items:center;gap:12px;min-width:0}.torito-estado-config .boton-configuracion-temporada{width:54px;height:54px;flex:0 0 54px;border:0;border-radius:13px;background:#263e60;color:#fff;box-shadow:0 3px 9px #172a451f;font-size:25px}.torito-estado-config .boton-configuracion-temporada:hover{background:#1c304d}.torito-estado-config .estado-guardado{margin:0;min-width:0;font-size:12px}
-.selector-microciclo-centrado{display:flex;align-items:flex-end;justify-content:center;gap:9px;min-width:0}.selector-microciclo-centrado .control-microciclo{flex:1;min-width:0;max-width:520px}.selector-microciclo-centrado .control-microciclo label{text-align:center;font-size:11px;letter-spacing:.7px}.selector-microciclo-centrado .control-microciclo select{width:100%;min-width:0;min-height:55px;padding:12px 42px 12px 14px;border:1px solid #e0e4e9;border-radius:13px;font-size:13px;font-weight:850}.selector-microciclo-centrado .boton-flecha-microciclo{width:55px;height:55px;flex-basis:55px;border-radius:13px;font-size:27px}.botones-microciclo-derecha{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;min-width:0}.botones-microciclo-derecha .boton{min-height:55px;padding:11px 17px;font-size:13px;border-radius:12px}.botones-microciclo-derecha .boton-principal{background:#f47721}.botones-microciclo-derecha .boton-agregar{color:#dc5e0b;border-color:#ffc49f}
+.selector-microciclo-centrado{display:flex;align-items:flex-end;justify-content:center;gap:9px;min-width:0}.selector-microciclo-centrado .control-microciclo{flex:1;min-width:0;max-width:520px}.selector-microciclo-centrado .control-microciclo label{text-align:center;font-size:11px;letter-spacing:.7px}.selector-microciclo-centrado .control-microciclo select{width:100%;min-width:0;min-height:55px;padding:12px 42px 12px 14px;border:1px solid #e0e4e9;border-radius:13px;font-size:13px;font-weight:850}.selector-microciclo-centrado .boton-flecha-microciclo{width:55px;height:55px;flex-basis:55px;border-radius:13px;font-size:27px}.botones-microciclo-derecha{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;min-width:0}.botones-microciclo-derecha .boton{min-height:55px;padding:11px 17px;font-size:13px;border-radius:12px}.botones-microciclo-derecha .boton-principal{background:#f47721}.botones-microciclo-derecha .boton-agregar{color:#dc5e0b;border-color:#ffc49f}.botones-microciclo-derecha #botonEditarSemana{border-color:#f6a36e;background:#fff7f1;color:#b84b06}.botones-microciclo-derecha #botonEditarSemana:hover{border-color:#ef7b2c;background:#ffecdf}
 @media(max-width:1100px){.cabecera-planilla.torito-barra-microciclo{grid-template-columns:1fr 1.25fr;gap:14px}.botones-microciclo-derecha{grid-column:1/-1;justify-content:flex-end}}@media(max-width:760px){.cabecera-planilla.torito-barra-microciclo{display:flex;flex-direction:column;align-items:stretch;gap:13px}.torito-estado-config{width:100%}.torito-estado-config .boton-configuracion-temporada{width:48px;height:48px;flex-basis:48px}.selector-microciclo-centrado{width:100%;gap:6px}.selector-microciclo-centrado .control-microciclo select{min-height:48px;font-size:11px;padding:9px 28px 9px 9px}.selector-microciclo-centrado .boton-flecha-microciclo{width:44px;height:48px;flex-basis:44px}.botones-microciclo-derecha{display:grid;grid-template-columns:1fr 1fr}.botones-microciclo-derecha .boton{min-height:46px;padding:9px 10px;font-size:11px;white-space:normal}}
 /* Cabecera de planificación: identidad visual uniforme con el resto del módulo */
 .contenido>.cabecera-pagina{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:192px;margin:0 0 26px;padding:34px 36px;border:1px solid #f18a43;border-radius:24px;background:linear-gradient(112deg,#e95c08 0%,#f47721 62%,#ff9148 100%);box-shadow:0 14px 30px #172a4510;color:#fff}
@@ -3886,18 +3886,17 @@ function obtenerRegistroSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActua
  return null;
 }
 
-function migrarSesionesAntiguas(listaAntigua, categoria) {
-  if (!Array.isArray(listaAntigua)) return null;
-
-  if (listaAntigua.length >= 7) {
-    const diasConservados = [0, 1, 4, 5];
-
-    return diasConservados.map((dia, posicion) => {
-      const encontrado = listaAntigua.find(registro =>
-        obtenerDiaIndex(registro?.dia) === dia
-      );
-
-      return normalizarSesion(encontrado || listaAntigua[dia] || {}, posicion);
+function migrarSesionesAntiguas(listaAntigua,categoria,fechaInicio=fechaInicioActual) {
+  if(!Array.isArray(listaAntigua))return null;
+  if(listaAntigua.length>=7){
+    const diasConservados=toritoObtenerDiasParaSemana(fechaInicio,categoria);
+    return diasConservados.map((dia,posicion)=>{
+      const encontrado=listaAntigua.find(registro=>{
+        const diaRegistro=Number.isInteger(Number(registro?.diaSemana))?Number(registro.diaSemana):obtenerDiaIndex(registro?.dia);
+        return diaRegistro===dia;
+      });
+      const respaldo=listaAntigua[dia]||listaAntigua[posicion]||{};
+      return normalizarSesion(encontrado||respaldo,posicion);
     });
   }
 
@@ -4030,7 +4029,7 @@ function obtenerSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual){
   }
 
   if (Array.isArray(guardada)) {
-    sesiones = migrarSesionesAntiguas(guardada, categoria);
+    sesiones = migrarSesionesAntiguas(guardada,categoria,fechaInicio);
     sesionesPersonalizadas=toritoSesionesTienenContenido(sesiones);
   }
 
@@ -4205,10 +4204,11 @@ async function guardarSemana() {
 
 function editarSemana() {
   if (!toritoObtenerRangoMacrociclo().valido) { mostrarNotificacion("Configurá el macrociclo completo antes de editar."); return; }
-  if (modoEdicion) return;
+  if (modoEdicion || !microcicloGuardado) return;
 
   modoEdicion = true;
   microcicloGuardado = false;
+  sesionesPersonalizadasActuales = true;
 
   renderizarSemana();
   guardarDatosAutomaticamente(false);
@@ -4685,18 +4685,18 @@ async function toritoGuardarConfiguracionTemporada(evento) {
    SELECTOR DE MICROCICLOS
 ===================================================== */
 
-function obtenerEstadoRegistroSemana(registro, categoria, numero, ciclo = cicloMicrocicloActual) {
-  if (registro && registro.guardada === true) return "Guardada";
-  if (registro) return "Borrador";
-  if (ciclo === CICLO_ANTERIOR && categoria === "Sub 16" && microciclosData[numero]) return "Histórico";
-  return "Nueva";
+function obtenerEstadoRegistroSemana(registro,categoria,numero,ciclo=cicloMicrocicloActual){
+ if(registro?.guardada===true)return"Guardada";
+ if(registro)return"Borrador";
+ if(ciclo===CICLO_ANTERIOR&&categoria==="Sub 16"&&microciclosData[numero])return"Histórico";
+ return"Nueva";
 }
 
 function actualizarSelectorSemana(){
  const selector=document.getElementById("selectMicrociclo"),semanas=cargarAlmacen()[categoriaActual]||{},rango=toritoObtenerRangoMacrociclo(),prev=document.getElementById("botonMicrocicloAnterior"),next=document.getElementById("botonMicrocicloSiguiente");selector.innerHTML="";
  if(!rango.valido){const o=document.createElement("option");o.value="";o.textContent="Configurá el macrociclo completo";selector.appendChild(o);selector.disabled=true;if(prev)prev.disabled=true;if(next)next.disabled=true;return;}
  selector.disabled=false;
- for(let n=1;n<=rango.cantidadSemanas;n++){const key=obtenerClaveSemana(n,CICLO_NUEVO),registro=semanas[key],fecha=sumarDiasISO(rango.inicio,(n-1)*7),periodo=toritoObtenerPeriodoPorFecha(fecha),estado=obtenerEstadoRegistroSemana(registro,categoriaActual,n,CICLO_NUEVO),o=document.createElement("option");o.value=key;o.textContent=`${periodo?periodo+" · ":""}Semana ${n} • ${formatearRangoMicrociclo(fecha)}${estado==="Guardada"?" · Guardada":estado==="Borrador"?" · Borrador":""}`;selector.appendChild(o);}
+ for(let n=1;n<=rango.cantidadSemanas;n++){const key=obtenerClaveSemana(n,CICLO_NUEVO),fecha=sumarDiasISO(rango.inicio,(n-1)*7),registro=obtenerRegistroSemana(n,categoriaActual,CICLO_NUEVO,fecha),periodo=toritoObtenerPeriodoPorFecha(fecha),estado=obtenerEstadoRegistroSemana(registro,categoriaActual,n,CICLO_NUEVO),o=document.createElement("option");o.value=key;o.textContent=`${periodo?periodo+" · ":""}Semana ${n} • ${formatearRangoMicrociclo(fecha)}${estado==="Guardada"?" · Guardada":estado==="Borrador"?" · Borrador":""}`;selector.appendChild(o);}
  selector.value=obtenerClaveSemana(semanaActual,CICLO_NUEVO);if(!selector.value&&selector.options.length){semanaActual=1;selector.value=obtenerClaveSemana(1,CICLO_NUEVO);}if(prev)prev.disabled=semanaActual<=1;if(next)next.disabled=semanaActual>=rango.cantidadSemanas;
 }
 
@@ -5829,14 +5829,15 @@ function actualizarBotonAgregar() {
       : "Agregar una sesión adicional.";
 }
 
-function actualizarControlesEdicion() {
-  const botonGuardar = document.getElementById("botonGuardarSemana");
-  const botonEditar = document.getElementById("botonEditarSemana");
-  const aviso = document.getElementById("avisoSoloLectura");
-
-  botonGuardar.hidden = !modoEdicion;
-  botonEditar.hidden = modoEdicion;
-  aviso.hidden = modoEdicion;
+function actualizarControlesEdicion(){
+ const botonGuardar=document.getElementById("botonGuardarSemana"),botonEditar=document.getElementById("botonEditarSemana"),aviso=document.getElementById("avisoSoloLectura");
+ const soloLectura=!modoEdicion&&microcicloGuardado;
+ botonGuardar.hidden=!modoEdicion;
+ botonEditar.hidden=!soloLectura;
+ aviso.hidden=!soloLectura;
+ botonGuardar.setAttribute("aria-hidden",String(!modoEdicion));
+ botonEditar.setAttribute("aria-hidden",String(!soloLectura));
+ botonEditar.title=soloLectura?"Editar este microciclo":"";
 }
 
 function renderizarSemana() {
@@ -6155,6 +6156,7 @@ function procesarCambio(evento) {
   if (elemento.dataset.tttPruebas === "true") {
     const indiceSesion = Number(elemento.dataset.index);
     if (!Number.isInteger(indiceSesion) || !sesionesActuales[indiceSesion]) return;
+    sesionesPersonalizadasActuales=true;
     sesionesActuales[indiceSesion].pruebasTTT = elemento.checked === true;
     sesionesActuales[indiceSesion].activa = true;
     guardarDatosAutomaticamente(false);
@@ -6189,6 +6191,7 @@ function procesarCambio(evento) {
     }
 
     const bloque = bloques[indiceBloque];
+    sesionesPersonalizadasActuales=true;
 
     if (grupoBloques === "fisicoBloques" && campoBloque === "testeosSeleccionados") {
       if (bloque.tipo !== "Testeos" || elemento.type !== "checkbox") return;
