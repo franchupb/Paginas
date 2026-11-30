@@ -4693,7 +4693,7 @@ function obtenerEstadoRegistroSemana(registro,categoria,numero,ciclo=cicloMicroc
 }
 
 function actualizarSelectorSemana(){
- const selector=document.getElementById("selectMicrociclo"),semanas=cargarAlmacen()[categoriaActual]||{},rango=toritoObtenerRangoMacrociclo(),prev=document.getElementById("botonMicrocicloAnterior"),next=document.getElementById("botonMicrocicloSiguiente");selector.innerHTML="";
+ const selector=document.getElementById("selectMicrociclo"),rango=toritoObtenerRangoMacrociclo(),prev=document.getElementById("botonMicrocicloAnterior"),next=document.getElementById("botonMicrocicloSiguiente");selector.innerHTML="";
  if(!rango.valido){const o=document.createElement("option");o.value="";o.textContent="Configurá el macrociclo completo";selector.appendChild(o);selector.disabled=true;if(prev)prev.disabled=true;if(next)next.disabled=true;return;}
  selector.disabled=false;
  for(let n=1;n<=rango.cantidadSemanas;n++){const key=obtenerClaveSemana(n,CICLO_NUEVO),fecha=sumarDiasISO(rango.inicio,(n-1)*7),registro=obtenerRegistroSemana(n,categoriaActual,CICLO_NUEVO,fecha),periodo=toritoObtenerPeriodoPorFecha(fecha),estado=obtenerEstadoRegistroSemana(registro,categoriaActual,n,CICLO_NUEVO),o=document.createElement("option");o.value=key;o.textContent=`${periodo?periodo+" · ":""}Semana ${n} • ${formatearRangoMicrociclo(fecha)}${estado==="Guardada"?" · Guardada":estado==="Borrador"?" · Borrador":""}`;selector.appendChild(o);}
@@ -4851,6 +4851,7 @@ function agregarRivalesPersonalizados(indice) {
   sesion.rivales = [...actuales, ...agregados];
   sesion.rival = sesion.rivales[0] || "";
   sesion.activa = true;
+  sesionesPersonalizadasActuales=true;
   renderizarSemana();
   guardarDatosAutomaticamente(false);
   mostrarNotificacion(agregados.length === 1 ? "Equipo agregado al torneo." : agregados.length + " equipos agregados al torneo.");
@@ -6010,7 +6011,7 @@ function eliminarSesion(indice) {
   if (!sesion) return;
   const confirmado = confirm(
     "¿Querés eliminar esta sesión del microciclo?\n\n" +
-    "También se quitará del calendario si había sido publicada."
+    "La sesión se quitará del calendario cuando vuelvas a guardar el microciclo."
   );
 
   if (!confirmado) return;
@@ -6021,7 +6022,7 @@ function eliminarSesion(indice) {
   renderizarSemana();
   guardarDatosAutomaticamente(false);
 
-  mostrarNotificacion("La sesión fue eliminada del microciclo y del calendario.");
+  mostrarNotificacion("Sesión eliminada del borrador. Volvé a guardar el microciclo para actualizar el calendario.");
 }
 
 /* =====================================================
@@ -6107,7 +6108,7 @@ function procesarEntrada(evento) {
 
   if (pie) {
     pie.innerHTML =
-      `<strong>SESIÓN ${indice + 1}</strong> · Publicada en el calendario`;
+      `<strong>SESIÓN ${indice + 1}</strong> · Borrador actualizado`;
   }
 }
 
