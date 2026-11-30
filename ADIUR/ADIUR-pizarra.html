@@ -229,7 +229,7 @@ body.immersive .studio{border-radius:0}
 
 
 /* Campo reglamentario y fichas minimalistas */
-.pitch{background-color:#347b43!important;background-image:repeating-linear-gradient(90deg,#ffffff0b 0,#ffffff0b 10%,#00000008 10%,#00000008 20%)!important}
+.pitch{background-color:#4c9b61!important;background-image:none!important}
 .field-svg{filter:drop-shadow(0 0 1px #163b20)}
 .player{width:clamp(29px,3vw,42px);height:clamp(29px,3vw,42px);border-radius:50%;font-variant-numeric:tabular-nums}
 .player.selected{outline:2px solid #171717;outline-offset:3px;box-shadow:0 3px 10px #101b1590,0 0 0 2px #fff}
@@ -1145,7 +1145,7 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 <div class="workspace">
 <section class="pitch-stage">
 <div class="pitch-wrap"><div class="pitch" id="pitch">
-<svg class="field-svg" id="fieldSvg" viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true"></svg><canvas class="drawing-canvas" id="draw"></canvas><div id="players"></div>
+<svg class="field-svg" id="fieldSvg" viewBox="0 0 900 520" preserveAspectRatio="none" aria-hidden="true"></svg><canvas class="drawing-canvas" id="draw"></canvas><div id="players"></div>
 </div></div>
 
 <span id="status" class="status-hidden" aria-live="polite">11 posiciones iniciales listas</span>
@@ -1179,7 +1179,7 @@ function status(t){$("status").textContent=t;}
 function syncHistory(){$("undo").disabled=!history.length;$("redo").disabled=!future.length;}
 function snapshot(){history.push({players:clone(players),drawings:clone(drawings)});if(history.length>80)history.shift();future=[];syncHistory();}
 function syncCount(){}
-function setField(){$("fieldSvg").innerHTML='<g fill="none" stroke="#f7fff7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="876" height="576"/><line x1="450" y1="12" x2="450" y2="588"/><circle cx="450" cy="300" r="88"/><circle cx="450" cy="300" r="4" fill="#f7fff7" stroke="none"/><rect x="12" y="150" width="165" height="300"/><rect x="12" y="225" width="55" height="150"/><rect x="723" y="150" width="165" height="300"/><rect x="833" y="225" width="55" height="150"/><circle cx="122" cy="300" r="4" fill="#f7fff7" stroke="none"/><circle cx="778" cy="300" r="4" fill="#f7fff7" stroke="none"/><path d="M177 226 A78 78 0 0 1 177 374 M723 226 A78 78 0 0 0 723 374"/><path d="M12 30 A18 18 0 0 0 30 12 M870 12 A18 18 0 0 0 888 30 M12 570 A18 18 0 0 1 30 588 M870 588 A18 18 0 0 1 888 570"/><rect x="-8" y="260" width="20" height="80"/><rect x="888" y="260" width="20" height="80"/></g>';}
+function setField(){$("fieldSvg").innerHTML='<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="864" height="484"/><line x1="450" y1="18" x2="450" y2="502"/><circle cx="450" cy="260" r="75"/><rect x="18" y="155" width="125" height="210"/><rect x="757" y="155" width="125" height="210"/><rect x="18" y="205" width="48" height="110"/><rect x="834" y="205" width="48" height="110"/></g>';}
 function coords(e){var r=pitch.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};}
 function drawOne(d,g,w,h){var x=d.x*w,y=d.y*h,X=d.X*w,Y=d.Y*h;g.save();g.strokeStyle=d.color;g.fillStyle=d.color;g.lineWidth=4;g.lineCap="round";g.lineJoin="round";g.setLineDash(d.type==="dash"?[10,8]:[]);g.beginPath();if(d.type==="free"){(d.points||[]).forEach(function(p,i){if(i)g.lineTo(p.x*w,p.y*h);else g.moveTo(p.x*w,p.y*h);});}else if(d.type==="zone"){g.ellipse((x+X)/2,(y+Y)/2,Math.max(2,Math.abs(X-x)/2),Math.max(2,Math.abs(Y-y)/2),0,0,Math.PI*2);}else{g.moveTo(x,y);g.lineTo(X,Y);if(d.type==="arrow"){var a=Math.atan2(Y-y,X-x),len=20;g.moveTo(X,Y);g.lineTo(X-len*Math.cos(a-.5),Y-len*Math.sin(a-.5));g.moveTo(X,Y);g.lineTo(X-len*Math.cos(a+.5),Y-len*Math.sin(a+.5));}}g.stroke();g.restore();}
 function paint(){var r=pitch.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width||!r.height)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr,0,0,dpr,0,0);drawings.forEach(function(d){drawOne(d,ctx,r.width,r.height);});if(drawing&&start&&points.length)drawOne({type:tool,x:start.x,y:start.y,X:points[points.length-1].x,Y:points[points.length-1].y,points:points,color:color},ctx,r.width,r.height);}
