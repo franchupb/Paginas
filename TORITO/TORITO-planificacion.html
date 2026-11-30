@@ -3869,11 +3869,20 @@ function cargarAlmacen() {
 
 function obtenerRegistroSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual,fechaObjetivo=""){
  const almacen=cargarAlmacen(),semanas=almacen[categoria];if(!semanas||typeof semanas!=="object")return null;
- const clave=obtenerClaveSemana(numeroSemana,ciclo);if(semanas[clave])return semanas[clave];
- const claveNumerica=String(numeroSemana),objetivo=normalizarALunes(fechaObjetivo||obtenerFechaPredeterminada(numeroSemana,ciclo));
- if(semanas[claveNumerica]){const r=semanas[claveNumerica],f=r?.fechaInicio?normalizarALunes(r.fechaInicio):"";if(!objetivo||!f||f===objetivo)return r;}
- if(!objetivo)return null;
- for(const [k,r] of Object.entries(semanas)){if(k===clave||k===claveNumerica||!r||typeof r!=="object"||Array.isArray(r))continue;const f=r.fechaInicio?normalizarALunes(r.fechaInicio):"";if(f===objetivo)return r;}
+ const clave=obtenerClaveSemana(numeroSemana,ciclo),claveNumerica=String(numeroSemana);
+ const objetivo=normalizarALunes(fechaObjetivo||obtenerFechaPredeterminada(numeroSemana,ciclo));
+ const directa=semanas[clave],fechaDirecta=directa?.fechaInicio?normalizarALunes(directa.fechaInicio):"";
+ if(directa&&(!objetivo||!fechaDirecta||fechaDirecta===objetivo))return directa;
+ if(objetivo){
+  // La fecha tiene prioridad sobre una clave semanal que pudo quedar asociada
+  // a otro día de inicio tras reconfigurar el macrociclo.
+  for(const [k,r] of Object.entries(semanas)){
+   if(k===clave||k===claveNumerica||!r||typeof r!=="object"||Array.isArray(r))continue;
+   const f=r.fechaInicio?normalizarALunes(r.fechaInicio):"";if(f===objetivo)return r;
+  }
+ }
+ const numerica=semanas[claveNumerica],fechaNumerica=numerica?.fechaInicio?normalizarALunes(numerica.fechaInicio):"";
+ if(numerica&&(!objetivo||!fechaNumerica||fechaNumerica===objetivo))return numerica;
  return null;
 }
 
