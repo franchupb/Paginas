@@ -2873,7 +2873,7 @@ function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, sele
   const area = areaFija || filtros.area || actual?.areaKey || "";
   const subcategorias = area ? (SUBCATEGORIAS_EJERCICIOS[area] || []) : [];
   const subcategoria = filtros.subcategoria || actual?.subcategoria || "";
-  const opciones = catalogoEjerciciosBiblioteca.filter(ejercicio => (!area || ejercicio.areaKey === area) && (!subcategoria || normalizarTexto(ejercicio.subcategoria) === normalizarTexto(subcategoria)));
+  const opciones = catalogoEjerciciosBiblioteca.filter(ejercicio => (!area || ejercicio.areaKey === area) && (!subcategoria || normalizarTexto(ejercicio.subcategoria || "Sin clasificar") === normalizarTexto(subcategoria)));
   if (actual && !opciones.some(ejercicio => ejercicio.id === actual.id)) opciones.unshift(actual);
   const opcionesHTML = opciones.map(ejercicio => `<option value="${escaparHTML(ejercicio.id)}" ${ejercicio.id === actual?.id ? "selected" : ""}>${escaparHTML(ejercicio.nombre)}${ejercicio.categoria ? " · " + escaparHTML(ejercicio.categoria) : ""}</option>`).join("");
   const ubicacion = grupo === "ec" ? `data-library-group="ec" data-index="${indice}"` : `data-library-group="${grupo}" data-index="${indice}" data-block-index="${indiceBloque}"`;
@@ -2948,7 +2948,7 @@ let ultimaSincronizacionPlanificacion = Promise.resolve();
 let catalogoTesteos = [];
 let catalogoTesteosError = false;
 let versionCargaCatalogoTesteos = 0;
-let catalogoEjerciciosBiblioteca = []; const filtrosEjerciciosBiblioteca = Object.create(null); const SUBCATEGORIAS_EJERCICIOS = { tactico: ["Definición", "Duelos", "Pelota Parada", "Técnica Individual"], fisica: ["Activación", "Aeróbico", "Anaeróbico"] };
+let catalogoEjerciciosBiblioteca = []; const filtrosEjerciciosBiblioteca = Object.create(null); const SUBCATEGORIAS_EJERCICIOS = { tactico: ["Definición", "Duelos", "Pelota Parada", "Técnica Individual", "Sin clasificar"], fisica: ["Activación", "Aeróbico", "Anaeróbico", "Sin clasificar"] };
 let catalogoEjerciciosBibliotecaError = false;
 let versionCargaEjerciciosBiblioteca = 0;
 
