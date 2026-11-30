@@ -278,7 +278,7 @@
     }
     #sidebar .menu-inicio:hover { background: #f8f8f8 !important; }
     #sidebar .menu-inicio.activo {
-      background: var(--naranja-claro, #e8f5fa) !important;
+      background: var(--naranja-claro, #e4f3fb) !important;
       color: var(--naranja-oscuro, #07558a) !important;
     }
     #sidebar .icono-inicio {
@@ -339,7 +339,7 @@
     }
     #sidebar .submenu a:hover { background: #f6f6f6 !important; color: #181818 !important; }
     #sidebar .submenu a.activo {
-      background: var(--naranja-claro, #e8f5fa) !important;
+      background: var(--naranja-claro, #e4f3fb) !important;
       color: var(--naranja-oscuro, #07558a) !important;
       font-weight: 800 !important;
     }
