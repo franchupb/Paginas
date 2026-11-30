@@ -829,7 +829,7 @@ hr {
 
 .preview-pdf-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
   align-items: center;
   gap: 22px;
   border: 1px solid var(--borde);
@@ -876,7 +876,7 @@ hr {
 .preview-pdf-trigger iframe {
   display: block;
   width: 100%;
-  height: 150px;
+  height: 230px;
   border: 0;
   border-radius: 5px;
   background: #fff;
@@ -1129,11 +1129,11 @@ hr {
   }
 
   .preview-pdf-trigger {
-    max-width: 360px;
+    max-width: none;
   }
 
   .preview-pdf-trigger iframe {
-    height: 130px;
+    height: 210px;
   }
 }
 
@@ -1739,37 +1739,6 @@ hr {
       </div>
     </section>
 
-    <section class="panel">
-      <h3>Configuración de la calculadora</h3>
-
-      <div class="configuracion-superior">
-        <div class="field campo-categoria">
-          <label for="division">Categoría del plantel</label>
-          <select id="division">
-            <option>Sub 10</option>
-            <option>Sub 12</option>
-            <option>Sub 14</option>
-            <option value="Sub 16" selected>Sub 16</option>
-            <option>Primera</option>
-          </select>
-        </div>
-
-        <div class="actions panel-config-acciones">
-          <button class="btn btn-secondary" id="configureDaysBtn" type="button">
-            Configurar días
-          </button>
-
-          <button class="btn btn-danger" id="clearCategoryBtn" type="button">
-            Borrar datos de esta categoría
-          </button>
-        </div>
-      </div>
-
-      <p class="hint" style="margin:14px 0 0;">
-        La calculadora no está vinculada a semanas. Los datos se guardan por categoría y día.
-      </p>
-    </section>
-
     <section class="panel panel-herramientas" aria-label="Herramientas complementarias de la calculadora">
       <div class="tabs-calculadora" role="tablist" aria-label="Herramientas de entrenamiento">
         <button class="tab-calculadora activa" id="tabVolumen" type="button" role="tab"
@@ -1783,38 +1752,64 @@ hr {
       </div>
 
       <div class="tab-panel" id="panelVolumen" role="tabpanel" aria-labelledby="tabVolumen">
+            <section class="panel">
+              <h3>Configuración de la calculadora</h3>
+        
+              <div class="configuracion-superior">
+                <div class="field campo-categoria">
+                  <label for="division">Categoría del plantel</label>
+                  <select id="division">
+                    <option>Sub 10</option>
+                    <option>Sub 12</option>
+                    <option>Sub 14</option>
+                    <option value="Sub 16" selected>Sub 16</option>
+                    <option>Primera</option>
+                  </select>
+                </div>
+        
+                <div class="actions panel-config-acciones">
+                  <button class="btn btn-secondary" id="configureDaysBtn" type="button">
+                    Configurar días
+                  </button>
+        
+                  <button class="btn btn-danger" id="clearCategoryBtn" type="button">
+                    Borrar datos de esta categoría
+                  </button>
+                </div>
+              </div>
+        
+              <p class="hint" style="margin:14px 0 0;">
+                La calculadora no está vinculada a semanas. Los datos se guardan por categoría y día.
+              </p>
+            </section>
+        <div id="daysGrid" class="days-grid"></div>
       </div>
 
-      <div class="tab-panel" id="panelAreas" role="tabpanel" aria-labelledby="tabAreas" hidden>
-        <div class="preview-pdf-card">
-          <div class="preview-pdf-info">
-            <h3>Referencia de áreas funcionales</h3>
-            <p>
-              Consultá la tabla de áreas funcionales, sus características y referencias de trabajo.
-              Tocá la miniatura para abrir el documento completo sin salir de la calculadora.
-            </p>
-            <span class="badge training">Documento de referencia · PDF</span>
-            <p class="hint" style="margin:12px 0 0;">
-              El archivo debe estar guardado en la misma carpeta que SAN TELMO-calculadora.html con el nombre <strong>SAN TELMO-Areas.pdf</strong>.
-            </p>
-          </div>
-          <div class="preview-pdf-column">
-            <div class="preview-pdf-trigger" id="previewAreasBtn" role="button" tabindex="0"
-              aria-label="Ampliar vista previa del documento de áreas funcionales">
-              <iframe id="areasPreviewFrame" title="Vista previa del PDF SAN TELMO-Areas.pdf"
-                src="SAN TELMO-Areas.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0&amp;view=FitH"
-                loading="lazy"></iframe>
-              <span>VER VISTA GENERAL ↗</span>
+            <div class="tab-panel" id="panelAreas" role="tabpanel" aria-labelledby="tabAreas" hidden>
+              <div class="preview-pdf-card">
+                <div class="preview-pdf-info">
+                  <h3>Referencia de áreas funcionales</h3>
+                  <p>
+                    Consultá la tabla de áreas funcionales, sus características y referencias de trabajo.
+                    Tocá la miniatura para abrir el documento completo sin salir de la calculadora.
+                  </p>
+                  <span class="badge training">Documento de referencia · PDF</span>
+      </div>
+                <div class="preview-pdf-column">
+                  <div class="preview-pdf-trigger" id="previewAreasBtn" role="button" tabindex="0"
+                    aria-label="Ampliar vista previa del documento de áreas funcionales">
+                    <iframe id="areasPreviewFrame" title="Vista previa del PDF SAN TELMO-Areas.pdf"
+                      src="SAN TELMO-Areas.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0&amp;view=FitH"
+                      loading="lazy"></iframe>
+                    <span>VER VISTA GENERAL ↗</span>
+                  </div>
+                  <a class="pdf-open-link" href="SAN TELMO-Areas.pdf" target="_blank" rel="noopener">
+                    Abrir PDF en otra pestaña ↗
+                  </a>
+                </div>
+              </div>
             </div>
-            <a class="pdf-open-link" href="SAN TELMO-Areas.pdf" target="_blank" rel="noopener">
-              Abrir PDF en otra pestaña ↗
-            </a>
-          </div>
-        </div>
-      </div>
     </section>
-
-    <div id="daysGrid" class="days-grid"></div>
 
   </main>
 </div>
@@ -3183,7 +3178,9 @@ function activarPestanaCalculadora(panelId) {
   });
 
   document.querySelectorAll(".tab-panel").forEach(panel => {
-    panel.hidden = panel.id !== panelId;
+    const visible = panel.id === panelId;
+    panel.hidden = !visible;
+    panel.style.display = visible ? "block" : "none";
   });
 }
 
