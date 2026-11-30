@@ -70,25 +70,26 @@ function drawObject(ctx,o) {
   else if(o.type==="ball"){ctx.beginPath();ctx.arc(0,0,w/2,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-w*.25,-h*.1);ctx.lineTo(0,-h*.28);ctx.lineTo(w*.24,-h*.08);ctx.lineTo(w*.12,h*.22);ctx.lineTo(-w*.17,h*.2);ctx.closePath();ctx.stroke()}
   ctx.restore();
 }
-function renderPhysicalBoard(target) {
+function renderPhysicalBoard(target,backgroundOverride,objectsOverride) {
   const canvas=target||cv,ctx=canvas.getContext("2d");
   if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
+  if(typeof drawBoardBackground==="function"&&drawBoardBackground(ctx,"fisica",backgroundOverride)){/* fondo cargado */}else{ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}
   if(canvas===cv){
     // Cuadrícula fina de 100 × 100 unidades y líneas principales cada 10.
     ctx.save();ctx.lineWidth=1;
     for(let i=0;i<=100;i++){const x=i*W/100,y=i*H/100;ctx.strokeStyle=i%10===0?"#d8dee8":"#edf0f4";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
     ctx.restore();
   }
-  (boards.fisica||[]).forEach(o=>drawObject(ctx,o));
+  (objectsOverride||boards.fisica||[]).forEach(o=>drawObject(ctx,o));
   if(canvas===cv){
     selected().forEach(o=>{const b=selectedBounds(o);ctx.save();ctx.strokeStyle="#f47721";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(b.x-5,b.y-5,b.w+10,b.h+10);ctx.setLineDash([]);ctx.fillStyle="#fff";ctx.strokeStyle="#f47721";ctx.fillRect(b.x+b.w-5,b.y+b.h-5,10,10);ctx.strokeRect(b.x+b.w-5,b.y+b.h-5,10,10);ctx.restore()});
     if(guides.length){ctx.save();ctx.strokeStyle="#0ea5e9";ctx.lineWidth=1;ctx.setLineDash([5,5]);guides.forEach(g=>{ctx.beginPath();if(g.axis==="x"){ctx.moveTo(g.value,0);ctx.lineTo(g.value,H)}else{ctx.moveTo(0,g.value);ctx.lineTo(W,g.value)}ctx.stroke()});ctx.restore()}
   }
 }
 const originalBoardDraw = boardDraw;
-boardDraw = function(kind,target){
-  if(kind==="fisica") return renderPhysicalBoard(target);
+boardDraw = function(kind,target,backgroundOverride,objectsOverride){
+  if(kind==="fisica") return renderPhysicalBoard(target,backgroundOverride,objectsOverride);
   // Técnico-Táctico conserva el renderizado completo de la cancha original:
   // perímetro, mitad, círculo central y áreas. Evita que el editor físico
   // reemplace accidentalmente esas líneas por una versión simplificada.
