@@ -631,11 +631,11 @@
       const encabezadoOriginal = zonaPrincipal.querySelector(configPagina.selector);
       if (encabezadoOriginal) {
         const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn, .hero-meta, .intro-tag") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
-        if (bloquesConAcciones.length) {
+        const metaPreservada = encabezadoOriginal.querySelector(".hero-meta");
+        if (bloquesConAcciones.length || metaPreservada) {
           const acciones = document.createElement("div");
           acciones.className = "adiur-panel-acciones";
           bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
-          const metaPreservada = encabezadoOriginal.querySelector(".hero-meta");
           if (metaPreservada && !acciones.contains(metaPreservada)) acciones.appendChild(metaPreservada);
           panel.querySelector('.adiur-panel-acciones').appendChild(acciones);
         }
