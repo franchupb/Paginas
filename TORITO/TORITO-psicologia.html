@@ -109,27 +109,13 @@ main.main{padding-top:30px}
  <form id="formRegistro">
   <input type="hidden" id="registroId">
   <div class="form-grid">
-   <div class="field"><label for="tipo">Tipo de registro</label><select id="tipo"><option>Informe individual</option><option>Informe grupal</option><option>Actividad del día</option></select></div>
+   <div class="field"><label for="tipo">Tipo de registro</label><select id="tipo"><option value="Informe individual">Informe Individual</option><option value="Informe grupal">Informe Grupal</option><option value="Actividad del día">Actividad</option></select></div>
    <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="date" required></div>
    <div class="field"><label for="categoria">Categoría</label><select id="categoria" required><option value="Todas">Todas</option><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
    <div class="field" id="jugadoraWrap"><label for="jugadora">Jugadora</label><select id="jugadora"><option value="">Cargando plantel…</option></select></div>
-   <div class="field full"><label for="tema">Tema principal</label><input id="tema" required maxlength="140" placeholder="Ej. Confianza, comunicación, concentración, cohesión…"></div>
-   <div class="field full"><label for="descripcion">Descripción del encuentro / actividad</label><textarea id="descripcion" rows="4" required placeholder="Objetivo trabajado, observaciones relevantes y desarrollo. Evitá incorporar información personal que no sea necesaria para el ámbito deportivo."></textarea></div>
-  </div>
-  <div class="section-kicker">Indicadores de rendimiento psicológico-deportivo</div>
-  <p class="helper" style="margin:0 0 11px">Valoración orientativa del contexto deportivo, no es un diagnóstico clínico. Elegí “Sin evaluar” cuando no corresponda.</p>
-  <div class="score-grid">
-   <div class="score"><label for="confianza">Confianza</label><select id="confianza"><option value="">Sin evaluar</option><option value="1">1 · A trabajar</option><option value="2">2 · En desarrollo</option><option value="3">3 · Adecuado</option><option value="4">4 · Bueno</option><option value="5">5 · Muy bueno</option></select></div>
-   <div class="score"><label for="motivacion">Motivación</label><select id="motivacion"><option value="">Sin evaluar</option><option value="1">1 · A trabajar</option><option value="2">2 · En desarrollo</option><option value="3">3 · Adecuado</option><option value="4">4 · Bueno</option><option value="5">5 · Muy bueno</option></select></div>
-   <div class="score"><label for="concentracion">Concentración</label><select id="concentracion"><option value="">Sin evaluar</option><option value="1">1 · A trabajar</option><option value="2">2 · En desarrollo</option><option value="3">3 · Adecuado</option><option value="4">4 · Bueno</option><option value="5">5 · Muy bueno</option></select></div>
-   <div class="score"><label for="regulacion">Regulación emocional</label><select id="regulacion"><option value="">Sin evaluar</option><option value="1">1 · A trabajar</option><option value="2">2 · En desarrollo</option><option value="3">3 · Adecuado</option><option value="4">4 · Bueno</option><option value="5">5 · Muy bueno</option></select></div>
-   <div class="score"><label for="cohesion">Cohesión / vínculo grupal</label><select id="cohesion"><option value="">Sin evaluar</option><option value="1">1 · A trabajar</option><option value="2">2 · En desarrollo</option><option value="3">3 · Adecuado</option><option value="4">4 · Bueno</option><option value="5">5 · Muy bueno</option></select></div>
-  </div>
-  <div class="section-kicker">Plan de seguimiento</div>
-  <div class="form-grid">
-   <div class="field full"><label for="acciones">Acciones / próximos pasos</label><textarea id="acciones" rows="3" placeholder="Acuerdos, propuestas de trabajo y objetivos para el próximo encuentro."></textarea></div>
-   <div class="field"><label for="responsable">Profesional / responsable</label><input id="responsable" maxlength="100" placeholder="Nombre y apellido"></div>
-   <div class="field"><label for="revision">Próxima revisión</label><input id="revision" type="date"></div>
+   <div class="field full"><label for="tema">Tema principal</label><input id="tema" required maxlength="140" placeholder="Escribí el tema principal del informe"></div>
+   <div class="field full"><label for="descripcion">Informe / Observaciones</label><textarea id="descripcion" rows="5" required placeholder="Escribí el informe y las observaciones relevantes."></textarea></div>
+   <div class="field full"><label for="responsable">Subido por</label><input id="responsable" maxlength="100" placeholder="Nombre y apellido de quien carga el informe"></div>
   </div>
   <div class="privacy" style="margin-top:14px"><span aria-hidden="true">◆</span><span><b>Confidencialidad:</b> información de acceso interno. Registrar únicamente datos pertinentes al acompañamiento deportivo. No utilizar este espacio como historia clínica ni incluir diagnósticos o detalles sensibles innecesarios.</span></div>
   <div class="form-actions"><button class="btn btn-primary" type="submit" id="guardar">Guardar registro</button><button class="btn btn-light" type="button" id="cancelar" hidden>Cancelar edición</button></div>
@@ -150,7 +136,7 @@ main.main{padding-top:30px}
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KEY="torito_psicologia_v1",fields=["tipo","fecha","categoria","jugadora","tema","descripcion","confianza","motivacion","concentracion","regulacion","cohesion","acciones","responsable","revision"];
+const KEY="torito_psicologia_v1",fields=["tipo","fecha","categoria","jugadora","tema","descripcion","responsable"];
 let records=[],toastTimer=null,cloudReady=false,canEdit=false,canDelete=false;
 function notify(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2800)}
 function values(){const data={};fields.forEach(id=>data[id]=$(id).value.trim());return data}
@@ -171,27 +157,18 @@ function updatePermissions(){
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){console.warn("No se pudo actualizar la copia local",e)}}
 function persist(record){saveLocal();render();if(window.__clubModuleCloud){window.__clubModuleCloud.save(record).then(()=>notify("Registro sincronizado correctamente.")).catch(error=>{console.error(error);notify("Se guardó en este dispositivo, pero no se pudo sincronizar con la nube.")})}else notify("Registro guardado en este dispositivo.")}
-function updateStats(){
- const today=new Date().toISOString().slice(0,10);
- $("statTotal").textContent=records.length;
- $("statIndividual").textContent=records.filter(r=>r.tipo==="Informe individual").length;
- $("statGrupal").textContent=records.filter(r=>r.tipo!=="Informe individual").length;
- $("statPendientes").textContent=records.filter(r=>r.revision&&r.revision>=today).length;
-}
 function render(){
  const term=$("busqueda").value.toLocaleLowerCase("es"),type=$("filtroTipo").value,cat=$("categoriaFiltro").value;
- const rows=records.filter(r=>(!type||r.tipo===type)&&(!cat||r.categoria==="Todas"||r.categoria===cat)&&(!term||[r.jugadora,r.tema,r.descripcion,r.acciones,r.responsable].join(" ").toLocaleLowerCase("es").includes(term))).sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""))||String(b.actualizadoEn||"").localeCompare(String(a.actualizadoEn||"")));
- $("lista").innerHTML=rows.length?rows.map(r=>{const date=String(r.fecha||"").split("-");const d=date.length===3?date[2]+"/"+date[1]:"—";const who=r.tipo==="Informe individual"?r.jugadora:(r.categoria==="Todas"?"Todo el plantel":r.categoria);return `<article class="item"><div class="datebox">${esc(d)}<br>${esc(date.length===3?date[0]:"")}</div><div class="item-main"><strong>${esc(r.tema||"Registro sin título")}</strong><p>${esc(who||r.tipo)} · ${esc(r.descripcion||"Sin descripción")}</p><div class="chips"><span class="orange">${esc(r.tipo)}</span><span>${esc(r.categoria)}</span>${r.revision?`<span>Revisión: ${esc(r.revision.split("-").reverse().join("/"))}</span>`:""}</div></div><div class="item-actions"><button class="btn btn-light btn-small" data-action="view" data-id="${esc(r.id)}">Ver</button>${canEdit?`<button class="btn btn-light btn-small" data-action="edit" data-id="${esc(r.id)}">Editar</button>`:""}${canDelete?`<button class="btn btn-danger btn-small" data-action="delete" data-id="${esc(r.id)}">Eliminar</button>`:""}</div></article>`}).join(""):`<div class="empty">No hay registros que coincidan con la búsqueda.<br>Podés modificar los filtros o cargar un nuevo seguimiento.</div>`;
- $("contador").textContent=rows.length+" registros";updateStats();
+ const rows=records.filter(r=>(!type||r.tipo===type)&&(!cat||r.categoria==="Todas"||r.categoria===cat)&&(!term||[r.jugadora,r.tema,r.descripcion,r.responsable].join(" ").toLocaleLowerCase("es").includes(term))).sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""))||String(b.actualizadoEn||"").localeCompare(String(a.actualizadoEn||"")));
+ $("lista").innerHTML=rows.length?rows.map(r=>{const date=String(r.fecha||"").split("-");const d=date.length===3?date[2]+"/"+date[1]:"—";const who=r.tipo==="Informe individual"?r.jugadora:(r.categoria==="Todas"?"Todo el plantel":r.categoria);return `<article class="item"><div class="datebox">${esc(d)}<br>${esc(date.length===3?date[0]:"")}</div><div class="item-main"><strong>${esc(r.tema||"Registro sin título")}</strong><p>${esc(who||r.tipo)} · ${esc(r.descripcion||"Sin descripción")}</p><div class="chips"><span class="orange">${esc(r.tipo)}</span><span>${esc(r.categoria)}</span></div></div><div class="item-actions"><button class="btn btn-light btn-small" data-action="view" data-id="${esc(r.id)}">Ver</button>${canEdit?`<button class="btn btn-light btn-small" data-action="edit" data-id="${esc(r.id)}">Editar</button>`:""}${canDelete?`<button class="btn btn-danger btn-small" data-action="delete" data-id="${esc(r.id)}">Eliminar</button>`:""}</div></article>`}).join(""):`<div class="empty">No hay registros que coincidan con la búsqueda.<br>Podés modificar los filtros o cargar un nuevo informe.</div>`;
+ $("contador").textContent=rows.length+" registros";
 }
 function detail(r){
- const labels={confianza:"Confianza",motivacion:"Motivación",concentracion:"Concentración",regulacion:"Regulación emocional",cohesion:"Cohesión / vínculo grupal"};
- const scores=Object.entries(labels).filter(([k])=>r[k]).map(([k,v])=>[v,({1:"1 · A trabajar",2:"2 · En desarrollo",3:"3 · Adecuado",4:"4 · Bueno",5:"5 · Muy bueno"})[r[k]]||r[k]]);
- return `<div class="detail"><h3>${esc(r.tema)}</h3><div class="chips"><span class="orange">${esc(r.tipo)}</span><span>${esc(r.categoria)}</span><span>${esc(r.fecha)}</span></div><dl><dt>Jugadora / alcance</dt><dd>${esc(r.tipo==="Informe individual"?r.jugadora:(r.categoria==="Todas"?"Todo el plantel":r.categoria))}</dd><dt>Descripción</dt><dd>${esc(r.descripcion||"—")}</dd>${scores.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}<dt>Acciones / próximos pasos</dt><dd>${esc(r.acciones||"—")}</dd><dt>Responsable</dt><dd>${esc(r.responsable||"—")}</dd><dt>Próxima revisión</dt><dd>${esc(r.revision||"—")}</dd></dl></div>`;
+ return `<div class="detail"><h3>${esc(r.tema)}</h3><div class="chips"><span class="orange">${esc(r.tipo)}</span><span>${esc(r.categoria||"—")}</span><span>${esc(r.fecha)}</span></div><dl><dt>Jugadora</dt><dd>${esc(r.tipo==="Informe individual"?r.jugadora:"No corresponde")}</dd><dt>Informe / Observaciones</dt><dd>${esc(r.descripcion||"—")}</dd><dt>Subido por</dt><dd>${esc(r.responsable||"—")}</dd></dl></div>`;
 }
 $("formRegistro").addEventListener("submit",e=>{
  e.preventDefault();if(!canEdit){notify("Tu perfil no tiene permiso para editar.");return}
- const v=values();if(!v.tema||!v.fecha||!v.descripcion){notify("Completá fecha, tema y descripción.");return}
+ const v=values();if(!v.tema||!v.fecha||!v.descripcion){notify("Completá fecha, tema e informe / observaciones.");return}
  if(v.tipo==="Informe individual"&&!v.jugadora){notify("Seleccioná una jugadora para el informe individual.");return}
  const id=$("registroId").value||("reg_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)),old=records.find(r=>String(r.id)===id)||{};
  const record={...old,...v,id,actualizadoEn:new Date().toISOString(),creadoEn:old.creadoEn||new Date().toISOString()};
@@ -206,7 +183,7 @@ $("categoria").addEventListener("change",()=>{const opt=[...$("jugadora").option
 $("lista").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-action]");if(!b)return;const r=records.find(x=>String(x.id)===b.dataset.id);if(!r)return;
  if(b.dataset.action==="view"){$("detalle").innerHTML=detail(r);return}
- if(b.dataset.action==="edit"){if(!canEdit)return;fill(r);$("registroId").value=r.id;$("tituloFormulario").textContent="Editar registro";$("estadoEdicion").textContent="EDICIÓN";$("guardar").textContent="Guardar cambios";$("cancelar").hidden=false;$("panelFormulario").scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(b.dataset.action==="edit"){if(!canEdit)return;fill(r);$("registroId").value=r.id;$("tituloFormulario").textContent="Editar registro";$("estadoEdicion").textContent="EDICIÓN";$("guardar").textContent="Guardar cambios";$("cancelar").hidden=false;abrirModalRegistro();return}
  if(b.dataset.action==="delete"&&canDelete&&confirm("¿Eliminar este registro de forma permanente?")){
   try{if(window.__clubModuleCloud)await window.__clubModuleCloud.remove(r.id);records=records.filter(x=>String(x.id)!==String(r.id));saveLocal();render();$("detalle").innerHTML="";notify("Registro eliminado.")}catch(err){console.error(err);notify("No se pudo eliminar de la nube. El registro se conservó.")}
  }
