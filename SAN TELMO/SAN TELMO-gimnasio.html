@@ -3129,28 +3129,20 @@ function crearDiaVacio() {
 function crearEjercicio(nombre = "") {
   return {
     nombre,
-    repeticionesBase: 10,
+    planSemanal: Array.from({ length: 7 }, () => ({ series: "", repeticiones: "", duracion: "" })),
+    repeticionesBase: "",
     tiempoBase: "",
     dias: Array.from({ length: 6 * DIAS_POR_SEMANA }, crearDiaVacio)
   };
 }
-
 function crearRutina() {
   return {
-    nombre: "",
-    guardada: false,
-    semanas: 4,
-
-    // Se conservan estas propiedades para compatibilidad con datos históricos.
-    rmPotencia1: "",
-    rmPotencia2: "",
-
-    potencia: [crearEjercicio(""), crearEjercicio("")],
-
-    // Cada bloque comienza con un solo ejercicio.
+    nombre: "", guardada: false, semanas: 4,
+    bloquesActivos: { potencia: false, principales: false, complementarios: false },
+    rmPotencia1: "", rmPotencia2: "",
+    potencia: [crearEjercicio("")],
     principales: [crearEjercicio("")],
     complementarios: [crearEjercicio("")],
-
     actualizada: new Date().toISOString(),
     seccionesDinamicasInicializadas: true
   };
@@ -3158,105 +3150,35 @@ function crearRutina() {
 
 function rutinaTieneDatos(rutina) {
   if (!rutina || typeof rutina !== "object") return false;
-
-  if (
-    String(rutina.nombre || "").trim() &&
-    !/^(rutina|espacio)\s+\d+$/i.test(String(rutina.nombre).trim())
-  ) {
-    return true;
-  }
-
-  if (
-    String(rutina.rmPotencia1 || "").trim() ||
-    String(rutina.rmPotencia2 || "").trim()
-  ) {
-    return true;
-  }
-
-  const secciones = [
-    ...(Array.isArray(rutina.potencia) ? rutina.potencia : []),
-    ...(Array.isArray(rutina.principales) ? rutina.principales : []),
-    ...(Array.isArray(rutina.complementarios) ? rutina.complementarios : [])
-  ];
-
-  return secciones.some(ejercicio => {
-    if (!ejercicio) return false;
-
-    if (
-      String(ejercicio.nombre || "").trim() ||
-      String(ejercicio.tiempoBase || "").trim()
-    ) {
-      return true;
-    }
-
-    return Array.isArray(ejercicio.dias) &&
-      ejercicio.dias.some(dia =>
-        dia && (
-          String(dia.peso ?? "").trim() ||
-          String(dia.tiempo ?? "").trim() ||
-          String(dia.repeticiones ?? "").trim()
-        )
+  if (String(rutina.nombre || "").trim() && !/^(rutina|espacio)\s+\d+$/i.test(String(rutina.nombre).trim())) return true;
+  return ["potencia","principales","complementarios"].some(key =>
+    (Array.isArray(rutina[key]) ? rutina[key] : []).some(ej => {
+      if (!ej) return false;
+      if (String(ej.nombre || "").trim()) return true;
+      return Array.isArray(ej.planSemanal) && ej.planSemanal.some(p =>
+        String(p.series || "").trim() || String(p.repeticiones || "").trim() || String(p.duracion || "").trim()
       );
-  });
+    })
+  );
 }
 
 function normalizarSeccion(lista, cantidadPorDefecto = 1) {
   const arr = Array.isArray(lista) ? lista : [];
-  const resultado = [];
-
-  for (
-    let i = 0;
-    i < Math.max(arr.length, cantidadPorDefecto);
-    i++
-  ) {
+  return Array.from({length:Math.max(arr.length,cantidadPorDefecto)},(_,i)=>{
     const original = arr[i] || {};
-
-    const valorBase = original.repeticionesBase ?? 10;
-    const numeroBase = Number(valorBase);
-
-    const repeticionesBase =
-      Number.isFinite(numeroBase) && numeroBase >= 1
-        ? Math.min(30, Math.round(numeroBase))
-        : 10;
-
-    const tiempoBase = String(original.tiempoBase || "");
-
-    // Recuperar los días existentes, sin borrarlos.
-    const diasOriginales = Array.isArray(original.dias)
-      ? original.dias
-      : [];
-
-    const dias = Array.from(
-      { length: 6 * DIAS_POR_SEMANA },
-      (_, indice) => {
-        const diaOriginal = diasOriginales[indice];
-
-        const dia = diaOriginal && typeof diaOriginal === "object"
-          ? diaOriginal
-          : {};
-
-        return {
-          ...crearDiaVacio(),
-          ...dia,
-          peso: String(dia.peso ?? ""),
-          tiempo: String(dia.tiempo ?? ""),
-          repeticiones: String(dia.repeticiones ?? "")
-        };
-      }
-    );
-
-    resultado.push({
-      ...original,
-      nombre: String(original.nombre || ""),
-      repeticionesBase,
-      tiempoBase,
-      dias
+    const planOriginal = Array.isArray(original.planSemanal) ? original.planSemanal : [];
+    const planSemanal = Array.from({length:7},(_,semana)=>{
+      const p = planOriginal[semana] || {};
+      return {series:String(p.series ?? ""),repeticiones:String(p.repeticiones ?? ""),duracion:String(p.duracion ?? "")};
     });
-  }
-
-  return resultado;
+    const diasOriginales = Array.isArray(original.dias) ? original.dias : [];
+    const dias = Array.from({length:6*DIAS_POR_SEMANA},(_,indice)=>{
+      const dia = diasOriginales[indice] && typeof diasOriginales[indice] === "object" ? diasOriginales[indice] : {};
+      return {...crearDiaVacio(),...dia,peso:String(dia.peso ?? ""),tiempo:String(dia.tiempo ?? ""),repeticiones:String(dia.repeticiones ?? "")};
+    });
+    return {...original,nombre:String(original.nombre || ""),planSemanal,dias};
+  });
 }
-
 
 function ejercicioEsPredeterminadoVacio(ejercicio) {
   if (!ejercicio) return true;
@@ -3269,61 +3191,33 @@ function ejercicioEsPredeterminadoVacio(ejercicio) {
 }
 
 function normalizarRutina(rutina) {
-  const base = rutina && typeof rutina === "object"
-    ? rutina
-    : crearRutina();
-
-  if (typeof base.guardada !== "boolean") {
-    base.guardada = rutinaTieneDatos(base);
-  }
-
+  const base = rutina && typeof rutina === "object" ? rutina : crearRutina();
+  if (typeof base.guardada !== "boolean") base.guardada = rutinaTieneDatos(base);
   base.nombre = String(base.nombre || "");
-
   const semNum = Number(base.semanas);
-  base.semanas = (semNum >= 2 && semNum <= 7) ? semNum : 4;
-
-  // Mantener propiedades antiguas para no perder compatibilidad.
+  base.semanas = semNum >= 2 && semNum <= 7 ? semNum : 4;
   base.rmPotencia1 = String(base.rmPotencia1 || "");
   base.rmPotencia2 = String(base.rmPotencia2 || "");
-
   if (Array.isArray(base.ejercicios) && !base.potencia) {
-    base.potencia = [crearEjercicio(""), crearEjercicio("")];
-    base.principales = base.ejercicios.slice(0, 4);
-    base.complementarios = base.ejercicios.slice(4, 8);
+    base.potencia = [crearEjercicio("")];
+    base.principales = base.ejercicios.slice(0,4);
+    base.complementarios = base.ejercicios.slice(4,8);
     delete base.ejercicios;
   }
-
-  const cantidadPotencia = Math.max(
-    1,
-    base.potencia ? base.potencia.length : 2
-  );
-
-  base.potencia = normalizarSeccion(base.potencia, cantidadPotencia);
-  base.principales = normalizarSeccion(base.principales, 1);
-  base.complementarios = normalizarSeccion(base.complementarios, 1);
-
-  /*
-    Compatibilidad con borradores antiguos:
-    si tenían cuatro tarjetas vacías por defecto, se reduce a una.
-    Las rutinas guardadas y los ejercicios que ya tienen datos se conservan.
-  */
-  if (!base.seccionesDinamicasInicializadas) {
-    if (!base.guardada) {
-      ["principales", "complementarios"].forEach(seccion => {
-        const lista = base[seccion] || [];
-
-        if (
-          lista.length > 1 &&
-          lista.every(ejercicioEsPredeterminadoVacio)
-        ) {
-          base[seccion] = [lista[0]];
-        }
-      });
-    }
-
-    base.seccionesDinamicasInicializadas = true;
+  base.potencia = normalizarSeccion(base.potencia,1);
+  base.principales = normalizarSeccion(base.principales,1);
+  base.complementarios = normalizarSeccion(base.complementarios,1);
+  if (!base.bloquesActivos || typeof base.bloquesActivos !== "object") {
+    const tiene = key => (base[key] || []).some(ej => String(ej?.nombre || "").trim());
+    base.bloquesActivos = {potencia:tiene("potencia"),principales:tiene("principales"),complementarios:tiene("complementarios")};
+  } else {
+    base.bloquesActivos = {
+      potencia:base.bloquesActivos.potencia === true,
+      principales:base.bloquesActivos.principales === true,
+      complementarios:base.bloquesActivos.complementarios === true
+    };
   }
-
+  base.seccionesDinamicasInicializadas = true;
   return base;
 }
 
@@ -3627,403 +3521,132 @@ function poblarJugadoras() {
 ===================================================== */
 
 function renderizarEditor() {
-  const contenedor = $("editorEjercicios");
-  const titulo = $("tituloEditor");
-  const descripcion = $("descripcionEditor");
-
+  const contenedor = $("editorEjercicios"), titulo = $("tituloEditor"), descripcion = $("descripcionEditor");
   contenedor.innerHTML = "";
-
-  const todasSeleccionadas =
-    modoSelect.value === "individual" &&
-    !esJugadora &&
-    jugadoraSelect.value === "__TODAS__";
-
+  const todasSeleccionadas = modoSelect.value === "individual" && !esJugadora && jugadoraSelect.value === "__TODAS__";
   if (todasSeleccionadas) {
     titulo.textContent = "Seleccioná una jugadora";
-
-    descripcion.textContent =
-      "Elegí una jugadora para consultar su rutina individual.";
-
-    $("nombreSeleccionado").textContent =
-      "División: " + divisionSelect.value + " · Sin jugadora seleccionada";
-
+    descripcion.textContent = "Elegí una jugadora para consultar su rutina individual.";
+    $("nombreSeleccionado").textContent = "División: " + divisionSelect.value + " · Sin jugadora seleccionada";
     $("estadoRutina").textContent = "Vista de consulta";
-
-    contenedor.innerHTML = `
-      <div class="sin-ejercicios">
-        Seleccioná una jugadora en este apartado para abrir su rutina individual.
-      </div>
-    `;
-
+    contenedor.innerHTML = '<div class="sin-ejercicios">Seleccioná una jugadora en este apartado para abrir su rutina individual.</div>';
     return;
   }
-
   rutinaActual = obtenerRutinaActual();
-
   if (!rutinaActual) {
     titulo.textContent = "No hay una rutina disponible";
-
-    contenedor.innerHTML = `
-      <div class="sin-ejercicios">
-        No hay una rutina disponible para la selección actual.
-      </div>
-    `;
-
+    contenedor.innerHTML = '<div class="sin-ejercicios">No hay una rutina disponible para la selección actual.</div>';
     return;
   }
-
   rutinaActual = normalizarRutina(rutinaActual);
-
   semanasSelect.value = String(rutinaActual.semanas);
   tituloInput.value = rutinaActual.nombre || "";
-
   tituloInput.disabled = !puedeEditarEstructura();
   semanasSelect.disabled = !puedeEditarEstructura();
-
   titulo.textContent = rutinaActual.nombre || "Nueva rutina";
-
-  descripcion.textContent =
-    "Potencia configurada con ondulación semanal específica (2 a 7 semanas) y 3 días de estímulo neural diferenciado.";
-
-  $("nombreSeleccionado").textContent =
-    "División: " + divisionSelect.value +
-    (
-      modoSelect.value === "individual"
-        ? " · " + nombreJugadora(obtenerJugadoraSeleccionada())
-        : ""
-    );
-
-  $("estadoRutina").textContent =
-    rutinaActual.guardada ? "Rutina guardada" : "Borrador sin guardar";
-
-  $("avisoGeneral").classList.toggle(
-    "oculto",
-    !(esStaff && modoSelect.value === "general")
-  );
-
+  descripcion.textContent = "Planificación manual: definí las semanas, series, repeticiones y duración de cada ejercicio.";
+  $("nombreSeleccionado").textContent = "División: " + divisionSelect.value +
+    (modoSelect.value === "individual" ? " · " + nombreJugadora(obtenerJugadoraSeleccionada()) : "");
+  $("estadoRutina").textContent = rutinaActual.guardada ? "Rutina guardada" : "Borrador sin guardar";
+  $("avisoGeneral").classList.toggle("oculto", !(esStaff && modoSelect.value === "general"));
   $("avisoJugador").classList.toggle("oculto", !esJugadora);
 
-  // GRUPO 1: POTENCIA
-  const grupoPotencia = document.createElement("section");
-  grupoPotencia.className = "grupo-editor";
-
-  grupoPotencia.innerHTML = `
-    <div class="grupo-editor-cabecera">
-      <div class="grupo-editor-info">
-        <div class="numero-grupo-editor">01</div>
-        <div><h4>Ejercicios de potencia</h4></div>
-      </div>
-
-      ${puedeEditarEstructura() ? `
+  const bloques = [
+    {key:"potencia",numero:"01",titulo:"Ejercicios de potencia"},
+    {key:"principales",numero:"02",titulo:"Ejercicios principales"},
+    {key:"complementarios",numero:"03",titulo:"Ejercicios complementarios"}
+  ];
+  bloques.forEach(bloque => {
+    const activo = rutinaActual.bloquesActivos[bloque.key] === true;
+    const seccion = document.createElement("section");
+    seccion.className = "grupo-editor";
+    seccion.innerHTML = `
+      <div class="grupo-editor-cabecera">
+        <div class="grupo-editor-info"><div class="numero-grupo-editor">${bloque.numero}</div><div><h4>${bloque.titulo}</h4></div></div>
         <div class="acciones-grupo-editor">
-          <button type="button" class="boton boton-secundario" id="btnAgregarPotencia" style="padding: 6px 10px; font-size:10px;">+ Agregar ejercicio</button>
-          <button type="button" class="boton boton-peligro" id="btnQuitarPotencia" style="padding: 6px 10px; font-size:10px;" ${rutinaActual.potencia.length <= 1 ? "disabled" : ""}>− Quitar</button>
-        </div>
-      ` : ""}
-    </div>
-    <div class="lista-ejercicios-editor" id="listaPotencia"></div>
-  `;
-
-  // GRUPO 2: PRINCIPALES
-  const grupoPrincipales = document.createElement("section");
-  grupoPrincipales.className = "grupo-editor";
-
-  grupoPrincipales.innerHTML = `
-    <div class="grupo-editor-cabecera">
-      <div class="grupo-editor-info">
-        <div class="numero-grupo-editor">02</div>
-        <div>
-          <h4>Ejercicios principales</h4>
-          <p>Fuerza principal programada por repeticiones con ondulación automática.</p>
+          <label style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#444;">
+            <input type="checkbox" data-bloque-toggle="${bloque.key}" ${activo ? "checked" : ""} ${puedeEditarEstructura() ? "" : "disabled"}>
+            ACTIVAR BLOQUE
+          </label>
+          ${activo && puedeEditarEstructura() ? `
+            <button type="button" class="boton boton-secundario" data-agregar-ejercicio="${bloque.key}" style="padding:6px 10px;font-size:10px;">+ Agregar ejercicio</button>
+            <button type="button" class="boton boton-peligro" data-quitar-ejercicio="${bloque.key}" style="padding:6px 10px;font-size:10px;" ${rutinaActual[bloque.key].length <= 1 ? "disabled" : ""}>− Quitar</button>
+          ` : ""}
         </div>
       </div>
+      <div class="lista-ejercicios-editor" data-lista-bloque="${bloque.key}" ${activo ? "" : "hidden"}></div>
+      ${!activo ? '<div class="sin-ejercicios">Bloque desactivado. Activá esta opción para incorporar ejercicios.</div>' : ""}
+    `;
+    contenedor.appendChild(seccion);
+    if (!activo) return;
 
-      ${puedeEditarEstructura() ? `
-        <div class="acciones-grupo-editor">
-          <button type="button" class="boton boton-secundario" id="btnAgregarPrincipales" style="padding: 6px 10px; font-size:10px;">+ Agregar ejercicio</button>
-          <button type="button" class="boton boton-peligro" id="btnQuitarPrincipales" style="padding: 6px 10px; font-size:10px;" ${rutinaActual.principales.length <= 1 ? "disabled" : ""}>− Quitar</button>
-        </div>
-      ` : ""}
-    </div>
-    <div class="lista-ejercicios-editor" id="listaPrincipales"></div>
-  `;
-
-  // GRUPO 3: COMPLEMENTARIOS
-  const grupoComplementarios = document.createElement("section");
-  grupoComplementarios.className = "grupo-editor";
-
-  grupoComplementarios.innerHTML = `
-    <div class="grupo-editor-cabecera">
-      <div class="grupo-editor-info">
-        <div class="numero-grupo-editor">03</div>
-        <div>
-          <h4>Ejercicios complementarios</h4>
-          <p>Tiempo base semanal con progresión automática.</p>
-        </div>
-      </div>
-
-      ${puedeEditarEstructura() ? `
-        <div class="acciones-grupo-editor">
-          <button type="button" class="boton boton-secundario" id="btnAgregarComplementarios" style="padding: 6px 10px; font-size:10px;">+ Agregar ejercicio</button>
-          <button type="button" class="boton boton-peligro" id="btnQuitarComplementarios" style="padding: 6px 10px; font-size:10px;" ${rutinaActual.complementarios.length <= 1 ? "disabled" : ""}>− Quitar</button>
-        </div>
-      ` : ""}
-    </div>
-    <div class="lista-ejercicios-editor" id="listaComplementarios"></div>
-  `;
-
-  contenedor.append(grupoPotencia, grupoPrincipales, grupoComplementarios);
-
-  function agregarEjercicio(seccion) {
-    if (!puedeEditarEstructura()) return;
-    if (rutinaActual[seccion].length >= MAX_EJERCICIOS_SECCION) return;
-
-    rutinaActual[seccion].push(crearEjercicio(""));
-    guardarBorradorActual();
-    renderizarEditor();
-  }
-
-  function quitarEjercicio(seccion) {
-    if (!puedeEditarEstructura()) return;
-    if (rutinaActual[seccion].length <= 1) return;
-
-    rutinaActual[seccion].pop();
-    guardarBorradorActual();
-    renderizarEditor();
-  }
-
-  if (puedeEditarEstructura()) {
-    $("btnAgregarPotencia").addEventListener("click", () => {
-      agregarEjercicio("potencia");
-    });
-
-    $("btnQuitarPotencia").addEventListener("click", () => {
-      quitarEjercicio("potencia");
-    });
-
-    $("btnAgregarPrincipales").addEventListener("click", () => {
-      agregarEjercicio("principales");
-    });
-
-    $("btnQuitarPrincipales").addEventListener("click", () => {
-      quitarEjercicio("principales");
-    });
-
-    $("btnAgregarComplementarios").addEventListener("click", () => {
-      agregarEjercicio("complementarios");
-    });
-
-    $("btnQuitarComplementarios").addEventListener("click", () => {
-      quitarEjercicio("complementarios");
-    });
-  }
-
-  const renderizarCardsSeccion = (seccionNombre, listaDOM) => {
-    const lista = rutinaActual[seccionNombre];
-    const esPotencia = seccionNombre === "potencia";
-
-    lista.forEach((ejercicio, indice) => {
+    const listaDOM = seccion.querySelector("[data-lista-bloque]");
+    rutinaActual[bloque.key].forEach((ejercicio,indice)=>{
+      if (!Array.isArray(ejercicio.planSemanal)) ejercicio.planSemanal = Array.from({length:7},()=>({series:"",repeticiones:"",duracion:""}));
+      const semanasHTML = Array.from({length:rutinaActual.semanas},(_,semana)=>{
+        const p = ejercicio.planSemanal[semana] || {series:"",repeticiones:"",duracion:""};
+        return `
+          <div class="dia-editor" style="min-width:0;">
+            <div class="dia-editor-titulo"><span>SEMANA ${semana+1}</span></div>
+            <div class="dato-editor"><label>SERIES</label>
+              <input type="number" min="0" step="1" placeholder="—" value="${escaparHTML(p.series)}" data-plan-campo="series" data-plan-seccion="${bloque.key}" data-plan-ejercicio="${indice}" data-plan-semana="${semana}" ${puedeEditarValores() ? "" : "disabled"}>
+            </div>
+            <div class="dato-editor"><label>REPETICIONES</label>
+              <input type="text" placeholder="—" value="${escaparHTML(p.repeticiones)}" data-plan-campo="repeticiones" data-plan-seccion="${bloque.key}" data-plan-ejercicio="${indice}" data-plan-semana="${semana}" ${puedeEditarValores() ? "" : "disabled"}>
+            </div>
+            <div class="dato-editor"><label>DURACIÓN</label>
+              <input type="text" placeholder="Ej. 30 seg / 1:30 min" value="${escaparHTML(p.duracion)}" data-plan-campo="duracion" data-plan-seccion="${bloque.key}" data-plan-ejercicio="${indice}" data-plan-semana="${semana}" ${puedeEditarValores() ? "" : "disabled"}>
+            </div>
+          </div>`;
+      }).join("");
       const tarjeta = document.createElement("article");
       tarjeta.className = "ejercicio-card";
-
-      const baseTiempo = obtenerTiempoBaseEjercicio(ejercicio);
-
-      let cuerpoHTML = "";
-
-      if (esPotencia) {
-        const estructuraSemanal =
-          obtenerEstructuraPotenciaPorSemanas(rutinaActual.semanas);
-
-        cuerpoHTML = `
-          <div class="dias-editor" style="grid-template-columns: repeat(${Math.min(rutinaActual.semanas, 4)}, minmax(0, 1fr)); gap: 8px;">
-        `;
-
-        estructuraSemanal.forEach(sem => {
-          cuerpoHTML += `
-            <div class="dia-editor" style="padding: 8px;">
-              <div class="dia-editor-titulo" style="margin-bottom:6px; font-size:9px;">
-                <span>SEM ${sem.numero} (${sem.nombre})</span>
-              </div>
-              <div style="font-size:9px; color:#555; line-height:1.5;">
-                <div><strong>D1:</strong> ${sem.d1}%</div>
-                <div><strong>D2:</strong> ${sem.d2}%</div>
-                <div><strong>D3:</strong> ${sem.d3}%</div>
-              </div>
-            </div>
-          `;
-        });
-
-        cuerpoHTML += `</div>`;
-
-      } else if (seccionNombre === "principales") {
-
-        cuerpoHTML = `
-          <div class="referencia-repeticiones">
-            <div class="referencia-repeticiones-info">
-              <label for="rep-base-${seccionNombre}-${indice}">REPETICIONES INICIALES</label>
-              <small>La ondulación semanal de repeticiones se calcula automáticamente desde este valor.</small>
-            </div>
-            <input
-              id="rep-base-${seccionNombre}-${indice}"
-              type="number"
-              min="1"
-              max="30"
-              step="1"
-              value="${escaparHTML(ejercicio.repeticionesBase)}"
-              data-rep-base-seccion="${seccionNombre}"
-              data-rep-base-indice="${indice}"
-              ${puedeEditarEstructura() ? "" : "disabled"}
-            >
-          </div>
-        `;
-
-      } else {
-
-        const camposSemana = Array.from(
-          { length: rutinaActual.semanas },
-          (_, sIdx) => {
-            const numSem = sIdx + 1;
-            const tiempo = calcularTiempoSemana(baseTiempo, numSem);
-            const esBase = sIdx === 0;
-
-            return `
-              <div class="dia-editor ${esBase ? "semana-tiempo-base" : "semana-tiempo-auto"}">
-                <div class="dia-editor-titulo">
-                  <span>SEMANA ${numSem}</span>
-                  <span class="dia-editor-etiqueta">${esBase ? "BASE" : "AUTO"}</span>
-                </div>
-
-                <div class="dato-editor">
-                  <label>${esBase ? "TIEMPO BASE · SEG" : "TIEMPO CALC"}</label>
-
-                  ${esBase ? `
-                    <div class="entrada-tiempo-unidad">
-                      <input
-                        type="number"
-                        min="0"
-                        max="3600"
-                        step="1"
-                        value="${baseTiempo === null ? "" : escaparHTML(String(baseTiempo))}"
-                        data-tiempo-base-seccion="${seccionNombre}"
-                        data-tiempo-base-indice="${indice}"
-                        ${puedeEditarValores() ? "" : "disabled"}
-                      >
-                      <span>″</span>
-                    </div>
-                  ` : `
-                    <input
-                      type="text"
-                      value="${escaparHTML(formatearTiempo(tiempo))}"
-                      readonly
-                    >
-                  `}
-                </div>
-              </div>
-            `;
-          }
-        ).join("");
-
-        cuerpoHTML = `
-          <div class="aviso aviso-progresion-tiempo">Progreso automático de tiempo semanal.</div>
-          <div class="dias-editor tiempo-semanal-grid">${camposSemana}</div>
-        `;
-      }
-
       tarjeta.innerHTML = `
         <div class="ejercicio-card-cabecera">
-          <div class="ejercicio-numero">${String(indice + 1).padStart(2, "0")}</div>
-
+          <div class="ejercicio-numero">${String(indice+1).padStart(2,"0")}</div>
           <div class="ejercicio-identidad">
-            <label for="nombre-${seccionNombre}-${indice}">
-              ${
-                esPotencia
-                  ? "EJERCICIO DE POTENCIA"
-                  : seccionNombre === "principales"
-                    ? "EJERCICIO PRINCIPAL"
-                    : "EJERCICIO COMPLEMENTARIO"
-              }
-            </label>
-
-            <input
-              id="nombre-${seccionNombre}-${indice}"
-              type="text"
-              maxlength="120"
-              placeholder="Nombre del ejercicio..."
-              value="${escaparHTML(ejercicio.nombre)}"
-              data-nombre-seccion="${seccionNombre}"
-              data-nombre-indice="${indice}"
-              ${puedeEditarEstructura() ? "" : "disabled"}
-            >
+            <label>EJERCICIO</label>
+            <input type="text" maxlength="120" placeholder="Nombre del ejercicio..." value="${escaparHTML(ejercicio.nombre)}" data-nombre-seccion="${bloque.key}" data-nombre-indice="${indice}" ${puedeEditarEstructura() ? "" : "disabled"}>
           </div>
         </div>
-
-        <div class="ejercicio-cuerpo">
-          ${cuerpoHTML}
-        </div>
-      `;
-
+        <div class="ejercicio-cuerpo"><div class="dias-editor" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">${semanasHTML}</div></div>`;
       listaDOM.appendChild(tarjeta);
     });
-  };
-
-  renderizarCardsSeccion("potencia", $("listaPotencia"));
-  renderizarCardsSeccion("principales", $("listaPrincipales"));
-  renderizarCardsSeccion("complementarios", $("listaComplementarios"));
-
-  contenedor.querySelectorAll("[data-nombre-seccion]").forEach(input => {
-    input.addEventListener("change", () => {
-      const seccion = input.dataset.nombreSeccion;
-      const indice = Number(input.dataset.nombreIndice);
-
-      if (!rutinaActual || !rutinaActual[seccion][indice]) return;
-
-      rutinaActual[seccion][indice].nombre = input.value.trim();
-      guardarBorradorActual();
-    });
   });
 
-  contenedor.querySelectorAll("[data-rep-base-seccion]").forEach(input => {
-    input.addEventListener("change", () => {
-      const seccion = input.dataset.repBaseSeccion;
-      const indice = Number(input.dataset.repBaseIndice);
-
-      if (!rutinaActual || !rutinaActual[seccion][indice]) return;
-
-      let valor = Number(input.value);
-
-      if (!Number.isFinite(valor) || valor < 1) valor = 1;
-      if (valor > 30) valor = 30;
-
-      rutinaActual[seccion][indice].repeticionesBase = Math.round(valor);
-      input.value = String(rutinaActual[seccion][indice].repeticionesBase);
-
-      guardarBorradorActual();
-    });
-  });
-
-  contenedor.querySelectorAll("[data-tiempo-base-seccion]").forEach(input => {
-    const seccion = input.dataset.tiempoBaseSeccion;
-    const indice = Number(input.dataset.tiempoBaseIndice);
-
-    input.addEventListener("change", () => {
-      if (!rutinaActual || !rutinaActual[seccion][indice]) return;
-
-      const valor = input.value === ""
-        ? ""
-        : String(Math.min(3600, Math.max(0, leerSegundosTiempo(input.value) ?? 0)));
-
-      rutinaActual[seccion][indice].tiempoBase = valor;
-      input.value = valor;
-
-      guardarBorradorActual();
-      renderizarEditor();
-    });
-  });
+  contenedor.querySelectorAll("[data-bloque-toggle]").forEach(input=>input.addEventListener("change",()=>{
+    if (!puedeEditarEstructura()) return;
+    rutinaActual.bloquesActivos[input.dataset.bloqueToggle] = input.checked;
+    guardarBorradorActual();
+    renderizarEditor();
+  }));
+  contenedor.querySelectorAll("[data-agregar-ejercicio]").forEach(button=>button.addEventListener("click",()=>{
+    const key=button.dataset.agregarEjercicio;
+    if (!puedeEditarEstructura() || rutinaActual[key].length>=MAX_EJERCICIOS_SECCION) return;
+    rutinaActual[key].push(crearEjercicio(""));
+    guardarBorradorActual(); renderizarEditor();
+  }));
+  contenedor.querySelectorAll("[data-quitar-ejercicio]").forEach(button=>button.addEventListener("click",()=>{
+    const key=button.dataset.quitarEjercicio;
+    if (!puedeEditarEstructura() || rutinaActual[key].length<=1) return;
+    rutinaActual[key].pop();
+    guardarBorradorActual(); renderizarEditor();
+  }));
+  contenedor.querySelectorAll("[data-nombre-seccion]").forEach(input=>input.addEventListener("change",()=>{
+    const key=input.dataset.nombreSeccion, i=Number(input.dataset.nombreIndice);
+    if (!rutinaActual?.[key]?.[i]) return;
+    rutinaActual[key][i].nombre=input.value.trim();
+    guardarBorradorActual();
+  }));
+  contenedor.querySelectorAll("[data-plan-campo]").forEach(input=>input.addEventListener("change",()=>{
+    const key=input.dataset.planSeccion, i=Number(input.dataset.planEjercicio), semana=Number(input.dataset.planSemana), campo=input.dataset.planCampo;
+    if (!rutinaActual?.[key]?.[i]) return;
+    const ejercicio=rutinaActual[key][i];
+    if (!Array.isArray(ejercicio.planSemanal)) ejercicio.planSemanal=Array.from({length:7},()=>({series:"",repeticiones:"",duracion:""}));
+    ejercicio.planSemanal[semana][campo]=input.value.trim();
+    guardarBorradorActual();
+  }));
 }
-
-/* =====================================================
-   GUARDAR BORRADOR Y CONFIG
-===================================================== */
 
 function guardarBorradorActual() {
   if (!rutinaActual) return;
@@ -4190,267 +3813,36 @@ function aplicarRutinaAJugadoras() {
 
 function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
   const normalizada = normalizarRutina(copiarObjeto(rutina));
-  const totalSemanas = normalizada.semanas;
-
-  const cantidadCopias = Math.min(
-    MAX_PERSONAS_RUTINA,
-    Math.max(1, Number.parseInt(cantidadPersonas, 10) || 1)
-  );
-
-  const nombreSeguro = valor => {
-    const nombre = String(valor || "").trim();
-
-    return nombre
-      ? escaparHTML(nombre)
-      : '<span class="ejercicio-sin-nombre">Ejercicio pendiente</span>';
-  };
-
-  // POTENCIA: los encabezados solo muestran Semana N.
-  const estructuraPotencia =
-    obtenerEstructuraPotenciaPorSemanas(totalSemanas);
-
-  const encSemPotencia = estructuraPotencia.map(sem => `
-    <th class="semana-planilla" colspan="3">Semana ${sem.numero}</th>
-  `).join("");
-
-  const encDiasPotencia = estructuraPotencia
-    .map(() => `<th>D1</th><th>D2</th><th>D3</th>`)
-    .join("");
-
-  let filasPotencia = "";
-
-  normalizada.potencia.forEach(ejercicio => {
-    let celdas = "";
-
-    estructuraPotencia.forEach(sem => {
-      [sem.d1, sem.d2, sem.d3].forEach(pct => {
-        celdas += `
-          <td class="celda-repeticiones">
-            <span class="valor-porcentaje">${pct}%</span>
-          </td>
-        `;
-      });
-    });
-
-    filasPotencia += `
-      <tr class="fila-metrica">
-        <th class="ejercicio-planilla">${nombreSeguro(ejercicio.nombre)}</th>
-        ${celdas}
-      </tr>
-    `;
-  });
-
-  // PRINCIPALES: encabezados Semana 1, Semana 2, etc.
-  const plantillaPrin = obtenerPlantillaPeriodizacion(totalSemanas);
-
-  const encSemPrin = plantillaPrin.map(sem => `
-    <th class="semana-planilla" colspan="${sem.repeticiones.length}">
-      Semana ${sem.numero}
-    </th>
-  `).join("");
-
-  const encDiasPrin = plantillaPrin
-    .map(sem => sem.repeticiones.map((_, i) => `<th>D${i + 1}</th>`).join(""))
-    .join("");
-
-  let filasPrincipales = "";
-
-  normalizada.principales.forEach(ejercicio => {
-    const periodizacion = plantillaPrin.map(semana => ({
-      dias: semana.repeticiones.map(ref => ({
-        repeticiones: calcularRepeticiones(ref, ejercicio.repeticionesBase)
-      }))
-    }));
-
-    let celdas = "";
-
-    periodizacion.forEach(sem => {
-      sem.dias.forEach(dia => {
-        celdas += `
-          <td class="celda-repeticiones">
-            <span class="valor-repeticiones">${escaparHTML(dia.repeticiones)}</span>
-            <span class="casillero-peso" title="Peso utilizado"></span>
-          </td>
-        `;
-      });
-    });
-
-    filasPrincipales += `
-      <tr class="fila-metrica">
-        <th class="ejercicio-planilla">${nombreSeguro(ejercicio.nombre)}</th>
-        ${celdas}
-      </tr>
-    `;
-  });
-
-  // COMPLEMENTARIOS: encabezados Semana 1, Semana 2, etc.
-  const encSemComp = estructuraPotencia.map(sem => `
-    <th class="semana-planilla">Semana ${sem.numero}</th>
-  `).join("");
-
-  let filasComplementarias = "";
-
-  normalizada.complementarios.forEach(ejercicio => {
-    const baseTiempo = obtenerTiempoBaseEjercicio(ejercicio);
-
-    const celdas = estructuraPotencia.map(sem => {
-      const tiempo = calcularTiempoSemana(baseTiempo, sem.numero);
-      const valor = tiempo !== null ? `${tiempo}″` : "—";
-
-      return `<td>${escaparHTML(valor)}</td>`;
-    }).join("");
-
-    filasComplementarias += `
-      <tr class="fila-metrica">
-        <th class="ejercicio-planilla">${nombreSeguro(ejercicio.nombre)}</th>
-        ${celdas}
-      </tr>
-    `;
-  });
-
-  const cuerpoPersonaHTML = `
+  const cantidadCopias = Math.min(MAX_PERSONAS_RUTINA,Math.max(1,Number.parseInt(cantidadPersonas,10)||1));
+  const escapar = valor => escaparHTML(String(valor ?? "").trim() || "—");
+  const bloques = [
+    {key:"potencia",title:"EJERCICIOS DE POTENCIA"},
+    {key:"principales",title:"EJERCICIOS PRINCIPALES"},
+    {key:"complementarios",title:"EJERCICIOS COMPLEMENTARIOS"}
+  ].filter(b=>normalizada.bloquesActivos[b.key]);
+  const personaHTML = `
     <div class="planilla-persona">
-
-      <section class="planilla-bloque">
-        <div class="planilla-bloque-titulo">EJERCICIOS DE POTENCIA</div>
-
-        <div class="planilla-scroll">
-          <table class="tabla-planilla">
-            <thead>
-              <tr>
-                <th rowspan="2" class="ejercicio-planilla">EJERCICIO</th>
-                ${encSemPotencia}
-              </tr>
-              <tr>${encDiasPotencia}</tr>
-            </thead>
-            <tbody>${filasPotencia}</tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="planilla-bloque">
-        <div class="planilla-bloque-titulo">EJERCICIOS PRINCIPALES</div>
-
-        <div class="planilla-scroll">
-          <table class="tabla-planilla tabla-principales">
-            <thead>
-              <tr>
-                <th rowspan="2" class="ejercicio-planilla">EJERCICIO</th>
-                ${encSemPrin}
-              </tr>
-              <tr>${encDiasPrin}</tr>
-            </thead>
-            <tbody>${filasPrincipales}</tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="planilla-bloque">
-        <div class="planilla-bloque-titulo">EJERCICIOS COMPLEMENTARIOS</div>
-
-        <div class="planilla-scroll">
-          <table class="tabla-planilla tabla-complementarios">
-            <thead>
-              <tr>
-                <th class="ejercicio-planilla">EJERCICIO</th>
-                ${encSemComp}
-              </tr>
-            </thead>
-            <tbody>${filasComplementarias}</tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="planilla-nombre">
-        <strong>Nombre y Apellido:</strong>
-        <span class="linea-nombre" aria-hidden="true"></span>
-      </div>
-
-    </div>
-  `;
-
-  return `
-    <div class="hoja-rutina">
-
-      <div class="planilla-cabecera">
-        <img
-          src="SAN%20TELMO.png"
-          alt="Logo SAN TELMO"
-          onerror="this.onerror=null;this.src='SAN%20TELMO.png';this.onerror=function(){this.style.display='none'}"
-        >
-
-        <div class="planilla-cabecera-texto">
-          <strong>SAN TELMO</strong>
-          <span>${escaparHTML(normalizada.nombre || "Rutina sin título")}</span>
-          <small>${escaparHTML(division.toUpperCase())} · Bloque ${totalSemanas} Semanas</small>
-        </div>
-      </div>
-
-      <div class="planillas-personas${cantidadCopias > 1 ? " varias-personas" : ""}">
-        ${Array.from({ length: cantidadCopias }, () => cuerpoPersonaHTML).join("")}
-      </div>
-
-    </div>
-  `;
+      ${bloques.map(b=>{
+        const encabezados=Array.from({length:normalizada.semanas},(_,i)=>`<th>SEM ${i+1}</th>`).join("");
+        const filas=(normalizada[b.key]||[]).map(e=>{
+          const celdas=Array.from({length:normalizada.semanas},(_,i)=>{
+            const p=e.planSemanal?.[i]||{};
+            return `<td><strong>${escapar(p.series)} series</strong><br>${escapar(p.repeticiones)} rep.<br>${escapar(p.duracion)}</td>`;
+          }).join("");
+          return `<tr><th class="ejercicio-planilla">${escapar(e.nombre)}</th>${celdas}</tr>`;
+        }).join("");
+        return `<section class="planilla-bloque"><div class="planilla-bloque-titulo">${b.title}</div><div class="planilla-scroll"><table class="tabla-planilla"><thead><tr><th>EJERCICIO</th>${encabezados}</tr></thead><tbody>${filas||'<tr><td colspan="8">Sin ejercicios cargados</td></tr>'}</tbody></table></div></section>`;
+      }).join("")}
+      ${bloques.length?"":'<div class="sin-ejercicios">No hay bloques activados para esta rutina.</div>'}
+      <div class="planilla-nombre"><strong>Nombre y Apellido:</strong><span class="linea-nombre" aria-hidden="true"></span></div>
+    </div>`;
+  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="SAN TELMO.png" alt="Logo SAN TELMO"><div class="planilla-cabecera-texto"><strong>SAN TELMO</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
 }
 
-/* =====================================================
-   MINIATURAS DE BIBLIOTECA
-===================================================== */
-
 function construirMiniatura(rutina) {
-  const normalizada = normalizarRutina(copiarObjeto(rutina));
-  const estructuraPotencia = obtenerEstructuraPotenciaPorSemanas(normalizada.semanas);
-
-  const encabezados = estructuraPotencia.map(sem => `
-    <th title="Semana ${sem.numero}">S${sem.numero}</th>
-  `).join("");
-
-  function crearFilasSimples(seccionLista, titulo) {
-    let filas = `
-      <tr class="mini-bloque">
-        <td colspan="${estructuraPotencia.length + 1}">${titulo}</td>
-      </tr>
-    `;
-
-    seccionLista.forEach(ejercicio => {
-      const nombre = String(ejercicio.nombre || "").trim();
-
-      filas += `
-        <tr>
-          <td class="mini-ejercicio">${escaparHTML(nombre || "Pendiente")}</td>
-      `;
-
-      estructuraPotencia.forEach(() => {
-        filas += `<td class="mini-vacio">—</td>`;
-      });
-
-      filas += `</tr>`;
-    });
-
-    return filas;
-  }
-
-  return `
-    <div class="miniatura-vista">
-      <div class="miniatura-vista-titulo">BLOQUE ${normalizada.semanas} SEMANAS</div>
-
-      <table class="mini-tabla">
-        <thead>
-          <tr>
-            <th>Ejercicio</th>
-            ${encabezados}
-          </tr>
-        </thead>
-
-        <tbody>
-          ${crearFilasSimples(normalizada.potencia, "POTENCIA")}
-          ${crearFilasSimples(normalizada.principales, "PRINCIPALES")}
-          ${crearFilasSimples(normalizada.complementarios, "COMPLEMENTARIOS")}
-        </tbody>
-      </table>
-    </div>
-  `;
+  const n=normalizarRutina(copiarObjeto(rutina));
+  const bloques=[{key:"potencia",title:"POTENCIA"},{key:"principales",title:"PRINCIPALES"},{key:"complementarios",title:"COMPLEMENTARIOS"}].filter(b=>n.bloquesActivos[b.key]);
+  return `<div class="miniatura-vista"><div class="miniatura-vista-titulo">PLANIFICACIÓN MANUAL · ${n.semanas} SEMANAS</div>${bloques.map(b=>`<div class="mini-bloque" style="padding:6px 0;font-weight:900;">${b.title}</div>${(n[b.key]||[]).map(e=>`<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:9px;"><strong>${escaparHTML(e.nombre||"Ejercicio pendiente")}</strong></div>`).join("")}`).join("")||'<div class="sin-ejercicios">Sin bloques activados</div>'}</div>`;
 }
 
 function renderizarBiblioteca() {
