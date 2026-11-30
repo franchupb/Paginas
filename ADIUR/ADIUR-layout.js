@@ -553,44 +553,27 @@
         titulo: "Testeos y evaluaciones físicas",
         descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
       },
-      "adiur-biblioteca.html": {
-        controlesCategoria: [],
-        ocultarSelectores: [],
-        selector: ".page-heading.hero-library",
-        eyebrow: "ENTRENAMIENTO · BIBLIOTECA",
-        titulo: "Biblioteca de ejercicios",
-        descripcion: "Organizá, diseñá y reutilizá los recursos de entrenamiento del cuerpo técnico.",
-        sinCategoria: true
-      },
-      "adiur-pizarra.html": {
-        controlesCategoria: [],
-        ocultarSelectores: [],
-        selector: ".intro",
-        eyebrow: "COMPETENCIA · HERRAMIENTAS",
-        titulo: "Pizarra táctica",
-        descripcion: "Prepará y representá situaciones de juego con las herramientas tácticas del club.",
-        sinCategoria: true
-      }
     };
     const configPagina = paginas[ARCHIVO_ACTUAL];
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "adiur-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .adiur-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:154px;padding:25px 28px;margin:0 0 22px;border:1px solid #343434;border-radius:18px;background:linear-gradient(112deg,#191919 0%,#282828 68%,#3b2a20 100%);color:#fff;box-shadow:0 12px 30px #17171712}
-      .adiur-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:150px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06;pointer-events:none}
+      .adiur-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:154px;padding:25px 28px;margin:0 0 22px;border:1px solid #e66b18;border-radius:18px;background:linear-gradient(112deg,#dc5e0b 0%,#f47721 62%,#ff9148 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .adiur-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:150px;top:-190px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 35px #ffffff10,0 0 0 75px #ffffff08;pointer-events:none}
       .adiur-panel-texto{position:relative;z-index:1;min-width:0;flex:1 1 auto}
-      .adiur-panel-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#ffb17d;font-size:10px;font-weight:850;letter-spacing:1.6px}
-      .adiur-panel-eyebrow:before{content:"";width:22px;height:2px;background:#f47721}
+      .adiur-panel-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#fff1e6;font-size:10px;font-weight:850;letter-spacing:1.6px}
+      .adiur-panel-eyebrow:before{content:"";width:22px;height:2px;background:#fff}
       .adiur-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px;line-height:1.2}
-      .adiur-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
-      .adiur-panel-lateral{position:relative;z-index:1;display:flex;flex:0 0 260px;flex-direction:column;gap:12px;min-width:220px}
-      .adiur-panel-control{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px 14px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}
-      .adiur-panel-control label{display:block;margin:0;color:#ffbd91;font-size:9px;font-weight:850;letter-spacing:1px}
+      .adiur-panel-descripcion{max-width:760px;margin:0;color:#fff0e6;font-size:12px;line-height:1.6}
+      .adiur-panel-lateral{position:relative;z-index:1;display:flex;flex:0 1 470px;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;min-width:320px}
+      .adiur-panel-control{display:flex;flex:1 1 250px;flex-direction:column;gap:7px;min-width:190px;padding:10px 12px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff18}
+      .adiur-panel-control label{display:block;margin:0;color:#fff;font-size:9px;font-weight:850;letter-spacing:1px}
       .adiur-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}
-      .adiur-panel-control select:focus{box-shadow:0 0 0 3px #f4772140}
-      .adiur-panel-acciones{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+      .adiur-panel-control select:focus{box-shadow:0 0 0 3px #ffffff55}
+      .adiur-panel-acciones{position:relative;z-index:1;display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
       .adiur-categoria-integrada{display:none!important}
-      @media(max-width:760px){.adiur-panel-compartido{align-items:stretch;flex-direction:column;gap:16px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.adiur-panel-titulo{font-size:23px}.adiur-panel-descripcion{font-size:11px}.adiur-panel-lateral{flex:0 0 auto;min-width:0;width:100%;gap:10px}.adiur-panel-control{width:auto;padding:11px 12px}.adiur-panel-acciones{justify-content:flex-start}}
+      .adiur-panel-acciones button,.adiur-panel-acciones a{white-space:nowrap}
+      @media(max-width:760px){.adiur-panel-compartido{align-items:stretch;flex-direction:column;gap:15px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.adiur-panel-titulo{font-size:23px}.adiur-panel-descripcion{font-size:11px}.adiur-panel-lateral{flex:0 0 auto;min-width:0;width:100%;gap:8px}.adiur-panel-control{flex:1 1 190px;min-width:0;width:auto;padding:10px 11px}.adiur-panel-acciones{flex:0 0 auto;justify-content:flex-end}.adiur-panel-acciones button,.adiur-panel-acciones a{white-space:normal}}
     `;
 
     document.head.appendChild(panelEstilo);
