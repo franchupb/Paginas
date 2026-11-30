@@ -2416,27 +2416,39 @@ button:disabled {
 .modal-reinicio-contenido{width:min(100%,620px);max-height:min(90vh,820px);overflow:auto;padding:25px;border:1px solid #ffffffaa;border-radius:18px;background:#fff;box-shadow:0 22px 70px #0003}
 .modal-reinicio-contenido h3{margin:0 0 7px;font-size:20px}
 .modal-reinicio-contenido>p{margin:0 0 20px;color:#666;font-size:13px;line-height:1.5}
-.configuracion-seccion{margin:0 0 17px;padding:15px;border:1px solid var(--borde);border-radius:12px;background:#fff}
-.configuracion-seccion h4{margin:0 0 12px;font-size:14px;color:#292929}
+.configuracion-seccion{margin:0 0 15px;padding:17px;border:1px solid var(--borde);border-radius:12px;background:#fff}
+.configuracion-seccion h4{margin:0 0 13px;font-size:14px;color:#292929}
 .configuracion-campo{display:flex;flex-direction:column;gap:6px;min-width:0}
 .configuracion-campo label{font-size:11px;font-weight:800;color:#666}
 .configuracion-campo input{width:100%;height:40px;padding:0 10px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:#222}
+.configuracion-campo input:disabled{background:#f3f4f6;color:#737780;border-color:#e5e7eb;opacity:1;cursor:not-allowed}
 .configuracion-fechas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .configuracion-periodo{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f0f0f0}
 .configuracion-periodo:first-of-type{border-top:0}
 .configuracion-periodo strong{font-size:12px}
-.configuracion-reinicio{display:flex;align-items:flex-start;flex-direction:column;gap:12px}
-.configuracion-reinicio p{margin:0;color:#777;font-size:12px;line-height:1.45}
-.reinicio-categorias{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.reinicio-categoria-opcion{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #e8e8e8;border-radius:9px;background:#fff;font-size:13px;font-weight:700;cursor:pointer}
-.reinicio-categoria-opcion input{width:16px;height:16px;accent-color:#f47721;margin:0}
+.configuracion-inicio-microciclo{background:#f8f9fb}
+.configuracion-inicio-microciclo p{margin:9px 0 0;color:#777;font-size:11px;line-height:1.45}
+.configuracion-reinicio{display:flex;align-items:stretch;flex-direction:column;gap:15px;border-color:#f0d8d1;background:#fffdfc}
+.configuracion-reinicio p{margin:0;color:#747474;font-size:12px;line-height:1.5}
 .configuracion-reinicio-texto{width:100%}
-.modal-reinicio-acciones{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}
-.modal-reinicio-acciones button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
-.boton-reinicio-confirmar{background:#c62828;color:#fff}
-.boton-reinicio-cancelar{background:#f1f2f4;color:#333}
+.reinicio-categorias{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.reinicio-categoria-opcion{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;color:#42464d;font-size:12px;font-weight:750;cursor:pointer;transition:border-color .18s,background .18s}
+.reinicio-categoria-opcion:has(input:checked){border-color:#f0b28d;background:#fff5ef;color:#a94c12}
+.reinicio-categoria-opcion input{width:16px;height:16px;accent-color:#f47721;margin:0}
+.reinicio-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:13px;border-top:1px solid #f1e5df}
+.reinicio-ayuda{color:#858585;font-size:11px;line-height:1.4}
+.boton-reinicio-iniciar{min-height:40px;padding:9px 14px;border:1px solid #e3b4a8;border-radius:9px;background:#fff;color:#a33225;font-size:12px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s}
+.boton-reinicio-iniciar:hover{border-color:#c65a4d;background:#fff3f1}
+.zona-confirmacion-reinicio{padding:15px;border:1px solid #f0d8d1;border-radius:11px;background:#fff9f7}
+.modal-reinicio-acciones{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:15px;border-top:1px solid #eee}
+.modal-reinicio-acciones button{min-height:40px;padding:10px 15px;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}
+.boton-reinicio-confirmar{background:#b83b30;color:#fff}
+.boton-reinicio-confirmar:hover{background:#a92e24}
+.boton-reinicio-cancelar{border-color:#e4e6e9!important;background:#fff;color:#454851}
+.boton-reinicio-cancelar:hover{background:#f6f7f8}
 .boton-configuracion-guardar{background:#f47721;color:#fff}
-@media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}}
+.boton-configuracion-guardar:hover{background:#dc5e0b}
+@media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}.reinicio-pie{align-items:stretch}.boton-reinicio-iniciar{width:100%}}
 
 
 </style>
@@ -2677,26 +2689,39 @@ button:disabled {
     <p>Configurá el calendario general de trabajo. Las semanas ya guardadas conservarán sus fechas.</p>
     <form id="formConfiguracionMicrociclo" onsubmit="guardarConfiguracionMicrociclo(event)">
       <section class="configuracion-seccion">
-        <h4>Inicio del microciclo</h4>
-        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required readonly></div>
-      </section>
-      <section class="configuracion-seccion">
         <h4>Períodos de la temporada</h4>
-        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta" readonly></div></div></div>
+        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta" disabled></div></div></div>
         <div class="configuracion-periodo"><strong>Temporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="temporadaDesde">DESDE</label><input type="date" id="temporadaDesde"></div><div class="configuracion-campo"><label for="temporadaHasta">HASTA</label><input type="date" id="temporadaHasta"></div></div></div>
-        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde" readonly></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
+        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde" disabled></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
+      </section>
+      <section class="configuracion-seccion configuracion-inicio-microciclo">
+        <h4>Inicio del microciclo</h4>
+        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required disabled></div>
+        <p>Esta fecha se actualiza automáticamente con el inicio de la pretemporada.</p>
       </section>
       <section class="configuracion-seccion configuracion-reinicio">
-<div class="configuracion-reinicio-texto"><h4>Reiniciar microciclos</h4><p>Seleccioná las categorías cuya planificación querés eliminar. Se borrarán sus semanas y actividades vinculadas del calendario.</p></div>
-<div class="reinicio-categorias" id="seleccionCategoriasReinicio">
-<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 10" checked><span>Sub 10</span></label>
-<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 12" checked><span>Sub 12</span></label>
-<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 14" checked><span>Sub 14</span></label>
-<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 16" checked><span>Sub 16</span></label>
-<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera" checked><span>Primera</span></label>
-</div>
-<button type="button" class="boton-reinicio-confirmar" onclick="mostrarConfirmacionReinicio()">↻ Reiniciar</button></section>
-      <div id="zonaConfirmacionReinicio" hidden><div class="configuracion-campo"><label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label><input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
+        <div class="configuracion-reinicio-texto">
+          <h4>Reiniciar microciclos</h4>
+          <p>Elegí las categorías cuya planificación querés eliminar. También se quitarán sus actividades vinculadas del calendario.</p>
+        </div>
+        <div class="reinicio-categorias" id="seleccionCategoriasReinicio">
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 10" checked><span>Sub 10</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 12" checked><span>Sub 12</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 14" checked><span>Sub 14</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 16" checked><span>Sub 16</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera" checked><span>Primera</span></label>
+        </div>
+        <div class="reinicio-pie">
+          <span class="reinicio-ayuda">Vas a confirmar tu contraseña antes de borrar los datos.</span>
+          <button type="button" class="boton-reinicio-iniciar" onclick="mostrarConfirmacionReinicio()">Reiniciar microciclos</button>
+        </div>
+      </section>
+      <div id="zonaConfirmacionReinicio" class="zona-confirmacion-reinicio" hidden>
+        <div class="configuracion-campo">
+          <label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label>
+          <input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Ingresá tu contraseña">
+        </div>
+      </div>
       <div class="modal-reinicio-acciones">
         <button type="button" class="boton-reinicio-cancelar" onclick="cerrarModalReinicioMicrociclos()">Cancelar</button>
         <button type="submit" class="boton-configuracion-guardar" id="botonGuardarConfiguracionMicrociclo">Guardar configuración</button>
@@ -4058,9 +4083,9 @@ function sincronizarFechasConfiguracionMicrociclo() {
   finPre.value = inicioTemporada.value ? sumarDiasISO(inicioTemporada.value, -1) : "";
   inicioPost.value = finTemporada.value ? sumarDiasISO(finTemporada.value, 1) : "";
 
-  fechaInicio.readOnly = true;
-  finPre.readOnly = true;
-  inicioPost.readOnly = true;
+  fechaInicio.disabled = true;
+  finPre.disabled = true;
+  inicioPost.disabled = true;
 }
 
 function abrirConfiguracionMicrociclo() {
@@ -4442,13 +4467,20 @@ function obtenerEstadoRegistroSemana(registro, categoria, numero) {
 function obtenerPeriodoPorFecha(fechaISO) {
   const config = cargarConfiguracionMicrociclo();
   const fecha = fechaISO;
+  if (!fecha) return "";
 
-  const dentroDelPeriodo = (desde, hasta) =>
-    Boolean(desde && hasta && fecha >= desde && fecha <= hasta);
+  const finPretemporada = config.pretemporadaHasta ||
+    (config.temporadaDesde ? sumarDiasISO(config.temporadaDesde, -1) : "");
+  const inicioPostemporada = config.postemporadaDesde ||
+    (config.temporadaHasta ? sumarDiasISO(config.temporadaHasta, 1) : "");
 
-  if (dentroDelPeriodo(config.pretemporadaDesde, config.pretemporadaHasta)) return "Pretemporada";
-  if (dentroDelPeriodo(config.temporadaDesde, config.temporadaHasta)) return "Temporada";
-  if (dentroDelPeriodo(config.postemporadaDesde, config.postemporadaHasta)) return "Postemporada";
+  if (config.pretemporadaDesde && fecha >= config.pretemporadaDesde &&
+      (!finPretemporada || fecha <= finPretemporada)) return "Pretemporada";
+  if (config.temporadaDesde && fecha >= config.temporadaDesde &&
+      (!config.temporadaHasta || fecha <= config.temporadaHasta)) return "Temporada";
+  if (inicioPostemporada && fecha >= inicioPostemporada &&
+      (!config.postemporadaHasta || fecha <= config.postemporadaHasta)) return "Postemporada";
+
   return "";
 }
 
