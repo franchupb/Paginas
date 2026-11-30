@@ -2408,24 +2408,32 @@ button:disabled {
 
 .opcion-pruebas-ttt,.opcion-test-fisico{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e8ec;border-radius:9px;background:#fff;color:#343840;font-size:12px;line-height:1.4}.opcion-pruebas-ttt{margin-top:12px;background:#fffaf6;border-color:#f3d7c4;font-weight:750}.opcion-pruebas-ttt input,.opcion-test-fisico input{width:17px;height:17px;flex:0 0 17px;accent-color:#f47721}.lista-testeos-fisicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.opcion-test-fisico{align-items:flex-start}.opcion-test-fisico span{display:flex;flex-direction:column;gap:3px}.opcion-test-fisico small{color:#656b75;font-size:11px}.aviso-testeos-vacios{margin:0;padding:10px;border:1px dashed #e3c7b4;border-radius:8px;color:#7a6253;font-size:11px;line-height:1.5}
 
-/* Configuración y reinicio de microciclos */
-.boton-configuracion-microciclo{width:42px;height:42px;flex:0 0 42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--borde);border-radius:10px;background:#fff;font-size:21px;box-shadow:var(--sombra)}
-.boton-configuracion-microciclo:hover{background:var(--naranja-claro);border-color:#f3c29f}
-.menu-configuracion-microciclo{position:relative;flex:0 0 auto}
-.opciones-configuracion-microciclo{position:absolute;left:0;top:calc(100% + 8px);z-index:300;min-width:205px;padding:6px;border:1px solid var(--borde);border-radius:11px;background:#fff;box-shadow:0 10px 28px #00000018}
-.opciones-configuracion-microciclo:not([hidden]){display:block}
-.opciones-configuracion-microciclo button{width:100%;padding:11px 12px;border:0;border-radius:8px;background:#fff;text-align:left;color:#a32020;font-size:13px;font-weight:700}
-.opciones-configuracion-microciclo button:hover{background:#fff0f0}
-.modal-reinicio{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(15,18,22,.48)}
+/* Configuración integral de microciclos */
+.boton-configuracion-microciclo{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d96a1c;border-radius:10px;background:#fff0e6;color:#b94f0b;font-size:22px;box-shadow:0 2px 7px #d96a1c20;cursor:pointer}
+.boton-configuracion-microciclo:hover{background:#f47721;color:#fff;border-color:#f47721}
+.modal-reinicio{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(18,20,24,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .modal-reinicio.abierto{display:flex}
-.modal-reinicio-contenido{width:min(100%,420px);padding:24px;border-radius:16px;background:#fff;box-shadow:0 18px 60px #0003}
-.modal-reinicio-contenido h3{margin:0 0 8px;font-size:19px}
-.modal-reinicio-contenido p{margin:0 0 16px;color:#666;font-size:13px;line-height:1.5}
-.modal-reinicio-contenido input{width:100%;height:44px;padding:0 12px;border:1px solid var(--borde);border-radius:9px;margin-bottom:14px}
-.modal-reinicio-acciones{display:flex;justify-content:flex-end;gap:9px}
-.modal-reinicio-acciones button{border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+.modal-reinicio-contenido{width:min(100%,620px);max-height:min(90vh,820px);overflow:auto;padding:25px;border:1px solid #ffffffaa;border-radius:18px;background:#fff;box-shadow:0 22px 70px #0003}
+.modal-reinicio-contenido h3{margin:0 0 7px;font-size:20px}
+.modal-reinicio-contenido>p{margin:0 0 20px;color:#666;font-size:13px;line-height:1.5}
+.configuracion-seccion{margin:0 0 17px;padding:15px;border:1px solid var(--borde);border-radius:12px;background:#fff}
+.configuracion-seccion h4{margin:0 0 12px;font-size:14px;color:#292929}
+.configuracion-campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.configuracion-campo label{font-size:11px;font-weight:800;color:#666}
+.configuracion-campo input{width:100%;height:40px;padding:0 10px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:#222}
+.configuracion-fechas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.configuracion-periodo{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f0f0f0}
+.configuracion-periodo:first-of-type{border-top:0}
+.configuracion-periodo strong{font-size:12px}
+.configuracion-reinicio{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.configuracion-reinicio p{margin:0;color:#777;font-size:12px;line-height:1.45}
+.modal-reinicio-acciones{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}
+.modal-reinicio-acciones button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
 .boton-reinicio-confirmar{background:#c62828;color:#fff}
 .boton-reinicio-cancelar{background:#f1f2f4;color:#333}
+.boton-configuracion-guardar{background:#f47721;color:#fff}
+@media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}.configuracion-reinicio{align-items:flex-start;flex-direction:column}}
+
 
 </style>
 <script src="ADIUR-permisos.js?v=20261124-authnav1"></script>
@@ -2571,13 +2579,6 @@ button:disabled {
 
         <div class="navegacion-microciclo">
 
-          <div class="menu-configuracion-microciclo">
-            <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirMenuConfiguracionMicrociclo()" aria-label="Configuración del microciclo" title="Configuración">⚙️</button>
-            <div class="opciones-configuracion-microciclo" id="opcionesConfiguracionMicrociclo" hidden>
-              <button type="button" onclick="solicitarReinicioMicrociclos()">↻ Reiniciar microciclos</button>
-            </div>
-          </div>
-
           <div class="estado-guardado" aria-live="polite">
         <span class="punto-guardado" id="puntoGuardado"></span>
         <span id="estadoGuardado">Los cambios se guardan automáticamente en este navegador.</span>
@@ -2607,6 +2608,7 @@ button:disabled {
           </div>
 
           <div class="botones-microciclo-derecha">
+            <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirConfiguracionMicrociclo()" aria-label="Configuración" title="Configuración">⚙️</button>
             <button
               type="button"
               class="boton boton-agregar"
@@ -2665,15 +2667,27 @@ button:disabled {
 
 <div id="mensajeFlotante" class="mensaje-flotante" role="status" aria-live="polite"></div>
 
-<div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos">
+<div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos" onclick="if(event.target===this)cerrarModalReinicioMicrociclos()">
   <div class="modal-reinicio-contenido">
-    <h3 id="tituloReinicioMicrociclos">Reiniciar microciclos</h3>
-    <p>Esta acción eliminará toda la planificación cargada de todas las categorías y semanas, también sus actividades vinculadas en el calendario. La planificación volverá a la semana 1. Para continuar, confirmá tu contraseña.</p>
-    <form onsubmit="confirmarReinicioMicrociclos(event)">
-      <input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Tu contraseña" required>
+    <h3 id="tituloReinicioMicrociclos">Configuración de la temporada</h3>
+    <p>Configurá el calendario general de trabajo. Las semanas ya guardadas conservarán sus fechas.</p>
+    <form id="formConfiguracionMicrociclo" onsubmit="guardarConfiguracionMicrociclo(event)">
+      <section class="configuracion-seccion">
+        <h4>Inicio del microciclo</h4>
+        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required></div>
+      </section>
+      <section class="configuracion-seccion">
+        <h4>Períodos de la temporada</h4>
+        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta"></div></div></div>
+        <div class="configuracion-periodo"><strong>Temporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="temporadaDesde">DESDE</label><input type="date" id="temporadaDesde"></div><div class="configuracion-campo"><label for="temporadaHasta">HASTA</label><input type="date" id="temporadaHasta"></div></div></div>
+        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde"></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
+      </section>
+      <section class="configuracion-seccion configuracion-reinicio"><div><h4>Reiniciar microciclos</h4><p>Elimina la planificación de todas las categorías y semanas. Requiere verificar tu contraseña.</p></div><button type="button" class="boton-reinicio-confirmar" onclick="mostrarConfirmacionReinicio()">↻ Reiniciar</button></section>
+      <div id="zonaConfirmacionReinicio" hidden><div class="configuracion-campo"><label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label><input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
       <div class="modal-reinicio-acciones">
         <button type="button" class="boton-reinicio-cancelar" onclick="cerrarModalReinicioMicrociclos()">Cancelar</button>
-        <button type="submit" class="boton-reinicio-confirmar" id="botonConfirmarReinicioMicrociclos">Reiniciar todo</button>
+        <button type="submit" class="boton-configuracion-guardar" id="botonGuardarConfiguracionMicrociclo">Guardar configuración</button>
+        <button type="button" class="boton-reinicio-confirmar" id="botonConfirmarReinicioMicrociclos" onclick="confirmarReinicioMicrociclos(event)" hidden>Confirmar reinicio</button>
       </div>
     </form>
   </div>
@@ -2837,8 +2851,9 @@ const CANTIDAD_SESIONES_BASE = {
   "Primera": 4
 };
 
-const SEMANA_REFERENCIA = 39;
-const FECHA_REFERENCIA = "2026-10-19";
+const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosADIUR_v1";
+let SEMANA_REFERENCIA = 1;
+let FECHA_REFERENCIA = cargarConfiguracionMicrociclo().fechaInicio;
 
 let categoriaActual = "Sub 16";
 let semanaActual = 39;
@@ -4007,22 +4022,57 @@ function editarSemana() {
 }
 
 
-function abrirMenuConfiguracionMicrociclo() {
-  const menu = document.getElementById("opcionesConfiguracionMicrociclo");
-  menu.hidden = !menu.hidden;
+function cargarConfiguracionMicrociclo() {
+  try {
+    const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosADIUR_v1") || "{}");
+    return { fechaInicio: valor.fechaInicio || "2026-10-19", pretemporadaDesde: valor.pretemporadaDesde || "", pretemporadaHasta: valor.pretemporadaHasta || "", temporadaDesde: valor.temporadaDesde || "", temporadaHasta: valor.temporadaHasta || "", postemporadaDesde: valor.postemporadaDesde || "", postemporadaHasta: valor.postemporadaHasta || "" };
+  } catch (error) {
+    console.warn("No se pudo leer la configuración de microciclos.", error);
+    return { fechaInicio: "2026-10-19", pretemporadaDesde: "", pretemporadaHasta: "", temporadaDesde: "", temporadaHasta: "", postemporadaDesde: "", postemporadaHasta: "" };
+  }
 }
 
-function solicitarReinicioMicrociclos() {
-  document.getElementById("opcionesConfiguracionMicrociclo").hidden = true;
-  const modal = document.getElementById("modalReinicioMicrociclos");
-  const campo = document.getElementById("contrasenaReinicioMicrociclos");
-  campo.value = "";
-  modal.classList.add("abierto");
-  setTimeout(() => campo.focus(), 30);
+function abrirConfiguracionMicrociclo() {
+  const config = cargarConfiguracionMicrociclo();
+  const campos = { fechaInicioTemporadaMicrociclo:config.fechaInicio, pretemporadaDesde:config.pretemporadaDesde, pretemporadaHasta:config.pretemporadaHasta, temporadaDesde:config.temporadaDesde, temporadaHasta:config.temporadaHasta, postemporadaDesde:config.postemporadaDesde, postemporadaHasta:config.postemporadaHasta };
+  Object.entries(campos).forEach(([id,valor]) => document.getElementById(id).value = valor || "");
+  document.getElementById("zonaConfirmacionReinicio").hidden = true;
+  document.getElementById("contrasenaReinicioMicrociclos").value = "";
+  document.getElementById("botonGuardarConfiguracionMicrociclo").hidden = false;
+  document.getElementById("botonConfirmarReinicioMicrociclos").hidden = true;
+  document.getElementById("modalReinicioMicrociclos").classList.add("abierto");
+}
+
+function mostrarConfirmacionReinicio() {
+  document.getElementById("zonaConfirmacionReinicio").hidden = false;
+  document.getElementById("botonGuardarConfiguracionMicrociclo").hidden = true;
+  document.getElementById("botonConfirmarReinicioMicrociclos").hidden = false;
+  document.getElementById("contrasenaReinicioMicrociclos").required = true;
+  document.getElementById("contrasenaReinicioMicrociclos").focus();
+}
+
+function guardarConfiguracionMicrociclo(evento) {
+  evento.preventDefault();
+  const config = {
+    fechaInicio: normalizarALunes(document.getElementById("fechaInicioTemporadaMicrociclo").value),
+    pretemporadaDesde: document.getElementById("pretemporadaDesde").value, pretemporadaHasta: document.getElementById("pretemporadaHasta").value,
+    temporadaDesde: document.getElementById("temporadaDesde").value, temporadaHasta: document.getElementById("temporadaHasta").value,
+    postemporadaDesde: document.getElementById("postemporadaDesde").value, postemporadaHasta: document.getElementById("postemporadaHasta").value
+  };
+  if (!config.fechaInicio) { mostrarNotificacion("Ingresá una fecha válida para iniciar la Semana 1."); return; }
+  const periodos = [["Pretemporada",config.pretemporadaDesde,config.pretemporadaHasta],["Temporada",config.temporadaDesde,config.temporadaHasta],["Postemporada",config.postemporadaDesde,config.postemporadaHasta]];
+  for (const [nombre,desde,hasta] of periodos) if ((desde&&!hasta)||(!desde&&hasta)||(desde&&hasta&&hasta<desde)) { mostrarNotificacion("Revisá las fechas del período: "+nombre+"."); return; }
+  const completos=periodos.filter(([,desde,hasta])=>desde&&hasta);
+  for(let i=1;i<completos.length;i++) if(completos[i][1]<=completos[i-1][2]) { mostrarNotificacion("Los períodos no pueden superponerse y deben respetar el orden cronológico."); return; }
+  localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO,JSON.stringify(config));
+  FECHA_REFERENCIA=config.fechaInicio; SEMANA_REFERENCIA=1;
+  cerrarModalReinicioMicrociclos(); actualizarSelectorSemana();
+  mostrarNotificacion("Configuración de temporada guardada.");
 }
 
 function cerrarModalReinicioMicrociclos() {
   document.getElementById("modalReinicioMicrociclos").classList.remove("abierto");
+  document.getElementById("contrasenaReinicioMicrociclos").required=false;
 }
 
 async function confirmarReinicioMicrociclos(evento) {
@@ -6102,7 +6152,7 @@ async function inicializarPlanificacion() {
       (fechaLocal - referenciaLocal) / (7 * 24 * 60 * 60 * 1000)
     );
 
-    semanaActual = SEMANA_REFERENCIA + semanasLocales;
+    semanaActual = Math.max(1, SEMANA_REFERENCIA + semanasLocales);
 
     const semanaLocal = obtenerSemana(semanaActual, categoriaActual);
     fechaInicioActual = semanaLocal.fechaInicio;
