@@ -5305,6 +5305,14 @@ function asegurarBotonesEliminarSesion() {
     if (!acciones) return;
 
     let boton = acciones.querySelector(".boton-eliminar-sesion");
+
+    // Un microciclo guardado queda bloqueado: no mostrar ni permitir
+    // eliminar días hasta que el usuario active nuevamente la edición.
+    if (!modoEdicion) {
+      if (boton) boton.remove();
+      return;
+    }
+
     if (!boton) {
       boton = document.createElement("button");
       boton.type = "button";
@@ -5314,7 +5322,6 @@ function asegurarBotonesEliminarSesion() {
       acciones.appendChild(boton);
     }
 
-    // Mantenerlo visible tanto en borradores como en microciclos guardados.
     boton.hidden = false;
     boton.disabled = false;
     boton.style.setProperty("display", "inline-flex", "important");
