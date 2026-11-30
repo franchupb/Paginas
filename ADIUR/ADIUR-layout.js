@@ -457,6 +457,14 @@
         titulo: "Planificación de microciclos",
         descripcion: "Organizá las sesiones semanales y consultá los contenidos técnicos y físicos de cada categoría."
       },
+      "adiur-biblioteca.html": {
+        controlesCategoria: [],
+        selector: ".page-heading.hero-library",
+        sinCategoria: true,
+        eyebrow: "ENTRENAMIENTO · BIBLIOTECA",
+        titulo: "Biblioteca de ejercicios",
+        descripcion: "Creá, organizá y reutilizá tareas técnico-tácticas y ejercicios de preparación física."
+      },
       "adiur-gimnasio.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".selector-categoria-superior"],
@@ -572,7 +580,12 @@
       .adiur-panel-control select:focus{box-shadow:0 0 0 3px #ffffff55}
       .adiur-panel-acciones{position:relative;z-index:1;display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
       .adiur-categoria-integrada{display:none!important}
-      .adiur-panel-acciones button,.adiur-panel-acciones a{white-space:nowrap}
+      .adiur-panel-compartido .adiur-marca-biblioteca-integrada{position:relative;z-index:1;display:flex;flex:0 0 auto;align-items:center;justify-content:center;margin:0 10px}
+      .adiur-panel-compartido .adiur-marca-biblioteca-integrada .hero-circle{border-color:#ffffff99;background:#ffffff18;color:#fff}
+      .adiur-panel-compartido .adiur-marca-biblioteca-integrada .hero-circle span,.adiur-panel-compartido .adiur-marca-biblioteca-integrada .hero-circle strong,.adiur-panel-compartido .adiur-marca-biblioteca-integrada .hero-circle small{color:#fff}
+      .adiur-panel-compartido .adiur-marca-biblioteca-integrada .hero-tag{border-color:#ffffff66;background:#ffffff20;color:#fff}
+      @media(max-width:760px){.adiur-panel-compartido .adiur-marca-biblioteca-integrada{display:none}}
+            .adiur-panel-acciones button,.adiur-panel-acciones a{white-space:nowrap}
       @media(max-width:760px){.adiur-panel-compartido{align-items:stretch;flex-direction:column;gap:15px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.adiur-panel-titulo{font-size:23px}.adiur-panel-descripcion{font-size:11px}.adiur-panel-lateral{flex:0 0 auto;min-width:0;width:100%;gap:8px}.adiur-panel-control{flex:1 1 190px;min-width:0;width:auto;padding:10px 11px}.adiur-panel-acciones{flex:0 0 auto;justify-content:flex-end}.adiur-panel-acciones button,.adiur-panel-acciones a{white-space:normal}}
     `;
 
@@ -604,6 +617,11 @@
       controlesOriginales.forEach(select => depositoControles.appendChild(select));
       const encabezadoOriginal = zonaPrincipal.querySelector(configPagina.selector);
       if (encabezadoOriginal) {
+        const marcaBiblioteca = encabezadoOriginal.querySelector(".hero-mark");
+        if (marcaBiblioteca) {
+          marcaBiblioteca.classList.add("adiur-marca-biblioteca-integrada");
+          panel.insertBefore(marcaBiblioteca, panel.querySelector(".adiur-panel-lateral"));
+        }
         const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn, .hero-meta, .intro-tag") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
         const metaPreservada = encabezadoOriginal.querySelector(".hero-meta");
         if (bloquesConAcciones.length || metaPreservada) {
