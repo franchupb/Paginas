@@ -2603,7 +2603,7 @@ button:disabled {
         <div class="navegacion-microciclo">
 
           <div class="microciclo-lado-izquierdo">
-            <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirConfiguracionMicrociclo()" aria-label="Configuración" title="Configuración">⚙️</button>
+            <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirConfiguracionMicrociclo()" aria-label="Configuración" title="Configuración" hidden>⚙️</button>
             <div class="estado-guardado" aria-live="polite">
               <span class="punto-guardado" id="puntoGuardado"></span>
               <span id="estadoGuardado">Los cambios se guardan automáticamente en este navegador.</span>
@@ -4097,7 +4097,21 @@ function sincronizarFechasConfiguracionMicrociclo() {
   inicioPost.disabled = true;
 }
 
+function tieneAccesoConfiguracionMicrociclo() {
+  const rol = window.ADIUR_PERMISOS?.rol;
+  return rol === "admin" || rol === "coordinadora";
+}
+
+function actualizarAccesoBotonConfiguracionMicrociclo() {
+  const boton = document.getElementById("botonConfiguracionMicrociclo");
+  if (boton) boton.hidden = !tieneAccesoConfiguracionMicrociclo();
+}
+
+window.addEventListener("adiur-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
+actualizarAccesoBotonConfiguracionMicrociclo();
+
 function abrirConfiguracionMicrociclo() {
+  if (!tieneAccesoConfiguracionMicrociclo()) return;
   const config = cargarConfiguracionMicrociclo();
   const campos = { fechaInicioTemporadaMicrociclo:config.fechaInicio, pretemporadaDesde:config.pretemporadaDesde, pretemporadaHasta:config.pretemporadaHasta, temporadaDesde:config.temporadaDesde, temporadaHasta:config.temporadaHasta, postemporadaDesde:config.postemporadaDesde, postemporadaHasta:config.postemporadaHasta };
   Object.entries(campos).forEach(([id,valor]) => document.getElementById(id).value = valor || "");
