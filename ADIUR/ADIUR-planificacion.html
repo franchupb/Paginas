@@ -2425,14 +2425,18 @@ button:disabled {
 .configuracion-periodo{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f0f0f0}
 .configuracion-periodo:first-of-type{border-top:0}
 .configuracion-periodo strong{font-size:12px}
-.configuracion-reinicio{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.configuracion-reinicio{display:flex;align-items:flex-start;flex-direction:column;gap:12px}
 .configuracion-reinicio p{margin:0;color:#777;font-size:12px;line-height:1.45}
+.reinicio-categorias{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.reinicio-categoria-opcion{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #e8e8e8;border-radius:9px;background:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.reinicio-categoria-opcion input{width:16px;height:16px;accent-color:#f47721;margin:0}
+.configuracion-reinicio-texto{width:100%}
 .modal-reinicio-acciones{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}
 .modal-reinicio-acciones button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
 .boton-reinicio-confirmar{background:#c62828;color:#fff}
 .boton-reinicio-cancelar{background:#f1f2f4;color:#333}
 .boton-configuracion-guardar{background:#f47721;color:#fff}
-@media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}.configuracion-reinicio{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}}
 
 
 </style>
@@ -2682,7 +2686,16 @@ button:disabled {
         <div class="configuracion-periodo"><strong>Temporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="temporadaDesde">DESDE</label><input type="date" id="temporadaDesde"></div><div class="configuracion-campo"><label for="temporadaHasta">HASTA</label><input type="date" id="temporadaHasta"></div></div></div>
         <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde" readonly></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
       </section>
-      <section class="configuracion-seccion configuracion-reinicio"><div><h4>Reiniciar microciclos</h4><p>Elimina la planificación de todas las categorías y semanas. Requiere verificar tu contraseña.</p></div><button type="button" class="boton-reinicio-confirmar" onclick="mostrarConfirmacionReinicio()">↻ Reiniciar</button></section>
+      <section class="configuracion-seccion configuracion-reinicio">
+<div class="configuracion-reinicio-texto"><h4>Reiniciar microciclos</h4><p>Seleccioná las categorías cuya planificación querés eliminar. Se borrarán sus semanas y actividades vinculadas del calendario.</p></div>
+<div class="reinicio-categorias" id="seleccionCategoriasReinicio">
+<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 10" checked><span>Sub 10</span></label>
+<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 12" checked><span>Sub 12</span></label>
+<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 14" checked><span>Sub 14</span></label>
+<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 16" checked><span>Sub 16</span></label>
+<label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera" checked><span>Primera</span></label>
+</div>
+<button type="button" class="boton-reinicio-confirmar" onclick="mostrarConfirmacionReinicio()">↻ Reiniciar</button></section>
       <div id="zonaConfirmacionReinicio" hidden><div class="configuracion-campo"><label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label><input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
       <div class="modal-reinicio-acciones">
         <button type="button" class="boton-reinicio-cancelar" onclick="cerrarModalReinicioMicrociclos()">Cancelar</button>
@@ -4066,6 +4079,11 @@ function abrirConfiguracionMicrociclo() {
 }
 
 function mostrarConfirmacionReinicio() {
+  const seleccionadas = [...document.querySelectorAll('input[name="categoriaReinicio"]:checked')];
+  if (!seleccionadas.length) {
+    mostrarNotificacion("Seleccioná al menos una categoría para reiniciar.");
+    return;
+  }
   document.getElementById("zonaConfirmacionReinicio").hidden = false;
   document.getElementById("botonGuardarConfiguracionMicrociclo").hidden = true;
   document.getElementById("botonConfirmarReinicioMicrociclos").hidden = false;
@@ -4120,36 +4138,43 @@ async function confirmarReinicioMicrociclos(evento) {
     const credencial = EmailAuthProvider.credential(usuario.email, contrasena);
     await reauthenticateWithCredential(usuario, credencial);
 
-    // Limpiar las actividades creadas por Planificación sin tocar
-    // los eventos manuales ni los de otras secciones del calendario.
+    const categoriasSeleccionadas = [...document.querySelectorAll('input[name="categoriaReinicio"]:checked')]
+      .map(control => control.value);
+
+    // Vaciar únicamente las categorías elegidas y conservar las demás.
+    const almacen = cargarAlmacen();
+    categoriasSeleccionadas.forEach(categoria => { delete almacen[categoria]; });
+
+    // Limpiar únicamente las actividades de Planificación de esas categorías.
     const actividades = leerActividadesCalendario();
-    Object.keys(actividades).forEach(categoria => {
+    categoriasSeleccionadas.forEach(categoria => {
       const grupo = actividades[categoria];
       if (!grupo || typeof grupo !== "object" || Array.isArray(grupo)) return;
       Object.keys(grupo).forEach(fecha => {
         const actividad = grupo[fecha];
-        if (actividad && actividad.origen === ORIGEN_PLANIFICACION) {
-          delete grupo[fecha];
-        }
+        if (actividad && actividad.origen === ORIGEN_PLANIFICACION) delete grupo[fecha];
       });
+      if (!Object.keys(grupo).length) delete actividades[categoria];
     });
 
-    const almacenVacio = {};
-    await window.guardarPlanificacionEnNube(almacenVacio);
-    localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacenVacio));
+    await window.guardarPlanificacionEnNube(almacen);
+    localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacen));
     localStorage.setItem(CLAVE_CALENDARIO, JSON.stringify(actividades));
 
-    semanaActual = 1;
-    fechaInicioActual = obtenerFechaPredeterminada(1);
-    sesionesActuales = crearSesionesPredeterminadas(1, categoriaActual)
-      .map((sesion, indice) => normalizarSesion(sesion, indice));
-    microcicloGuardado = false;
-    modoEdicion = true;
+    if (categoriasSeleccionadas.includes(categoriaActual)) {
+      semanaActual = 1;
+      fechaInicioActual = obtenerFechaPredeterminada(1);
+      sesionesActuales = crearSesionesPredeterminadas(1, categoriaActual)
+        .map((sesion, indice) => normalizarSesion(sesion, indice));
+      microcicloGuardado = false;
+      modoEdicion = true;
+      renderizarSemana();
+    } else {
+      actualizarSelectorSemana();
+    }
 
-    renderizarSemana();
-    guardarDatosAutomaticamente(false);
     cerrarModalReinicioMicrociclos();
-    mostrarNotificacion("Todos los microciclos fueron reiniciados. Volviste a la semana 1.");
+    mostrarNotificacion("Se reinició la planificación de: " + categoriasSeleccionadas.join(", ") + ".");
   } catch (error) {
     console.error("No se pudo reiniciar la planificación:", error);
     mostrarNotificacion(
