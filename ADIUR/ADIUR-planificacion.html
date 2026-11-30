@@ -5071,10 +5071,6 @@ function crearTarjetaSesion(sesion, indice) {
   const fecha = obtenerFechaDeSesion(sesion);
   const md = obtenerEtiquetaMD(sesion, indice);
 
-  const puedeEliminar =
-    Boolean(sesion.extra) &&
-    sesionesActuales.length > (CANTIDAD_SESIONES_BASE[categoriaActual] || 4);
-
   return `
     <article class="tarjeta-dia" id="sesion-${indice}" data-intensidad="${sesion.intensidad}">
 
@@ -5091,15 +5087,13 @@ function crearTarjetaSesion(sesion, indice) {
           <div class="acciones-cabecera-dia">
             <span class="etiqueta-md ${md.clase}">${escaparHTML(md.texto)}</span>
 
-            ${puedeEliminar ? `
-              <button
-                type="button"
-                class="boton-eliminar-sesion"
-                onclick="eliminarSesion(${indice})"
-                title="Eliminar esta sesión adicional"
-                aria-label="Eliminar sesión ${indice + 1}"
-              >×</button>
-            ` : ""}
+            <button
+              type="button"
+              class="boton-eliminar-sesion"
+              onclick="eliminarSesion(${indice})"
+              title="Eliminar este día"
+              aria-label="Eliminar ${escaparHTML(DIAS_SEMANA[sesion.diaSemana])}"
+            >×</button>
           </div>
         </div>
 
@@ -5441,7 +5435,7 @@ function limpiarContenidoFisicoAnterior(indice, indiceBloque) {
 }
 
 /* =====================================================
-   ELIMINAR SESIÓN ADICIONAL
+   ELIMINAR DÍA DE LA PLANIFICACIÓN
 ===================================================== */
 
 function eliminarSesion(indice) {
@@ -5451,11 +5445,12 @@ function eliminarSesion(indice) {
   }
 
   const sesion = sesionesActuales[indice];
-  if (!sesion || !sesion.extra) return;
+  if (!sesion) return;
 
+  const nombreDia = DIAS_SEMANA[sesion.diaSemana] || "este día";
   const confirmado = confirm(
-    "¿Querés eliminar esta sesión adicional?\n\n" +
-    "También se quitará del calendario si había sido publicada."
+    "¿Querés eliminar " + nombreDia + " de esta semana?\n\n" +
+    "Se quitarán también sus tareas y contenidos. Si estaba publicado, se actualizará el calendario."
   );
 
   if (!confirmado) return;
@@ -5465,7 +5460,7 @@ function eliminarSesion(indice) {
   renderizarSemana();
   guardarDatosAutomaticamente(false);
 
-  mostrarNotificacion("La sesión adicional fue eliminada.");
+  mostrarNotificacion(nombreDia + " fue eliminado de la planificación.");
 }
 
 /* =====================================================
