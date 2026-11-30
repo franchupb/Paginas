@@ -2379,7 +2379,7 @@ button:disabled {
 .plan-ejercicio-vinculado p{margin:6px 0 0;color:#626873;font-size:11px;line-height:1.6;white-space:pre-wrap}
 .plan-ejercicio-vinculado small{display:block;margin-top:6px;color:#777d86;font-size:10px;line-height:1.5}
 @media(max-width:760px){.plan-selector-biblioteca{padding:10px}.plan-ejercicio-vinculado{padding:10px}}
-</style>
+.plan-filtros-biblioteca{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0}.plan-selector-biblioteca select{width:100%;min-height:40px;padding:9px 10px;border:1px solid #dfe3e8;border-radius:8px;background:#fff;color:#30343b;font-size:12px;font-weight:700}.plan-selector-biblioteca select:disabled{background:#f3f4f6;color:#969ba3;cursor:not-allowed}.plan-filtro-fijo{display:flex;align-items:center;min-height:40px;padding:9px 10px;border:1px solid #e8e8e8;border-radius:8px;background:#f7f8fa;color:#555;font-size:10px;font-weight:900;letter-spacing:.4px}@media(max-width:600px){.plan-filtros-biblioteca{grid-template-columns:1fr}}</style>
 <script src="TORITO-permisos.js?v=20261125-categorias1"></script>
 </head>
 
@@ -2800,7 +2800,7 @@ function normalizarEjercicioBiblioteca(ejercicio) {
     id, nombre,
     categoria: String(ejercicio.categoria || ""),
     area: String(ejercicio.area || ""),
-    areaKey: ejercicio.areaKey === "fisica" || normalizarTexto(ejercicio.area).includes("preparacion") ? "fisica" : "tactico",
+    areaKey: ejercicio.areaKey === "fisica" || normalizarTexto(ejercicio.area).includes("preparacion") ? "fisica" : "tactico", subcategoria: String(ejercicio.subcategoria || ""),
     duracion: String(ejercicio.duracion || ""),
     objetivo: String(ejercicio.objetivo || ejercicio.desarrollo || ""),
     desarrollo: String(ejercicio.desarrollo || ejercicio.objetivo || ""),
@@ -2864,37 +2864,24 @@ function renderizarFichaEjercicioBiblioteca(ejercicio, titulo = "EJERCICIO DE LA
   `;
 }
 
+function claveFiltroEjercicioBiblioteca(indice, grupo, indiceBloque) { return grupo + ":" + indice + ":" + indiceBloque; }
 function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, seleccionado, areaFiltro = "") {
   const actual = obtenerEjercicioBibliotecaSeleccionado(seleccionado);
-  const opciones = catalogoEjerciciosBiblioteca.filter(ejercicio => !areaFiltro || ejercicio.areaKey === areaFiltro);
+  const clave = claveFiltroEjercicioBiblioteca(indice, grupo, indiceBloque);
+  const filtros = filtrosEjerciciosBiblioteca[clave] || {};
+  const areaFija = areaFiltro || "";
+  const area = areaFija || filtros.area || actual?.areaKey || "";
+  const subcategorias = area ? (SUBCATEGORIAS_EJERCICIOS[area] || []) : [];
+  const subcategoria = filtros.subcategoria || actual?.subcategoria || "";
+  const opciones = catalogoEjerciciosBiblioteca.filter(ejercicio => (!area || ejercicio.areaKey === area) && (!subcategoria || normalizarTexto(ejercicio.subcategoria) === normalizarTexto(subcategoria)));
   if (actual && !opciones.some(ejercicio => ejercicio.id === actual.id)) opciones.unshift(actual);
-  const valorActual = actual?.id || "";
-  const opcionesHTML = opciones.map(ejercicio => `
-    <option value="${escaparHTML(ejercicio.id)}" ${ejercicio.id === valorActual ? "selected" : ""}>
-      ${escaparHTML(ejercicio.nombre)}${ejercicio.categoria ? " · " + escaparHTML(ejercicio.categoria) : ""}
-    </option>
-  `).join("");
-  const ubicacion = grupo === "ec"
-    ? `data-library-group="ec" data-index="${indice}"`
-    : `data-library-group="${grupo}" data-index="${indice}" data-block-index="${indiceBloque}"`;
-  return `
-    <div class="campo plan-selector-biblioteca">
-      <label for="biblioteca-${indice}-${grupo}-${indiceBloque}">AGREGAR EJERCICIO DE LA BIBLIOTECA</label>
-      <select id="biblioteca-${indice}-${grupo}-${indiceBloque}" ${ubicacion}>
-        <option value="">${opciones.length ? "Sin ejercicio seleccionado" : "No hay ejercicios disponibles"}</option>
-        ${opcionesHTML}
-      </select>
-      <small class="ayuda-volumen">${catalogoEjerciciosBibliotecaError
-        ? "No se pudo conectar con la Biblioteca. Revisá la conexión y volvé a intentar."
-        : opciones.length
-          ? "Elegí un ejercicio guardado. Se incorpora a esta planificación sin modificar la Biblioteca."
-          : "Todavía no hay ejercicios guardados para esta categoría y sección."}</small>
-      ${renderizarFichaEjercicioBiblioteca(actual)}
-    </div>
-  `;
-}
-
-async function cargarCatalogoTesteos(categoria) {
+  const opcionesHTML = opciones.map(ejercicio => `<option value="${escaparHTML(ejercicio.id)}" ${ejercicio.id === actual?.id ? "selected" : ""}>${escaparHTML(ejercicio.nombre)}${ejercicio.categoria ? " · " + escaparHTML(ejercicio.categoria) : ""}</option>`).join("");
+  const ubicacion = grupo === "ec" ? `data-library-group="ec" data-index="${indice}"` : `data-library-group="${grupo}" data-index="${indice}" data-block-index="${indiceBloque}"`;
+  const areaHTML = areaFija ? `<span class="plan-filtro-fijo">${areaFija === "fisica" ? "PREPARACIÓN FÍSICA" : "TÉCNICO / TÁCTICO"}</span>` : `<select aria-label="Área del ejercicio" data-library-filter-area="${clave}"><option value="">Primero elegí un área</option><option value="tactico" ${area === "tactico" ? "selected" : ""}>Técnico / Táctico</option><option value="fisica" ${area === "fisica" ? "selected" : ""}>Preparación Física</option></select>`;
+  const subHTML = `<select aria-label="Tipo de ejercicio" data-library-filter-subcategory="${clave}" ${!area ? "disabled" : ""}><option value="">Elegí el tipo de ejercicio</option>${subcategorias.map(tipo => `<option value="${escaparHTML(tipo)}" ${normalizarTexto(tipo) === normalizarTexto(subcategoria) ? "selected" : ""}>${escaparHTML(tipo)}</option>`).join("")}</select>`;
+  const listo = Boolean(area && subcategoria);
+  return `<div class="campo plan-selector-biblioteca"><label>BUSCAR EN LA BIBLIOTECA</label><div class="plan-filtros-biblioteca">${areaHTML}${subHTML}</div><select ${ubicacion} aria-label="Ejercicio de la Biblioteca" ${!listo ? "disabled" : ""}><option value="">${!area ? "Seleccioná un área para continuar" : !subcategoria ? "Seleccioná un tipo de ejercicio" : opciones.length ? "Elegí un ejercicio guardado" : "No hay ejercicios de este tipo"}</option>${opcionesHTML}</select><small class="ayuda-volumen">${catalogoEjerciciosBibliotecaError ? "No se pudo conectar con la Biblioteca. Revisá la conexión y volvé a intentar." : listo ? opciones.length ? "Elegí un ejercicio guardado. Se agrega a esta planificación sin modificar el original." : "Todavía no hay ejercicios guardados en este tipo y categoría." : "Elegí primero el área y después el tipo para acotar la búsqueda."}</small>${renderizarFichaEjercicioBiblioteca(actual)}</div>`;
+}async function cargarCatalogoTesteos(categoria) {
   const version = ++versionCargaCatalogoTesteos;
   catalogoTesteosError = false;
   const mapa = new Map();
@@ -2961,7 +2948,7 @@ let ultimaSincronizacionPlanificacion = Promise.resolve();
 let catalogoTesteos = [];
 let catalogoTesteosError = false;
 let versionCargaCatalogoTesteos = 0;
-let catalogoEjerciciosBiblioteca = [];
+let catalogoEjerciciosBiblioteca = []; const filtrosEjerciciosBiblioteca = Object.create(null); const SUBCATEGORIAS_EJERCICIOS = { tactico: ["Definición", "Duelos", "Pelota Parada", "Técnica Individual"], fisica: ["Activación", "Aeróbico", "Anaeróbico"] };
 let catalogoEjerciciosBibliotecaError = false;
 let versionCargaEjerciciosBiblioteca = 0;
 
@@ -5908,6 +5895,15 @@ function procesarCambio(evento) {
 
   if (!elemento) return;
 
+  if (elemento.dataset.libraryFilterArea || elemento.dataset.libraryFilterSubcategory) {
+    const clave = elemento.dataset.libraryFilterArea || elemento.dataset.libraryFilterSubcategory;
+    const filtros = filtrosEjerciciosBiblioteca[clave] || {};
+    if (elemento.dataset.libraryFilterArea) { filtros.area = String(elemento.value || ""); filtros.subcategoria = ""; }
+    else { filtros.subcategoria = String(elemento.value || ""); }
+    filtrosEjerciciosBiblioteca[clave] = filtros;
+    renderizarSemana();
+    return;
+  }
   if (elemento.dataset.libraryGroup) {
     const indiceSesion = Number(elemento.dataset.index);
     if (!Number.isInteger(indiceSesion) || !sesionesActuales[indiceSesion]) return;
