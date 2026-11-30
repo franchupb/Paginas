@@ -606,10 +606,17 @@ button:disabled {
   min-width: 0;
 }
 
-.navegacion-microciclo > .estado-guardado {
+.microciclo-lado-izquierdo {
   grid-column: 1;
   justify-self: start;
   align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.microciclo-lado-izquierdo > .estado-guardado {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -2409,8 +2416,8 @@ button:disabled {
 .opcion-pruebas-ttt,.opcion-test-fisico{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e8ec;border-radius:9px;background:#fff;color:#343840;font-size:12px;line-height:1.4}.opcion-pruebas-ttt{margin-top:12px;background:#fffaf6;border-color:#f3d7c4;font-weight:750}.opcion-pruebas-ttt input,.opcion-test-fisico input{width:17px;height:17px;flex:0 0 17px;accent-color:#f47721}.lista-testeos-fisicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.opcion-test-fisico{align-items:flex-start}.opcion-test-fisico span{display:flex;flex-direction:column;gap:3px}.opcion-test-fisico small{color:#656b75;font-size:11px}.aviso-testeos-vacios{margin:0;padding:10px;border:1px dashed #e3c7b4;border-radius:8px;color:#7a6253;font-size:11px;line-height:1.5}
 
 /* Configuración integral de microciclos */
-.boton-configuracion-microciclo{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d96a1c;border-radius:10px;background:#fff0e6;color:#b94f0b;font-size:22px;box-shadow:0 2px 7px #d96a1c20;cursor:pointer}
-.boton-configuracion-microciclo:hover{background:#f47721;color:#fff;border-color:#f47721}
+.boton-configuracion-microciclo{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #263b59;border-radius:10px;background:#263b59;color:#fff;font-size:22px;box-shadow:0 2px 7px #263b5930;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.boton-configuracion-microciclo:hover{background:#344f73;border-color:#344f73;transform:translateY(-1px)}
 .modal-reinicio{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(18,20,24,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .modal-reinicio.abierto{display:flex}
 .modal-reinicio-contenido{width:min(100%,620px);max-height:min(90vh,820px);overflow:auto;padding:25px;border:1px solid #ffffffaa;border-radius:18px;background:#fff;box-shadow:0 22px 70px #0003}
@@ -2595,10 +2602,13 @@ button:disabled {
 
         <div class="navegacion-microciclo">
 
-          <div class="estado-guardado" aria-live="polite">
-        <span class="punto-guardado" id="puntoGuardado"></span>
-        <span id="estadoGuardado">Los cambios se guardan automáticamente en este navegador.</span>
-      </div>
+          <div class="microciclo-lado-izquierdo">
+            <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirConfiguracionMicrociclo()" aria-label="Configuración" title="Configuración">⚙️</button>
+            <div class="estado-guardado" aria-live="polite">
+              <span class="punto-guardado" id="puntoGuardado"></span>
+              <span id="estadoGuardado">Los cambios se guardan automáticamente en este navegador.</span>
+            </div>
+          </div>
 
           <div class="selector-microciclo-centrado">
             <button
@@ -2624,7 +2634,6 @@ button:disabled {
           </div>
 
           <div class="botones-microciclo-derecha">
-            <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirConfiguracionMicrociclo()" aria-label="Configuración" title="Configuración">⚙️</button>
             <button
               type="button"
               class="boton boton-agregar"
