@@ -5749,7 +5749,46 @@ function inicializarPerfil() {
 async function inicializarPlanificacion() {
   inicializarPerfil();
 
-  // Recuperar los datos de Firebase antes de inicializar la página
+  // Mostrar inmediatamente la planificación local. La pantalla no debe
+  // quedar vacía mientras Firebase termina de iniciar o responde.
+  try {
+    categoriaActual = obtenerCategoriaPredeterminada();
+
+    const hoyLocal = new Date();
+    const hoyLocalISO = objetoAFechaISO(hoyLocal);
+    const lunesLocal = normalizarALunes(hoyLocalISO);
+    const fechaLocal = fechaISOaObjeto(lunesLocal);
+    const referenciaLocal = fechaISOaObjeto(FECHA_REFERENCIA);
+    const semanasLocales = Math.floor(
+      (fechaLocal - referenciaLocal) / (7 * 24 * 60 * 60 * 1000)
+    );
+
+    semanaActual = SEMANA_REFERENCIA + semanasLocales;
+
+    const semanaLocal = obtenerSemana(semanaActual, categoriaActual);
+    fechaInicioActual = semanaLocal.fechaInicio;
+    sesionesActuales = semanaLocal.sesiones;
+    microcicloGuardado = Boolean(semanaLocal.guardada);
+    modoEdicion = !microcicloGuardado;
+
+    renderizarSemana();
+
+    const grillaLocal = document.getElementById("gridMicrociclo");
+    grillaLocal.addEventListener("input", procesarEntrada);
+    grillaLocal.addEventListener("change", procesarCambio);
+
+    actualizarEstadoGuardado(
+      microcicloGuardado
+        ? "Microciclo guardado · Modo de solo lectura."
+        : "Borrador disponible para editar. Los cambios se guardan automáticamente.",
+      false
+    );
+  } catch (error) {
+    console.error("No se pudo mostrar la planificación local:", error);
+  }
+
+  // La sincronización con Firebase continúa en segundo plano lógico:
+  // si tarda, los días locales ya están visibles.
   try {
 
     await window.firebasePlanificacionReady;
@@ -5840,12 +5879,6 @@ semanaActual = SEMANA_REFERENCIA + diferenciaSemanas;
   modoEdicion = !microcicloGuardado;
 
   renderizarSemana();
-
-  document.getElementById("gridMicrociclo")
-    .addEventListener("input", procesarEntrada);
-
-  document.getElementById("gridMicrociclo")
-    .addEventListener("change", procesarCambio);
 
   actualizarEstadoGuardado(
     microcicloGuardado
