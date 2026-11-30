@@ -2974,8 +2974,8 @@ function crearEjercicio(nombre = "") {
 function crearRutina() {
   return {
     nombre: "", guardada: false, semanas: 4,
-    bloquesActivos: { potencia: false, principales: false, complementarios: false, adicional: false },
-    nombresBloques: { potencia: "Ejercicios de potencia", principales: "Ejercicios principales", complementarios: "Ejercicios complementarios", adicional: "Bloque adicional" },
+    bloquesActivos: { potencia: true, principales: true, complementarios: true, adicional: true },
+    nombresBloques: { potencia: "", principales: "", complementarios: "", adicional: "" },
     rmPotencia1: "", rmPotencia2: "",
     potencia: [crearEjercicio("")],
     principales: [crearEjercicio("")],
@@ -3037,12 +3037,16 @@ function normalizarRutina(rutina) {
   base.semanas = semNum >= 3 && semNum <= 4 ? semNum : 4;
   const bloquesNum = Number(base.cantidadBloques);
   base.cantidadBloques = bloquesNum >= 1 && bloquesNum <= 4 ? bloquesNum : 3;
-  base.nombresBloques = {
-    potencia: String(base.nombresBloques?.potencia || "Ejercicios de potencia"),
-    principales: String(base.nombresBloques?.principales || "Ejercicios principales"),
-    complementarios: String(base.nombresBloques?.complementarios || "Ejercicios complementarios"),
-    adicional: String(base.nombresBloques?.adicional || "Bloque adicional")
+  const nombresAnteriores = {
+    potencia: "Ejercicios de potencia",
+    principales: "Ejercicios principales",
+    complementarios: "Ejercicios complementarios",
+    adicional: "Bloque adicional"
   };
+  base.nombresBloques = Object.fromEntries(Object.keys(nombresAnteriores).map(key => {
+    const nombre = String(base.nombresBloques?.[key] || "");
+    return [key, nombre === nombresAnteriores[key] ? "" : nombre];
+  }));
   base.rmPotencia1 = String(base.rmPotencia1 || "");
   base.rmPotencia2 = String(base.rmPotencia2 || "");
   if (Array.isArray(base.ejercicios) && !base.potencia) {
@@ -3055,17 +3059,7 @@ function normalizarRutina(rutina) {
   base.principales = normalizarSeccion(base.principales,1);
   base.complementarios = normalizarSeccion(base.complementarios,1);
   base.adicional = normalizarSeccion(base.adicional,1);
-  if (!base.bloquesActivos || typeof base.bloquesActivos !== "object") {
-    const tiene = key => (base[key] || []).some(ej => String(ej?.nombre || "").trim());
-    base.bloquesActivos = {potencia:tiene("potencia"),principales:tiene("principales"),complementarios:tiene("complementarios"),adicional:tiene("adicional")};
-  } else {
-    base.bloquesActivos = {
-      potencia:base.bloquesActivos.potencia === true,
-      principales:base.bloquesActivos.principales === true,
-      complementarios:base.bloquesActivos.complementarios === true,
-      adicional:base.bloquesActivos.adicional === true
-    };
-  }
+  base.bloquesActivos = {potencia:true,principales:true,complementarios:true,adicional:true};
   base.seccionesDinamicasInicializadas = true;
   return base;
 }
@@ -3417,28 +3411,22 @@ function renderizarEditor() {
     {key:"adicional",numero:"04",titulo:rutinaActual.nombresBloques.adicional}
   ].slice(0, rutinaActual.cantidadBloques || 3);
   bloques.forEach(bloque => {
-    const activo = rutinaActual.bloquesActivos[bloque.key] === true;
+    const activo = true;
     const seccion = document.createElement("section");
     seccion.className = "grupo-editor";
     seccion.innerHTML = `
       <div class="grupo-editor-cabecera">
-        <div class="grupo-editor-info"><div class="numero-grupo-editor">${bloque.numero}</div><div style="min-width:0;"><input type="text" maxlength="60" aria-label="Nombre del bloque" value="${escaparHTML(bloque.titulo)}" data-nombre-bloque="${bloque.key}" style="width:min(100%,320px);min-height:38px;padding:8px 10px;border:1px solid #e0e4e8;border-radius:8px;background:#fff;color:#252525;font-size:13px;font-weight:900;" ${puedeEditarEstructura() ? "" : "disabled"}></div></div>
+        <div class="grupo-editor-info"><div class="numero-grupo-editor">${bloque.numero}</div><div style="min-width:0;"><input type="text" maxlength="60" aria-label="Nombre del bloque" placeholder="Nombre del bloque" value="${escaparHTML(bloque.titulo)}" data-nombre-bloque="${bloque.key}" style="width:min(100%,320px);min-height:38px;padding:8px 10px;border:1px solid #e0e4e8;border-radius:8px;background:#fff;color:#252525;font-size:13px;font-weight:900;" ${puedeEditarEstructura() ? "" : "disabled"}></div></div>
         <div class="acciones-grupo-editor">
-          <label style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#444;">
-            <input type="checkbox" data-bloque-toggle="${bloque.key}" ${activo ? "checked" : ""} ${puedeEditarEstructura() ? "" : "disabled"}>
-            ACTIVAR BLOQUE
-          </label>
-          ${activo && puedeEditarEstructura() ? `
+          ${puedeEditarEstructura() ? `
             <button type="button" class="boton boton-secundario" data-agregar-ejercicio="${bloque.key}" style="padding:6px 10px;font-size:10px;">+ Agregar ejercicio</button>
             <button type="button" class="boton boton-peligro" data-quitar-ejercicio="${bloque.key}" style="padding:6px 10px;font-size:10px;" ${rutinaActual[bloque.key].length <= 1 ? "disabled" : ""}>− Quitar</button>
           ` : ""}
         </div>
       </div>
-      <div class="lista-ejercicios-editor" data-lista-bloque="${bloque.key}" ${activo ? "" : "hidden"}></div>
-      ${!activo ? '<div class="sin-ejercicios">Bloque desactivado. Activá esta opción para incorporar ejercicios.</div>' : ""}
+      <div class="lista-ejercicios-editor" data-lista-bloque="${bloque.key}"></div>
     `;
     contenedor.appendChild(seccion);
-    if (!activo) return;
 
     const listaDOM = seccion.querySelector("[data-lista-bloque]");
     rutinaActual[bloque.key].forEach((ejercicio,indice)=>{
@@ -3477,13 +3465,7 @@ function renderizarEditor() {
   contenedor.querySelectorAll("[data-nombre-bloque]").forEach(input=>input.addEventListener("change",()=>{
     if (!puedeEditarEstructura()) return;
     const key=input.dataset.nombreBloque;
-    rutinaActual.nombresBloques[key]=input.value.trim() || "Bloque";
-    guardarBorradorActual();
-    renderizarEditor();
-  }));
-  contenedor.querySelectorAll("[data-bloque-toggle]").forEach(input=>input.addEventListener("change",()=>{
-    if (!puedeEditarEstructura()) return;
-    rutinaActual.bloquesActivos[input.dataset.bloqueToggle] = input.checked;
+    rutinaActual.nombresBloques[key]=input.value.trim();
     guardarBorradorActual();
     renderizarEditor();
   }));
@@ -3695,7 +3677,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
     {key:"principales",title:escapar(normalizada.nombresBloques.principales).toUpperCase()},
     {key:"complementarios",title:escapar(normalizada.nombresBloques.complementarios).toUpperCase()},
     {key:"adicional",title:escapar(normalizada.nombresBloques.adicional).toUpperCase()}
-  ].slice(0,normalizada.cantidadBloques || 3).filter(b=>normalizada.bloquesActivos[b.key]);
+  ].slice(0,normalizada.cantidadBloques || 3);
   const personaHTML = `
     <div class="planilla-persona">
       ${bloques.map(b=>{
@@ -3717,7 +3699,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
 
 function construirMiniatura(rutina) {
   const n=normalizarRutina(copiarObjeto(rutina));
-  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()},{key:"adicional",title:escaparHTML(n.nombresBloques.adicional).toUpperCase()}].slice(0,n.cantidadBloques || 3).filter(b=>n.bloquesActivos[b.key]);
+  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()},{key:"adicional",title:escaparHTML(n.nombresBloques.adicional).toUpperCase()}].slice(0,n.cantidadBloques || 3);
   return `<div class="miniatura-vista"><div class="miniatura-vista-titulo">PLANIFICACIÓN MANUAL · ${n.semanas} SEMANAS</div>${bloques.map(b=>`<div class="mini-bloque" style="padding:6px 0;font-weight:900;">${b.title}</div>${(n[b.key]||[]).map(e=>`<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:9px;"><strong>${escaparHTML(e.nombre||"Ejercicio pendiente")}</strong></div>`).join("")}`).join("")||'<div class="sin-ejercicios">Sin bloques activados</div>'}</div>`;
 }
 
