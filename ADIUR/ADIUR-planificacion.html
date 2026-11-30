@@ -2674,13 +2674,13 @@ button:disabled {
     <form id="formConfiguracionMicrociclo" onsubmit="guardarConfiguracionMicrociclo(event)">
       <section class="configuracion-seccion">
         <h4>Inicio del microciclo</h4>
-        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required></div>
+        <div class="configuracion-campo"><label for="fechaInicioTemporadaMicrociclo">FECHA DE INICIO · SEMANA 1</label><input type="date" id="fechaInicioTemporadaMicrociclo" required readonly></div>
       </section>
       <section class="configuracion-seccion">
         <h4>Períodos de la temporada</h4>
-        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta"></div></div></div>
+        <div class="configuracion-periodo"><strong>Pretemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="pretemporadaDesde">DESDE</label><input type="date" id="pretemporadaDesde"></div><div class="configuracion-campo"><label for="pretemporadaHasta">HASTA</label><input type="date" id="pretemporadaHasta" readonly></div></div></div>
         <div class="configuracion-periodo"><strong>Temporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="temporadaDesde">DESDE</label><input type="date" id="temporadaDesde"></div><div class="configuracion-campo"><label for="temporadaHasta">HASTA</label><input type="date" id="temporadaHasta"></div></div></div>
-        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde"></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
+        <div class="configuracion-periodo"><strong>Postemporada</strong><div class="configuracion-fechas"><div class="configuracion-campo"><label for="postemporadaDesde">DESDE</label><input type="date" id="postemporadaDesde" readonly></div><div class="configuracion-campo"><label for="postemporadaHasta">HASTA</label><input type="date" id="postemporadaHasta"></div></div></div>
       </section>
       <section class="configuracion-seccion configuracion-reinicio"><div><h4>Reiniciar microciclos</h4><p>Elimina la planificación de todas las categorías y semanas. Requiere verificar tu contraseña.</p></div><button type="button" class="boton-reinicio-confirmar" onclick="mostrarConfirmacionReinicio()">↻ Reiniciar</button></section>
       <div id="zonaConfirmacionReinicio" hidden><div class="configuracion-campo"><label for="contrasenaReinicioMicrociclos">CONFIRMÁ TU CONTRASEÑA</label><input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
@@ -4025,17 +4025,39 @@ function editarSemana() {
 function cargarConfiguracionMicrociclo() {
   try {
     const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosADIUR_v1") || "{}");
-    return { fechaInicio: valor.fechaInicio || "2026-10-19", pretemporadaDesde: valor.pretemporadaDesde || "", pretemporadaHasta: valor.pretemporadaHasta || "", temporadaDesde: valor.temporadaDesde || "", temporadaHasta: valor.temporadaHasta || "", postemporadaDesde: valor.postemporadaDesde || "", postemporadaHasta: valor.postemporadaHasta || "" };
+    const inicioPretemporada = valor.pretemporadaDesde || valor.fechaInicio || "2026-10-19";
+    return { fechaInicio: inicioPretemporada, pretemporadaDesde: inicioPretemporada, pretemporadaHasta: valor.pretemporadaHasta || "", temporadaDesde: valor.temporadaDesde || "", temporadaHasta: valor.temporadaHasta || "", postemporadaDesde: valor.temporadaHasta ? sumarDiasISO(valor.temporadaHasta, 1) : (valor.postemporadaDesde || ""), postemporadaHasta: valor.postemporadaHasta || "" };
   } catch (error) {
     console.warn("No se pudo leer la configuración de microciclos.", error);
-    return { fechaInicio: "2026-10-19", pretemporadaDesde: "", pretemporadaHasta: "", temporadaDesde: "", temporadaHasta: "", postemporadaDesde: "", postemporadaHasta: "" };
+    return { fechaInicio: "2026-10-19", pretemporadaDesde: "2026-10-19", pretemporadaHasta: "", temporadaDesde: "", temporadaHasta: "", postemporadaDesde: "", postemporadaHasta: "" };
   }
+}
+
+function sincronizarFechasConfiguracionMicrociclo() {
+  const inicio = document.getElementById("pretemporadaDesde");
+  const finPre = document.getElementById("pretemporadaHasta");
+  const inicioTemporada = document.getElementById("temporadaDesde");
+  const finTemporada = document.getElementById("temporadaHasta");
+  const inicioPost = document.getElementById("postemporadaDesde");
+  const fechaInicio = document.getElementById("fechaInicioTemporadaMicrociclo");
+
+  fechaInicio.value = inicio.value || "";
+  finPre.value = inicioTemporada.value ? sumarDiasISO(inicioTemporada.value, -1) : "";
+  inicioPost.value = finTemporada.value ? sumarDiasISO(finTemporada.value, 1) : "";
+
+  fechaInicio.readOnly = true;
+  finPre.readOnly = true;
+  inicioPost.readOnly = true;
 }
 
 function abrirConfiguracionMicrociclo() {
   const config = cargarConfiguracionMicrociclo();
   const campos = { fechaInicioTemporadaMicrociclo:config.fechaInicio, pretemporadaDesde:config.pretemporadaDesde, pretemporadaHasta:config.pretemporadaHasta, temporadaDesde:config.temporadaDesde, temporadaHasta:config.temporadaHasta, postemporadaDesde:config.postemporadaDesde, postemporadaHasta:config.postemporadaHasta };
   Object.entries(campos).forEach(([id,valor]) => document.getElementById(id).value = valor || "");
+  ["pretemporadaDesde","temporadaDesde","temporadaHasta"].forEach(id => {
+    document.getElementById(id).onchange = sincronizarFechasConfiguracionMicrociclo;
+  });
+  sincronizarFechasConfiguracionMicrociclo();
   document.getElementById("zonaConfirmacionReinicio").hidden = true;
   document.getElementById("contrasenaReinicioMicrociclos").value = "";
   document.getElementById("botonGuardarConfiguracionMicrociclo").hidden = false;
@@ -4053,8 +4075,9 @@ function mostrarConfirmacionReinicio() {
 
 function guardarConfiguracionMicrociclo(evento) {
   evento.preventDefault();
+  sincronizarFechasConfiguracionMicrociclo();
   const config = {
-    fechaInicio: normalizarALunes(document.getElementById("fechaInicioTemporadaMicrociclo").value),
+    fechaInicio: document.getElementById("pretemporadaDesde").value,
     pretemporadaDesde: document.getElementById("pretemporadaDesde").value, pretemporadaHasta: document.getElementById("pretemporadaHasta").value,
     temporadaDesde: document.getElementById("temporadaDesde").value, temporadaHasta: document.getElementById("temporadaHasta").value,
     postemporadaDesde: document.getElementById("postemporadaDesde").value, postemporadaHasta: document.getElementById("postemporadaHasta").value
@@ -4390,6 +4413,19 @@ function obtenerEstadoRegistroSemana(registro, categoria, numero) {
   return "Nueva";
 }
 
+function obtenerPeriodoPorFecha(fechaISO) {
+  const config = cargarConfiguracionMicrociclo();
+  const fecha = fechaISO;
+
+  const dentroDelPeriodo = (desde, hasta) =>
+    Boolean(desde && hasta && fecha >= desde && fecha <= hasta);
+
+  if (dentroDelPeriodo(config.pretemporadaDesde, config.pretemporadaHasta)) return "Pretemporada";
+  if (dentroDelPeriodo(config.temporadaDesde, config.temporadaHasta)) return "Temporada";
+  if (dentroDelPeriodo(config.postemporadaDesde, config.postemporadaHasta)) return "Postemporada";
+  return "";
+}
+
 function actualizarSelectorSemana() {
   const selector = document.getElementById("selectMicrociclo");
   const almacen = cargarAlmacen();
@@ -4413,10 +4449,11 @@ function actualizarSelectorSemana() {
       : obtenerFechaPredeterminada(numero);
 
     const rango = formatearRangoMicrociclo(fechaInicio);
+    const periodo = obtenerPeriodoPorFecha(fechaInicio);
     const estado = obtenerEstadoRegistroSemana(registro, categoriaActual, numero);
 
     opcion.value = String(numero);
-    opcion.textContent = `Semana ${numero} • ${rango}`;
+    opcion.textContent = `${periodo ? periodo + " · " : ""}Semana ${numero} • ${rango}`;
 
     selector.appendChild(opcion);
   }
