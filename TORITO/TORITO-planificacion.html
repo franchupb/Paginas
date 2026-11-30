@@ -4726,7 +4726,7 @@ function actualizarSelectorSemana() {
   const ciclosConDatos = new Set(Object.keys(semanasCategoria)
     .map(clave => clave.match(/^(\d{4})-S\d+$/)?.[1])
     .filter(anio => anio && Number(anio) >= 2027));
-  ciclosConDatos.add(CICLO_NUEVO);
+  for (let anio = 2027; anio <= Number(CICLO_NUEVO); anio++) ciclosConDatos.add(String(anio));
   [...ciclosConDatos].sort((a,b) => Number(a)-Number(b)).forEach(ciclo => {
     const patron = new RegExp("^" + ciclo + "-S(\\d+)$");
     const nuevas = Object.keys(semanasCategoria).map(clave => clave.match(patron)).filter(Boolean).map(match => Number(match[1]));
