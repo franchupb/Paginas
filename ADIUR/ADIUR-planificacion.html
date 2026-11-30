@@ -2407,6 +2407,21 @@ button:disabled {
 }
 
 .opcion-pruebas-ttt,.opcion-test-fisico{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e5e8ec;border-radius:9px;background:#fff;color:#343840;font-size:12px;line-height:1.4}.opcion-pruebas-ttt{margin-top:12px;background:#fffaf6;border-color:#f3d7c4;font-weight:750}.opcion-pruebas-ttt input,.opcion-test-fisico input{width:17px;height:17px;flex:0 0 17px;accent-color:#f47721}.lista-testeos-fisicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.opcion-test-fisico{align-items:flex-start}.opcion-test-fisico span{display:flex;flex-direction:column;gap:3px}.opcion-test-fisico small{color:#656b75;font-size:11px}.aviso-testeos-vacios{margin:0;padding:10px;border:1px dashed #e3c7b4;border-radius:8px;color:#7a6253;font-size:11px;line-height:1.5}
+
+/* Configuración y reinicio de microciclos */
+.boton-configuracion-microciclo{width:42px;height:42px;flex:0 0 42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--borde);border-radius:10px;background:#fff;font-size:21px;box-shadow:var(--sombra)}
+.boton-configuracion-microciclo:hover{background:var(--naranja-claro);border-color:#f3c29f}
+.modal-reinicio{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(15,18,22,.48)}
+.modal-reinicio.abierto{display:flex}
+.modal-reinicio-contenido{width:min(100%,420px);padding:24px;border-radius:16px;background:#fff;box-shadow:0 18px 60px #0003}
+.modal-reinicio-contenido h3{margin:0 0 8px;font-size:19px}
+.modal-reinicio-contenido p{margin:0 0 16px;color:#666;font-size:13px;line-height:1.5}
+.modal-reinicio-contenido input{width:100%;height:44px;padding:0 12px;border:1px solid var(--borde);border-radius:9px;margin-bottom:14px}
+.modal-reinicio-acciones{display:flex;justify-content:flex-end;gap:9px}
+.modal-reinicio-acciones button{border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+.boton-reinicio-confirmar{background:#c62828;color:#fff}
+.boton-reinicio-cancelar{background:#f1f2f4;color:#333}
+
 </style>
 <script src="ADIUR-permisos.js?v=20261124-authnav1"></script>
 </head>
@@ -2551,6 +2566,8 @@ button:disabled {
 
         <div class="navegacion-microciclo">
 
+          <button type="button" class="boton-configuracion-microciclo" id="botonConfiguracionMicrociclo" onclick="abrirMenuConfiguracionMicrociclo()" aria-label="Configuración del microciclo" title="Configuración">⚙️</button>
+
           <div class="estado-guardado" aria-live="polite">
         <span class="punto-guardado" id="puntoGuardado"></span>
         <span id="estadoGuardado">Los cambios se guardan automáticamente en este navegador.</span>
@@ -2637,6 +2654,20 @@ button:disabled {
 </div>
 
 <div id="mensajeFlotante" class="mensaje-flotante" role="status" aria-live="polite"></div>
+
+<div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos">
+  <div class="modal-reinicio-contenido">
+    <h3 id="tituloReinicioMicrociclos">Reiniciar microciclos</h3>
+    <p>Esta acción eliminará toda la planificación cargada de todas las categorías y semanas, también sus actividades vinculadas en el calendario. La planificación volverá a la semana 1. Para continuar, confirmá tu contraseña.</p>
+    <form onsubmit="confirmarReinicioMicrociclos(event)">
+      <input type="password" id="contrasenaReinicioMicrociclos" autocomplete="current-password" placeholder="Tu contraseña" required>
+      <div class="modal-reinicio-acciones">
+        <button type="button" class="boton-reinicio-cancelar" onclick="cerrarModalReinicioMicrociclos()">Cancelar</button>
+        <button type="submit" class="boton-reinicio-confirmar" id="botonConfirmarReinicioMicrociclos">Reiniciar todo</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -3963,6 +3994,88 @@ function editarSemana() {
   );
 
   mostrarNotificacion("Microciclo habilitado para editar. Guardalo cuando termines.");
+}
+
+
+function abrirMenuConfiguracionMicrociclo() {
+  const confirmar = window.confirm(
+    "Configuración del microciclo\n\n¿Querés reiniciar todos los microciclos? Se eliminará la planificación de todas las categorías y semanas."
+  );
+  if (!confirmar) return;
+  const modal = document.getElementById("modalReinicioMicrociclos");
+  const campo = document.getElementById("contrasenaReinicioMicrociclos");
+  campo.value = "";
+  modal.classList.add("abierto");
+  setTimeout(() => campo.focus(), 30);
+}
+
+function cerrarModalReinicioMicrociclos() {
+  document.getElementById("modalReinicioMicrociclos").classList.remove("abierto");
+}
+
+async function confirmarReinicioMicrociclos(evento) {
+  evento.preventDefault();
+  const campo = document.getElementById("contrasenaReinicioMicrociclos");
+  const boton = document.getElementById("botonConfirmarReinicioMicrociclos");
+  const contrasena = campo.value;
+  if (!contrasena) return;
+
+  boton.disabled = true;
+  boton.textContent = "Verificando…";
+
+  try {
+    await window.firebasePlanificacionReady;
+    const { getAuth, EmailAuthProvider, reauthenticateWithCredential } =
+      await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const usuario = getAuth().currentUser;
+    if (!usuario || !usuario.email) {
+      throw new Error("No se pudo identificar la sesión activa. Volvé a iniciar sesión.");
+    }
+
+    const credencial = EmailAuthProvider.credential(usuario.email, contrasena);
+    await reauthenticateWithCredential(usuario, credencial);
+
+    // Limpiar las actividades creadas por Planificación sin tocar
+    // los eventos manuales ni los de otras secciones del calendario.
+    const actividades = leerActividadesCalendario();
+    Object.keys(actividades).forEach(categoria => {
+      const grupo = actividades[categoria];
+      if (!grupo || typeof grupo !== "object" || Array.isArray(grupo)) return;
+      Object.keys(grupo).forEach(fecha => {
+        const actividad = grupo[fecha];
+        if (actividad && actividad.origen === ORIGEN_PLANIFICACION) {
+          delete grupo[fecha];
+        }
+      });
+    });
+
+    const almacenVacio = {};
+    await window.guardarPlanificacionEnNube(almacenVacio);
+    localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacenVacio));
+    localStorage.setItem(CLAVE_CALENDARIO, JSON.stringify(actividades));
+
+    semanaActual = 1;
+    fechaInicioActual = obtenerFechaPredeterminada(1);
+    sesionesActuales = crearSesionesPredeterminadas(1, categoriaActual)
+      .map((sesion, indice) => normalizarSesion(sesion, indice));
+    microcicloGuardado = false;
+    modoEdicion = true;
+
+    renderizarSemana();
+    guardarDatosAutomaticamente(false);
+    cerrarModalReinicioMicrociclos();
+    mostrarNotificacion("Todos los microciclos fueron reiniciados. Volviste a la semana 1.");
+  } catch (error) {
+    console.error("No se pudo reiniciar la planificación:", error);
+    mostrarNotificacion(
+      error.code === "auth/invalid-credential" || error.code === "auth/wrong-password"
+        ? "La contraseña ingresada no es correcta."
+        : (error.message || "No se pudo completar el reinicio.")
+    );
+  } finally {
+    boton.disabled = false;
+    boton.textContent = "Reiniciar todo";
+  }
 }
 
 function actualizarEstadoGuardado(texto, esError) {
