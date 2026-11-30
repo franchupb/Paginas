@@ -2538,6 +2538,15 @@ a:focus-visible,
               <option value="7">7 Semanas</option>
             </select>
           </div>
+
+          <div class="campo campo-bloques">
+            <label for="cantidadBloques"><span class="punto-label"></span>CANTIDAD DE BLOQUES</label>
+            <select id="cantidadBloques">
+              <option value="1">1 bloque</option>
+              <option value="2">2 bloques</option>
+              <option value="3" selected>3 bloques</option>
+            </select>
+          </div>
         </div>
 
         <div class="separador-configuracion"></div>
@@ -2745,6 +2754,7 @@ const divisionSelect = $("division");
 const modoSelect = $("modo");
 const jugadoraSelect = $("jugadora");
 const semanasSelect = $("semanas");
+const cantidadBloquesSelect = $("cantidadBloques");
 const tituloInput = $("tituloRutina");
 
 let usuario = leerUsuario();
@@ -3016,6 +3026,8 @@ function normalizarRutina(rutina) {
   base.nombre = String(base.nombre || "");
   const semNum = Number(base.semanas);
   base.semanas = semNum >= 2 && semNum <= 7 ? semNum : 4;
+  const bloquesNum = Number(base.cantidadBloques);
+  base.cantidadBloques = bloquesNum >= 1 && bloquesNum <= 3 ? bloquesNum : 3;
   base.nombresBloques = {
     potencia: String(base.nombresBloques?.potencia || "Ejercicios de potencia"),
     principales: String(base.nombresBloques?.principales || "Ejercicios principales"),
@@ -3200,6 +3212,7 @@ function combinarRutinaGeneralEIndividual(general, individual) {
   resultado.guardada = Boolean(general.guardada);
   resultado.bloquesActivos = {...general.bloquesActivos};
   resultado.nombresBloques = {...general.nombresBloques};
+  resultado.cantidadBloques = general.cantidadBloques || 3;
   return resultado;
 }
 
@@ -3372,6 +3385,8 @@ function renderizarEditor() {
   }
   rutinaActual = normalizarRutina(rutinaActual);
   semanasSelect.value = String(rutinaActual.semanas);
+  cantidadBloquesSelect.value = String(rutinaActual.cantidadBloques || 3);
+  cantidadBloquesSelect.disabled = !puedeEditarEstructura();
   tituloInput.value = rutinaActual.nombre || "";
   tituloInput.disabled = !puedeEditarEstructura();
   semanasSelect.disabled = !puedeEditarEstructura();
@@ -3387,7 +3402,7 @@ function renderizarEditor() {
     {key:"potencia",numero:"01",titulo:rutinaActual.nombresBloques.potencia},
     {key:"principales",numero:"02",titulo:rutinaActual.nombresBloques.principales},
     {key:"complementarios",numero:"03",titulo:rutinaActual.nombresBloques.complementarios}
-  ];
+  ].slice(0, rutinaActual.cantidadBloques || 3);
   bloques.forEach(bloque => {
     const activo = rutinaActual.bloquesActivos[bloque.key] === true;
     const seccion = document.createElement("section");
@@ -3520,6 +3535,14 @@ function guardarBorradorActual() {
     db[clave][indiceActual] = copiarObjeto(rutinaActual);
     guardarDB();
   }
+}
+
+function cambiarCantidadBloques() {
+  if (!puedeEditarEstructura() || !rutinaActual) return;
+  rutinaActual.cantidadBloques = Math.max(1,Math.min(3,Number(cantidadBloquesSelect.value)||3));
+  guardarBorradorActual();
+  renderizarEditor();
+  mostrarEstado("Cantidad de bloques actualizada.");
 }
 
 function cambiarDuracion() {
@@ -3658,7 +3681,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
     {key:"potencia",title:escapar(normalizada.nombresBloques.potencia).toUpperCase()},
     {key:"principales",title:escapar(normalizada.nombresBloques.principales).toUpperCase()},
     {key:"complementarios",title:escapar(normalizada.nombresBloques.complementarios).toUpperCase()}
-  ].filter(b=>normalizada.bloquesActivos[b.key]);
+  ].slice(0,normalizada.cantidadBloques || 3).filter(b=>normalizada.bloquesActivos[b.key]);
   const personaHTML = `
     <div class="planilla-persona">
       ${bloques.map(b=>{
@@ -3680,7 +3703,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
 
 function construirMiniatura(rutina) {
   const n=normalizarRutina(copiarObjeto(rutina));
-  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()}].filter(b=>n.bloquesActivos[b.key]);
+  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()}].slice(0,n.cantidadBloques || 3).filter(b=>n.bloquesActivos[b.key]);
   return `<div class="miniatura-vista"><div class="miniatura-vista-titulo">PLANIFICACIÓN MANUAL · ${n.semanas} SEMANAS</div>${bloques.map(b=>`<div class="mini-bloque" style="padding:6px 0;font-weight:900;">${b.title}</div>${(n[b.key]||[]).map(e=>`<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:9px;"><strong>${escaparHTML(e.nombre||"Ejercicio pendiente")}</strong></div>`).join("")}`).join("")||'<div class="sin-ejercicios">Sin bloques activados</div>'}</div>`;
 }
 
@@ -3801,6 +3824,7 @@ function editarRutinaGuardada(indice) {
 
   tituloInput.value = rutinaActual.nombre || "";
   semanasSelect.value = String(rutinaActual.semanas || 4);
+  cantidadBloquesSelect.value = String(rutinaActual.cantidadBloques || 3);
 
   actualizarModoVisual();
   cerrarVistaAmpliada();
@@ -4245,6 +4269,7 @@ function inicializar() {
   });
 
   semanasSelect.addEventListener("change", cambiarDuracion);
+  cantidadBloquesSelect.addEventListener("change", cambiarCantidadBloques);
 
   tituloInput.addEventListener("input", () => {
     if (rutinaActual && puedeEditarEstructura()) {
