@@ -2392,7 +2392,7 @@ a:focus-visible,
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-expanded="true">☰</button>
 
-  <img class="logo-superior" src="BANCO.png" alt="Logo BANCO" onerror="this.onerror=null;this.src='BANCO.png';">
+  <img class="logo-superior" src="CLUBES/BANCO.jpg" alt="Escudo de BANCO" onerror="this.style.display='none'">
 
   <div class="titulo-superior">
     <h1>BANCO</h1>
@@ -3703,7 +3703,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
       ${bloques.length?"":'<div class="sin-ejercicios">No hay bloques activados para esta rutina.</div>'}
       <div class="planilla-nombre"><strong>Nombre y Apellido:</strong><span class="linea-nombre" aria-hidden="true"></span></div>
     </div>`;
-  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="BANCO.png" alt="Logo BANCO"><div class="planilla-cabecera-texto"><strong>BANCO</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
+  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="CLUBES/BANCO.jpg" alt="Escudo de BANCO"><div class="planilla-cabecera-texto"><strong>BANCO</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
 }
 
 function construirMiniatura(rutina) {
@@ -3768,7 +3768,7 @@ function renderizarBiblioteca() {
       </div>
 
       <div class="miniatura-cabecera">
-        <div class="miniatura-club"><img src="BANCO.png" alt="Escudo BANCO" onerror="this.style.display='none'"><span>BANCO</span></div>
+        <div class="miniatura-club"><img src="CLUBES/BANCO.jpg" alt="Escudo BANCO" onerror="this.style.display='none'"><span>BANCO</span></div>
         <h4>${escaparHTML(rutina.nombre || "Rutina sin título")}</h4>
 
         <div class="miniatura-detalle">
