@@ -2958,6 +2958,7 @@ function crearRutina() {
   return {
     nombre: "", guardada: false, semanas: 4,
     bloquesActivos: { potencia: false, principales: false, complementarios: false },
+    nombresBloques: { potencia: "Ejercicios de potencia", principales: "Ejercicios principales", complementarios: "Ejercicios complementarios" },
     rmPotencia1: "", rmPotencia2: "",
     potencia: [crearEjercicio("")],
     principales: [crearEjercicio("")],
@@ -3015,6 +3016,11 @@ function normalizarRutina(rutina) {
   base.nombre = String(base.nombre || "");
   const semNum = Number(base.semanas);
   base.semanas = semNum >= 2 && semNum <= 7 ? semNum : 4;
+  base.nombresBloques = {
+    potencia: String(base.nombresBloques?.potencia || "Ejercicios de potencia"),
+    principales: String(base.nombresBloques?.principales || "Ejercicios principales"),
+    complementarios: String(base.nombresBloques?.complementarios || "Ejercicios complementarios")
+  };
   base.rmPotencia1 = String(base.rmPotencia1 || "");
   base.rmPotencia2 = String(base.rmPotencia2 || "");
   if (Array.isArray(base.ejercicios) && !base.potencia) {
@@ -3193,6 +3199,7 @@ function combinarRutinaGeneralEIndividual(general, individual) {
   resultado.semanas = Number(general.semanas) || 4;
   resultado.guardada = Boolean(general.guardada);
   resultado.bloquesActivos = {...general.bloquesActivos};
+  resultado.nombresBloques = {...general.nombresBloques};
   return resultado;
 }
 
@@ -3377,9 +3384,9 @@ function renderizarEditor() {
   $("avisoJugador").classList.toggle("oculto", !esJugadora);
 
   const bloques = [
-    {key:"potencia",numero:"01",titulo:"Ejercicios de potencia"},
-    {key:"principales",numero:"02",titulo:"Ejercicios principales"},
-    {key:"complementarios",numero:"03",titulo:"Ejercicios complementarios"}
+    {key:"potencia",numero:"01",titulo:rutinaActual.nombresBloques.potencia},
+    {key:"principales",numero:"02",titulo:rutinaActual.nombresBloques.principales},
+    {key:"complementarios",numero:"03",titulo:rutinaActual.nombresBloques.complementarios}
   ];
   bloques.forEach(bloque => {
     const activo = rutinaActual.bloquesActivos[bloque.key] === true;
@@ -3387,7 +3394,7 @@ function renderizarEditor() {
     seccion.className = "grupo-editor";
     seccion.innerHTML = `
       <div class="grupo-editor-cabecera">
-        <div class="grupo-editor-info"><div class="numero-grupo-editor">${bloque.numero}</div><div><h4>${bloque.titulo}</h4></div></div>
+        <div class="grupo-editor-info"><div class="numero-grupo-editor">${bloque.numero}</div><div style="min-width:0;"><input type="text" maxlength="60" aria-label="Nombre del bloque" value="${escaparHTML(bloque.titulo)}" data-nombre-bloque="${bloque.key}" style="width:min(100%,320px);min-height:38px;padding:8px 10px;border:1px solid #e0e4e8;border-radius:8px;background:#fff;color:#252525;font-size:13px;font-weight:900;" ${puedeEditarEstructura() ? "" : "disabled"}></div></div>
         <div class="acciones-grupo-editor">
           <label style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#444;">
             <input type="checkbox" data-bloque-toggle="${bloque.key}" ${activo ? "checked" : ""} ${puedeEditarEstructura() ? "" : "disabled"}>
@@ -3439,6 +3446,13 @@ function renderizarEditor() {
     });
   });
 
+  contenedor.querySelectorAll("[data-nombre-bloque]").forEach(input=>input.addEventListener("change",()=>{
+    if (!puedeEditarEstructura()) return;
+    const key=input.dataset.nombreBloque;
+    rutinaActual.nombresBloques[key]=input.value.trim() || "Bloque";
+    guardarBorradorActual();
+    renderizarEditor();
+  }));
   contenedor.querySelectorAll("[data-bloque-toggle]").forEach(input=>input.addEventListener("change",()=>{
     if (!puedeEditarEstructura()) return;
     rutinaActual.bloquesActivos[input.dataset.bloqueToggle] = input.checked;
@@ -3641,9 +3655,9 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
   const cantidadCopias = Math.min(MAX_PERSONAS_RUTINA,Math.max(1,Number.parseInt(cantidadPersonas,10)||1));
   const escapar = valor => escaparHTML(String(valor ?? "").trim() || "—");
   const bloques = [
-    {key:"potencia",title:"EJERCICIOS DE POTENCIA"},
-    {key:"principales",title:"EJERCICIOS PRINCIPALES"},
-    {key:"complementarios",title:"EJERCICIOS COMPLEMENTARIOS"}
+    {key:"potencia",title:escapar(normalizada.nombresBloques.potencia).toUpperCase()},
+    {key:"principales",title:escapar(normalizada.nombresBloques.principales).toUpperCase()},
+    {key:"complementarios",title:escapar(normalizada.nombresBloques.complementarios).toUpperCase()}
   ].filter(b=>normalizada.bloquesActivos[b.key]);
   const personaHTML = `
     <div class="planilla-persona">
@@ -3666,7 +3680,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
 
 function construirMiniatura(rutina) {
   const n=normalizarRutina(copiarObjeto(rutina));
-  const bloques=[{key:"potencia",title:"POTENCIA"},{key:"principales",title:"PRINCIPALES"},{key:"complementarios",title:"COMPLEMENTARIOS"}].filter(b=>n.bloquesActivos[b.key]);
+  const bloques=[{key:"potencia",title:escaparHTML(n.nombresBloques.potencia).toUpperCase()},{key:"principales",title:escaparHTML(n.nombresBloques.principales).toUpperCase()},{key:"complementarios",title:escaparHTML(n.nombresBloques.complementarios).toUpperCase()}].filter(b=>n.bloquesActivos[b.key]);
   return `<div class="miniatura-vista"><div class="miniatura-vista-titulo">PLANIFICACIÓN MANUAL · ${n.semanas} SEMANAS</div>${bloques.map(b=>`<div class="mini-bloque" style="padding:6px 0;font-weight:900;">${b.title}</div>${(n[b.key]||[]).map(e=>`<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:9px;"><strong>${escaparHTML(e.nombre||"Ejercicio pendiente")}</strong></div>`).join("")}`).join("")||'<div class="sin-ejercicios">Sin bloques activados</div>'}</div>`;
 }
 
