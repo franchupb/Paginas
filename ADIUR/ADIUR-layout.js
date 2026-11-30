@@ -536,6 +536,40 @@
         eyebrow: "SALUD DEPORTIVA · SEGUIMIENTO",
         titulo: "Salud y disponibilidad deportiva",
         descripcion: "Centralizá los incidentes, el estado de recuperación, los controles pendientes y la disponibilidad deportiva de cada jugadora."
+      },
+      "adiur-video-analisis.html": {
+        controlesCategoria: ["selectorCategoria"],
+        ocultarSelectores: ["#selectorCategoria"],
+        selector: ".page-heading",
+        eyebrow: "COMPETENCIA · ANÁLISIS",
+        titulo: "Vídeo análisis",
+        descripcion: "Estudiá partidos, organizá clips y registrá observaciones del cuerpo técnico."
+      },
+      "adiur-pruebas.html": {
+        controlesCategoria: ["selectDivision"],
+        ocultarSelectores: [".selector-categoria"],
+        selector: ".encabezado-seccion",
+        eyebrow: "RENDIMIENTOS · TESTEOS",
+        titulo: "Testeos y evaluaciones físicas",
+        descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
+      },
+      "adiur-biblioteca.html": {
+        controlesCategoria: [],
+        ocultarSelectores: [],
+        selector: ".page-heading.hero-library",
+        eyebrow: "ENTRENAMIENTO · BIBLIOTECA",
+        titulo: "Biblioteca de ejercicios",
+        descripcion: "Organizá, diseñá y reutilizá los recursos de entrenamiento del cuerpo técnico.",
+        sinCategoria: true
+      },
+      "adiur-pizarra.html": {
+        controlesCategoria: [],
+        ocultarSelectores: [],
+        selector: ".intro",
+        eyebrow: "COMPETENCIA · HERRAMIENTAS",
+        titulo: "Pizarra táctica",
+        descripcion: "Prepará y representá situaciones de juego con las herramientas tácticas del club.",
+        sinCategoria: true
       }
     };
     const configPagina = paginas[ARCHIVO_ACTUAL];
@@ -576,6 +610,7 @@
           </div>
           <div class="adiur-panel-acciones"></div>
         </div>
+        ${configPagina.sinCategoria ? "" : `
         <section class="adiur-selector-categoria-principal" aria-label="Selección de categoría del plantel">
           <div class="adiur-selector-texto">
             <span class="adiur-selector-eyebrow">PLANTEL POR CATEGORÍA</span>
@@ -586,7 +621,7 @@
             <label for="adiurCategoriaGlobal">Categoría del plantel</label>
             <select id="adiurCategoriaGlobal" aria-label="Seleccionar categoría"></select>
           </div>
-        </section>`;
+        </section>`}`;
       const controlesOriginales = (configPagina.controlesCategoria || []).map(id => document.getElementById(id)).filter(Boolean);
       const depositoControles = document.createElement("div");
       depositoControles.hidden = true;
@@ -595,7 +630,7 @@
       controlesOriginales.forEach(select => depositoControles.appendChild(select));
       const encabezadoOriginal = zonaPrincipal.querySelector(configPagina.selector);
       if (encabezadoOriginal) {
-        const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
+        const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn, .hero-meta, .intro-tag") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
         if (bloquesConAcciones.length) {
           const acciones = document.createElement("div");
           acciones.className = "adiur-panel-acciones";
@@ -605,6 +640,7 @@
         encabezadoOriginal.remove();
       }
       zonaPrincipal.insertBefore(panel, zonaPrincipal.firstChild);
+      if (selectorGlobal) {
       const categorias = ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
       const idsCategoria = new Set(["categoriaPrincipal","filtroCategoria","categoria","selectCategoria","division","filtroDivision","filtroDivisionPartidos","filtroDivisionEstadisticas","selectDivision","selectorCategoriaGlobal","selectorCategoria","filtroCategoriaEstadisticas"]);
       const normalizarCategoriaGlobal = valor => String(valor || "").normalize("NFD").split("").filter(caracter => { const codigo = caracter.charCodeAt(0); return codigo < 0x0300 || codigo > 0x036f; }).join("").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -664,6 +700,7 @@
       observerCategorias.observe(zonaPrincipal, { childList: true, subtree: true });
       window.addEventListener("adiur-permisos-listos", configurarSelectorGlobal);
       configurarSelectorGlobal();
+      }
     }
   }
 
