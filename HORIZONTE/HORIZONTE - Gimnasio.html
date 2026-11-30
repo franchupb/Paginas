@@ -3340,24 +3340,30 @@ function combinarRutinaGeneralEIndividual(general, individual) {
   const resultado = copiarObjeto(normalizarRutina(general));
   const anterior = normalizarRutina(individual || crearRutina());
 
-  resultado.rmPotencia1 = anterior.rmPotencia1 || general.rmPotencia1;
-  resultado.rmPotencia2 = anterior.rmPotencia2 || general.rmPotencia2;
+  // La estructura y los bloques activos provienen de la rutina general.
+  // Los valores manuales individuales ya cargados se conservan.
+  ["potencia","principales","complementarios"].forEach(seccion => {
+    resultado[seccion] = resultado[seccion].map((ejercicio, indice) => {
+      const personal = anterior[seccion]?.[indice];
+      if (!personal) return ejercicio;
 
-  resultado.complementarios = resultado.complementarios.map((ejercicio, i) => {
-    const ejercicioPersonal = anterior.complementarios?.[i];
-
-    ejercicio.tiempoBase =
-      obtenerTiempoBaseEjercicio(ejercicioPersonal) ??
-      obtenerTiempoBaseEjercicio(ejercicio) ??
-      "";
-
-    return ejercicio;
+      ejercicio.planSemanal = Array.from({length:7},(_,semana)=>{
+        const planGeneral = ejercicio.planSemanal?.[semana] || {};
+        const planPersonal = personal.planSemanal?.[semana] || {};
+        return {
+          series: String(planPersonal.series ?? planGeneral.series ?? ""),
+          repeticiones: String(planPersonal.repeticiones ?? planGeneral.repeticiones ?? ""),
+          duracion: String(planPersonal.duracion ?? planGeneral.duracion ?? "")
+        };
+      });
+      return ejercicio;
+    });
   });
 
   resultado.nombre = general.nombre;
   resultado.semanas = Number(general.semanas) || 4;
   resultado.guardada = Boolean(general.guardada);
-
+  resultado.bloquesActivos = {...general.bloquesActivos};
   return resultado;
 }
 
