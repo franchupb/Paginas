@@ -635,6 +635,8 @@
           const acciones = document.createElement("div");
           acciones.className = "adiur-panel-acciones";
           bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
+          const metaPreservada = encabezadoOriginal.querySelector(".hero-meta");
+          if (metaPreservada && !acciones.contains(metaPreservada)) acciones.appendChild(metaPreservada);
           panel.querySelector('.adiur-panel-acciones').appendChild(acciones);
         }
         encabezadoOriginal.remove();
