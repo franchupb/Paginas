@@ -2958,6 +2958,7 @@ let semanaActual = 39;
 let cicloMicrocicloActual = CICLO_ANTERIOR;
 let fechaInicioActual = FECHA_REFERENCIA;
 let sesionesActuales = [];
+let sesionesPersonalizadasActuales = false;
 let temporizadorMensaje = null;
 let modoEdicion = true;
 let microcicloGuardado = false;
@@ -3866,11 +3867,14 @@ function cargarAlmacen() {
   }
 }
 
-function obtenerRegistroSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
-  const almacen = cargarAlmacen();
-  const semanas = almacen[categoria];
-  if (!semanas || typeof semanas !== "object") return null;
-  return semanas[obtenerClaveSemana(numeroSemana, ciclo)] || null;
+function obtenerRegistroSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual,fechaObjetivo=""){
+ const almacen=cargarAlmacen(),semanas=almacen[categoria];if(!semanas||typeof semanas!=="object")return null;
+ const clave=obtenerClaveSemana(numeroSemana,ciclo);if(semanas[clave])return semanas[clave];
+ const claveNumerica=String(numeroSemana),objetivo=normalizarALunes(fechaObjetivo||obtenerFechaPredeterminada(numeroSemana,ciclo));
+ if(semanas[claveNumerica]){const r=semanas[claveNumerica],f=r?.fechaInicio?normalizarALunes(r.fechaInicio):"";if(!objetivo||!f||f===objetivo)return r;}
+ if(!objetivo)return null;
+ for(const [k,r] of Object.entries(semanas)){if(k===clave||k===claveNumerica||!r||typeof r!=="object"||Array.isArray(r))continue;const f=r.fechaInicio?normalizarALunes(r.fechaInicio):"";if(f===objetivo)return r;}
+ return null;
 }
 
 function migrarSesionesAntiguas(listaAntigua, categoria) {
@@ -3990,9 +3994,14 @@ function ajustarSesionesBaseCategoria(sesiones, categoria, fechaInicio) {
   return [...sesionesBaseAjustadas, ...extrasAjustadas];
 }
 
-function obtenerSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
-  const guardada = obtenerRegistroSemana(numeroSemana, categoria, ciclo);
-  let fechaInicio = obtenerFechaPredeterminada(numeroSemana, ciclo);
+function toritoSesionesTienenContenido(sesiones){
+ if(!Array.isArray(sesiones))return false;
+ return sesiones.some(s=>{if(!s||typeof s!=="object")return false;const campos=[s.ec,s.ttt,s.fisico,s.rival,s.competicion,s.volumenMetros,s.ecDuracion];if(campos.some(v=>String(v??"").trim()!==""))return true;if(Array.isArray(s.tttBloques)&&s.tttBloques.some(b=>String(b?.contenido??"").trim()||b?.ejercicioBiblioteca))return true;if(Array.isArray(s.fisicoBloques)&&s.fisicoBloques.some(b=>b?.ejercicioBiblioteca||Object.entries(b||{}).some(([k,v])=>k!=="notaAnterior"&&String(v??"").trim()!=="")))return true;return Boolean(s.rivales?.length||s.pruebasTTT);});
+}
+function obtenerSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual){
+ const fechaPredeterminada=obtenerFechaPredeterminada(numeroSemana,ciclo);
+ const guardada=obtenerRegistroSemana(numeroSemana,categoria,ciclo,fechaPredeterminada);
+ let fechaInicio = fechaPredeterminada;
   let sesiones = null;
   let confirmada = false;
   let sesionesPersonalizadas = false;
@@ -4000,17 +4009,18 @@ function obtenerSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
   if (guardada && !Array.isArray(guardada) && typeof guardada === "object") {
     fechaInicio = guardada.fechaInicio || fechaInicio;
     confirmada = guardada.guardada === true;
-    sesionesPersonalizadas = guardada.sesionesPersonalizadas === true;
-
     if (Array.isArray(guardada.sesiones)) {
       sesiones = guardada.sesiones.map((sesion, indice) =>
         normalizarSesion(sesion, indice)
       );
+      sesionesPersonalizadas=guardada.sesionesPersonalizadas===true||
+        (guardada.sesionesPersonalizadas!==false&&toritoSesionesTienenContenido(sesiones));
     }
   }
 
   if (Array.isArray(guardada)) {
     sesiones = migrarSesionesAntiguas(guardada, categoria);
+    sesionesPersonalizadas=toritoSesionesTienenContenido(sesiones);
   }
 
   if (!Array.isArray(sesiones)) {
@@ -4025,7 +4035,7 @@ function obtenerSemana(numeroSemana, categoria, ciclo = cicloMicrocicloActual) {
   );
 
   if (!sesionesPersonalizadas && !confirmada) {
-    sesiones = ajustarSesionesBaseCategoria(sesiones,categoria,fechaInicio);
+    sesiones=crearSesionesPredeterminadas(numeroSemana,categoria,fechaInicio);
     while(sesiones.length<cantidadBase)sesiones.push(crearSesionVacia(diasBase[sesiones.length]??0));
   }
   return {
@@ -4057,7 +4067,7 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
       fechaInicio: fechaInicioActual,
       sesiones: sesionesActuales,
       guardada: microcicloGuardado,
-      sesionesPersonalizadas: true,
+      sesionesPersonalizadas: sesionesPersonalizadasActuales,
       actualizadoEn
     };
 
@@ -4644,6 +4654,7 @@ async function toritoGuardarConfiguracionTemporada(evento) {
     const semanaActualGuardada=obtenerSemana(semanaActual,categoriaActual,cicloMicrocicloActual);
     fechaInicioActual = semanaActualGuardada.fechaInicio;
     sesionesActuales = semanaActualGuardada.sesiones;
+    sesionesPersonalizadasActuales=Boolean(semanaActualGuardada.sesionesPersonalizadas);
     microcicloGuardado = Boolean(semanaActualGuardada.guardada);
     modoEdicion = !microcicloGuardado;
     actualizarSelectorSemana();
@@ -4686,6 +4697,7 @@ function seleccionarSemana(valor){
 
   fechaInicioActual = semana.fechaInicio;
   sesionesActuales = semana.sesiones;
+  sesionesPersonalizadasActuales=Boolean(semana.sesionesPersonalizadas);
   microcicloGuardado = Boolean(semana.guardada);
   modoEdicion = !microcicloGuardado;
 
@@ -4720,6 +4732,7 @@ async function seleccionarCategoria(valor) {
 
   fechaInicioActual = semana.fechaInicio;
   sesionesActuales = semana.sesiones;
+  sesionesPersonalizadasActuales=Boolean(semana.sesionesPersonalizadas);
   microcicloGuardado = Boolean(semana.guardada);
   modoEdicion = !microcicloGuardado;
 
@@ -5872,6 +5885,7 @@ function agregarSesion() {
   };
 
   sesionesActuales.push(nuevaSesion);
+  sesionesPersonalizadasActuales=true;
 
   renderizarSemana();
   guardarDatosAutomaticamente(false);
@@ -5925,6 +5939,7 @@ function agregarBloqueEntrenamiento(indice, grupo) {
 
   actualizarCamposLegado(sesion);
   sesion.activa = true;
+  sesionesPersonalizadasActuales=true;
 
   renderizarSemana();
   guardarDatosAutomaticamente(false);
@@ -5961,6 +5976,7 @@ function limpiarContenidoFisicoAnterior(indice, indiceBloque) {
 
   actualizarCamposLegado(sesion);
   sesion.activa = true;
+  sesionesPersonalizadasActuales=true;
 
   renderizarSemana();
   guardarDatosAutomaticamente(false);
@@ -5988,6 +6004,7 @@ function eliminarSesion(indice) {
   if (!confirmado) return;
 
   sesionesActuales.splice(indice, 1);
+  sesionesPersonalizadasActuales=true;
 
   renderizarSemana();
   guardarDatosAutomaticamente(false);
@@ -6022,6 +6039,7 @@ function procesarEntrada(evento) {
   }
 
   const sesion = sesionesActuales[indice];
+  sesionesPersonalizadasActuales=true;
 
   if (grupoBloques) {
     const indiceBloque = Number(elemento.dataset.blockIndex);
@@ -6101,6 +6119,7 @@ function procesarCambio(evento) {
     const indiceSesion = Number(elemento.dataset.index);
     if (!Number.isInteger(indiceSesion) || !sesionesActuales[indiceSesion]) return;
     const sesion = sesionesActuales[indiceSesion];
+    sesionesPersonalizadasActuales=true;
     const idEjercicio = String(elemento.value || "").trim();
     const ejercicio = idEjercicio ? catalogoEjerciciosBiblioteca.find(item => item.id === idEjercicio) : null;
     const seleccion = ejercicio ? normalizarEjercicioBiblioteca(ejercicio) : null;
@@ -6256,6 +6275,7 @@ function procesarCambio(evento) {
   }
 
   if (campo === "rival") {
+    sesionesPersonalizadasActuales=true;
     const rival = String(elemento.value || "").trim();
     sesionesActuales[indice].rival = rival;
     sesionesActuales[indice].rivales = rival ? [rival] : [];
@@ -6266,6 +6286,7 @@ function procesarCambio(evento) {
   }
 
   if (campo === "rivalTorneoCheckbox") {
+    sesionesPersonalizadasActuales=true;
     const lista = document.getElementById("listaRivalesTorneo-" + indice);
     const rivales = lista
       ? Array.from(lista.querySelectorAll('input[data-field="rivalTorneoCheckbox"]:checked')).map(input => input.value.trim()).filter(Boolean)
@@ -6279,6 +6300,7 @@ function procesarCambio(evento) {
   }
 
   if (campo === "diaSemana") {
+    sesionesPersonalizadasActuales=true;
     const nuevoDia = Number(elemento.value);
 
     const otroIndice = sesionesActuales.findIndex(
@@ -6307,6 +6329,7 @@ function procesarCambio(evento) {
   }
 
   if (campo === "intensidad") {
+    sesionesPersonalizadasActuales=true;
     sesionesActuales[indice].intensidad = elemento.value;
     sesionesActuales[indice].activa = true;
 
@@ -6323,6 +6346,7 @@ function procesarCambio(evento) {
     return;
   }
 
+  sesionesPersonalizadasActuales=true;
   sesionesActuales[indice][campo] = elemento.value;
   if (campo === "tipoPartido") {
     if (!["partido", "torneo"].includes(elemento.value)) return;
@@ -6603,6 +6627,7 @@ const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActua
 
   fechaInicioActual = semana.fechaInicio;
   sesionesActuales = semana.sesiones;
+  sesionesPersonalizadasActuales=Boolean(semana.sesionesPersonalizadas);
   microcicloGuardado = Boolean(semana.guardada);
   modoEdicion = !microcicloGuardado;
 
