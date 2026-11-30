@@ -1307,13 +1307,22 @@ a:focus-visible,
   text-transform: uppercase;
 }
 
-.miniatura-club::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
+.miniatura-club::before { display: none; }
+
+.miniatura-club img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  object-fit: contain;
   border-radius: 50%;
-  background: var(--naranja);
+  background: #fff;
+  border: 1px solid #eceef1;
+  padding: 3px;
+}
+
+.miniatura-club span {
+  align-self: center;
 }
 
 .miniatura-cabecera h4 {
@@ -3759,7 +3768,7 @@ function renderizarBiblioteca() {
       </div>
 
       <div class="miniatura-cabecera">
-        <div class="miniatura-club">BANCO</div>
+        <div class="miniatura-club"><img src="BANCO.png" alt="Escudo BANCO" onerror="this.style.display='none'"><span>BANCO</span></div>
         <h4>${escaparHTML(rutina.nombre || "Rutina sin título")}</h4>
 
         <div class="miniatura-detalle">
