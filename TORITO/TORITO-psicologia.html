@@ -129,6 +129,28 @@ main.main{padding-top:30px}
 .history-panel .detail dd{color:#292d33;line-height:1.7}
 .history-panel .empty{margin-top:5px;padding:42px 18px;border:1px dashed #d7dce3;border-radius:13px;background:#fafbfc}
 @media(max-width:760px){.history-panel{padding:15px}.history-panel>.list-head{align-items:flex-start}.history-panel>.list-head h3{font-size:16px}.history-panel .filters{grid-template-columns:1fr;gap:9px;margin:14px 0}.history-panel .item{align-items:flex-start;gap:11px;padding:12px}.history-panel .datebox{flex-basis:49px;min-height:55px;font-size:13px}.history-panel .item-main{min-width:0}.history-panel .item-main strong{font-size:12px}.history-panel .item-actions{width:100%;padding-left:60px;justify-content:flex-start}.history-panel .detail{padding:15px}.history-panel .detail dl{grid-template-columns:1fr;gap:4px}.history-panel .detail dd{margin-bottom:10px}}
+
+/* Detalle de informe en ventana modal, siguiendo el patrón de Lesiones */
+.informe-modal[hidden]{display:none!important}
+.informe-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(19,21,24,.56);backdrop-filter:blur(3px)}
+.informe-modal-card{width:100%;max-width:760px;max-height:92vh;margin:auto;overflow-y:auto;border:1px solid #e5e7eb;border-radius:15px;background:#fff;box-shadow:0 22px 70px rgba(0,0,0,.24)}
+.informe-modal-header{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 21px;border-bottom:1px solid #e8e8e8;background:#fff}
+.informe-modal-eyebrow{display:block;margin-bottom:5px;color:var(--dark);font-size:9px;font-weight:900;letter-spacing:1.2px}
+.informe-modal-header h3{margin:0;color:#171717;font-size:18px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.informe-modal-header p{margin:5px 0 0;color:#747474;font-size:11px;line-height:1.6}
+.informe-modal-close{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border:1px solid #e1e4e8;border-radius:9px;background:#f7f8fa;color:#454951;font-size:20px;cursor:pointer}
+.informe-modal-body{padding:20px}
+.informe-modal-body .detail{margin:0;padding:0;border:0;background:transparent}
+.informe-modal-body .detail h3{display:none}
+.informe-modal-body .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.informe-modal-body .chips span{display:inline-flex;padding:7px 10px;border-radius:999px;background:#f1f2f4;color:#555;font-size:10px;font-weight:800}
+.informe-modal-body .chips .orange{background:var(--soft);color:var(--dark)}
+.informe-modal-body .detail dl{grid-template-columns:145px minmax(0,1fr);gap:12px 16px;margin:0;font-size:12px}
+.informe-modal-body .detail dt{padding-top:2px;color:#747474;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.informe-modal-body .detail dd{padding-bottom:12px;border-bottom:1px solid #eceef1;line-height:1.7}
+.informe-modal-footer{display:flex;justify-content:flex-end;padding:0 20px 18px}
+body.informe-modal-open{overflow:hidden}
+@media(max-width:600px){.informe-modal{align-items:flex-end;padding:8px}.informe-modal-card{max-height:94vh;border-radius:15px 15px 10px 10px}.informe-modal-header{padding:15px}.informe-modal-body{padding:15px}.informe-modal-body .detail dl{grid-template-columns:1fr;gap:4px}.informe-modal-body .detail dt{margin-top:7px}.informe-modal-body .detail dd{margin-bottom:4px}.informe-modal-footer{padding:0 15px 15px}.informe-modal-footer button{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -161,10 +183,20 @@ main.main{padding-top:30px}
   <label>Tipo<select id="filtroTipo"><option value="">Todos los tipos</option><option>Informe individual</option><option>Informe grupal</option><option>Actividad del día</option></select></label>
   <label>Categoría<select id="categoriaFiltro"><option value="">Todas las categorías</option><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></label>
  </div>
- <div id="lista" class="list"></div><div id="detalle"></div>
+ <div id="lista" class="list"></div>
 </section>
 <section class="wellness-access"><div class="wellness-access-icon">◎</div><div class="wellness-access-copy"><span>SEGUIMIENTO DEL PLANTEL</span><h3>Respuestas Wellness</h3><p>Accedé a las respuestas de bienestar y consultá los resultados por período.</p></div><a class="wellness-access-button" href="TORITO-encuestas.html#panelResultadosTecnicoContainer">Ver respuestas <span aria-hidden="true">→</span></a></section>
-</main></div><div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+</main></div><div class="informe-modal" id="modalInforme" role="dialog" aria-modal="true" aria-labelledby="modalInformeTitulo" hidden>
+ <section class="informe-modal-card">
+  <header class="informe-modal-header">
+   <div><span class="informe-modal-eyebrow">HISTORIAL DE PSICOLOGÍA</span><h3 id="modalInformeTitulo">Informe</h3><p id="modalInformeSubtitulo">Detalle del registro</p></div>
+   <button class="informe-modal-close" id="cerrarModalInforme" type="button" aria-label="Cerrar">×</button>
+  </header>
+  <div class="informe-modal-body" id="modalInformeBody"></div>
+  <footer class="informe-modal-footer"><button class="btn btn-light" id="cerrarModalInformeAbajo" type="button">Cerrar</button></footer>
+ </section>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -199,6 +231,25 @@ function render(){
 function detail(r){
  return `<div class="detail"><h3>${esc(r.tema)}</h3><div class="chips"><span class="orange">${esc(r.tipo)}</span><span>${esc(r.categoria||"—")}</span><span>${esc(r.fecha)}</span></div><dl><dt>Jugadora</dt><dd>${esc(r.tipo==="Informe individual"?r.jugadora:"No corresponde")}</dd><dt>Informe / Observaciones</dt><dd>${esc(r.descripcion||"—")}</dd><dt>Subido por</dt><dd>${esc(r.responsable||"—")}</dd></dl></div>`;
 }
+function abrirInforme(r){
+ $("modalInformeTitulo").textContent=r.tema||"Informe";
+ const fecha=String(r.fecha||"").split("-");
+ const fechaBonita=fecha.length===3?fecha[2]+"/"+fecha[1]+"/"+fecha[0]:(r.fecha||"—");
+ $("modalInformeSubtitulo").textContent=(r.tipo||"Registro")+" · "+fechaBonita;
+ $("modalInformeBody").innerHTML=detail(r);
+ $("modalInforme").hidden=false;
+ document.body.classList.add("informe-modal-open");
+ $("cerrarModalInforme").focus();
+}
+function cerrarInforme(){
+ $("modalInforme").hidden=true;
+ document.body.classList.remove("informe-modal-open");
+}
+$("cerrarModalInforme").addEventListener("click",cerrarInforme);
+$("cerrarModalInformeAbajo").addEventListener("click",cerrarInforme);
+$("modalInforme").addEventListener("click",e=>{if(e.target===$("modalInforme"))cerrarInforme()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("modalInforme").hidden)cerrarInforme()});
+
 $("formRegistro").addEventListener("submit",e=>{
  e.preventDefault();if(!canEdit){notify("Tu perfil no tiene permiso para editar.");return}
  const v=values();if(!v.tema||!v.fecha||!v.descripcion){notify("Completá fecha, tema e informe / observaciones.");return}
@@ -215,10 +266,10 @@ $("tipo").addEventListener("change",togglePlayer);
 $("categoria").addEventListener("change",()=>{const opt=[...$("jugadora").options].find(o=>o.value===$("jugadora").value);if(opt?.dataset.cat&&opt.dataset.cat!==$("categoria").value)$("jugadora").value=""});
 $("lista").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-action]");if(!b)return;const r=records.find(x=>String(x.id)===b.dataset.id);if(!r)return;
- if(b.dataset.action==="view"){$("detalle").innerHTML=detail(r);return}
+ if(b.dataset.action==="view"){abrirInforme(r);return}
  if(b.dataset.action==="edit"){if(!canEdit)return;fill(r);$("registroId").value=r.id;$("tituloFormulario").textContent="Editar registro";$("estadoEdicion").textContent="EDICIÓN";$("guardar").textContent="Guardar cambios";$("cancelar").hidden=false;abrirModalRegistro();return}
  if(b.dataset.action==="delete"&&canDelete&&confirm("¿Eliminar este registro de forma permanente?")){
-  try{if(window.__clubModuleCloud)await window.__clubModuleCloud.remove(r.id);records=records.filter(x=>String(x.id)!==String(r.id));saveLocal();render();$("detalle").innerHTML="";notify("Registro eliminado.")}catch(err){console.error(err);notify("No se pudo eliminar de la nube. El registro se conservó.")}
+  try{if(window.__clubModuleCloud)await window.__clubModuleCloud.remove(r.id);records=records.filter(x=>String(x.id)!==String(r.id));saveLocal();render();cerrarInforme();notify("Registro eliminado.")}catch(err){console.error(err);notify("No se pudo eliminar de la nube. El registro se conservó.")}
  }
 });
 ["busqueda","categoriaFiltro","filtroTipo"].forEach(id=>$(id).addEventListener(id==="busqueda"?"input":"change",render));
