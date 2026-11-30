@@ -542,12 +542,24 @@
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "adiur-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .adiur-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#191919 0%,#282828 65%,#3b2a20 100%);color:#fff;box-shadow:0 12px 30px #17171712}
-      .adiur-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
-      .adiur-panel-texto{min-width:0;flex:1 1 auto}.adiur-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#ffb17d;font-size:10px;font-weight:850;letter-spacing:1.6px}.adiur-panel-eyebrow:before{content:"";width:22px;height:2px;background:#f47721}.adiur-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.adiur-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
-      .adiur-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.adiur-panel-control label{display:block;margin:0 0 7px;color:#ffbd91;font-size:9px;font-weight:850;letter-spacing:1px}.adiur-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.adiur-panel-control select:focus{box-shadow:0 0 0 3px #f4772140}.adiur-categoria-integrada{display:none!important}
-      .adiur-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
-      @media(max-width:760px){.adiur-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.adiur-panel-titulo{font-size:23px}.adiur-panel-descripcion{font-size:11px}.adiur-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.adiur-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
+      .adiur-panel-compartido{display:block;margin:0 0 22px;padding:0;background:transparent;color:#202127;box-shadow:none;overflow:visible}
+      .adiur-encabezado-pagina{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 0 25px}
+      .adiur-panel-texto{min-width:0;flex:1 1 auto}
+      .adiur-panel-eyebrow{display:inline-block;margin:0 0 8px;color:#dc5e0b;font-size:10px;font-weight:850;letter-spacing:1.35px}
+      .adiur-panel-titulo{margin:0 0 8px;color:#202127;font-family:Arial,Helvetica,sans-serif;font-size:29px;font-weight:800;letter-spacing:0;line-height:1.2}
+      .adiur-panel-descripcion{max-width:760px;margin:0;color:#777;font-size:14px;line-height:1.5}
+      .adiur-panel-acciones{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;flex-wrap:wrap}
+      .adiur-selector-categoria-principal{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);align-items:center;gap:24px;margin:0 0 22px;padding:24px 26px;border:1px solid #f2d7c4;border-radius:18px;background:linear-gradient(115deg,#fffaf6 0%,#fff 72%);box-shadow:0 4px 16px rgba(40,35,28,.035)}
+      .adiur-selector-texto{min-width:0}
+      .adiur-selector-eyebrow{display:inline-block;margin-bottom:8px;color:#dc5e0b;font-size:10px;font-weight:850;letter-spacing:1.35px}
+      .adiur-selector-titulo{margin:0 0 7px;color:#202127;font-size:20px;font-weight:850;letter-spacing:-.45px}
+      .adiur-selector-descripcion{max-width:650px;margin:0;color:#747985;font-size:12px;line-height:1.65}
+      .adiur-panel-control{display:flex;flex-direction:column;gap:8px;min-width:0}
+      .adiur-panel-control label{color:#4d515b;font-size:11px;font-weight:800;letter-spacing:.15px}
+      .adiur-panel-control select{width:100%;min-height:48px;padding:11px 14px;border:1px solid #e3b894;border-radius:11px;outline:none;background:#fff;color:#25262b;font-size:13px;font-weight:750;box-shadow:0 2px 5px rgba(35,28,20,.035);transition:border-color .18s ease,box-shadow .18s ease}
+      .adiur-panel-control select:focus{border-color:#f47721;box-shadow:0 0 0 3px rgba(244,119,33,.14)}
+      .adiur-categoria-integrada{display:none!important}
+      @media(max-width:760px){.adiur-panel-compartido{margin-bottom:16px}.adiur-encabezado-pagina{align-items:flex-start;gap:14px;margin-bottom:17px}.adiur-panel-titulo{font-size:25px}.adiur-panel-descripcion{font-size:13px}.adiur-panel-acciones{width:100%;justify-content:flex-start}.adiur-selector-categoria-principal{grid-template-columns:1fr;gap:17px;padding:20px 18px;margin-bottom:16px;border-radius:15px}.adiur-selector-titulo{font-size:18px}.adiur-selector-descripcion{font-size:12px}}
     `;
     document.head.appendChild(panelEstilo);
     const zonaPrincipal = document.querySelector("main.contenido, main.main, main, .contenido, .contenido-principal");
@@ -556,15 +568,25 @@
       panel.className = "adiur-panel-compartido";
       panel.id = "adiurPanelCompartido";
       panel.innerHTML = `
-        <div class="adiur-panel-texto">
-          <div class="adiur-panel-eyebrow">${configPagina.eyebrow}</div>
-          <h2 class="adiur-panel-titulo">${configPagina.titulo}</h2>
-          <p class="adiur-panel-descripcion">${configPagina.descripcion}</p>
+        <div class="adiur-encabezado-pagina">
+          <div class="adiur-panel-texto">
+            <span class="adiur-panel-eyebrow">${configPagina.eyebrow}</span>
+            <h2 class="adiur-panel-titulo">${configPagina.titulo}</h2>
+            <p class="adiur-panel-descripcion">${configPagina.descripcion}</p>
+          </div>
+          <div class="adiur-panel-acciones"></div>
         </div>
-        <div class="adiur-panel-control">
-          <label for="adiurCategoriaGlobal">CATEGORÍA DEL PLANTEL</label>
-          <select id="adiurCategoriaGlobal" aria-label="Seleccionar categoría"></select>
-        </div>`;
+        <section class="adiur-selector-categoria-principal" aria-label="Selección de categoría del plantel">
+          <div class="adiur-selector-texto">
+            <span class="adiur-selector-eyebrow">PLANTEL POR CATEGORÍA</span>
+            <h3 class="adiur-selector-titulo">Seleccioná una categoría</h3>
+            <p class="adiur-selector-descripcion">Elegí el plantel que querés consultar. La información de la página se actualizará con la categoría seleccionada.</p>
+          </div>
+          <div class="adiur-panel-control">
+            <label for="adiurCategoriaGlobal">Categoría del plantel</label>
+            <select id="adiurCategoriaGlobal" aria-label="Seleccionar categoría"></select>
+          </div>
+        </section>`;
       const controlesOriginales = (configPagina.controlesCategoria || []).map(id => document.getElementById(id)).filter(Boolean);
       const depositoControles = document.createElement("div");
       depositoControles.hidden = true;
@@ -578,7 +600,7 @@
           const acciones = document.createElement("div");
           acciones.className = "adiur-panel-acciones";
           bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
-          panel.appendChild(acciones);
+          panel.querySelector('.adiur-panel-acciones').appendChild(acciones);
         }
         encabezadoOriginal.remove();
       }
