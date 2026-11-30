@@ -5296,6 +5296,51 @@ function actualizarControlesEdicion() {
   aviso.hidden = modoEdicion;
 }
 
+function asegurarBotonesEliminarSesion() {
+  const grilla = document.getElementById("gridMicrociclo");
+  if (!grilla) return;
+
+  grilla.querySelectorAll(".tarjeta-dia").forEach((tarjeta, indice) => {
+    const acciones = tarjeta.querySelector(".acciones-cabecera-dia");
+    if (!acciones) return;
+
+    let boton = acciones.querySelector(".boton-eliminar-sesion");
+    if (!boton) {
+      boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "boton-eliminar-sesion";
+      boton.textContent = "×";
+      boton.title = "Eliminar este día";
+      acciones.appendChild(boton);
+    }
+
+    // Mantenerlo visible tanto en borradores como en microciclos guardados.
+    boton.hidden = false;
+    boton.disabled = false;
+    boton.style.setProperty("display", "inline-flex", "important");
+    boton.style.setProperty("visibility", "visible", "important");
+    boton.style.setProperty("opacity", "1", "important");
+    boton.style.setProperty("align-items", "center", "important");
+    boton.style.setProperty("justify-content", "center", "important");
+    boton.style.setProperty("flex", "0 0 28px", "important");
+    boton.style.setProperty("width", "28px", "important");
+    boton.style.setProperty("min-width", "28px", "important");
+    boton.style.setProperty("height", "28px", "important");
+    boton.style.setProperty("padding", "0", "important");
+    boton.style.setProperty("border", "1px solid #f2c9c9", "important");
+    boton.style.setProperty("border-radius", "8px", "important");
+    boton.style.setProperty("background", "#fff", "important");
+    boton.style.setProperty("color", "#c62828", "important");
+    boton.style.setProperty("font-size", "19px", "important");
+    boton.style.setProperty("font-weight", "700", "important");
+    boton.style.setProperty("line-height", "1", "important");
+    boton.style.setProperty("cursor", "pointer", "important");
+    boton.style.setProperty("position", "relative", "important");
+    boton.style.setProperty("z-index", "2", "important");
+    boton.onclick = () => eliminarSesion(indice);
+  });
+}
+
 function renderizarSemana() {
   // Dibujar primero las sesiones: un fallo en un selector o indicador
   // secundario no debe dejar vacía la planificación.
@@ -5310,6 +5355,10 @@ function renderizarSemana() {
       ? crearTarjetaSesion(sesion, indice)
       : crearTarjetaSesionSoloLectura(sesion, indice)
   ).join("");
+
+  // La cruz se garantiza desde el render general, incluso al guardar,
+  // recargar o volver a mostrar una semana en modo de solo lectura.
+  asegurarBotonesEliminarSesion();
 
   // Actualizar los controles por separado para que ninguno impida
   // que se muestren los días y sesiones.
