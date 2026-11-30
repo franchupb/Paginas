@@ -3725,13 +3725,17 @@ function normalizarSesion(registro, indicePredeterminado) {
   const tieneDatos =
     Boolean(ec.trim()) ||
     Boolean(ecDuracion.trim()) ||
+    Boolean(normalizarEjercicioBiblioteca(original.ecEjercicioBiblioteca)) ||
     Boolean(String(original.volumenMetros ?? original.volumenTotal ?? "").trim()) ||
     Boolean(ttt.trim()) ||
+    tttBloques.some(bloque => Boolean(bloque.duracion) || Boolean(bloque.ejercicioBiblioteca)) ||
     original.pruebasTTT === true ||
     fisicoBloques.some(bloque =>
       Boolean(bloque.tipo) ||
       Boolean(bloque.duracion) ||
-      Boolean(bloque.notaAnterior)
+      Boolean(bloque.notaAnterior) ||
+      Boolean(bloque.ejercicioBiblioteca) ||
+      Boolean(bloque.testeosSeleccionados?.length)
     ) ||
     Boolean(original.rival) ||
     Boolean(original.competicion || original.torneo) ||
@@ -4004,7 +4008,7 @@ function ajustarSesionesBaseCategoria(sesiones, categoria, fechaInicio) {
 
 function toritoSesionesTienenContenido(sesiones){
  if(!Array.isArray(sesiones))return false;
- return sesiones.some(s=>{if(!s||typeof s!=="object")return false;const campos=[s.ec,s.ttt,s.fisico,s.rival,s.competicion,s.volumenMetros,s.ecDuracion];if(campos.some(v=>String(v??"").trim()!==""))return true;if(Array.isArray(s.tttBloques)&&s.tttBloques.some(b=>String(b?.contenido??"").trim()||b?.ejercicioBiblioteca))return true;if(Array.isArray(s.fisicoBloques)&&s.fisicoBloques.some(b=>b?.ejercicioBiblioteca||Object.entries(b||{}).some(([k,v])=>k!=="notaAnterior"&&String(v??"").trim()!=="")))return true;return Boolean(s.rivales?.length||s.pruebasTTT);});
+ return sesiones.some(s=>{if(!s||typeof s!=="object")return false;const campos=[s.ec,s.ttt,s.fisico,s.rival,s.competicion,s.volumenMetros,s.ecDuracion];if(campos.some(v=>String(v??"").trim()!=="")||Boolean(s.ecEjercicioBiblioteca))return true;if(Array.isArray(s.tttBloques)&&s.tttBloques.some(b=>String(b?.contenido??"").trim()||String(b?.duracion??"").trim()||b?.ejercicioBiblioteca))return true;if(Array.isArray(s.fisicoBloques)&&s.fisicoBloques.some(b=>b?.ejercicioBiblioteca||b?.testeosSeleccionados?.length||Object.entries(b||{}).some(([k,v])=>k!=="notaAnterior"&&String(v??"").trim()!=="")))return true;return Boolean(s.rivales?.length||s.pruebasTTT);});
 }
 function obtenerSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual){
  const fechaPredeterminada=obtenerFechaPredeterminada(numeroSemana,ciclo);
