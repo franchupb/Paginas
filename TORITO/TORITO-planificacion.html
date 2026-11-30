@@ -4116,6 +4116,7 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
 }
 
 async function guardarSemana() {
+  if (!toritoObtenerRangoMacrociclo().valido) { mostrarNotificacion("Configurá el macrociclo completo antes de guardar."); return; }
   if (!modoEdicion) {
     mostrarNotificacion("El microciclo ya está guardado. Elegí Editar microciclo para modificarlo.");
     return;
@@ -4168,6 +4169,7 @@ async function guardarSemana() {
 }
 
 function editarSemana() {
+  if (!toritoObtenerRangoMacrociclo().valido) { mostrarNotificacion("Configurá el macrociclo completo antes de editar."); return; }
   if (modoEdicion) return;
 
   modoEdicion = true;
@@ -5776,19 +5778,21 @@ function actualizarControlesEdicion() {
 
 function renderizarSemana() {
   document.getElementById("selectCategoria").value = categoriaActual;
-
   actualizarSelectorSemana();
   actualizarReferenciaMD();
   actualizarEstadoMicrociclo();
   actualizarBotonAgregar();
   actualizarControlesEdicion();
-
-  document.getElementById("gridMicrociclo").innerHTML =
-    sesionesActuales.map((sesion, indice) =>
-      modoEdicion
-        ? crearTarjetaSesion(sesion, indice)
-        : crearTarjetaSesionSoloLectura(sesion, indice)
-    ).join("");
+  const rango=toritoObtenerRangoMacrociclo();
+  const grid=document.getElementById("gridMicrociclo");
+  if(!rango.valido){
+    grid.innerHTML='<div class="aviso-solo-lectura" style="grid-column:1/-1"><span class="icono-lectura">i</span><span>Para planificar, primero completá la configuración del macrociclo: inicio de Pretemporada, fechas de Temporada y final de Postemporada. Tus planificaciones anteriores se conservan.</span></div>';
+    ["botonAgregarSesion","botonGuardarSemana","botonEditarSemana"].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=true;});
+    actualizarEstadoGuardado("Configurá el macrociclo completo para habilitar las semanas.",false);
+    return;
+  }
+  ["botonAgregarSesion","botonGuardarSemana","botonEditarSemana"].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=false;});
+  grid.innerHTML=sesionesActuales.map((sesion,indice)=>modoEdicion?crearTarjetaSesion(sesion,indice):crearTarjetaSesionSoloLectura(sesion,indice)).join("");
 }
 
 /* =====================================================
@@ -5804,6 +5808,7 @@ function obtenerPrimerDiaLibre() {
 }
 
 function agregarSesion() {
+  if (!toritoObtenerRangoMacrociclo().valido) { mostrarNotificacion("Configurá el macrociclo completo antes de agregar sesiones."); return; }
   if (!modoEdicion) {
     mostrarNotificacion("Para agregar una sesión, primero elegí Editar microciclo.");
     return;
