@@ -624,11 +624,9 @@
         const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn, .hero-meta, .intro-tag") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
         const metaPreservada = encabezadoOriginal.querySelector(".hero-meta");
         if (bloquesConAcciones.length || metaPreservada) {
-          const acciones = document.createElement("div");
-          acciones.className = "adiur-panel-acciones";
+          const acciones = panel.querySelector(".adiur-panel-acciones");
           bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
           if (metaPreservada && !acciones.contains(metaPreservada)) acciones.appendChild(metaPreservada);
-          panel.querySelector('.adiur-panel-acciones').appendChild(acciones);
         }
         encabezadoOriginal.remove();
       }
