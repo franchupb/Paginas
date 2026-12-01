@@ -994,6 +994,19 @@ button:disabled {
    CAMPOS GENERALES
 ===================================================== */
 
+.entrada-calor-activacion {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #eef0f2;
+}
+.etiqueta-subcampo {
+  display: block;
+  margin-bottom: 8px;
+  color: #656872;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
 .campo-volumen-dia {
   padding: 12px;
   border: 1px solid #f2d8c7;
@@ -5653,14 +5666,15 @@ function renderizarContenidoSesion(sesion, indice) {
         filas: 5
       })}
       ${renderizarSelectorEjercicioBiblioteca(indice, "ec", 0, sesion.ecEjercicioBiblioteca)}
-      <h5 class="titulo-bloque"><span class="numero-bloque">2</span> ACTIVACIÓN</h5>
-      <p class="ayuda-volumen">Seleccioná un ejercicio de tipo Activación guardado en la Biblioteca.</p>
-      ${renderizarSelectorEjercicioBiblioteca(indice, "activacion", 0, sesion.activacionEjercicioBiblioteca, "fisica", "Activación")}
+      <div class="entrada-calor-activacion">
+        <label class="etiqueta-subcampo">EJERCICIO DE ACTIVACIÓN</label>
+        ${renderizarSelectorEjercicioBiblioteca(indice, "activacion", 0, sesion.activacionEjercicioBiblioteca, "fisica", "Activación")}
+      </div>
     </div>
 
     <div class="bloque-entrenamiento">
       <h5 class="titulo-bloque">
-        <span class="numero-bloque">3</span>
+        <span class="numero-bloque">2</span>
         TTT · TAREA TÉCNICO-TÁCTICA
       </h5>
 
@@ -5669,7 +5683,7 @@ function renderizarContenidoSesion(sesion, indice) {
 
     <div class="bloque-entrenamiento">
       <h5 class="titulo-bloque">
-        <span class="numero-bloque">4</span>
+        <span class="numero-bloque">3</span>
         FÍSICO
       </h5>
 
@@ -5871,12 +5885,12 @@ function renderizarContenidoSesionLectura(sesion, indice) {
         : `<p class="lectura-vacio">Sin contenido registrado.</p>`
       }
       ${renderizarFichaEjercicioBiblioteca(sesion.ecEjercicioBiblioteca)}
-      <div class="lectura-bloque"><div class="lectura-bloque-cabecera"><strong>ACTIVACIÓN</strong></div>${sesion.activacionEjercicioBiblioteca ? renderizarFichaEjercicioBiblioteca(sesion.activacionEjercicioBiblioteca, "EJERCICIO DE ACTIVACIÓN") : `<p class="lectura-vacio">Sin ejercicio de activación registrado.</p>`}</div>
+      ${sesion.activacionEjercicioBiblioteca ? renderizarFichaEjercicioBiblioteca(sesion.activacionEjercicioBiblioteca, "EJERCICIO DE ACTIVACIÓN") : ""}
     </section>
 
     <section class="lectura-seccion">
       <h5 class="lectura-titulo">
-        <span class="lectura-numero">3</span>
+        <span class="lectura-numero">2</span>
         TTT · TAREA TÉCNICO-TÁCTICA
       </h5>
 
@@ -5886,7 +5900,7 @@ function renderizarContenidoSesionLectura(sesion, indice) {
 
     <section class="lectura-seccion">
       <h5 class="lectura-titulo">
-        <span class="lectura-numero">4</span>
+        <span class="lectura-numero">3</span>
         FÍSICO
       </h5>
 
