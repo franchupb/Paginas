@@ -2372,7 +2372,7 @@ function eliminarAlmacenamiento(clave) {
 ===================================================== */
 
 function leerUsuarioActual() {
-    const valor = leerAlmacenamiento("usuarioSANTELMO");
+    const valor = leerAlmacenamiento("usuarioBANCO");
     return valor && valor.trim() ? valor.trim() : "";
 }
 
@@ -2389,10 +2389,10 @@ function normalizarUsuario(valor) {
 
 const usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-const rolSANTELMO = localStorage.getItem("rolSANTELMO") || "";
-function esFran() { return rolSANTELMO === "admin"; }
-function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolSANTELMO); }
-function esBianca() { return rolSANTELMO === "jugadora"; }
+const rolBANCO = localStorage.getItem("rolBANCO") || "";
+function esFran() { return rolBANCO === "admin"; }
+function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolBANCO); }
+function esBianca() { return rolBANCO === "jugadora"; }
 
 document.getElementById("nombreUsuario").textContent =
     usuarioGuardado || "Usuario";
@@ -2527,7 +2527,7 @@ document.getElementById("fondoPerfil").addEventListener("click", event => {
 
 document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
-    eliminarAlmacenamiento("usuarioSANTELMO");
+    eliminarAlmacenamiento("usuarioBANCO");
     window.location.href = "BANCO-Loing.html";
 });
 
@@ -2585,7 +2585,7 @@ let fechaSeleccionada = "";
 
 if (usuarioNormalizado) {
     const clavePreferencia =
-        "divisionPreferidaSANTELMO_" + usuarioNormalizado;
+        "divisionPreferidaBANCO_" + usuarioNormalizado;
 
     const preferida = leerAlmacenamiento(clavePreferencia);
 
@@ -2599,7 +2599,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasSANTELMO") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasBANCO") || "[]"); } catch (_) {}
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
@@ -2609,7 +2609,7 @@ if (usuarioNormalizado) {
 categoria.addEventListener("change", () => {
     if (usuarioNormalizado) {
         guardarAlmacenamiento(
-            "divisionPreferidaSANTELMO_" + usuarioNormalizado,
+            "divisionPreferidaBANCO_" + usuarioNormalizado,
             categoria.value
         );
     }
@@ -2690,11 +2690,11 @@ function rutaImagen(nombre) {
     const normalizado = archivo.toLowerCase();
 
     if (
-        normalizado === "santelmo" ||
-        normalizado === "logo santelmo" ||
+        normalizado === "banco" ||
+        normalizado === "logo banco" ||
         normalizado === "BANCO.png" ||
-        normalizado === "logo santelmo.png" ||
-        normalizado === "logo santelmo.jpeg"
+        normalizado === "logo banco.png" ||
+        normalizado === "logo banco.jpeg"
     ) {
         return encodeURI("BANCO.png");
     }
@@ -2730,7 +2730,7 @@ function nombreClubDesdeRuta(ruta) {
         .split("/")
         .pop();
 
-    if (archivo.toLowerCase().startsWith("logo santelmo")) {
+    if (archivo.toLowerCase().startsWith("logo banco")) {
         return "BANCO";
     }
 
@@ -3285,7 +3285,7 @@ function fechaLegible(fecha) {
 
 function leerDatos() {
     try {
-        const texto = leerAlmacenamiento("actividadesSANTELMO");
+        const texto = leerAlmacenamiento("actividadesBANCO");
 
         if (!texto) return {};
 
@@ -3304,7 +3304,7 @@ function leerDatos() {
 
 function guardarDatos(datos) {
     guardarAlmacenamiento(
-        "actividadesSANTELMO",
+        "actividadesBANCO",
         JSON.stringify(datos)
     );
 }
@@ -3418,7 +3418,7 @@ function obtenerActividad(cat, fecha) {
 ===================================================== */
 
 function abrirEditor(fecha) {
-    if (window.SANTELMO_PERMISOS?.rol === "jugadora") return;
+    if (window.BANCO_PERMISOS?.rol === "jugadora") return;
     fechaSeleccionada = fecha;
 
     const actividad = obtenerActividad(categoria.value, fecha);
@@ -3609,7 +3609,7 @@ function renderizarCalendario() {
         Math.ceil((desplazamiento + cantidadDias) / 7) * 7;
 
     const hoy = fechaEnFormato(new Date());
-    const vistaSoloLectura = window.SANTELMO_PERMISOS?.rol === "jugadora";
+    const vistaSoloLectura = window.BANCO_PERMISOS?.rol === "jugadora";
 
     for (let i = 0; i < totalCeldas; i++) {
         let numeroDia;
@@ -3734,11 +3734,11 @@ document.getElementById("mesSiguiente").addEventListener("click", () => {
 ===================================================== */
 
 window.addEventListener("storage", event => {
-    if (event.key === "actividadesSANTELMO") {
+    if (event.key === "actividadesBANCO") {
         renderizarCalendario();
     }
 
-    if (event.key === "usuarioSANTELMO") {
+    if (event.key === "usuarioBANCO") {
         if (!event.newValue) {
             window.location.href = "BANCO-Loing.html";
         } else {
