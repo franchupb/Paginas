@@ -5,7 +5,7 @@
 */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
@@ -19,7 +19,16 @@ const firebaseConfig = {
 
 const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "banco-auth");
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// BANCO: long polling mejora la conexión en navegadores/redes donde WebChannel
+// queda bloqueado y Firestore informa falsamente que el cliente está offline.
+let firestore;
+try {
+  firestore = initializeFirestore(app, { experimentalForceLongPolling: true });
+} catch (error) {
+  // Si otra página ya inicializó Firestore en esta misma app, reutilizamos esa instancia.
+  firestore = getFirestore(app);
+}
+export const db = firestore;
 
 export function normalizarUsuarioBANCO(usuario) {
   return String(usuario || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
