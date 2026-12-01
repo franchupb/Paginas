@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <title>Encuestas | BANCO</title>
 <script>
-window.SAN_TELMO_MODO_ENCUESTA_PUBLICA = new URLSearchParams(location.search).has("encuesta");
-if (!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA) {
+window.BANCO_MODO_ENCUESTA_PUBLICA = new URLSearchParams(location.search).has("encuesta");
+if (!window.BANCO_MODO_ENCUESTA_PUBLICA) {
  const permisos = document.createElement("script");
  permisos.src = "BANCO-permisos.js?v=20261127-permisos4";
  permisos.async = false;
@@ -179,7 +179,7 @@ button,input,select,textarea{font-family:inherit}
 "use strict";
 const $=id=>document.getElementById(id), norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoriaKey=s=>{const k=norm(s);const m=k.match(/^(?:sub|s|u)?(10|12|14|16)$/);return m?"sub"+m[1]:k};
-const modoPublico=!!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA, encuestaPublicaId=new URLSearchParams(location.search).get("encuesta")||"";
+const modoPublico=!!window.BANCO_MODO_ENCUESTA_PUBLICA, encuestaPublicaId=new URLSearchParams(location.search).get("encuesta")||"";
 const fechaLocal=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fmtFecha=s=>{if(!s)return "—";const p=s.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -352,7 +352,7 @@ function exportarPeriodo(p,rs){
  const rows=[["Jugadora","Categoria","Fecha","Encuesta","Respuestas"]];
  rs.forEach(x=>rows.push([x.jugadora,p.categoria,p.fecha,tipoNombre(p.tipo),JSON.stringify(x.respuestas||{})]));
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
- const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="SAN_TELMO_"+norm(p.categoria)+"_"+p.tipo+"_"+p.fecha+".csv";a.click();URL.revokeObjectURL(url)
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="BANCO_"+norm(p.categoria)+"_"+p.tipo+"_"+p.fecha+".csv";a.click();URL.revokeObjectURL(url)
 }
 function renderCT(){renderPublicaciones();if(ctTab==="resultados"){poblarSelectorResultados();renderResultadoSeleccionado()}}
 function validarPerfil(){
@@ -393,6 +393,6 @@ async function iniciar(){
 iniciar();
 })();
 </script>
-<script type="module">if(!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA)import("./BANCO-layout.js?v=20261127-modelobase7");</script>
+<script type="module">if(!window.BANCO_MODO_ENCUESTA_PUBLICA)import("./BANCO-layout.js?v=20261127-modelobase7");</script>
 </body>
 </html>
