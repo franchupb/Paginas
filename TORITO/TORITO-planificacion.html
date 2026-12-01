@@ -2572,7 +2572,7 @@ button:disabled {
 
     <section>
 
-      <div class="cabecera-planilla torito-barra-microciclo"><div class="torito-estado-config"><button type="button" id="botonConfiguracionTemporada" class="boton-configuracion-temporada" onclick="toritoAbrirConfiguracionTemporada()" title="Configurar temporada" aria-label="Configurar temporada" hidden>⚙</button><div class="estado-guardado" aria-live="polite"><span class="punto-guardado" id="puntoGuardado"></span><span id="estadoGuardado">Cargando planificación…</span></div></div><div class="selector-microciclo-centrado"><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloAnterior" onclick="cambiarSemana(-1)" aria-label="Microciclo anterior" title="Microciclo anterior">‹</button><div class="campo-control control-microciclo"><label for="selectMicrociclo">MICROCICLOS</label><select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select></div><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloSiguiente" onclick="cambiarSemana(1)" aria-label="Microciclo siguiente" title="Microciclo siguiente">›</button></div><div class="botones-microciclo-derecha"><button type="button" class="boton boton-agregar" id="botonAgregarSesion" onclick="agregarSesion()"><span class="mas">+</span> AGREGAR SESIÓN</button><button type="button" class="boton boton-principal" id="botonGuardarSemana" onclick="guardarSemana()">✓ Guardar microciclo</button><button type="button" class="boton boton-secundario" id="botonEditarSemana" onclick="editarSemana()" hidden>✎ Editar microciclo</button></div></div>
+      <div class="cabecera-planilla torito-barra-microciclo"><div class="torito-estado-config"><button type="button" id="botonConfiguracionTemporada" class="boton-configuracion-temporada" onclick="toritoAbrirConfiguracionTemporada()" title="Configurar temporada" aria-label="Configurar temporada" hidden>⚙</button><button type="button" id="botonAjustesMicrociclo" class="boton-configuracion-temporada" onclick="toritoAbrirAjustesMicrociclo()" title="Ajustes de microciclo" aria-label="Ajustes de microciclo" hidden>☷</button><div class="estado-guardado" aria-live="polite"><span class="punto-guardado" id="puntoGuardado"></span><span id="estadoGuardado">Cargando planificación…</span></div></div><div class="selector-microciclo-centrado"><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloAnterior" onclick="cambiarSemana(-1)" aria-label="Microciclo anterior" title="Microciclo anterior">‹</button><div class="campo-control control-microciclo"><label for="selectMicrociclo">MICROCICLOS</label><select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select></div><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloSiguiente" onclick="cambiarSemana(1)" aria-label="Microciclo siguiente" title="Microciclo siguiente">›</button></div><div class="botones-microciclo-derecha"><button type="button" class="boton boton-agregar" id="botonAgregarSesion" onclick="agregarSesion()"><span class="mas">+</span> AGREGAR SESIÓN</button><button type="button" class="boton boton-principal" id="botonGuardarSemana" onclick="guardarSemana()">✓ Guardar microciclo</button><button type="button" class="boton boton-secundario" id="botonEditarSemana" onclick="editarSemana()" hidden>✎ Editar microciclo</button></div></div>
       <div class="aviso-solo-lectura" id="avisoSoloLectura" hidden>
         <span class="icono-lectura">✓</span>
         <span>Este microciclo está guardado y se encuentra en modo de solo lectura. Para cambiar sus sesiones, elegí <strong>Editar microciclo</strong>.</span>
@@ -2620,6 +2620,21 @@ button:disabled {
         <button type="submit" class="temporada-guardar" id="botonGuardarConfiguracionTemporada">Guardar configuración</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div class="modal-temporada" id="modalAjustesMicrociclo" role="dialog" aria-modal="true" aria-labelledby="tituloAjustesMicrociclo" onclick="if(event.target===this)toritoCerrarAjustesMicrociclo()">
+  <div class="modal-temporada-contenido">
+    <h3 id="tituloAjustesMicrociclo">Ajustes de microciclo</h3>
+    <p>Administrá las planificaciones de <strong id="ajustesCategoriaMicrociclo"></strong>. Las eliminaciones se sincronizan con Firebase y se quitan del Calendario de TORITO.</p>
+    <section class="temporada-seccion">
+      <h4>Eliminar planificaciones</h4>
+      <div class="temporada-campo"><label for="tipoBorradoMicrociclo">QUÉ QUERÉS ELIMINAR</label><select id="tipoBorradoMicrociclo" onchange="toritoActualizarOpcionesBorrado()"><option value="semana">Una semana exacta</option><option value="periodo">Un período completo</option></select></div>
+      <div class="temporada-campo" id="contenedorSemanaBorrado" style="margin-top:12px"><label for="semanaBorradoMicrociclo">SEMANA</label><select id="semanaBorradoMicrociclo"></select></div>
+      <div class="temporada-campo" id="contenedorPeriodoBorrado" style="margin-top:12px" hidden><label for="periodoBorradoMicrociclo">PERÍODO</label><select id="periodoBorradoMicrociclo"><option value="Pretemporada">Pretemporada</option><option value="Temporada">Temporada</option><option value="Postemporada">Postemporada</option></select></div>
+      <p class="temporada-ayuda">Solo se eliminarán semanas de la categoría seleccionada. Las demás categorías y la Biblioteca de ejercicios permanecerán intactas.</p>
+      <div class="temporada-modal-acciones"><button type="button" class="temporada-cancelar" onclick="toritoCerrarAjustesMicrociclo()">Cerrar</button><button type="button" class="temporada-guardar" id="botonConfirmarBorradoMicrociclo" onclick="toritoEliminarMicrociclos()" style="background:#a83232">Eliminar planificaciones</button></div>
+    </section>
   </div>
 </div>
 
@@ -2732,6 +2747,7 @@ window.firebasePlanificacionReady = (async () => {
     };
     (Array.isArray(copia.sesiones) ? copia.sesiones : []).forEach(sesion => {
       limpiarReferenciaImagen(sesion.ecEjercicioBiblioteca);
+      limpiarReferenciaImagen(sesion.activacionEjercicioBiblioteca);
       (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));
       (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));
     });
@@ -2768,6 +2784,37 @@ window.firebasePlanificacionReady = (async () => {
       })
     );
 
+    return colaGuardado;
+  };
+
+  // Eliminación transaccional de semanas: conserva la configuración de temporada,
+  // el resto de categorías y cualquier otro campo del documento compartido.
+  window.eliminarMicrociclosEnNube = (categoria, claves) => {
+    const lista = [...new Set((Array.isArray(claves) ? claves : []).map(String).filter(Boolean))];
+    if (!categoria || !lista.length) return Promise.reject(new Error("No se indicaron microciclos para eliminar."));
+    colaGuardado = colaGuardado.catch(() => {}).then(() =>
+      runTransaction(db, async transaccion => {
+        const snapshot = await transaccion.get(referencia);
+        if (!snapshot.exists()) return true;
+        const documento = snapshot.data() || {};
+        const datos = JSON.parse(JSON.stringify(documento.datos || {}));
+        const semanas = datos[categoria];
+        if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return true;
+        let cambio = false;
+        lista.forEach(clave => {
+          if (Object.prototype.hasOwnProperty.call(semanas, clave)) {
+            delete semanas[clave];
+            cambio = true;
+          }
+        });
+        if (cambio) {
+          if (Object.keys(semanas).length) datos[categoria] = semanas;
+          else delete datos[categoria];
+          transaccion.set(referencia, { ...documento, datos, actualizado: serverTimestamp() });
+        }
+        return true;
+      })
+    );
     return colaGuardado;
   };
 
@@ -2910,20 +2957,20 @@ function renderizarFichaEjercicioBiblioteca(ejercicio, titulo = "EJERCICIO DE LA
 }
 
 function claveFiltroEjercicioBiblioteca(indice, grupo, indiceBloque) { return grupo + ":" + indice + ":" + indiceBloque; }
-function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, seleccionado, areaFiltro = "") {
+function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, seleccionado, areaFiltro = "", subcategoriaFiltro = "") {
   const actual = obtenerEjercicioBibliotecaSeleccionado(seleccionado);
   const clave = claveFiltroEjercicioBiblioteca(indice, grupo, indiceBloque);
   const filtros = filtrosEjerciciosBiblioteca[clave] || {};
   const areaFija = areaFiltro || "";
   const area = areaFija || (Object.prototype.hasOwnProperty.call(filtros, "area") ? filtros.area : actual?.areaKey || "");
   const subcategorias = area ? (SUBCATEGORIAS_EJERCICIOS[area] || []) : [];
-  const subcategoria = Object.prototype.hasOwnProperty.call(filtros, "subcategoria") ? filtros.subcategoria : actual?.subcategoria || "";
+  const subcategoria = subcategoriaFiltro || (Object.prototype.hasOwnProperty.call(filtros, "subcategoria") ? filtros.subcategoria : actual?.subcategoria || "");
   const opciones = catalogoEjerciciosBiblioteca.filter(ejercicio => (!area || ejercicio.areaKey === area) && (!subcategoria || normalizarTexto(ejercicio.subcategoria || "Sin clasificar") === normalizarTexto(subcategoria)));
   if (actual && !opciones.some(ejercicio => ejercicio.id === actual.id)) opciones.unshift(actual);
   const opcionesHTML = opciones.map(ejercicio => `<option value="${escaparHTML(ejercicio.id)}" ${ejercicio.id === actual?.id ? "selected" : ""}>${escaparHTML(ejercicio.nombre)}${ejercicio.categoria ? " · " + escaparHTML(ejercicio.categoria) : ""}</option>`).join("");
-  const ubicacion = grupo === "ec" ? `data-library-group="ec" data-index="${indice}"` : `data-library-group="${grupo}" data-index="${indice}" data-block-index="${indiceBloque}"`;
+  const ubicacion = grupo === "ec" || grupo === "activacion" ? `data-library-group="${grupo}" data-index="${indice}"` : `data-library-group="${grupo}" data-index="${indice}" data-block-index="${indiceBloque}"`;
   const areaHTML = areaFija ? `<span class="plan-filtro-fijo">${areaFija === "fisica" ? "PREPARACIÓN FÍSICA" : "TÉCNICO / TÁCTICO"}</span>` : `<select aria-label="Área del ejercicio" data-library-filter-area="${clave}"><option value="">Primero elegí un área</option><option value="tactico" ${area === "tactico" ? "selected" : ""}>Técnico / Táctico</option><option value="fisica" ${area === "fisica" ? "selected" : ""}>Preparación Física</option></select>`;
-  const subHTML = `<select aria-label="Tipo de ejercicio" data-library-filter-subcategory="${clave}" ${!area ? "disabled" : ""}><option value="">Elegí el tipo de ejercicio</option>${subcategorias.map(tipo => `<option value="${escaparHTML(tipo)}" ${normalizarTexto(tipo) === normalizarTexto(subcategoria) ? "selected" : ""}>${escaparHTML(tipo)}</option>`).join("")}</select>`;
+  const subHTML = subcategoriaFiltro ? `<span class="plan-filtro-fijo">${escaparHTML(subcategoriaFiltro.toUpperCase())}</span>` : `<select aria-label="Tipo de ejercicio" data-library-filter-subcategory="${clave}" ${!area ? "disabled" : ""}><option value="">Elegí el tipo de ejercicio</option>${subcategorias.map(tipo => `<option value="${escaparHTML(tipo)}" ${normalizarTexto(tipo) === normalizarTexto(subcategoria) ? "selected" : ""}>${escaparHTML(tipo)}</option>`).join("")}</select>`;
   const listo = Boolean(area && subcategoria);
   return `<div class="campo plan-selector-biblioteca"><label>BUSCAR EN LA BIBLIOTECA</label><div class="plan-filtros-biblioteca">${areaHTML}${subHTML}</div><select ${ubicacion} aria-label="Ejercicio de la Biblioteca" ${!listo ? "disabled" : ""}><option value="">${!area ? "Seleccioná un área para continuar" : !subcategoria ? "Seleccioná un tipo de ejercicio" : opciones.length ? "Elegí un ejercicio guardado" : "No hay ejercicios de este tipo"}</option>${opcionesHTML}</select><small class="ayuda-volumen">${catalogoEjerciciosBibliotecaError ? "No se pudo conectar con la Biblioteca. Revisá la conexión y volvé a intentar." : listo ? opciones.length ? "Elegí un ejercicio guardado. Se agrega a esta planificación sin modificar el original." : "Todavía no hay ejercicios guardados en este tipo y categoría." : "Elegí primero el área y después el tipo para acotar la búsqueda."}</small>${renderizarFichaEjercicioBiblioteca(actual)}</div>`;
 }async function cargarCatalogoTesteos(categoria) {
@@ -3669,6 +3716,7 @@ function crearSesionVacia(diaSemana = 0, intensidad = "media") {
     ec: "",
     ecDuracion: "",
     ecEjercicioBiblioteca: null,
+    activacionEjercicioBiblioteca: null,
     ttt: "",
     tttBloques: crearBloquesTTTVacios(),
     fisico: "",
@@ -3752,6 +3800,7 @@ function normalizarSesion(registro, indicePredeterminado) {
     Boolean(ec.trim()) ||
     Boolean(ecDuracion.trim()) ||
     Boolean(normalizarEjercicioBiblioteca(original.ecEjercicioBiblioteca)) ||
+    Boolean(normalizarEjercicioBiblioteca(original.activacionEjercicioBiblioteca)) ||
     Boolean(String(original.volumenMetros ?? original.volumenTotal ?? "").trim()) ||
     Boolean(ttt.trim()) ||
     tttBloques.some(bloque => Boolean(bloque.duracion) || Boolean(bloque.ejercicioBiblioteca)) ||
@@ -3783,6 +3832,7 @@ function normalizarSesion(registro, indicePredeterminado) {
     ec,
     ecDuracion,
     ecEjercicioBiblioteca: normalizarEjercicioBiblioteca(original.ecEjercicioBiblioteca),
+    activacionEjercicioBiblioteca: normalizarEjercicioBiblioteca(original.activacionEjercicioBiblioteca),
     ttt,
     tttBloques,
     fisicoBloques,
@@ -4106,6 +4156,7 @@ function crearCopiaLocalPlanificacionCompacta(almacenOriginal) {
     Object.values(semanas).forEach(registro => {
       (Array.isArray(registro?.sesiones) ? registro.sesiones : []).forEach(sesion => {
         limpiarEjercicio(sesion?.ecEjercicioBiblioteca);
+        limpiarEjercicio(sesion?.activacionEjercicioBiblioteca);
         (Array.isArray(sesion?.tttBloques) ? sesion.tttBloques : []).forEach(bloque =>
           limpiarEjercicio(bloque?.ejercicioBiblioteca)
         );
@@ -4392,6 +4443,7 @@ function obtenerTextoParaCalendario(sesion, fecha) {
     );
   }
 
+  if (sesion.activacionEjercicioBiblioteca?.nombre) lineas.push("Activación: " + sesion.activacionEjercicioBiblioteca.nombre);
   lineas.push(...obtenerLineasDeBloquesTTT(sesion.tttBloques));
   lineas.push(...obtenerLineasDeBloquesFisicos(sesion.fisicoBloques));
 
@@ -4651,6 +4703,151 @@ function toritoActualizarAccesoConfiguracionTemporada() {
 }
 window.addEventListener("torito-permisos-listos", toritoActualizarAccesoConfiguracionTemporada);
 toritoActualizarAccesoConfiguracionTemporada();
+
+function toritoTieneAccesoBorradoMicrociclos() {
+  return (window.TORITO_PERMISOS || {}).rol === "admin";
+}
+function toritoActualizarAccesoBorradoMicrociclos() {
+  const boton = document.getElementById("botonAjustesMicrociclo");
+  if (boton) boton.hidden = !toritoTieneAccesoBorradoMicrociclos();
+}
+window.addEventListener("torito-permisos-listos", toritoActualizarAccesoBorradoMicrociclos);
+toritoActualizarAccesoBorradoMicrociclos();
+
+function toritoAbrirAjustesMicrociclo() {
+  if (!toritoTieneAccesoBorradoMicrociclos()) return;
+  document.getElementById("ajustesCategoriaMicrociclo").textContent = categoriaActual;
+  const selector = document.getElementById("semanaBorradoMicrociclo");
+  const rango = toritoObtenerRangoMacrociclo();
+  selector.innerHTML = "";
+  if (!rango.valido) {
+    mostrarNotificacion("Primero completá la configuración del macrociclo.");
+    return;
+  }
+  for (let numero = 1; numero <= rango.cantidadSemanas; numero++) {
+    const fecha = sumarDiasISO(rango.inicio, (numero - 1) * 7);
+    const opcion = document.createElement("option");
+    opcion.value = String(numero);
+    opcion.textContent = "Semana " + numero + " · " + formatearRangoMicrociclo(fecha);
+    if (numero === semanaActual) opcion.selected = true;
+    selector.appendChild(opcion);
+  }
+  toritoActualizarOpcionesBorrado();
+  document.getElementById("modalAjustesMicrociclo").classList.add("abierto");
+}
+function toritoCerrarAjustesMicrociclo() {
+  document.getElementById("modalAjustesMicrociclo")?.classList.remove("abierto");
+}
+function toritoActualizarOpcionesBorrado() {
+  const periodo = document.getElementById("tipoBorradoMicrociclo")?.value === "periodo";
+  document.getElementById("contenedorSemanaBorrado").hidden = periodo;
+  document.getElementById("contenedorPeriodoBorrado").hidden = !periodo;
+}
+function toritoObtenerClavesDeSemana(numero) {
+  const fecha = sumarDiasISO(toritoObtenerRangoMacrociclo().inicio, (numero - 1) * 7);
+  const semanas = cargarAlmacen()[categoriaActual] || {};
+  const claves = new Set([obtenerClaveSemana(numero, CICLO_NUEVO)]);
+  Object.entries(semanas).forEach(([clave, registro]) => {
+    if (registro && typeof registro === "object" && registro.fechaInicio &&
+        normalizarALunes(registro.fechaInicio) === fecha) claves.add(clave);
+  });
+  return { fecha, claves: [...claves] };
+}
+function toritoConstruirClavesBorrado() {
+  const rango = toritoObtenerRangoMacrociclo();
+  if (!rango.valido) return [];
+  if (document.getElementById("tipoBorradoMicrociclo").value === "semana") {
+    const numero = Number(document.getElementById("semanaBorradoMicrociclo").value);
+    if (!Number.isInteger(numero) || numero < 1 || numero > rango.cantidadSemanas) return [];
+    return toritoObtenerClavesDeSemana(numero).claves;
+  }
+  const nombre = document.getElementById("periodoBorradoMicrociclo").value;
+  const config = rango.config;
+  const fechas = {
+    Pretemporada: [config.pretemporadaDesde, sumarDiasISO(config.temporadaDesde, -1)],
+    Temporada: [config.temporadaDesde, config.temporadaHasta],
+    Postemporada: [sumarDiasISO(config.temporadaHasta, 1), config.postemporadaHasta]
+  };
+  const [desde, hasta] = fechas[nombre] || [];
+  if (!desde || !hasta) return [];
+  const claves = new Set();
+  for (let n = 1; n <= rango.cantidadSemanas; n++) {
+    const inicioSemana = sumarDiasISO(rango.inicio, (n - 1) * 7);
+    const finSemana = sumarDiasISO(inicioSemana, 6);
+    if (inicioSemana <= hasta && finSemana >= desde) {
+      toritoObtenerClavesDeSemana(n).claves.forEach(clave => claves.add(clave));
+    }
+  }
+  return [...claves];
+}
+function toritoIdMicrocicloPorClave(categoria, clave) {
+  const sufijo = /^\d{4}-S\d+$/.test(String(clave)) ? String(clave) : "S" + String(clave);
+  return ORIGEN_PLANIFICACION + ":" + categoria + ":" + sufijo;
+}
+async function toritoEliminarMicrociclos() {
+  if (!toritoTieneAccesoBorradoMicrociclos()) return;
+  const claves = toritoConstruirClavesBorrado();
+  if (!claves.length) {
+    mostrarNotificacion("No se encontraron semanas válidas para eliminar.");
+    return;
+  }
+  const tipo = document.getElementById("tipoBorradoMicrociclo").value;
+  const descripcion = tipo === "semana"
+    ? "la semana " + document.getElementById("semanaBorradoMicrociclo").selectedOptions[0]?.textContent
+    : "el período de " + document.getElementById("periodoBorradoMicrociclo").value;
+  const confirmar = window.confirm("¿Eliminar " + descripcion + " de " + categoriaActual + "?\n\nSe quitarán " + claves.length + " registro(s) y sus publicaciones del Calendario. Esta acción no se puede deshacer.");
+  if (!confirmar) return;
+
+  const boton = document.getElementById("botonConfirmarBorradoMicrociclo");
+  boton.disabled = true;
+  boton.textContent = "Eliminando…";
+  try {
+    await window.firebasePlanificacionReady;
+    if (typeof window.eliminarMicrociclosEnNube !== "function") throw new Error("No está disponible la eliminación sincronizada con Firebase.");
+    await window.eliminarMicrociclosEnNube(categoriaActual, claves);
+
+    const almacen = cargarAlmacen();
+    if (almacen[categoriaActual] && typeof almacen[categoriaActual] === "object") {
+      claves.forEach(clave => { delete almacen[categoriaActual][clave]; });
+      if (!Object.keys(almacen[categoriaActual]).length) delete almacen[categoriaActual];
+    }
+    localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(crearCopiaLocalPlanificacionCompacta(almacen)));
+
+    const ids = new Set(claves.map(clave => toritoIdMicrocicloPorClave(categoriaActual, clave)));
+    const actividades = leerActividadesCalendario();
+    const dias = actividades[categoriaActual] || {};
+    Object.entries(dias).forEach(([fecha, actividad]) => {
+      if (!actividad || actividad.origen !== ORIGEN_PLANIFICACION || !ids.has(actividad.microcicloId)) return;
+      if (actividad.actividadCalendarioOriginal) dias[fecha] = clonarObjeto(actividad.actividadCalendarioOriginal);
+      else delete dias[fecha];
+    });
+    if (actividades[categoriaActual]) {
+      if (Object.keys(dias).length) actividades[categoriaActual] = dias;
+      else delete actividades[categoriaActual];
+    }
+    localStorage.setItem(CLAVE_CALENDARIO, JSON.stringify(actividades));
+
+    const claveActual = obtenerClaveSemana(semanaActual, cicloMicrocicloActual);
+    if (claves.includes(claveActual)) {
+      const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActual);
+      fechaInicioActual = semana.fechaInicio;
+      sesionesActuales = semana.sesiones;
+      sesionesPersonalizadasActuales = Boolean(semana.sesionesPersonalizadas);
+      microcicloGuardado = Boolean(semana.guardada);
+      modoEdicion = !microcicloGuardado;
+    }
+    actualizarSelectorSemana();
+    renderizarSemana();
+    toritoCerrarAjustesMicrociclo();
+    mostrarNotificacion("Se eliminaron " + claves.length + " registro(s) de " + categoriaActual + " en Firebase y este dispositivo.");
+  } catch (error) {
+    console.error("No se pudieron eliminar los microciclos:", error);
+    mostrarNotificacion(error.message || "No se pudo completar la eliminación. La Biblioteca permanece intacta.");
+  } finally {
+    boton.disabled = false;
+    boton.textContent = "Eliminar planificaciones";
+  }
+}
 
 function toritoAbrirConfiguracionTemporada() {
   if (!toritoTieneAccesoConfiguracionTemporada()) return;
@@ -5449,11 +5646,14 @@ function renderizarContenidoSesion(sesion, indice) {
         filas: 5
       })}
       ${renderizarSelectorEjercicioBiblioteca(indice, "ec", 0, sesion.ecEjercicioBiblioteca)}
+      <h5 class="titulo-bloque"><span class="numero-bloque">2</span> ACTIVACIÓN</h5>
+      <p class="ayuda-volumen">Seleccioná un ejercicio de tipo Activación guardado en la Biblioteca.</p>
+      ${renderizarSelectorEjercicioBiblioteca(indice, "activacion", 0, sesion.activacionEjercicioBiblioteca, "fisica", "Activación")}
     </div>
 
     <div class="bloque-entrenamiento">
       <h5 class="titulo-bloque">
-        <span class="numero-bloque">2</span>
+        <span class="numero-bloque">3</span>
         TTT · TAREA TÉCNICO-TÁCTICA
       </h5>
 
@@ -5462,7 +5662,7 @@ function renderizarContenidoSesion(sesion, indice) {
 
     <div class="bloque-entrenamiento">
       <h5 class="titulo-bloque">
-        <span class="numero-bloque">3</span>
+        <span class="numero-bloque">4</span>
         FÍSICO
       </h5>
 
@@ -5664,11 +5864,12 @@ function renderizarContenidoSesionLectura(sesion, indice) {
         : `<p class="lectura-vacio">Sin contenido registrado.</p>`
       }
       ${renderizarFichaEjercicioBiblioteca(sesion.ecEjercicioBiblioteca)}
+      <div class="lectura-bloque"><div class="lectura-bloque-cabecera"><strong>ACTIVACIÓN</strong></div>${sesion.activacionEjercicioBiblioteca ? renderizarFichaEjercicioBiblioteca(sesion.activacionEjercicioBiblioteca, "EJERCICIO DE ACTIVACIÓN") : `<p class="lectura-vacio">Sin ejercicio de activación registrado.</p>`}</div>
     </section>
 
     <section class="lectura-seccion">
       <h5 class="lectura-titulo">
-        <span class="lectura-numero">2</span>
+        <span class="lectura-numero">3</span>
         TTT · TAREA TÉCNICO-TÁCTICA
       </h5>
 
@@ -5678,7 +5879,7 @@ function renderizarContenidoSesionLectura(sesion, indice) {
 
     <section class="lectura-seccion">
       <h5 class="lectura-titulo">
-        <span class="lectura-numero">3</span>
+        <span class="lectura-numero">4</span>
         FÍSICO
       </h5>
 
@@ -6207,6 +6408,8 @@ function procesarCambio(evento) {
     const seleccion = ejercicio ? normalizarEjercicioBiblioteca(ejercicio) : null;
     if (elemento.dataset.libraryGroup === "ec") {
       sesion.ecEjercicioBiblioteca = seleccion;
+    } else if (elemento.dataset.libraryGroup === "activacion") {
+      sesion.activacionEjercicioBiblioteca = seleccion;
     } else {
       const grupo = elemento.dataset.libraryGroup;
       const indiceBloque = Number(elemento.dataset.blockIndex);
