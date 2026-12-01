@@ -2766,13 +2766,13 @@ window.firebasePlanificacionReady = (async () => {
   );
 
   const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
   const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -2780,7 +2780,7 @@ window.firebasePlanificacionReady = (async () => {
 
   const referencia = doc(
     db,
-    "santelmo_planificacionSANTELMO",
+    "banco_planificacionBANCO",
     "principal"
   );
 
@@ -2814,7 +2814,7 @@ window.firebasePlanificacionReady = (async () => {
   };
 
   window.cargarCatalogoTesteosNube = async () => {
-    const snapshot = await getDocs(collection(db, "santelmo_testeos_santelmo"));
+    const snapshot = await getDocs(collection(db, "banco_testeos_banco"));
     return snapshot.docs.map(documento => documento.data());
   };
 
@@ -2823,9 +2823,9 @@ window.firebasePlanificacionReady = (async () => {
 })();
 
 
-const CLAVE_PLANIFICACION = "microciclosPlanificacionSANTELMO_Sub16_v1";
-const CLAVE_CALENDARIO = "actividadesSANTELMO";
-const ORIGEN_PLANIFICACION = "planificacionMicrocicloSANTELMO";
+const CLAVE_PLANIFICACION = "microciclosPlanificacionBANCO_Sub16_v1";
+const CLAVE_CALENDARIO = "actividadesBANCO";
+const ORIGEN_PLANIFICACION = "planificacionMicrocicloBANCO";
 
 const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
 
@@ -2857,12 +2857,12 @@ async function cargarCatalogoTesteos(categoria) {
   catalogoTesteosError = false;
   const mapa = new Map();
   try {
-    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosSANTELMO") || "[]");
+    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosBANCO") || "[]");
     if (Array.isArray(biblioteca)) biblioteca.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
   } catch (error) { console.warn("No se pudo leer la biblioteca local de testeos.", error); }
   try {
     Object.keys(localStorage).forEach(clave => {
-      if (!clave.startsWith("santelmo_testeos_santelmo_") || clave.startsWith("santelmo_testeos_santelmo___biblioteca__")) return;
+      if (!clave.startsWith("banco_testeos_banco_") || clave.startsWith("banco_testeos_banco___biblioteca__")) return;
       try { incorporarColumnasTesteos(mapa, JSON.parse(localStorage.getItem(clave) || "null"), categoria); }
       catch (error) { console.warn("No se pudo leer una planilla local de testeos.", error); }
     });
@@ -3223,12 +3223,12 @@ function obtenerClavePreferenciaCategoria() {
   let usuario = "";
 
   try {
-    usuario = localStorage.getItem("bibliotecaTesteosSANTELMO") || "";
+    usuario = localStorage.getItem("bibliotecaTesteosBANCO") || "";
   } catch (error) {
     usuario = "";
   }
 
-  return "divisionPreferidaSANTELMO_" +
+  return "divisionPreferidaBANCO_" +
     normalizarUsuario(usuario || "entrenador");
 }
 
@@ -4098,7 +4098,7 @@ function sincronizarFechasConfiguracionMicrociclo() {
 }
 
 function tieneAccesoConfiguracionMicrociclo() {
-  const rol = window.SANTELMO_PERMISOS?.rol;
+  const rol = window.BANCO_PERMISOS?.rol;
   return rol === "admin" || rol === "coordinadora";
 }
 
@@ -6165,7 +6165,7 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("bibliotecaTesteosSANTELMO");
+    localStorage.removeItem("bibliotecaTesteosBANCO");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -6181,7 +6181,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("bibliotecaTesteosSANTELMO");
+    const guardado = localStorage.getItem("bibliotecaTesteosBANCO");
 
     if (guardado) {
       try {
