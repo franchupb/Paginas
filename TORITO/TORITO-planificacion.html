@@ -4090,6 +4090,35 @@ function obtenerSemana(numeroSemana,categoria,ciclo=cicloMicrocicloActual){
    GUARDADO AUTOMÁTICO Y GUARDAR MICROCICLO
 ===================================================== */
 
+function crearCopiaLocalPlanificacionCompacta(almacenOriginal) {
+  // Las imágenes y los trazos de la pizarra pertenecen a la Biblioteca.
+  // En el microciclo guardamos únicamente la referencia y la ficha del ejercicio:
+  // así evitamos duplicar cadenas base64 enormes en localStorage.
+  const copia = JSON.parse(JSON.stringify(almacenOriginal || {}));
+  const limpiarEjercicio = ejercicio => {
+    if (!ejercicio || typeof ejercicio !== "object") return;
+    delete ejercicio.boardBackground;
+    delete ejercicio.boardData;
+  };
+
+  Object.values(copia).forEach(semanas => {
+    if (!semanas || typeof semanas !== "object") return;
+    Object.values(semanas).forEach(registro => {
+      (Array.isArray(registro?.sesiones) ? registro.sesiones : []).forEach(sesion => {
+        limpiarEjercicio(sesion?.ecEjercicioBiblioteca);
+        (Array.isArray(sesion?.tttBloques) ? sesion.tttBloques : []).forEach(bloque =>
+          limpiarEjercicio(bloque?.ejercicioBiblioteca)
+        );
+        (Array.isArray(sesion?.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque =>
+          limpiarEjercicio(bloque?.ejercicioBiblioteca)
+        );
+      });
+    });
+  });
+
+  return copia;
+}
+
 function guardarDatosAutomaticamente(mostrarMensaje = false) {
   try {
     const almacen = cargarAlmacen();
@@ -4111,9 +4140,13 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
       actualizadoEn
     };
 
+    // La copia local nunca duplica imágenes/base64 de la Biblioteca.
+    // El objeto en memoria conserva las imágenes para mostrarlas en Planificación,
+    // y la sincronización en la nube aplica su propia limpieza de referencias.
+    const almacenLocalCompacto = crearCopiaLocalPlanificacionCompacta(almacen);
     localStorage.setItem(
       CLAVE_PLANIFICACION,
-      JSON.stringify(almacen)
+      JSON.stringify(almacenLocalCompacto)
     );
 
     // No sobrescribir Firestore hasta haber confirmado la lectura inicial.
