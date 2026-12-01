@@ -211,7 +211,7 @@ function cerrarModalRegistro(){$("formModal").hidden=true;document.body.style.ov
 function abrirModalRegistro(){$("formModal").hidden=false;document.body.style.overflow="hidden";$("panelFormulario").scrollIntoView({block:"start"});}
 function resetForm(){$("formRegistro").reset();$("registroId").value="";$("tituloFormulario").textContent="Nuevo registro";$("estadoEdicion").textContent="NUEVO";$("guardar").textContent="Guardar registro";$("cancelar").hidden=true;$("fecha").value=new Date().toISOString().slice(0,10);togglePlayer();cerrarModalRegistro()}
 function updatePermissions(){
- const p=window.SANTELMO_PERMISOS;
+ const p=window.BANCO_PERMISOS;
  canEdit=!!p&&p.puedeEditar===true;canDelete=!!p&&p.puedeEliminar===true;
  if($("btnNuevoRegistro"))$("btnNuevoRegistro").disabled=!canEdit;
  $("formRegistro").querySelectorAll("input,select,textarea,button").forEach(el=>{if(el.id==="cancelar")return;el.disabled=!canEdit});
@@ -274,14 +274,14 @@ $("lista").addEventListener("click",async e=>{
 });
 ["busqueda","categoriaFiltro","filtroTipo"].forEach(id=>$(id).addEventListener(id==="busqueda"?"input":"change",render));
 window.__setClubRecords=list=>{records=Array.isArray(list)?list:[];saveLocal();render()};
-window.addEventListener("santelmo-permisos-listos",updatePermissions);
+window.addEventListener("banco-permisos-listos",updatePermissions);
 resetForm();render();
-if(window.SANTELMO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
+if(window.BANCO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
 </script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",authDomain:"san-telmo-f2155.firebaseapp.com",projectId:"san-telmo-f2155",storageBucket:"san-telmo-f2155.firebasestorage.app",messagingSenderId:"354872818092",appId:"1:354872818092:web:ef71af1c4b16885caa6209",measurementId:"G-NTK2BFQQ0D"};
+const cfg={apiKey:"AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",authDomain:"banco-e0.firebaseapp.com",projectId:"banco-e0",storageBucket:"banco-e0.firebasestorage.app",messagingSenderId:"185122576443",appId:"1:185122576443:web:581371934aeb3bbedd241e",measurementId:"G-EYYCX59RE8"};
 const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"banco-psicologia");
 const db=getFirestore(app),path="banco_psicologia",col=collection(db,path);
 window.__clubModuleCloud={save:async r=>setDoc(doc(db,path,String(r.id)),r),remove:async id=>deleteDoc(doc(db,path,String(id)))};
@@ -297,7 +297,7 @@ onSnapshot(col,snap=>{
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",authDomain:"san-telmo-f2155.firebaseapp.com",projectId:"san-telmo-f2155",storageBucket:"san-telmo-f2155.firebasestorage.app",messagingSenderId:"354872818092",appId:"1:354872818092:web:ef71af1c4b16885caa6209",measurementId:"G-NTK2BFQQ0D"};
+const cfg={apiKey:"AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",authDomain:"banco-e0.firebaseapp.com",projectId:"banco-e0",storageBucket:"banco-e0.firebasestorage.app",messagingSenderId:"185122576443",appId:"1:185122576443:web:581371934aeb3bbedd241e",measurementId:"G-EYYCX59RE8"};
 const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"banco-psicologia"),db=getFirestore(app);
 onSnapshot(collection(db,"banco_jugadoras"),snap=>{
  const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
