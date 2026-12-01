@@ -1703,13 +1703,13 @@
     import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -1720,7 +1720,7 @@
     // USUARIO Y PERMISOS
     // =====================================================
     let usuarioGuardado = (
-      localStorage.getItem("usuarioSANTELMO") || ""
+      localStorage.getItem("usuarioBANCO") || ""
     ).trim();
     function normalizarUsuario(nombre) {
       return String(nombre || "")
@@ -1730,18 +1730,18 @@
         .toLowerCase();
     }
     let usuarioActual = normalizarUsuario(usuarioGuardado);
-    let rolSANTELMO = localStorage.getItem("rolSANTELMO") || "";
-    function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolSANTELMO); }
-    function esBianca() { return rolSANTELMO === "jugadora"; }
-    function esFran() { return rolSANTELMO === "admin"; }
-    function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolSANTELMO); }
+    let rolBANCO = localStorage.getItem("rolBANCO") || "";
+    function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolBANCO); }
+    function esBianca() { return rolBANCO === "jugadora"; }
+    function esFran() { return rolBANCO === "admin"; }
+    function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO); }
     // La autenticación y los permisos se resuelven en el módulo central.
     // No se bloquea la página por un localStorage vacío mientras Firebase restaura la sesión.
     window.cerrarSesion = async function(event) {
       event?.preventDefault();
       try {
-        const modulo = await import("./BANCO-auth.js?v=20261127-acceso-santelmo2");
-        await modulo.cerrarSesionSANTELMO();
+        const modulo = await import("./BANCO-auth.js?v=20261127-acceso-banco2");
+        await modulo.cerrarSesionBANCO();
         window.location.href = "BANCO-Loing.html";
       } catch (error) {
         console.error("No se pudo cerrar la sesión:", error);
@@ -1750,11 +1750,11 @@
     };
 
     function iniciarConPerfilCentral(perfil) {
-      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioSANTELMO") || "").trim();
+      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioBANCO") || "").trim();
       usuarioActual = normalizarUsuario(usuarioGuardado);
-      rolSANTELMO = String(perfil?.rol || localStorage.getItem("rolSANTELMO") || "").trim().toLowerCase();
+      rolBANCO = String(perfil?.rol || localStorage.getItem("rolBANCO") || "").trim().toLowerCase();
 
-      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolSANTELMO)) {
+      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolBANCO)) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="BANCO-Pagina Principal.html">Volver al inicio</a></main>';
         return;
       }
@@ -1762,11 +1762,11 @@
       iniciarPaginaJugadoras();
     }
 
-    if (window.SANTELMO_PERMISOS) {
-      iniciarConPerfilCentral(window.SANTELMO_PERMISOS);
+    if (window.BANCO_PERMISOS) {
+      iniciarConPerfilCentral(window.BANCO_PERMISOS);
     } else {
-      window.addEventListener("santelmo-permisos-listos", event => {
-        iniciarConPerfilCentral(event.detail || window.SANTELMO_PERMISOS);
+      window.addEventListener("banco-permisos-listos", event => {
+        iniciarConPerfilCentral(event.detail || window.BANCO_PERMISOS);
       }, { once: true });
     }
 
@@ -1851,7 +1851,7 @@
       }
 
       function puedeAccederCategoria(categoria) {
-        const permisos = window.SANTELMO_PERMISOS;
+        const permisos = window.BANCO_PERMISOS;
         // Sin perfil validado no se habilita ninguna categoría.
         if (!permisos) return false;
         if (permisos.rol === "admin") return categoriasPermitidas.some(permitida =>
@@ -1863,11 +1863,11 @@
         );
       }
       function puedeEliminar() {
-        return ["admin", "coordinadora"].includes(rolSANTELMO);
+        return ["admin", "coordinadora"].includes(rolBANCO);
       }
 
       // --- ESCUCHAR CAMBIOS EN TIEMPO REAL DESDE FIREBASE ---
-      onSnapshot(collection(db, "santelmo_jugadoras"), (snapshot) => {
+      onSnapshot(collection(db, "banco_jugadoras"), (snapshot) => {
         jugadoras = [];
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
@@ -2137,10 +2137,10 @@
 
         try {
           if (idEnEdicion !== null) {
-            const docRef = doc(db, "santelmo_jugadoras", idEnEdicion);
+            const docRef = doc(db, "banco_jugadoras", idEnEdicion);
             await updateDoc(docRef, datos);
           } else {
-            await addDoc(collection(db, "santelmo_jugadoras"), datos);
+            await addDoc(collection(db, "banco_jugadoras"), datos);
           }
           cerrarModal();
         } catch (error) {
@@ -2181,7 +2181,7 @@
         }
         if (confirm("¿Querés eliminar a " + jugadora.nombre + " del plantel?")) {
           try {
-            await deleteDoc(doc(db, "santelmo_jugadoras", id));
+            await deleteDoc(doc(db, "banco_jugadoras", id));
           } catch (error) {
             console.error("Error al eliminar de la nube:", error);
             alert("No se pudo eliminar a la jugadora.");
@@ -2189,8 +2189,8 @@
         }
       }
 
-      window.renderizarJugadorasSANTELMO = renderizarJugadoras;
-      window.addEventListener("santelmo-permisos-listos", () => renderizarJugadoras());
+      window.renderizarJugadorasBANCO = renderizarJugadoras;
+      window.addEventListener("banco-permisos-listos", () => renderizarJugadoras());
       document.getElementById("buscador").addEventListener("input", renderizarJugadoras);
       document.getElementById("categoriaPrincipal").addEventListener("change", () => {
         document.getElementById("buscador").value = "";
