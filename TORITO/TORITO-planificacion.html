@@ -2721,9 +2721,7 @@ window.firebasePlanificacionReady = (async () => {
       return Promise.reject(new Error("Faltan datos de categoría o semana para sincronizar."));
     }
 
-    const copia = JSON.parse(JSON.stringify(registro));
-
-    colaGuardado = colaGuardado.catch(() => {}).then(() =>
+    // Las imágenes base64 viven una sola vez en la Biblioteca. Duplicarlas\n    // en cada sesión puede superar el límite de 1 MiB por documento de Firestore.\n    // En Planificación sincronizamos la ficha y el ID; la imagen se hidrata al leer.\n    const copia = JSON.parse(JSON.stringify(registro));\n    const limpiarReferenciaImagen = ejercicio => {\n      if (!ejercicio || typeof ejercicio !== "object") return;\n      delete ejercicio.boardBackground;\n      delete ejercicio.boardData;\n    };\n    (Array.isArray(copia.sesiones) ? copia.sesiones : []).forEach(sesion => {\n      limpiarReferenciaImagen(sesion.ecEjercicioBiblioteca);\n      (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));\n      (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));\n    });\n\n    colaGuardado = colaGuardado.catch(() => {}).then(() =>
       runTransaction(db, async transaccion => {
         const snapshot = await transaccion.get(referencia);
         const datosRemotos = snapshot.exists()
@@ -2830,8 +2828,7 @@ function normalizarEjercicioBiblioteca(ejercicio) {
     variantes: String(ejercicio.variantes || ""),
     // La imagen cargada en la pizarra de Biblioteca se conserva al vincular
     // el ejercicio a una sesión. Se mantienen también los trazos asociados.
-    boardBackground: String(ejercicio.boardBackground || ""),
-    boardData: Array.isArray(ejercicio.boardData) ? ejercicio.boardData.map(item => ({ ...item })) : []
+    // La imagen se recupera del catálogo de Biblioteca por ID cuando el\n    // microciclo se carga desde Firestore (donde guardamos solo la referencia).\n    boardBackground: String(ejercicio.boardBackground || catalogoEjerciciosBiblioteca.find(item => String(item.id) === id)?.boardBackground || ""),\n    boardData: Array.isArray(ejercicio.boardData) && ejercicio.boardData.length\n      ? ejercicio.boardData.map(item => ({ ...item }))\n      : (catalogoEjerciciosBiblioteca.find(item => String(item.id) === id)?.boardData || []).map(item => ({ ...item }))
   };
 }
 
