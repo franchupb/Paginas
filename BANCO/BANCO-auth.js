@@ -69,6 +69,24 @@ export async function obtenerPerfilBANCO(user) {
   return { ...perfil, categorias };
 }
 
+async function diagnosticarFirestoreRESTBANCO(user) {
+  try {
+    const token = await user.getIdToken();
+    const endpoint = "https://firestore.googleapis.com/v1/projects/banco-e0/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const respuesta = await fetch(endpoint, {
+      method: "GET",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store"
+    });
+    const cuerpo = await respuesta.text();
+    return "Prueba REST Firestore: HTTP " + respuesta.status + " " + respuesta.statusText +
+      (cuerpo ? " · " + cuerpo.slice(0, 450) : "");
+  } catch (error) {
+    return "Prueba REST Firestore: también falla la conexión del navegador (" +
+      String(error?.message || error) + "). navigator.onLine=" + String(navigator.onLine);
+  }
+}
+
 export async function iniciarSesionBANCO(usuario, contrasena) {
   try {
     await setPersistence(auth, browserLocalPersistence);
@@ -81,10 +99,12 @@ export async function iniciarSesionBANCO(usuario, contrasena) {
     perfil = await obtenerPerfilBANCO(credencial.user);
   } catch (error) {
     console.error("BANCO: error real al consultar usuarios/{uid} en Firestore:", error);
+    const pruebaREST = await diagnosticarFirestoreRESTBANCO(credencial.user);
+    console.error("BANCO: diagnóstico alternativo de Firestore:", pruebaREST);
     await signOut(auth);
     const codigo = error?.code ? String(error.code) : "sin-codigo";
     const detalle = error?.message ? String(error.message) : "Sin detalle adicional.";
-    const diagnostico = new Error("La cuenta inició sesión, pero Firestore rechazó la consulta del perfil. Código: " + codigo + ". Detalle: " + detalle);
+    const diagnostico = new Error("La cuenta inició sesión, pero falló la lectura del perfil. SDK: " + codigo + " · " + detalle + " · " + pruebaREST);
     diagnostico.code = codigo;
     throw diagnostico;
   }
