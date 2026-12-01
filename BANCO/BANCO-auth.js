@@ -17,7 +17,12 @@ const firebaseConfig = {
   measurementId: "G-EYYCX59RE8"
 };
 
-const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "banco-auth");
+// Usar SIEMPRE la instancia nombrada de BANCO. No reutilizar otra app
+// solo porque casualmente tenga el mismo projectId.
+const app = getApps().find(item => item.name === "banco-auth") || initializeApp(firebaseConfig, "banco-auth");
+if (app.options?.projectId !== "banco-e0") {
+  throw new Error("Configuración Firebase incorrecta: BANCO debe conectarse exclusivamente al proyecto banco-e0.");
+}
 export const auth = getAuth(app);
 // BANCO: long polling mejora la conexión en navegadores/redes donde WebChannel
 // queda bloqueado y Firestore informa falsamente que el cliente está offline.
