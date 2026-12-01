@@ -31,7 +31,7 @@ export function correoTecnicoBANCO(usuario) {
 
   // Alias diferenciados para las dos cuentas cuyo nombre visible es Kevin.
   // Los correos se escriben completos porque el dominio indicado en Firebase
-  // Authentication para estas cuentas no lleva el guion de "san-telmo".
+  // Authentication para estas cuentas no lleva el guion de "banco".
   const correosEspeciales = {
     "kevin": "kevin@banco-f2155.firebaseapp.com",
     "kevin_": "kevin_@banco-f2155.firebaseapp.com"
