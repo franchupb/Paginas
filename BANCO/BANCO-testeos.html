@@ -2399,13 +2399,13 @@ import {
 ===================================================== */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
 let db=null;
@@ -2423,13 +2423,13 @@ try{
    USUARIO Y PERMISOS
 ===================================================== */
 
-let usuarioGuardado=(localStorage.getItem("usuarioSANTELMO")||"").trim();
+let usuarioGuardado=(localStorage.getItem("usuarioBANCO")||"").trim();
 let usuarioNormalizado=usuarioGuardado.toLowerCase();
-let rolSANTELMO=localStorage.getItem("rolSANTELMO")||"";
-let esFran=rolSANTELMO==="admin";
-let esToto=["editor","cuerpo_tecnico"].includes(rolSANTELMO);
-let esBianca=rolSANTELMO==="jugadora";
-let puedeEditar=localStorage.getItem("puedeEditarSANTELMO")==="true";
+let rolBANCO=localStorage.getItem("rolBANCO")||"";
+let esFran=rolBANCO==="admin";
+let esToto=["editor","cuerpo_tecnico"].includes(rolBANCO);
+let esBianca=rolBANCO==="jugadora";
+let puedeEditar=localStorage.getItem("puedeEditarBANCO")==="true";
 let puedeGestionarPruebas=false;
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
@@ -2437,18 +2437,18 @@ let puedeGestionarPruebas=false;
 
 function aplicarPerfilCentralTesteos(perfil){
   if(!perfil)return;
-  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioSANTELMO")||"").trim();
+  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioBANCO")||"").trim();
   usuarioNormalizado=usuarioGuardado.toLowerCase();
-  rolSANTELMO=String(perfil.rol||"").toLowerCase();
-  esFran=rolSANTELMO==="admin";
-  esToto=["editor","cuerpo_tecnico"].includes(rolSANTELMO);
-  esBianca=rolSANTELMO==="jugadora";
+  rolBANCO=String(perfil.rol||"").toLowerCase();
+  esFran=rolBANCO==="admin";
+  esToto=["editor","cuerpo_tecnico"].includes(rolBANCO);
+  esBianca=rolBANCO==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
   document.getElementById("avatarUsuario").textContent=(perfil.nombre||usuarioGuardado||"U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolSANTELMO==="editor"?"Editor":rolSANTELMO==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club BANCO";
+  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolBANCO==="editor"?"Editor":rolBANCO==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club BANCO";
 
   ["accionesTecnico","accionesGestion"].forEach(id=>{
     const el=document.getElementById(id);
@@ -2467,8 +2467,8 @@ function aplicarPerfilCentralTesteos(perfil){
   if(typeof renderizarEstadisticas==="function")renderizarEstadisticas();
 }
 
-if(window.SANTELMO_PERMISOS)aplicarPerfilCentralTesteos(window.SANTELMO_PERMISOS);
-else window.addEventListener("santelmo-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.SANTELMO_PERMISOS),{once:true});
+if(window.BANCO_PERMISOS)aplicarPerfilCentralTesteos(window.BANCO_PERMISOS);
+else window.addEventListener("banco-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.BANCO_PERMISOS),{once:true});
 
 /* Los permisos de menú, categoría y solo lectura se aplican en BANCO-permisos.js. */
 /* =====================================================
@@ -2631,7 +2631,7 @@ function actualizarEstadoNube(tipo,texto){
 
 window.cerrarSesion=function(event){
   event.preventDefault();
-  localStorage.removeItem("usuarioSANTELMO");
+  localStorage.removeItem("usuarioBANCO");
   window.location.href="BANCO-Loing.html";
 };
 
@@ -2811,14 +2811,14 @@ async function cargarJugadorasPorDivision(division){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"santelmo_jugadoras"));
+      const snap=await getDocs(collection(db,"banco_jugadoras"));
 
       snap.forEach(d=>{
         listaTotal.push({id:d.id,...d.data()});
       });
 
       if(listaTotal.length===0){
-        const plantel=await getDoc(doc(db,"santelmo_plantel","jugadoras"));
+        const plantel=await getDoc(doc(db,"banco_plantel","jugadoras"));
 
         if(plantel.exists()&&Array.isArray(plantel.data().lista)){
           listaTotal=plantel.data().lista;
@@ -2830,7 +2830,7 @@ async function cargarJugadorasPorDivision(division){
   }
 
   if(listaTotal.length===0){
-    const raw=localStorage.getItem("jugadorasSANTELMO")||localStorage.getItem("plantelSANTELMO");
+    const raw=localStorage.getItem("jugadorasBANCO")||localStorage.getItem("plantelBANCO");
 
     if(raw){
       try{listaTotal=JSON.parse(raw)}catch(e){}
@@ -2910,7 +2910,7 @@ async function cargarDatosPlanilla(division,mes){
   jugadorasDivision=lista;
 
   let dataLocal={};
-  const raw=localStorage.getItem("santelmo_testeos_santelmo_"+clave);
+  const raw=localStorage.getItem("banco_testeos_banco_"+clave);
   if(raw){
     try{dataLocal=JSON.parse(raw)||{};}
     catch(error){console.warn("No se pudo leer el respaldo local de testeos:",error);}
@@ -2919,7 +2919,7 @@ async function cargarDatosPlanilla(division,mes){
   let dataNube={};
   if(nubeActiva&&db){
     try{
-      const snap=await getDoc(doc(db,"santelmo_testeos_santelmo",clave));
+      const snap=await getDoc(doc(db,"banco_testeos_banco",clave));
       if(version!==versionCarga)return;
       if(snap.exists())dataNube=snap.data()||{};
     }catch(error){
@@ -2955,7 +2955,7 @@ async function cargarDatosPlanilla(division,mes){
     actualizadoPor:usuarioGuardado,
     ultimaActualizacion:new Date().toISOString()
   };
-  localStorage.setItem("santelmo_testeos_santelmo_"+clave,JSON.stringify(payloadCombinado));
+  localStorage.setItem("banco_testeos_banco_"+clave,JSON.stringify(payloadCombinado));
 
   const tieneDatosLocales=Object.keys(dataLocal).length>0;
   const necesitaSubir=tieneDatosLocales&&(
@@ -2963,8 +2963,8 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(columnasCombinadas)!==JSON.stringify(dataNube.columnas)||
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
-  if(window.SANTELMO_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
-    try{await setDoc(doc(db,"santelmo_testeos_santelmo",clave),payloadCombinado);}
+  if(window.BANCO_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
+    try{await setDoc(doc(db,"banco_testeos_banco",clave),payloadCombinado);}
     catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
   }
 
@@ -3008,7 +3008,7 @@ function programarGuardadoNube(){
   };
 
   localStorage.setItem(
-    "santelmo_testeos_santelmo_"+clave,
+    "banco_testeos_banco_"+clave,
     JSON.stringify(payload)
   );
 
@@ -3024,7 +3024,7 @@ function programarGuardadoNube(){
   timeoutGuardado=setTimeout(async()=>{
     if(nubeActiva&&db){
       try{
-        await setDoc(doc(db,"santelmo_testeos_santelmo",clave),payload);
+        await setDoc(doc(db,"banco_testeos_banco",clave),payload);
         actualizarEstadoNube("","☁️ Guardado en la nube");
       }catch(error){
         console.error("Error guardando en Firestore:",error);
@@ -3712,7 +3712,7 @@ window.eliminarColumna=function(indice){
 
 function leerBibliotecaLocal(){
   try{
-    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosSANTELMO")||"[]");
+    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosBANCO")||"[]");
     return Array.isArray(datos)?datos:[];
   }catch(e){
     return [];
@@ -3720,7 +3720,7 @@ function leerBibliotecaLocal(){
 }
 
 function escribirBibliotecaLocal(datos){
-  localStorage.setItem("bibliotecaTesteosSANTELMO",JSON.stringify(datos));
+  localStorage.setItem("bibliotecaTesteosBANCO",JSON.stringify(datos));
 }
 
 async function cargarBiblioteca(){
@@ -3754,7 +3754,7 @@ async function cargarBiblioteca(){
   // Recupera también las planillas operativas de períodos anteriores.
   // Estas se guardan automáticamente, aunque no se hayan agregado a Biblioteca Test.
   Object.keys(localStorage).forEach(key=>{
-    if(!key.startsWith("santelmo_testeos_santelmo_")||key.startsWith("santelmo_testeos_santelmo___biblioteca__"))return;
+    if(!key.startsWith("banco_testeos_banco_")||key.startsWith("banco_testeos_banco___biblioteca__"))return;
 
     try{
       const item=JSON.parse(localStorage.getItem(key)||"null");
@@ -3766,7 +3766,7 @@ async function cargarBiblioteca(){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"santelmo_testeos_santelmo"));
+      const snap=await getDocs(collection(db,"banco_testeos_banco"));
 
       snap.forEach(d=>{
         const data=d.data();
@@ -3911,15 +3911,15 @@ window.eliminarPlanillaBiblioteca=async function(indice){
     // El borrado en nube se realiza antes de quitar las copias locales.
     if(nubeActiva&&db){
       const batch=writeBatch(db);
-      batch.delete(doc(db,"santelmo_testeos_santelmo",clave));
-      batch.delete(doc(db,"santelmo_testeos_santelmo","__biblioteca__"+clave));
+      batch.delete(doc(db,"banco_testeos_banco",clave));
+      batch.delete(doc(db,"banco_testeos_banco","__biblioteca__"+clave));
       await batch.commit();
     }
 
     const biblioteca=leerBibliotecaLocal().filter(x=>x.clave!==clave);
     escribirBibliotecaLocal(biblioteca);
-    localStorage.removeItem("santelmo_testeos_santelmo_"+clave);
-    localStorage.removeItem("santelmo_testeos_santelmo___biblioteca__"+clave);
+    localStorage.removeItem("banco_testeos_banco_"+clave);
+    localStorage.removeItem("banco_testeos_banco___biblioteca__"+clave);
 
     planillasBiblioteca=planillasBiblioteca.filter(x=>x.clave!==clave);
     planillasOperativas=planillasOperativas.filter(x=>x.clave!==clave);
@@ -3927,7 +3927,7 @@ window.eliminarPlanillaBiblioteca=async function(indice){
     if(clave===claveActual){
       if(timeoutGuardado){clearTimeout(timeoutGuardado);timeoutGuardado=null;}
       valoresActuales={};
-      localStorage.removeItem("santelmo_testeos_santelmo_"+clave);
+      localStorage.removeItem("banco_testeos_banco_"+clave);
       renderizarCarga();
     }
 
@@ -4011,7 +4011,7 @@ window.guardarPlanillaEnBiblioteca=async function(){
   escribirBibliotecaLocal(local);
 
   localStorage.setItem(
-    "santelmo_testeos_santelmo_"+clave,
+    "banco_testeos_banco_"+clave,
     JSON.stringify(payload)
   );
 
@@ -4024,12 +4024,12 @@ window.guardarPlanillaEnBiblioteca=async function(){
     if(nubeActiva&&db){
 
       await setDoc(
-        doc(db,"santelmo_testeos_santelmo",clave),
+        doc(db,"banco_testeos_banco",clave),
         payload
       );
 
       await setDoc(
-        doc(db,"santelmo_testeos_santelmo","__biblioteca__"+clave),
+        doc(db,"banco_testeos_banco","__biblioteca__"+clave),
         snapshot
       );
 
@@ -4199,7 +4199,7 @@ window.imprimirPlanillaBiblioteca=function(){
 
   destino.innerHTML=construirDocumentoPlanilla(planillaActiva);
 
-  document.title=`SANTELMO - ${planillaActiva.division} - ${planillaActiva.mes}`;
+  document.title=`BANCO - ${planillaActiva.division} - ${planillaActiva.mes}`;
 
   document.body.classList.add("imprimir-solo-testeos");
 
@@ -4324,7 +4324,7 @@ function actualizarSelectoresStats(){
   `;
   if(pruebas.some(p=>p.id===pruebaAnterior))selectPrueba.value=pruebaAnterior;
 
-  const permisos = window.SANTELMO_PERMISOS;
+  const permisos = window.BANCO_PERMISOS;
   const jugadorasPermitidas = permisos?.rol === "jugadora" && permisos.jugadora
     ? jugadorasDivision.filter(nombre => normalizar(nombre) === normalizar(permisos.jugadora))
     : jugadorasDivision;
@@ -4740,7 +4740,7 @@ window.addEventListener("DOMContentLoaded",()=>{
 
   if(esBianca){
     let categorias=[];
-    try{categorias=JSON.parse(localStorage.getItem("categoriasSANTELMO")||"[]");}catch(_){}
+    try{categorias=JSON.parse(localStorage.getItem("categoriasBANCO")||"[]");}catch(_){}
     if(categorias.length)document.getElementById("selectDivision").value=categorias[0];
   }
 
