@@ -1,46 +1,46 @@
-/* SAN TELMO · AUTENTICACIÓN CENTRALIZADA CON FIREBASE
+/* BANCO · AUTENTICACIÓN CENTRALIZADA CON FIREBASE
    Las cuentas se administran en Firebase Authentication.
    El perfil se valida en Firestore: usuarios/{uid}.
-   Este módulo usa exclusivamente el proyecto Firebase de SAN TELMO.
+   Este módulo usa exclusivamente el proyecto Firebase de BANCO.
 */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
-const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "santelmo-auth");
+const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "banco-auth");
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-export function normalizarUsuarioSANTELMO(usuario) {
+export function normalizarUsuarioBANCO(usuario) {
   return String(usuario || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
 }
 
-export function correoTecnicoSANTELMO(usuario) {
-  const limpio = normalizarUsuarioSANTELMO(usuario);
+export function correoTecnicoBANCO(usuario) {
+  const limpio = normalizarUsuarioBANCO(usuario);
   if (!limpio) throw new Error("Ingresá un nombre de usuario válido.");
 
   // Alias diferenciados para las dos cuentas cuyo nombre visible es Kevin.
   // Los correos se escriben completos porque el dominio indicado en Firebase
   // Authentication para estas cuentas no lleva el guion de "san-telmo".
   const correosEspeciales = {
-    "kevin": "kevin@santelmo-f2155.firebaseapp.com",
-    "kevin_": "kevin_@santelmo-f2155.firebaseapp.com"
+    "kevin": "kevin@banco-f2155.firebaseapp.com",
+    "kevin_": "kevin_@banco-f2155.firebaseapp.com"
   };
 
-  return correosEspeciales[limpio] || (limpio + "@san-telmo-f2155.firebaseapp.com");
+  return correosEspeciales[limpio] || (limpio + "@banco-e0.firebaseapp.com");
 }
 
-export async function obtenerPerfilSANTELMO(user) {
+export async function obtenerPerfilBANCO(user) {
   if (!user) return null;
   const snapshot = await getDoc(doc(db, "usuarios", user.uid));
   if (!snapshot.exists()) return null;
@@ -55,63 +55,63 @@ export async function obtenerPerfilSANTELMO(user) {
   return { ...perfil, categorias };
 }
 
-export async function iniciarSesionSANTELMO(usuario, contrasena) {
+export async function iniciarSesionBANCO(usuario, contrasena) {
   try {
     await setPersistence(auth, browserLocalPersistence);
   } catch (error) {
-    console.warn("SANTELMO: no se pudo fijar la persistencia local; se usará la persistencia disponible de Firebase.", error);
+    console.warn("BANCO: no se pudo fijar la persistencia local; se usará la persistencia disponible de Firebase.", error);
   }
-  const credencial = await signInWithEmailAndPassword(auth, correoTecnicoSANTELMO(usuario), contrasena);
+  const credencial = await signInWithEmailAndPassword(auth, correoTecnicoBANCO(usuario), contrasena);
   let perfil;
   try {
-    perfil = await obtenerPerfilSANTELMO(credencial.user);
+    perfil = await obtenerPerfilBANCO(credencial.user);
   } catch (error) {
     await signOut(auth);
     throw new Error("La cuenta inició sesión, pero no se pudo consultar su perfil en Firestore. Revisá los permisos de la colección usuarios.");
   }
   if (!perfil) {
     await signOut(auth);
-    limpiarSesionSANTELMO();
-    throw new Error("La cuenta todavía no tiene un perfil activo en SANTELMO. Contactá al administrador del club.");
+    limpiarSesionBANCO();
+    throw new Error("La cuenta todavía no tiene un perfil activo en BANCO. Contactá al administrador del club.");
   }
-  guardarPerfilLocalSANTELMO(perfil, usuario);
+  guardarPerfilLocalBANCO(perfil, usuario);
   return { user: credencial.user, perfil };
 }
 
-export function guardarPerfilLocalSANTELMO(perfil, usuarioAlternativo = "") {
+export function guardarPerfilLocalBANCO(perfil, usuarioAlternativo = "") {
   const categorias = Array.isArray(perfil?.categorias)
     ? perfil.categorias
     : (perfil?.categoria ? [perfil.categoria] : []);
   const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
-    localStorage.setItem("usuarioSANTELMO", usuario);
-    localStorage.setItem("nombreSANTELMO", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolSANTELMO", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
-    localStorage.setItem("categoriasSANTELMO", JSON.stringify(categorias));
-    localStorage.setItem("jugadoraSANTELMO", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarSANTELMO", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarSANTELMO", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosSANTELMO", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasSANTELMO", JSON.stringify(perfil.paginasPermitidas));
-    else localStorage.removeItem("paginasPermitidasSANTELMO");
+    localStorage.setItem("usuarioBANCO", usuario);
+    localStorage.setItem("nombreBANCO", String(perfil?.nombre || usuario).trim());
+    localStorage.setItem("rolBANCO", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    localStorage.setItem("categoriasBANCO", JSON.stringify(categorias));
+    localStorage.setItem("jugadoraBANCO", String(perfil?.jugadora || ""));
+    localStorage.setItem("puedeEditarBANCO", String(perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarBANCO", String(perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosBANCO", String(perfil?.puedeGestionarUsuarios === true));
+    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO", JSON.stringify(perfil.paginasPermitidas));
+    else localStorage.removeItem("paginasPermitidasBANCO");
   } catch (error) {
-    console.warn("SANTELMO: no se pudo guardar el perfil de compatibilidad.", error);
+    console.warn("BANCO: no se pudo guardar el perfil de compatibilidad.", error);
   }
 }
 
-export function limpiarSesionSANTELMO() {
+export function limpiarSesionBANCO() {
   try {
-    ["usuarioSANTELMO","nombreSANTELMO","rolSANTELMO","categoriasSANTELMO","jugadoraSANTELMO","puedeEditarSANTELMO","puedeEliminarSANTELMO","puedeGestionarUsuariosSANTELMO","paginasPermitidasSANTELMO"].forEach(key => localStorage.removeItem(key));
+    ["usuarioBANCO","nombreBANCO","rolBANCO","categoriasBANCO","jugadoraBANCO","puedeEditarBANCO","puedeEliminarBANCO","puedeGestionarUsuariosBANCO","paginasPermitidasBANCO"].forEach(key => localStorage.removeItem(key));
   } catch (_) {}
 }
 
-export async function observarSesionSANTELMO(callback) {
+export async function observarSesionBANCO(callback) {
   if (typeof auth.authStateReady === "function") await auth.authStateReady();
   return onAuthStateChanged(auth, callback);
 }
 
-export async function cerrarSesionSANTELMO() {
+export async function cerrarSesionBANCO() {
   await signOut(auth);
-  limpiarSesionSANTELMO();
+  limpiarSesionBANCO();
 }
