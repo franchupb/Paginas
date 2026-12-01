@@ -66,8 +66,13 @@ export async function iniciarSesionBANCO(usuario, contrasena) {
   try {
     perfil = await obtenerPerfilBANCO(credencial.user);
   } catch (error) {
+    console.error("BANCO: error real al consultar usuarios/{uid} en Firestore:", error);
     await signOut(auth);
-    throw new Error("La cuenta inició sesión, pero no se pudo consultar su perfil en Firestore. Revisá los permisos de la colección usuarios.");
+    const codigo = error?.code ? String(error.code) : "sin-codigo";
+    const detalle = error?.message ? String(error.message) : "Sin detalle adicional.";
+    const diagnostico = new Error("La cuenta inició sesión, pero Firestore rechazó la consulta del perfil. Código: " + codigo + ". Detalle: " + detalle);
+    diagnostico.code = codigo;
+    throw diagnostico;
   }
   if (!perfil) {
     await signOut(auth);
