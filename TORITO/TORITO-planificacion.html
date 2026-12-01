@@ -2847,7 +2847,8 @@ function normalizarEjercicioBiblioteca(ejercicio) {
     // microciclo se carga desde Firestore (donde guardamos solo la referencia).
     boardBackground: String(ejercicio.boardBackground || catalogoEjerciciosBiblioteca.find(item => String(item.id) === id)?.boardBackground || ""),
     boardData: Array.isArray(ejercicio.boardData) && ejercicio.boardData.length
-      ? ejercicio.boardData.map(item => ({ ...item }))\n      : (catalogoEjerciciosBiblioteca.find(item => String(item.id) === id)?.boardData || []).map(item => ({ ...item }))
+      ? ejercicio.boardData.map(item => ({ ...item }))
+      : (catalogoEjerciciosBiblioteca.find(item => String(item.id) === id)?.boardData || []).map(item => ({ ...item }))
   };
 }
 
