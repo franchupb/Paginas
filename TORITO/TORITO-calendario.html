@@ -3834,7 +3834,7 @@ window.actividadesPlanificacionNube = {};
 
 (async () => {
   try {
-    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, onSnapshot }] =
+    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocs, onSnapshot }] =
       await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
@@ -3858,6 +3858,23 @@ window.actividadesPlanificacionNube = {};
 
     const db = getFirestore(app);
     const referencia = doc(db, "torito_planificacionTORITO", "principal");
+    // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
+    // no duplicar archivos base64 dentro del documento semanal de planificación.
+    const bibliotecaSnapshot = await getDocs(collection(db, "torito_biblioteca_ejercicios"));
+    const bibliotecaPorId = new Map(
+      bibliotecaSnapshot.docs.map(documento => [String(documento.id), { id: documento.id, ...documento.data() }])
+    );
+    const hidratarEjercicio = ejercicio => {
+      if (!ejercicio || typeof ejercicio !== "object") return null;
+      const original = bibliotecaPorId.get(String(ejercicio.id || ""));
+      return {
+        ...ejercicio,
+        boardBackground: String(ejercicio.boardBackground || original?.boardBackground || ""),
+        boardData: Array.isArray(ejercicio.boardData) && ejercicio.boardData.length
+          ? ejercicio.boardData
+          : (Array.isArray(original?.boardData) ? original.boardData : [])
+      };
+    };
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaInicio || ""))) return "";
@@ -3942,8 +3959,15 @@ window.actividadesPlanificacionNube = {};
               anchoImagen: 70,
               altoImagen: 35,
               pruebasTTT: sesion.pruebasTTT === true,
-              tttBloques: Array.isArray(sesion.tttBloques) ? sesion.tttBloques : [],
-              fisicoBloques: Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : [],
+              ecEjercicioBiblioteca: hidratarEjercicio(sesion.ecEjercicioBiblioteca),
+              tttBloques: (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).map(bloque => ({
+                ...bloque,
+                ejercicioBiblioteca: hidratarEjercicio(bloque?.ejercicioBiblioteca)
+              })),
+              fisicoBloques: (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).map(bloque => ({
+                ...bloque,
+                ejercicioBiblioteca: hidratarEjercicio(bloque?.ejercicioBiblioteca)
+              })),
               tipoPartido,
               rival,
               rivales,
