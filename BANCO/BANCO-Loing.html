@@ -1035,7 +1035,7 @@
     </main>
 
     <script type="module">
-import { iniciarSesionSANTELMO } from "./BANCO-auth.js?v=20261127-acceso-santelmo2";
+import { iniciarSesionBANCO } from "./BANCO-auth.js?v=20261127-acceso-banco2";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -1057,7 +1057,7 @@ botonVerContrasena?.addEventListener("click", () => {
   botonVerContrasena.setAttribute("aria-pressed", String(mostrar));
 });
 
-function mostrarErrorSANTELMO(mensaje, campo = null) {
+function mostrarErrorBANCO(mensaje, campo = null) {
   if (mensajeError) {
     mensajeError.textContent = mensaje;
     mensajeError.classList.add("visible");
@@ -1067,40 +1067,40 @@ function mostrarErrorSANTELMO(mensaje, campo = null) {
     campo.focus();
   }
 }
-function ocultarErrorSANTELMO() {
+function ocultarErrorBANCO() {
   mensajeError?.classList.remove("visible");
   campoUsuario?.removeAttribute("aria-invalid");
   campoContrasena?.removeAttribute("aria-invalid");
 }
-campoUsuario?.addEventListener("input", ocultarErrorSANTELMO);
-campoContrasena?.addEventListener("input", ocultarErrorSANTELMO);
+campoUsuario?.addEventListener("input", ocultarErrorBANCO);
+campoContrasena?.addEventListener("input", ocultarErrorBANCO);
 
 if (loginForm && campoUsuario && campoContrasena && botonLogin) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    ocultarErrorSANTELMO();
+    ocultarErrorBANCO();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorSANTELMO("Ingresá tu nombre de usuario.", campoUsuario);
-    if (!contrasena) return mostrarErrorSANTELMO("Ingresá tu contraseña para continuar.", campoContrasena);
+    if (!usuario) return mostrarErrorBANCO("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!contrasena) return mostrarErrorBANCO("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
-      await iniciarSesionSANTELMO(usuario, contrasena);
+      await iniciarSesionBANCO(usuario, contrasena);
       window.location.replace("BANCO-Pagina Principal.html");
     } catch (error) {
-      console.error("SANTELMO: error al iniciar sesión.", error);
+      console.error("BANCO: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");
       const mensaje = error?.message || "";
       if (codigo.includes("auth/invalid-credential") || codigo.includes("auth/wrong-password") || codigo.includes("auth/user-not-found")) {
-        mostrarErrorSANTELMO("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
+        mostrarErrorBANCO("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
       } else if (codigo.includes("auth/too-many-requests")) {
-        mostrarErrorSANTELMO("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
+        mostrarErrorBANCO("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
       } else if (codigo.includes("auth/network-request-failed")) {
-        mostrarErrorSANTELMO("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
+        mostrarErrorBANCO("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
       } else {
-        mostrarErrorSANTELMO(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
+        mostrarErrorBANCO(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
       }
       campoContrasena.value = "";
     } finally {
