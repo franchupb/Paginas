@@ -1373,16 +1373,16 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONEXIÓN A FIRESTORE (SANTELMO)
+   CONEXIÓN A FIRESTORE (BANCO)
 ===================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
 let db = null;
@@ -1402,7 +1402,7 @@ let cacheJugadorasNube = [];
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioSANTELMO");
+const usuarioGuardado = localStorage.getItem("usuarioBANCO");
 
 if (!usuarioGuardado) {
   window.location.href = "BANCO-Loing.html";
@@ -1410,10 +1410,10 @@ if (!usuarioGuardado) {
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
 
-const rolPerfilSANTELMO = (localStorage.getItem("rolSANTELMO") || "").trim().toLowerCase();
-const esFran = rolPerfilSANTELMO === "admin";
-const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilSANTELMO);
-const esBianca = rolPerfilSANTELMO === "jugadora";
+const rolPerfilBANCO = (localStorage.getItem("rolBANCO") || "").trim().toLowerCase();
+const esFran = rolPerfilBANCO === "admin";
+const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilBANCO);
+const esBianca = rolPerfilBANCO === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -1439,10 +1439,10 @@ document.getElementById("fechaHoy").textContent =
 /* Preferencias de división */
 
 const clavePreferencia =
-  "divisionPreferidaSANTELMO_" + usuarioNormalizado;
+  "divisionPreferidaBANCO_" + usuarioNormalizado;
 
 function divisionPredeterminada() {
-  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasSANTELMO") || "[]"); } catch (_) { return []; } })();
+  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasBANCO") || "[]"); } catch (_) { return []; } })();
   if (categoriasPerfil.length) return categoriasPerfil[0];
 
   const guardada = localStorage.getItem(clavePreferencia);
@@ -1497,7 +1497,7 @@ if (esBianca) {
 window.cerrarSesion = function(event) {
   event.preventDefault();
 
-  localStorage.removeItem("usuarioSANTELMO");
+  localStorage.removeItem("usuarioBANCO");
   window.location.href = "BANCO-Loing.html";
 };
 
@@ -1643,7 +1643,7 @@ function construirEscudo(url, nombre) {
 async function sincronizarPartidosDesdeNube() {
   if (!nubeActiva || !db) return;
   try {
-    const snap = await getDocs(collection(db,"santelmo_partidos"));
+    const snap = await getDocs(collection(db,"banco_partidos"));
     const lista = [];
     snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
     cachePartidosNube = lista;
@@ -1672,9 +1672,9 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
     "fixtures",
     "encuentros",
     "partidosFixture",
-    "fixtureSANTELMO",
+    "fixtureBANCO",
     "resultados",
-    "resultadosSANTELMO"
+    "resultadosBANCO"
   ]) {
     if (Array.isArray(datos[clave])) {
       return listaDesdeDatosFixture(datos[clave], divisionPadre);
@@ -1710,7 +1710,7 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
       "division",
       "competicion",
       "jornada",
-      "golessantelmo",
+      "golesbanco",
       "resultado"
     ].some(campo =>
       Object.prototype.hasOwnProperty.call(valor, campo)
@@ -1741,18 +1741,18 @@ function leerTodosLosPartidos() {
   // Las secciones del club comparten el mismo origen de GitHub Pages y, por lo tanto,
   // también comparten localStorage. Leer claves genéricas como "fixture" o
   // recorrer todas las claves del navegador mezcla accidentalmente los clubes.
-  // Por eso acá solo se consultan claves identificadas explícitamente como SANTELMO.
+  // Por eso acá solo se consultan claves identificadas explícitamente como BANCO.
   const combinados = [...cachePartidosNube];
 
-  const clavesExclusivasSANTELMO = [
-    "fixtureSANTELMO",
-    "partidosSANTELMO",
-    "resultadosSANTELMO",
-    "partidosJugadosSANTELMO",
-    "partidosFixtureSANTELMO"
+  const clavesExclusivasBANCO = [
+    "fixtureBANCO",
+    "partidosBANCO",
+    "resultadosBANCO",
+    "partidosJugadosBANCO",
+    "partidosFixtureBANCO"
   ];
 
-  for (const clave of clavesExclusivasSANTELMO) {
+  for (const clave of clavesExclusivasBANCO) {
     try {
       const texto = localStorage.getItem(clave);
       if (!texto) continue;
@@ -1792,9 +1792,9 @@ function fechaFixture(partido) {
 
 function partidoTieneMarcador(partido) {
   const tieneGolesSeparados =
-    partido.golessantelmo !== undefined &&
-    partido.golessantelmo !== null &&
-    String(partido.golessantelmo).trim() !== "" &&
+    partido.golesbanco !== undefined &&
+    partido.golesbanco !== null &&
+    String(partido.golesbanco).trim() !== "" &&
     partido.golesRival !== undefined &&
     partido.golesRival !== null &&
     String(partido.golesRival).trim() !== "";
@@ -1859,7 +1859,7 @@ function crearPartidoJugadoCard(partido) {
   const equipos = document.createElement("div");
   equipos.className = "equipos";
 
-  /* SANTELMO */
+  /* BANCO */
 
   const local = document.createElement("div");
   local.className = "equipo";
@@ -1882,15 +1882,15 @@ function crearPartidoJugadoCard(partido) {
   marcador.className = "marcador";
 
   const tieneGoles =
-    partido.golessantelmo !== undefined &&
-    partido.golessantelmo !== null &&
-    String(partido.golessantelmo).trim() !== "" &&
+    partido.golesbanco !== undefined &&
+    partido.golesbanco !== null &&
+    String(partido.golesbanco).trim() !== "" &&
     partido.golesRival !== undefined &&
     partido.golesRival !== null &&
     String(partido.golesRival).trim() !== "";
 
   if (tieneGoles) {
-    marcador.textContent = `${partido.golessantelmo} - ${partido.golesRival}`;
+    marcador.textContent = `${partido.golesbanco} - ${partido.golesRival}`;
   } else if (partido.resultado) {
     marcador.textContent = String(partido.resultado).trim();
   } else {
@@ -2056,11 +2056,11 @@ async function sincronizarJugadorasDesdeNube() {
   let lista = [];
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"santelmo_jugadoras"));
+      const snap = await getDocs(collection(db,"banco_jugadoras"));
       snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
 
       if (lista.length === 0) {
-        const docPlantel = await getDoc(doc(db,"santelmo_plantel", "jugadoras"));
+        const docPlantel = await getDoc(doc(db,"banco_plantel", "jugadoras"));
         if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
           lista = docPlantel.data().lista;
         }
@@ -2071,7 +2071,7 @@ async function sincronizarJugadorasDesdeNube() {
   }
 
   if (lista.length === 0) {
-    const raw = localStorage.getItem("jugadorasSANTELMO") || localStorage.getItem("plantelSANTELMO");
+    const raw = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
     if (raw) {
       try { lista = JSON.parse(raw); } catch (e) {}
     }
@@ -2082,7 +2082,7 @@ async function sincronizarJugadorasDesdeNube() {
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
-  const raw = localStorage.getItem("jugadorasSANTELMO") || localStorage.getItem("plantelSANTELMO");
+  const raw = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
   if (raw) {
     try { return JSON.parse(raw); } catch (e) {}
   }
@@ -2262,7 +2262,7 @@ let fechaSeleccionada = fechaISODeHoy();
 function leerActividades() {
   try {
     const datos = JSON.parse(
-      localStorage.getItem("actividadesSANTELMO") || "{}"
+      localStorage.getItem("actividadesBANCO") || "{}"
     );
 
     return datos &&
@@ -2584,7 +2584,7 @@ window.addEventListener("focus", async () => {
 });
 
 window.addEventListener("storage", evento => {
-  if (evento.key === "actividadesSANTELMO") {
+  if (evento.key === "actividadesBANCO") {
     renderizarCalendario();
   }
 
