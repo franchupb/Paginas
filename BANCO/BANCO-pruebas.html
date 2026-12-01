@@ -454,7 +454,7 @@ a {
 }
 
 /* =====================================================
-   TABLA ESTILO PLANILLA SANTELMO (COMO EN LA IMAGEN)
+   TABLA ESTILO PLANILLA BANCO (COMO EN LA IMAGEN)
 ===================================================== */
 
 .titulo-hoja-planilla {
@@ -929,16 +929,16 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (san-telmo-f2155)
+   CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (banco-e0)
 ===================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
 let db = null;
@@ -955,13 +955,13 @@ try {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-let usuarioGuardado = (localStorage.getItem("usuarioSANTELMO") || "").trim();
+let usuarioGuardado = (localStorage.getItem("usuarioBANCO") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
-let rolSANTELMO = localStorage.getItem("rolSANTELMO") || "";
-let esFran = rolSANTELMO === "admin";
-let esToto = ["editor", "cuerpo_tecnico"].includes(rolSANTELMO);
-let esBianca = rolSANTELMO === "jugadora";
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolSANTELMO);
+let rolBANCO = localStorage.getItem("rolBANCO") || "";
+let esFran = rolBANCO === "admin";
+let esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO);
+let esBianca = rolBANCO === "jugadora";
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
 
 function normalizarCategoriaPruebas(valor) {
   const clave = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -971,16 +971,16 @@ function normalizarCategoriaPruebas(valor) {
 
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
-  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioSANTELMO") || "").trim();
+  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioBANCO") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
-  rolSANTELMO = String(perfil.rol || "").toLowerCase();
-  esFran = rolSANTELMO === "admin";
-  esToto = rolSANTELMO === "cuerpo_tecnico";
-  esBianca = rolSANTELMO === "jugadora";
-  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolSANTELMO);
+  rolBANCO = String(perfil.rol || "").toLowerCase();
+  esFran = rolBANCO === "admin";
+  esToto = rolBANCO === "cuerpo_tecnico";
+  esBianca = rolBANCO === "jugadora";
+  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolSANTELMO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club BANCO";
+  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolBANCO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club BANCO";
   const acciones = document.getElementById("accionesTecnico");
   if (acciones) acciones.style.display = puedeEditar ? "" : "none";
   if (esBianca && Array.isArray(perfil.categorias) && perfil.categorias.length) {
@@ -992,12 +992,12 @@ function aplicarPerfilCentralPruebas(perfil) {
   }
   if (typeof renderizarTablaPlanilla === "function") renderizarTablaPlanilla();
 }
-if (window.SANTELMO_PERMISOS) aplicarPerfilCentralPruebas(window.SANTELMO_PERMISOS);
-else window.addEventListener("santelmo-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.SANTELMO_PERMISOS), { once: true });
+if (window.BANCO_PERMISOS) aplicarPerfilCentralPruebas(window.BANCO_PERMISOS);
+else window.addEventListener("banco-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.BANCO_PERMISOS), { once: true });
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioSANTELMO");
+  localStorage.removeItem("usuarioBANCO");
   window.location.href = "BANCO-Loing.html";
 };
 
@@ -1058,13 +1058,13 @@ async function cargarJugadorasPorDivision(division) {
   // 1. Intentar leer desde Firestore (colección "jugadoras" o documento "plantel/jugadoras")
   if (nubeActiva && db) {
     try {
-      const snapCol = await getDocs(collection(db, "santelmo_jugadoras"));
+      const snapCol = await getDocs(collection(db, "banco_jugadoras"));
       snapCol.forEach(docSnap => {
         listaTotal.push({ id: docSnap.id, ...docSnap.data() });
       });
 
       if (listaTotal.length === 0) {
-        const docPlantel = await getDoc(doc(db, "santelmo_plantel", "jugadoras"));
+        const docPlantel = await getDoc(doc(db, "banco_plantel", "jugadoras"));
         if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
           listaTotal = docPlantel.data().lista;
         }
@@ -1076,7 +1076,7 @@ async function cargarJugadorasPorDivision(division) {
 
   // 2. Respaldo / fusión con localStorage de BANCO-jugadoras.html
   if (listaTotal.length === 0) {
-    const rawLocal = localStorage.getItem("jugadorasSANTELMO") || localStorage.getItem("plantelSANTELMO");
+    const rawLocal = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
     if (rawLocal) {
       try { listaTotal = JSON.parse(rawLocal); } catch (e) {}
     }
@@ -1113,7 +1113,7 @@ async function cargarDatosPlanilla(division, mes) {
   let cargadoDeNube = false;
   if (nubeActiva && db) {
     try {
-      const refDoc = doc(db, "santelmo_testeos_santelmo", clave);
+      const refDoc = doc(db, "banco_testeos_banco", clave);
       const snap = await getDoc(refDoc);
       if (snap.exists()) {
         const data = snap.data();
@@ -1127,7 +1127,7 @@ async function cargarDatosPlanilla(division, mes) {
   }
 
   if (!cargadoDeNube) {
-    const localRaw = localStorage.getItem("santelmo_testeos_santelmo_" + clave);
+    const localRaw = localStorage.getItem("banco_testeos_banco_" + clave);
     if (localRaw) {
       try {
         const parsed = JSON.parse(localRaw);
@@ -1161,7 +1161,7 @@ function programarGuardadoNube() {
     actualizadoPor: usuarioGuardado,
     ultimaActualizacion: new Date().toISOString()
   };
-  localStorage.setItem("santelmo_testeos_santelmo_" + clave, JSON.stringify(payload));
+  localStorage.setItem("banco_testeos_banco_" + clave, JSON.stringify(payload));
 
   actualizarEstadoNube("guardando", "☁️ Guardando...");
 
@@ -1169,7 +1169,7 @@ function programarGuardadoNube() {
   timeoutGuardado = setTimeout(async () => {
     if (nubeActiva && db) {
       try {
-        await setDoc(doc(db, "santelmo_testeos_santelmo", clave), payload);
+        await setDoc(doc(db, "banco_testeos_banco", clave), payload);
         actualizarEstadoNube("", "☁️ Guardado en la nube");
       } catch (err) {
         console.error("Error guardando en Firestore:", err);
@@ -1453,7 +1453,7 @@ window.eliminarColumna = function(indice) {
 window.addEventListener("DOMContentLoaded", () => {
   if (esBianca) {
     let categorias = [];
-    try { categorias = JSON.parse(localStorage.getItem("categoriasSANTELMO") || "[]"); } catch (_) {}
+    try { categorias = JSON.parse(localStorage.getItem("categoriasBANCO") || "[]"); } catch (_) {}
     if (categorias.length) document.getElementById("selectDivision").value = categorias[0];
   }
   cambiarFiltroPlanilla();
