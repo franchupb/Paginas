@@ -4417,6 +4417,7 @@ function crearActividadCalendario(sesion, indice, fecha) {
     entradaCalor: (!esPartido && !esSuspendido) ? sesion.ec : "",
     ec: (!esPartido && !esSuspendido) ? sesion.ec : "",
     duracionEntradaCalor: (!esPartido && !esSuspendido) ? sesion.ecDuracion : "",
+    ecEjercicioBiblioteca: (!esPartido && !esSuspendido) ? clonarObjeto(sesion.ecEjercicioBiblioteca) : null,
     ttt: (!esPartido && !esSuspendido) ? sesion.ttt : "",
     pruebasTTT: (!esPartido && !esSuspendido) && sesion.pruebasTTT === true,
     tttBloques: (!esPartido && !esSuspendido) ? clonarObjeto(sesion.tttBloques) : [],
