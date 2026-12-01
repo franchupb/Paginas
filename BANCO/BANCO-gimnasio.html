@@ -2667,7 +2667,7 @@ a:focus-visible,
 "use strict";
 
 /* =====================================================
-   CONEXIÓN FIREBASE - GIMNASIO santelmo
+   CONEXIÓN FIREBASE - GIMNASIO banco
 ===================================================== */
 
 window.firebaseGimnasioReady = (async () => {
@@ -2686,18 +2686,18 @@ window.firebaseGimnasioReady = (async () => {
   );
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
   const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
   const dbCloud = getFirestore(app);
-  const referenciaCloud = doc(dbCloud,"santelmo_gimnasioSANTELMO", "principal");
+  const referenciaCloud = doc(dbCloud,"banco_gimnasioBANCO", "principal");
 
   window.cargarGimnasioNube = async () => {
     const resultado = await getDoc(referenciaCloud);
@@ -2750,9 +2750,9 @@ const $ = id => document.getElementById(id);
    CONFIGURACIÓN
 ===================================================== */
 
-const KEY = "gimnasioSANTELMORutinasV1";
-const PLAYERS_KEY = "jugadorasSANTELMO";
-const SESSION_KEY = "usuarioSANTELMO";
+const KEY = "gimnasioBANCORutinasV1";
+const PLAYERS_KEY = "jugadorasBANCO";
+const SESSION_KEY = "usuarioBANCO";
 
 const DIVISIONES = [
   "Sub 10",
@@ -2803,11 +2803,11 @@ function leerUsuario() {
     const parseado = JSON.parse(valor);
 
     if (typeof parseado === "string") {
-      return { usuario: parseado, nombre: localStorage.getItem("nombreSANTELMO") || parseado, rol: localStorage.getItem("rolSANTELMO") || "", jugadora: localStorage.getItem("jugadoraSANTELMO") || "" };
+      return { usuario: parseado, nombre: localStorage.getItem("nombreBANCO") || parseado, rol: localStorage.getItem("rolBANCO") || "", jugadora: localStorage.getItem("jugadoraBANCO") || "" };
     }
 
     if (parseado && typeof parseado === "object") {
-      return { ...parseado, rol: localStorage.getItem("rolSANTELMO") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraSANTELMO") || parseado.jugadora || "" };
+      return { ...parseado, rol: localStorage.getItem("rolBANCO") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraBANCO") || parseado.jugadora || "" };
     }
   } catch (error) {
     // No es JSON: se interpreta como el nombre guardado por el login.
@@ -2815,9 +2815,9 @@ function leerUsuario() {
 
   return {
     usuario: valor.trim(),
-    nombre: localStorage.getItem("nombreSANTELMO") || valor.trim(),
-    rol: localStorage.getItem("rolSANTELMO") || "",
-    jugadora: localStorage.getItem("jugadoraSANTELMO") || ""
+    nombre: localStorage.getItem("nombreBANCO") || valor.trim(),
+    rol: localStorage.getItem("rolBANCO") || "",
+    jugadora: localStorage.getItem("jugadoraBANCO") || ""
   };
 }
 
@@ -3137,7 +3137,7 @@ function guardarDB() {
     // No sobrescribir Firebase si la carga inicial falló.
     if (!nubeListaParaGuardar) {
       console.warn(
-        "SANTELMO: guardado local. Firebase todavía no está habilitado."
+        "BANCO: guardado local. Firebase todavía no está habilitado."
       );
 
       return true;
@@ -3154,7 +3154,7 @@ function guardarDB() {
       .then(() => {
         mostrarEstado("Rutina guardada correctamente en la nube.");
 
-        console.log("SANTELMO: Rutinas sincronizadas con Firestore.");
+        console.log("BANCO: Rutinas sincronizadas con Firestore.");
       })
       .catch(error => {
         nubeListaParaGuardar = false;
@@ -3977,7 +3977,7 @@ function descargarRutinaPDF(indice, cantidadPersonas = 1) {
   );
 
   document.title =
-    "SANTELMO - " + rutina.nombre + " - " + division;
+    "BANCO - " + rutina.nombre + " - " + division;
 
   document.body.classList.add("imprimir-solo-rutina");
 
@@ -4208,7 +4208,7 @@ async function sincronizarGimnasioConNube() {
     renderizarBiblioteca();
 
     mostrarEstado("Datos del gimnasio sincronizados.");
-    console.log("SANTELMO: sincronización inicial completada.");
+    console.log("BANCO: sincronización inicial completada.");
 
   } catch (error) {
     nubeListaParaGuardar = false;
