@@ -26,7 +26,7 @@
 <body>
 <header class="barra-superior">
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
-<img class="logo-superior" src="BANCO.png" alt="Logo SANTELMO">
+<img class="logo-superior" src="BANCO.png" alt="Logo BANCO">
 <div class="titulo-superior"><h1>BANCO</h1><p>Estadísticas generales del club</p></div>
 <div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO</div></div></div>
 </header>
@@ -41,7 +41,7 @@
 </section>
 <section id="vistaGeneral">
 <div class="metricas">
-<article class="metric-card"><small>JUGADORAS ACTIVAS</small><strong id="mJugadoras">—</strong><span>Plantel completo de SANTELMO</span></article>
+<article class="metric-card"><small>JUGADORAS ACTIVAS</small><strong id="mJugadoras">—</strong><span>Plantel completo de BANCO</span></article>
 <article class="metric-card"><small>INFORMES REGISTRADOS</small><strong id="mInformes">—</strong><span>Encuentros cargados</span></article>
 <article class="metric-card"><small>GOLES REGISTRADOS</small><strong id="mGoles">—</strong><span>Según informes cargados</span></article>
 <article class="metric-card"><small>ASISTENCIAS</small><strong id="mAsistencia">—</strong><span>Presentes registrados</span></article>
@@ -64,13 +64,13 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig={apiKey:"AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",authDomain:"san-telmo-f2155.firebaseapp.com",projectId:"san-telmo-f2155",storageBucket:"san-telmo-f2155.firebasestorage.app",messagingSenderId:"354872818092",appId:"1:354872818092:web:ef71af1c4b16885caa6209",measurementId:"G-NTK2BFQQ0D"};
+const firebaseConfig={apiKey:"AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",authDomain:"banco-e0.firebaseapp.com",projectId:"banco-e0",storageBucket:"banco-e0.firebasestorage.app",messagingSenderId:"185122576443",appId:"1:185122576443:web:581371934aeb3bbedd241e",measurementId:"G-EYYCX59RE8"};
 const app=getApps().find(item=>item.options?.projectId===firebaseConfig.projectId)||initializeApp(firebaseConfig);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let busquedaActual="";
-const FUENTES=["informes","asistenciaSANTELMO","testeos_santelmo","tiemposRendimiento","lesiones"];
-const datos={jugadoras:[],informes:[],asistenciaSANTELMO:[],testeos_santelmo:[],tiemposRendimiento:[],lesiones:[]};
+const FUENTES=["informes","asistenciaBANCO","testeos_banco","tiemposRendimiento","lesiones"];
+const datos={jugadoras:[],informes:[],asistenciaBANCO:[],testeos_banco:[],tiemposRendimiento:[],lesiones:[]};
 let permisos=null;
 let categoriaActiva="";
 const texto=v=>String(v??"").trim();
@@ -131,7 +131,7 @@ function buscarRegistros(obj,j,out=[],seen=new Set()){
 function registrosAsistencia(j){
  const id=texto(j.id||j.uid||j.jugadoraId),nombre=normalizar(nombreJ(j)),categoria=normalizar(categoriaJ(j));
  const claves=[id?"id:"+id:"",nombre?"nombre:"+nombre:"",nombre].filter(Boolean),salida=[];
- (datos.asistenciaSANTELMO||[]).forEach(sesion=>{
+ (datos.asistenciaBANCO||[]).forEach(sesion=>{
   if(normalizar(sesion.categoria||sesion.division)!==categoria)return;
   const mapa=sesion.asistencias&&typeof sesion.asistencias==="object"?sesion.asistencias:{};
   const clave=claves.find(k=>Object.prototype.hasOwnProperty.call(mapa,k));
@@ -141,7 +141,7 @@ function registrosAsistencia(j){
 }
 function registrosTesteos(j){
  const nombre=nombreJ(j),categoria=normalizar(categoriaJ(j)),salida=[];
- (datos.testeos_santelmo||[]).forEach(planilla=>{
+ (datos.testeos_banco||[]).forEach(planilla=>{
   if(planilla.division&&normalizar(planilla.division)!==categoria)return;
   const valores=planilla.valores&&typeof planilla.valores==="object"?planilla.valores:{};
   const fila=valores[nombre]||Object.entries(valores).find(([k])=>normalizar(k)===normalizar(nombre))?.[1];
@@ -160,8 +160,8 @@ function registrosTesteos(j){
  return salida;
 }
 function registrosDe(fuente,j){
- if(fuente==="asistenciaSANTELMO")return registrosAsistencia(j);
- if(fuente==="testeos_santelmo")return registrosTesteos(j);
+ if(fuente==="asistenciaBANCO")return registrosAsistencia(j);
+ if(fuente==="testeos_banco")return registrosTesteos(j);
  const salida=[];(datos[fuente]||[]).forEach(d=>buscarRegistros(d,j,salida));
  const vistos=new Set();return salida.filter(o=>{const k=JSON.stringify(o);if(vistos.has(k))return false;vistos.add(k);return true});
 }
@@ -270,8 +270,8 @@ function seleccionarJugadora(id){
  $("fichaResumen").innerHTML=[["PARTIDOS",fi.length],["GOLES",goles],["MINUTOS",minutos],["AMARILLAS",amarillas],["ROJAS",rojas],["ASISTENCIAS",fa.filter(o=>contarPresentes(o)>0).length],["TESTEOS",ft.length],["EVALUACIONES DE TIEMPOS",fTiempo.length],["LESIONES",fLes.length]].map(x=>'<article class="ficha-stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></article>').join("");
  $("fichaGrid").innerHTML=
   bloqueFicha("Informes de partidos","informes",j,"Participación, minutos, goles y tarjetas registrados en competencia.")+
-  bloqueFicha("Asistencia","asistenciaSANTELMO",j,"Sesiones con estado individual: presente, ausente, tarde o justificada.")+
-  bloqueFicha("Testeos físicos","testeos_santelmo",j,"Resultados individuales de cada prueba e intento cargado.")+
+  bloqueFicha("Asistencia","asistenciaBANCO",j,"Sesiones con estado individual: presente, ausente, tarde o justificada.")+
+  bloqueFicha("Testeos físicos","testeos_banco",j,"Resultados individuales de cada prueba e intento cargado.")+
   bloqueFicha("Tiempos y rendimiento","tiemposRendimiento",j,"Evaluaciones, áreas trabajadas, pasadas y frecuencia cardíaca.")+
   bloqueFicha("Lesiones","lesiones",j,"Casos, estado y evolución del seguimiento de lesiones.");
  $("cerrarFicha").hidden=permisos?.rol==="jugadora";
@@ -297,19 +297,19 @@ function aplicarPerfil(p){
  $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[p.rol]||"Club BANCO";
  if(datos.jugadoras.length){renderSelectorCategorias();renderGeneral();}
 }
-window.addEventListener("santelmo-permisos-listos",e=>aplicarPerfil(e.detail||window.SANTELMO_PERMISOS));
-function esperarPermisosSANTELMO(){
- if(window.SANTELMO_PERMISOS)return Promise.resolve(window.SANTELMO_PERMISOS);
- return new Promise(resolve=>window.addEventListener("santelmo-permisos-listos",e=>resolve(e.detail||window.SANTELMO_PERMISOS||null),{once:true}));
+window.addEventListener("banco-permisos-listos",e=>aplicarPerfil(e.detail||window.BANCO_PERMISOS));
+function esperarPermisosBANCO(){
+ if(window.BANCO_PERMISOS)return Promise.resolve(window.BANCO_PERMISOS);
+ return new Promise(resolve=>window.addEventListener("banco-permisos-listos",e=>resolve(e.detail||window.BANCO_PERMISOS||null),{once:true}));
 }
-const COLECCIONES={jugadoras:"santelmo_jugadoras",informes:"santelmo_informes_partidos",informesLegacy:"informes_partidos",asistenciaSANTELMO:"santelmo_asistenciaSANTELMO",testeos_santelmo:"santelmo_testeos_santelmo",tiemposRendimiento:"santelmo_tiemposRendimiento",lesiones:"santelmo_lesiones"};
+const COLECCIONES={jugadoras:"banco_jugadoras",informes:"banco_informes_partidos",informesLegacy:"informes_partidos",asistenciaBANCO:"banco_asistenciaBANCO",testeos_banco:"banco_testeos_banco",tiemposRendimiento:"banco_tiemposRendimiento",lesiones:"banco_lesiones"};
 async function leerColeccion(nombre){
  const nombreReal=COLECCIONES[nombre]||nombre;
  const snap=await getDocs(collection(db,nombreReal));
  return snap.docs.map(d=>({id:d.id,...d.data()}));
 }
 async function iniciar(){
- const perfilConfirmado=await esperarPermisosSANTELMO();
+ const perfilConfirmado=await esperarPermisosBANCO();
  if(perfilConfirmado)aplicarPerfil(perfilConfirmado);
  $("estadoCarga").textContent="Leyendo Informes, Asistencia, Testeos, Tiempos y Lesiones…";
  const resultados=await Promise.allSettled([leerColeccion("jugadoras"),...FUENTES.map(leerColeccion),leerColeccion("informesLegacy")]);
@@ -325,9 +325,9 @@ async function iniciar(){
    datos.informes=[...unificados.values()];
   }else if(informesAnteriores?.status==="rejected")fallos.push("informes anteriores");
  if(!datos.jugadoras.length){
-  try{const snap=await getDoc(doc(db,"santelmo_plantel","jugadoras"));if(snap.exists()&&Array.isArray(snap.data().lista))datos.jugadoras=snap.data().lista.map((j,i)=>({...j,id:j.id||"plantel-"+i}));}catch(e){fallos.push("plantel");}
+  try{const snap=await getDoc(doc(db,"banco_plantel","jugadoras"));if(snap.exists()&&Array.isArray(snap.data().lista))datos.jugadoras=snap.data().lista.map((j,i)=>({...j,id:j.id||"plantel-"+i}));}catch(e){fallos.push("plantel");}
  }
- if(!permisos&&window.SANTELMO_PERMISOS)aplicarPerfil(window.SANTELMO_PERMISOS);
+ if(!permisos&&window.BANCO_PERMISOS)aplicarPerfil(window.BANCO_PERMISOS);
  renderSelectorCategorias();renderGeneral();
  const ok=FUENTES.length-fallos.filter(x=>FUENTES.includes(x)).length;
  $("estadoCarga").textContent=fallos.length?"Datos parciales · "+ok+"/"+FUENTES.length+" fuentes estadísticas disponibles":"Datos actualizados · 5/5 fuentes estadísticas consultadas";
