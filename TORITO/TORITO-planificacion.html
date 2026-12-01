@@ -2632,7 +2632,7 @@ button:disabled {
       <div class="temporada-campo"><label for="tipoBorradoMicrociclo">QUÉ QUERÉS ELIMINAR</label><select id="tipoBorradoMicrociclo" onchange="toritoActualizarOpcionesBorrado()"><option value="semana">Una semana exacta</option><option value="periodo">Un período completo</option></select></div>
       <div class="temporada-campo" id="contenedorSemanaBorrado" style="margin-top:12px"><label for="semanaBorradoMicrociclo">SEMANA</label><select id="semanaBorradoMicrociclo"></select></div>
       <div class="temporada-campo" id="contenedorPeriodoBorrado" style="margin-top:12px" hidden><label for="periodoBorradoMicrociclo">PERÍODO</label><select id="periodoBorradoMicrociclo"><option value="Pretemporada">Pretemporada</option><option value="Temporada">Temporada</option><option value="Postemporada">Postemporada</option></select></div>
-      <p class="temporada-ayuda">Solo se eliminarán semanas de la categoría seleccionada. Las demás categorías y la Biblioteca de ejercicios permanecerán intactas.</p>
+      <p class="temporada-ayuda">Solo se eliminarán semanas de la categoría seleccionada. Si el inicio o el final del período cae a mitad de semana, se incluye la semana completa que se solapa. Las demás categorías y la Biblioteca permanecerán intactas.</p>
       <div class="temporada-modal-acciones"><button type="button" class="temporada-cancelar" onclick="toritoCerrarAjustesMicrociclo()">Cerrar</button><button type="button" class="temporada-guardar" id="botonConfirmarBorradoMicrociclo" onclick="toritoEliminarMicrociclos()" style="background:#a83232">Eliminar planificaciones</button></div>
     </section>
   </div>
@@ -4781,7 +4781,14 @@ function toritoConstruirClavesBorrado() {
   return [...claves];
 }
 function toritoIdMicrocicloPorClave(categoria, clave) {
-  const sufijo = /^\d{4}-S\d+$/.test(String(clave)) ? String(clave) : "S" + String(clave);
+  const valor = String(clave);
+  // Las claves numéricas antiguas pueden contener una semana que fue
+  // reubicada dentro del macrociclo actual; el calendario usa la clave anual.
+  const sufijo = /^\d{4}-S\d+$/.test(valor)
+    ? valor
+    : /^\d+$/.test(valor)
+      ? CICLO_NUEVO + "-S" + valor
+      : valor;
   return ORIGEN_PLANIFICACION + ":" + categoria + ":" + sufijo;
 }
 async function toritoEliminarMicrociclos() {
