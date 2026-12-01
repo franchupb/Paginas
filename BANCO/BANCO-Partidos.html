@@ -2293,17 +2293,17 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONEXIÓN A FIREBASE CLOUD FIRESTORE (san-telmo-f2155)
+   CONEXIÓN A FIREBASE CLOUD FIRESTORE (banco-e0)
 ===================================================== */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
 let db = null;
@@ -2340,7 +2340,7 @@ function normalizarUsuario(valor) {
 
 function leerUsuario() {
     try {
-        return (localStorage.getItem("usuarioSANTELMO") || "").trim();
+        return (localStorage.getItem("usuarioBANCO") || "").trim();
     } catch (error) {
         return "";
     }
@@ -2349,26 +2349,26 @@ function leerUsuario() {
 let usuarioGuardado = leerUsuario();
 let usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-let rolSANTELMO = localStorage.getItem("rolSANTELMO") || "";
-function esFran() { return rolSANTELMO === "admin"; }
-function esToto() { return rolSANTELMO === "cuerpo_tecnico"; }
-function esBianca() { return rolSANTELMO === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolSANTELMO);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolSANTELMO);
+let rolBANCO = localStorage.getItem("rolBANCO") || "";
+function esFran() { return rolBANCO === "admin"; }
+function esToto() { return rolBANCO === "cuerpo_tecnico"; }
+function esBianca() { return rolBANCO === "jugadora"; }
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
+let puedeEliminar = ["admin", "coordinadora"].includes(rolBANCO);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
-    const perfil = evento.detail || window.SANTELMO_PERMISOS;
+    const perfil = evento.detail || window.BANCO_PERMISOS;
     if (!perfil) return;
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
-    rolSANTELMO = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolSANTELMO);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolSANTELMO);
+    rolBANCO = String(perfil.rol || "").toLowerCase();
+    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
+    puedeEliminar = ["admin", "coordinadora"].includes(rolBANCO);
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
-    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolSANTELMO] || "Club BANCO";
+    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolBANCO] || "Club BANCO";
     ["nombreUsuario","nombrePerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre; });
     ["avatarUsuario","avatarPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre.charAt(0).toUpperCase(); });
     ["rolUsuario","rolPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=rolTexto; });
@@ -2379,18 +2379,18 @@ function sincronizarPerfilPartidos(evento) {
     if(borrar) borrar.style.display=puedeEliminar ? "inline-flex" : "none";
     window.renderizarFixture?.();
 }
-window.addEventListener("santelmo-permisos-listos", sincronizarPerfilPartidos);
-if (window.SANTELMO_PERMISOS) sincronizarPerfilPartidos({ detail: window.SANTELMO_PERMISOS });
+window.addEventListener("banco-permisos-listos", sincronizarPerfilPartidos);
+if (window.BANCO_PERMISOS) sincronizarPerfilPartidos({ detail: window.BANCO_PERMISOS });
 
 function obtenerCategoriasVisiblesPartidos() {
-    const perfil = window.SANTELMO_PERMISOS;
+    const perfil = window.BANCO_PERMISOS;
     // El rol Admin es el único que obtiene la vista completa.
-    if (perfil?.rol === "admin" || rolSANTELMO === "admin") return [...DIVISIONES];
+    if (perfil?.rol === "admin" || rolBANCO === "admin") return [...DIVISIONES];
 
     let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
     if (!categorias) {
         try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasSANTELMO") || "null");
+            const guardadas = JSON.parse(localStorage.getItem("categoriasBANCO") || "null");
             if (Array.isArray(guardadas)) categorias = guardadas;
         } catch (_) {}
     }
@@ -2570,7 +2570,7 @@ document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
 
     try {
-        localStorage.removeItem("usuarioSANTELMO");
+        localStorage.removeItem("usuarioBANCO");
     } catch (error) {
         console.warn("No se pudo limpiar el usuario guardado.");
     }
@@ -2634,8 +2634,8 @@ const ORDEN_COMPETICIONES = [
     "Amistoso"
 ];
 
-const CLAVE_FIXTURE = "fixtureSANTELMO";
-const LOGO_SANTELMO_FIJO = "BANCO.png";
+const CLAVE_FIXTURE = "fixtureBANCO";
+const LOGO_BANCO_FIJO = "BANCO.png";
 
 /* =====================================================
    CLUBES Y ESCUDOS
@@ -2692,12 +2692,12 @@ function rutaImagen(nombre) {
     const minusculas = archivo.toLowerCase();
 
     if (
-        minusculas === "santelmo" ||
+        minusculas === "banco" ||
         minusculas === "BANCO.png" ||
-        minusculas === "logo santelmo.png" ||
-        minusculas === "logo santelmo.jpeg"
+        minusculas === "logo banco.png" ||
+        minusculas === "logo banco.jpeg"
     ) {
-        return LOGO_SANTELMO_FIJO;
+        return LOGO_BANCO_FIJO;
     }
 
     if (archivo.includes("/") || archivo.includes("\\")) {
@@ -2865,7 +2865,7 @@ function normalizarObjetoPartido(p, indice = 0) {
         fecha: p.fechaPartido || p.fecha || "",
         lugarPartido: p.lugarPartido || p.lugar || p.cancha || "",
         rival,
-        escudoAdiur: LOGO_SANTELMO_FIJO,
+        escudoAdiur: LOGO_BANCO_FIJO,
         escudoRival,
         golesAdiur: golesAdiur === "" || golesAdiur === null
             ? ""
@@ -2892,7 +2892,7 @@ function cargarPartidosLocales() {
 let partidos = cargarPartidosLocales();
 let idEditando = null;
 let modoEliminar = false;
-const CLAVE_MIGRACION_FIXTURE = "fixtureSANTELMO_migracion_v2";
+const CLAVE_MIGRACION_FIXTURE = "fixtureBANCO_migracion_v2";
 let migracionInicialRealizada = (() => {
     try {
         return localStorage.getItem(CLAVE_MIGRACION_FIXTURE) === "1";
@@ -2919,7 +2919,7 @@ async function guardarPartidoEnNube(partido) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Guardando en la nube...");
     try {
-        await setDoc(doc(db, "santelmo_partidos", String(partido.id)), {
+        await setDoc(doc(db, "banco_partidos", String(partido.id)), {
             ...partido,
             actualizadoPor: usuarioGuardado,
             actualizadoEl: new Date().toISOString()
@@ -2943,7 +2943,7 @@ async function eliminarPartidoEnNube(id) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Eliminando en la nube...");
     try {
-        await deleteDoc(doc(db, "santelmo_partidos", String(id)));
+        await deleteDoc(doc(db, "banco_partidos", String(id)));
         actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
         return true;
     } catch (error) {
@@ -2960,7 +2960,7 @@ function iniciarSincronizacionNube() {
     }
 
     onSnapshot(
-        collection(db, "santelmo_partidos"),
+        collection(db, "banco_partidos"),
         async snapshot => {
             const listaNube = [];
             snapshot.forEach(docSnap => {
@@ -2985,7 +2985,7 @@ function iniciarSincronizacionNube() {
 
                 for (const pLocal of partidosFinales) {
                     try {
-                        await setDoc(doc(db, "santelmo_partidos", String(pLocal.id)), {
+                        await setDoc(doc(db, "banco_partidos", String(pLocal.id)), {
                             ...pLocal,
                             actualizadoPor: usuarioGuardado,
                             actualizadoEl: new Date().toISOString()
@@ -3015,7 +3015,7 @@ function iniciarSincronizacionNube() {
 
                 for (const pendiente of pendientesDeSubir) {
                     try {
-                        await setDoc(doc(db, "santelmo_partidos", String(pendiente.id)), {
+                        await setDoc(doc(db, "banco_partidos", String(pendiente.id)), {
                             ...pendiente,
                             actualizadoPor: usuarioGuardado,
                             actualizadoEl: new Date().toISOString()
@@ -3207,7 +3207,7 @@ function abrirModal(id = null) {
         this.src = "BANCO.png";
     };
 
-    previewAdiur.src = LOGO_SANTELMO_FIJO;
+    previewAdiur.src = LOGO_BANCO_FIJO;
 
     mostrarEscudoRival("");
 
@@ -3412,7 +3412,7 @@ async function guardarPartido(event) {
         fecha: fechaPartido,
         lugarPartido,
         rival,
-        escudoAdiur: LOGO_SANTELMO_FIJO,
+        escudoAdiur: LOGO_BANCO_FIJO,
         escudoRival: escudoRival || (anterior?.escudoRival || ""),
         golesAdiur: golesAdiurIngresados,
         golesRival: golesRivalIngresados
@@ -3497,7 +3497,7 @@ function escaparHTML(valor) {
 
 function construirEscudo(src, nombre, esAdiur = false) {
     const ruta = esAdiur
-        ? LOGO_SANTELMO_FIJO
+        ? LOGO_BANCO_FIJO
         : rutaImagen(src || "");
 
     if (!ruta) {
@@ -3687,7 +3687,7 @@ function renderizarFixture() {
                         );
 
                         const escudoAdiur = construirEscudo(
-                            LOGO_SANTELMO_FIJO,
+                            LOGO_BANCO_FIJO,
                             "BANCO",
                             true
                         );
@@ -3804,7 +3804,7 @@ window.addEventListener("storage", event => {
         renderizarFixture();
     }
 
-    if (event.key === "usuarioSANTELMO") {
+    if (event.key === "usuarioBANCO") {
         if (!event.newValue) {
             window.location.href = "BANCO-Loing.html";
         } else {
@@ -3821,12 +3821,12 @@ window.addEventListener("storage", event => {
 // la sesión y el fixture se vuelve a dibujar con las categorías reales del perfil.
 window.renderizarFixture = () => renderizarFixture();
 function iniciarPartidosConSesion() {
-    if (window.SANTELMO_PERMISOS) {
+    if (window.BANCO_PERMISOS) {
         iniciarSincronizacionNube();
         renderizarFixture();
         return;
     }
-    window.addEventListener("santelmo-permisos-listos", () => {
+    window.addEventListener("banco-permisos-listos", () => {
         renderizarFixture();
         iniciarSincronizacionNube();
     }, { once: true });
