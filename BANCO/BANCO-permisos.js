@@ -61,8 +61,8 @@
   }
 
   function mostrarErrorInicializacion(error, tituloMensaje, detalleMensaje, enlaceAccion = null) {
-    console.error("SANTELMO: no se pudo completar la validación de permisos.", error);
-    document.documentElement.classList.remove("santelmo-permisos-pendientes");
+    console.error("BANCO: no se pudo completar la validación de permisos.", error);
+    document.documentElement.classList.remove("banco-permisos-pendientes");
     const pantalla = document.createElement("main");
     pantalla.setAttribute("role", "alert");
     pantalla.style.cssText = "min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f5f7;font-family:Arial,sans-serif;color:#171717";
@@ -95,7 +95,7 @@
         if (document.body) document.body.replaceChildren(pantalla);
       }, { once: true });
     }
-    document.getElementById("santelmo-espera-permisos")?.remove();
+    document.getElementById("banco-espera-permisos")?.remove();
   }
 
   let perfilActivo = null;
@@ -237,7 +237,7 @@
           el.disabled = true;
           el.readOnly = true;
         }
-        el.classList.add("santelmo-solo-lectura");
+        el.classList.add("banco-solo-lectura");
       });
       root.querySelectorAll("form").forEach(form => form.addEventListener("submit", bloquearAccion, true));
       return;
@@ -277,11 +277,11 @@
       if (el.matches("input, textarea, select")) { el.disabled = true; el.readOnly = true; }
       else if (el.matches("[contenteditable=true]")) el.setAttribute("contenteditable", "false");
       else { el.disabled = true; el.setAttribute("aria-disabled", "true"); }
-      el.classList.add("santelmo-solo-lectura");
+      el.classList.add("banco-solo-lectura");
     });
 
     if (pagina === "banco-calendario.html") {
-      document.body.classList.add("santelmo-vista-calendario-jugadora");
+      document.body.classList.add("banco-vista-calendario-jugadora");
       const modal = document.getElementById("fondoModal");
       if (modal) {
         modal.classList.remove("visible");
@@ -412,8 +412,8 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./BANCO-auth.js?v=20261127-acceso-santelmo2");
-      await modulo.observarSesionSANTELMO(async user => {
+      const modulo = await import("./BANCO-auth.js?v=20261127-acceso-banco2");
+      await modulo.observarSesionBANCO(async user => {
         // Firebase puede entregar un estado inicial vacío en algunos entornos.
         // Antes de considerar la sesión cerrada, consultamos la instancia ya restaurada.
         const usuarioAutenticado = user || modulo.auth.currentUser;
@@ -430,7 +430,7 @@
         try {
           let perfil;
           try {
-            perfil = await modulo.obtenerPerfilSANTELMO(user);
+            perfil = await modulo.obtenerPerfilBANCO(user);
           } catch (errorPerfil) {
             mostrarErrorInicializacion(
               errorPerfil,
@@ -512,24 +512,24 @@
           // La matriz de este archivo manda sobre rol y categorías. Firestore solo identifica y habilita la cuenta.
           perfilActivo = perfil;
           configActiva = base;
-          document.body?.classList.toggle("santelmo-perfil-jugadora", base.rol === "jugadora");
+          document.body?.classList.toggle("banco-perfil-jugadora", base.rol === "jugadora");
           // La matriz central es la fuente de verdad también para las páginas
           // que aún conservan controles de compatibilidad locales.
           try {
-            localStorage.setItem("usuarioSANTELMO", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
-            localStorage.setItem("nombreSANTELMO", base.nombre);
-            localStorage.setItem("rolSANTELMO", base.rol);
-            localStorage.setItem("categoriasSANTELMO", JSON.stringify(base.categorias));
-            localStorage.setItem("jugadoraSANTELMO", base.jugadora || "");
-            localStorage.setItem("puedeEditarSANTELMO", String(base.puedeEditar));
-            localStorage.setItem("puedeEliminarSANTELMO", String(base.puedeEliminar));
-            localStorage.setItem("puedeGestionarUsuariosSANTELMO", String(base.puedeGestionarUsuarios));
-            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasSANTELMO", JSON.stringify(base.paginasPermitidas));
-            else localStorage.removeItem("paginasPermitidasSANTELMO");
+            localStorage.setItem("usuarioBANCO", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
+            localStorage.setItem("nombreBANCO", base.nombre);
+            localStorage.setItem("rolBANCO", base.rol);
+            localStorage.setItem("categoriasBANCO", JSON.stringify(base.categorias));
+            localStorage.setItem("jugadoraBANCO", base.jugadora || "");
+            localStorage.setItem("puedeEditarBANCO", String(base.puedeEditar));
+            localStorage.setItem("puedeEliminarBANCO", String(base.puedeEliminar));
+            localStorage.setItem("puedeGestionarUsuariosBANCO", String(base.puedeGestionarUsuarios));
+            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasBANCO", JSON.stringify(base.paginasPermitidas));
+            else localStorage.removeItem("paginasPermitidasBANCO");
           } catch (error) {
-            console.warn("No se pudieron sincronizar los permisos locales SANTELMO:", error);
+            console.warn("No se pudieron sincronizar los permisos locales BANCO:", error);
           }
-          window.SANTELMO_PERMISOS = Object.freeze({
+          window.BANCO_PERMISOS = Object.freeze({
             usuario: base.usuario || perfil.usuario,
             nombre: base.nombre,
             rol: base.rol,
@@ -542,14 +542,14 @@
             puedeGestionarPruebas: base.puedeEditar && base.rol !== "jugadora"
           });
           if (!aplicarPermisos()) {
-            window.SANTELMO_PERMISOS = null;
+            window.BANCO_PERMISOS = null;
             return;
           }
           // Si el layout ya existe, esta aplicación también cubre el menú.
           // Si todavía no existe, se volverá a aplicar una sola vez al terminar.
-          permisosAplicadosTrasLayout = !!window.SANTELMO_LAYOUT_LISTO;
-          window.dispatchEvent(new CustomEvent("santelmo-permisos-listos", {
-            detail: window.SANTELMO_PERMISOS
+          permisosAplicadosTrasLayout = !!window.BANCO_LAYOUT_LISTO;
+          window.dispatchEvent(new CustomEvent("banco-permisos-listos", {
+            detail: window.BANCO_PERMISOS
           }));
           if (!refrescoInicialRealizado) {
             refrescoInicialRealizado = true;
@@ -610,10 +610,10 @@
             });
             observerDOM.observe(document.body, { childList: true, subtree: true });
             // Los módulos de cada página pueden reconstruir selectores al recibir
-            // santelmo-permisos-listos, antes de crear el observador. Revalidarlos aquí.
+            // banco-permisos-listos, antes de crear el observador. Revalidarlos aquí.
             aplicarCategorias(document);
           }
-          if (window.SANTELMO_LAYOUT_LISTO) mostrarPaginaAutorizada();
+          if (window.BANCO_LAYOUT_LISTO) mostrarPaginaAutorizada();
         } catch (error) {
           mostrarErrorInicializacion(error);
         }
@@ -630,10 +630,10 @@
   // Los permisos de edición/categoría siguen aplicándose al confirmar Firebase.
   const esPaginaPartidos = paginaActual() === "banco-partidos.html";
   if (!esPaginaPartidos) {
-    document.documentElement.classList.add("santelmo-permisos-pendientes");
+    document.documentElement.classList.add("banco-permisos-pendientes");
     const estiloEspera = document.createElement("style");
-    estiloEspera.id = "santelmo-espera-permisos";
-    estiloEspera.textContent = "html.santelmo-permisos-pendientes body{visibility:hidden!important}";
+    estiloEspera.id = "banco-espera-permisos";
+    estiloEspera.textContent = "html.banco-permisos-pendientes body{visibility:hidden!important}";
     (document.head || document.documentElement).appendChild(estiloEspera);
   }
 
@@ -643,20 +643,20 @@
       if (!aplicarPermisos()) return;
       permisosAplicadosTrasLayout = true;
     }
-    document.documentElement.classList.remove("santelmo-permisos-pendientes");
-    document.getElementById("santelmo-espera-permisos")?.remove();
+    document.documentElement.classList.remove("banco-permisos-pendientes");
+    document.getElementById("banco-espera-permisos")?.remove();
   }
 
-  window.addEventListener("santelmo-layout-listo", mostrarPaginaAutorizada, { once: true });
+  window.addEventListener("banco-layout-listo", mostrarPaginaAutorizada, { once: true });
   iniciarControlFirebase();
-  if (window.SANTELMO_LAYOUT_LISTO) mostrarPaginaAutorizada();
+  if (window.BANCO_LAYOUT_LISTO) mostrarPaginaAutorizada();
 
   // Respaldo visual: si el layout compartido falla en una página puntual,
   // una cuenta ya autenticada y autorizada no debe quedar con toda la pantalla
   // invisible indefinidamente.
   setTimeout(() => {
-    if (configActiva && document.documentElement.classList.contains("santelmo-permisos-pendientes")) {
-      console.error("SANTELMO: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
+    if (configActiva && document.documentElement.classList.contains("banco-permisos-pendientes")) {
+      console.error("BANCO: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
       mostrarPaginaAutorizada();
     }
   }, 3500);
