@@ -3889,6 +3889,7 @@ window.actividadesPlanificacionNube = {};
                 "Intensidad: " + (intensidad === "bajo" ? "Bajo" : intensidad === "alto" ? "Alto" : "Medio")
               ];
               if (sesion.ec) lineas.push("Entrada en calor: " + sesion.ec);
+              if (sesion.activacionEjercicioBiblioteca?.nombre) lineas.push("Activación: " + sesion.activacionEjercicioBiblioteca.nombre);
               (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => {
                 if (bloque?.contenido) lineas.push(String(bloque.contenido));
               });
