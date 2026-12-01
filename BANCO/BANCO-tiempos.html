@@ -372,7 +372,7 @@ main{padding:20px 10px 28px}
 <script>
 "use strict";
 
-const STORAGE_KEY="tiemposRendimientoSANTELMO_v3";
+const STORAGE_KEY="tiemposRendimientoBANCO_v3";
 const AREAS=["POTENCIA ANAEROBICA","TOLERANCIA ANAEROBICA","RESISTENCIA ANAEROBICA","VO2 MÀX","SUPERAEROBICO","SUBAEROBICO","VELOCIDAD","REGENERATIVO"];
 const $=id=>document.getElementById(id);
 let datasetRendimiento=[],baseJugadoras=[],idEvaluacionEditando=null,toastTimer=null;
@@ -496,7 +496,7 @@ window.aplicarRegistrosTiemposNube = async function(lista){
     // o que tenían una versión local más reciente.
     for (const registro of pendientesDeSubir) {
         try {
-            await setDoc(doc(db, "santelmo_tiemposRendimiento", String(registro.id)), registro);
+            await setDoc(doc(db, "banco_tiemposRendimiento", String(registro.id)), registro);
         } catch (error) {
             console.error("No se pudo recuperar un registro local de tiempos:", registro.id, error);
         }
@@ -545,7 +545,7 @@ window.aplicarJugadorasTiemposNube = function(lista){
     
 /* Obtiene las jugadoras guardadas por Jugadoras.html sin inventar nombres ni registros. */
 function leerBaseJugadoras(){
-    const claves=["jugadorasSANTELMO","jugadoras","jugadorasSANTELMO_v1","plantelSANTELMO","baseJugadorasSANTELMO","santelmoJugadoras"];
+    const claves=["jugadorasBANCO","jugadoras","jugadorasBANCO_v1","plantelBANCO","baseJugadorasBANCO","bancoJugadoras"];
     const encontrados=[];
     const visitar=(v,catHeredada="")=>{
         if(Array.isArray(v)){
@@ -1044,7 +1044,7 @@ $("tbodyRendimientos").addEventListener("click",e=>{
 });
 
 /* Perfil, navegación, sesión y sincronización */
-function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioSANTELMO");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
+function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioBANCO");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
 function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club BANCO";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club BANCO";}
 function abrirPerfil(){$("modalPerfil").classList.add("visible");}
 function cerrarPerfil(){$("modalPerfil").classList.remove("visible");}
@@ -1070,7 +1070,7 @@ window.addEventListener("storage",e=>{
         datasetRendimiento=cargarRegistros();
         actualizarTodo();
     }
-    if(e.key==="usuarioSANTELMO")actualizarPerfil();
+    if(e.key==="usuarioBANCO")actualizarPerfil();
     if(e.key&&/jugadora|plantel/i.test(e.key)){
         baseJugadoras=leerBaseJugadoras();
         cargarCategorias();
@@ -1107,13 +1107,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDExeLCMeFUVmAFwQ8ydFvRmW9AdAJmmeg",
-  authDomain: "san-telmo-f2155.firebaseapp.com",
-  projectId: "san-telmo-f2155",
-  storageBucket: "san-telmo-f2155.firebasestorage.app",
-  messagingSenderId: "354872818092",
-  appId: "1:354872818092:web:ef71af1c4b16885caa6209",
-  measurementId: "G-NTK2BFQQ0D"
+  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
+  authDomain: "banco-e0.firebaseapp.com",
+  projectId: "banco-e0",
+  storageBucket: "banco-e0.firebasestorage.app",
+  messagingSenderId: "185122576443",
+  appId: "1:185122576443:web:581371934aeb3bbedd241e",
+  measurementId: "G-EYYCX59RE8"
 };
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -1124,7 +1124,7 @@ const db = getFirestore(app);
 // ======================================
 
 onSnapshot(
-    collection(db, "santelmo_jugadoras"),
+    collection(db, "banco_jugadoras"),
     (snapshot) => {
         const lista = snapshot.docs.map(documento => ({
             id: documento.id,
@@ -1146,7 +1146,7 @@ onSnapshot(
 // ======================================
 
 onSnapshot(
-    collection(db, "santelmo_tiemposRendimiento"),
+    collection(db, "banco_tiemposRendimiento"),
     (snapshot) => {
         const lista = snapshot.docs.map(documento => ({
             ...documento.data(),
@@ -1175,7 +1175,7 @@ onSnapshot(
 
 window.guardarRegistroTiemposNube = async function(registro) {
     await setDoc(
-        doc(db, "santelmo_tiemposRendimiento", String(registro.id)),
+        doc(db, "banco_tiemposRendimiento", String(registro.id)),
         registro
     );
 };
@@ -1186,7 +1186,7 @@ window.guardarRegistroTiemposNube = async function(registro) {
 
 window.eliminarRegistroTiemposNube = async function(id) {
     await deleteDoc(
-        doc(db, "santelmo_tiemposRendimiento", String(id))
+        doc(db, "banco_tiemposRendimiento", String(id))
     );
 };
 
