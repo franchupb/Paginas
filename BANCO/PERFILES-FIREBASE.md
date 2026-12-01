@@ -1,12 +1,12 @@
-# Perfiles de acceso de SAN TELMO
+# Perfiles de acceso de BANCO
 
-Los usuarios de SAN TELMO se administran en el proyecto Firebase **san-telmo-f2155**. No se deben crear en el proyecto de ADIUR.
+Los usuarios de BANCO se administran en el proyecto Firebase **banco-e0**. No se deben crear en el proyecto de ADIUR.
 
 ## 1. Crear la cuenta de acceso
 
 En Firebase Authentication, creá un usuario con correo técnico:
 
-`nombredeusuario@san-telmo-f2155.firebaseapp.com`
+`nombredeusuario@banco-e0.firebaseapp.com`
 
 El nombre de usuario que se escribe en el Login es la parte anterior a `@`. Se admiten letras, números, puntos, guiones y guion bajo.
 
@@ -82,11 +82,11 @@ Categorías admitidas: `Sub 10`, `Sub 12`, `Sub 14`, `Sub 16` y `Primera`. Los p
 - Los demás perfiles solo ven las categorías asignadas en `categorias`.
 - Si el perfil tiene una sola categoría, el selector queda fijado.
 - Si tiene varias, puede cambiar entre esas categorías, pero no acceder a otras.
-- Si se completa `paginasPermitidas`, el acceso también queda limitado a esos archivos. Los nombres deben coincidir con los archivos HTML, por ejemplo `SAN TELMO-Partidos.html`.
+- Si se completa `paginasPermitidas`, el acceso también queda limitado a esos archivos. Los nombres deben coincidir con los archivos HTML, por ejemplo `BANCO-Partidos.html`.
 
 ## Importante sobre la seguridad
 
-Los filtros de la interfaz no reemplazan las reglas de seguridad de Firestore. Las reglas del proyecto SANTELMO deben exigir una sesión autenticada y validar el UID, el rol y las categorías antes de permitir leer o modificar cada colección. Como mínimo, para que el Login pueda consultar el perfil propio, la regla de `usuarios` debe permitir únicamente leer el documento cuyo ID coincide con el UID autenticado:
+Los filtros de la interfaz no reemplazan las reglas de seguridad de Firestore. Las reglas del proyecto BANCO deben exigir una sesión autenticada y validar el UID, el rol y las categorías antes de permitir leer o modificar cada colección. Como mínimo, para que el Login pueda consultar el perfil propio, la regla de `usuarios` debe permitir únicamente leer el documento cuyo ID coincide con el UID autenticado:
 
 ```js
 match /usuarios/{uid} {
@@ -100,13 +100,13 @@ Este bloque debe integrarse dentro de las reglas generales de Firestore, no reem
 
 ## 5. Dos cuentas con el mismo nombre visible
 
-Cuando dos cuentas comparten el nombre visible, pueden conservar el mismo campo `nombre` en Firestore, pero necesitan correos de Firebase Authentication distintos. El inicio de sesión de SAN TELMO contempla estos dos alias especiales:
+Cuando dos cuentas comparten el nombre visible, pueden conservar el mismo campo `nombre` en Firestore, pero necesitan correos de Firebase Authentication distintos. El inicio de sesión de BANCO contempla estos dos alias especiales:
 
-- **Cuerpo Técnico:** se ingresa como `Kevin`; Firebase Authentication utiliza `kevin@santelmo-f2155.firebaseapp.com`.
-- **Coordinador:** se ingresa como `Kevin_`; Firebase Authentication utiliza `kevin_@santelmo-f2155.firebaseapp.com`.
+- **Cuerpo Técnico:** se ingresa como `Kevin`; Firebase Authentication utiliza `kevin@banco-f2155.firebaseapp.com`.
+- **Coordinador:** se ingresa como `Kevin_`; Firebase Authentication utiliza `kevin_@banco-f2155.firebaseapp.com`.
 
 En ambos documentos de Firestore, el nombre visible puede seguir siendo `nombre: "Kevin"`. El perfil de Coordinador conserva `rol: "Coordinador"` y `categorias: ["Primera"]`; el perfil de Cuerpo Técnico mantiene las categorías que tenga asignadas.
 
-Para estos dos alias, el módulo de autenticación utiliza los correos completos indicados arriba. Para el resto de los usuarios continúa utilizando el formato habitual `usuario@san-telmo-f2155.firebaseapp.com`.
+Para estos dos alias, el módulo de autenticación utiliza los correos completos indicados arriba. Para el resto de los usuarios continúa utilizando el formato habitual `usuario@banco-e0.firebaseapp.com`.
 
 Las contraseñas se configuran o restablecen exclusivamente en Firebase Authentication. Nunca deben incluirse en HTML, JavaScript, documentación pública ni commits de GitHub. Si ambas cuentas usan la misma contraseña, debe configurarse por separado en cada usuario de Firebase Authentication.
