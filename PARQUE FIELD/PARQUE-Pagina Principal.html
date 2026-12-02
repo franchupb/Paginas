@@ -185,7 +185,7 @@ a {
 }
 
 .menu-inicio:hover {
-  background: #ffefb3;
+  background: #b3ffc2;
   color: var(--naranja-oscuro);
 }
 
@@ -992,7 +992,7 @@ a {
   <aside class="sidebar" id="sidebar">
 
     <!-- INICIO -->
-    <a class="menu-inicio" href="TORITO-Pagina Principal.html" aria-current="page">
+    <a class="menu-inicio" href="PARQUE-Pagina Principal.html" aria-current="page">
       <span class="icono-inicio" aria-hidden="true">⌂</span>
       INICIO
     </a>
@@ -1012,10 +1012,10 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="TORITO-jugadoras.html">
+        <a href="PARQUE-jugadoras.html">
           <span class="nav-punto"></span>Jugadoras
         </a>
-        <a href="TORITO-asistencia.html">
+        <a href="PARQUE-asistencia.html">
           <span class="nav-punto"></span>Asistencia
         </a>
       </div>
@@ -1036,19 +1036,19 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="TORITO-calendario.html">
+        <a href="PARQUE-calendario.html">
           <span class="nav-punto"></span>Calendario
         </a>
-        <a href="TORITO-planificacion.html" data-ocultar-bianca>
+        <a href="PARQUE-planificacion.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Planificación
         </a>
         <a href="biblioteca.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Biblioteca de ejercicios
         </a>
-        <a href="TORITO-gimnasio.html">
+        <a href="PARQUE-gimnasio.html">
           <span class="nav-punto"></span>Gimnasio
         </a>
-        <a href="TORITO-calculadora.html" data-ocultar-bianca>
+        <a href="PARQUE-calculadora.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Calculadora
         </a>
       </div>
@@ -1070,19 +1070,19 @@ a {
 
       <div class="submenu">
 
-        <a href="TORITO-Partidos.html">
+        <a href="PARQUE-Partidos.html">
           <span class="nav-punto"></span>Partidos
         </a>
 
-        <a href="TORITO-informes.html" data-ocultar-bianca>
+        <a href="PARQUE-informes.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Informes
         </a>
 
-        <a href="TORITO-estadisticas.html" data-ocultar-bianca>
+        <a href="PARQUE-estadisticas.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Estadísticas
         </a>
 
-        <a href="TORITO-pizarra.html" data-ocultar-bianca>
+        <a href="PARQUE-pizarra.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Pizarra táctica
         </a>
 
@@ -1104,16 +1104,16 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="TORITO-testeos.html">
+        <a href="PARQUE-testeos.html">
           <span class="nav-punto"></span>Planilla de testeos
         </a>
-        <a href="TORITO-tiempos.html">
+        <a href="PARQUE-tiempos.html">
           <span class="nav-punto"></span>Tiempos
         </a>
         <a href="multimedia.html">
           <span class="nav-punto"></span>Multimedia
         </a>
-        <a href="TORITO-encuestas.html">
+        <a href="PARQUE-encuestas.html">
           <span class="nav-punto"></span>Encuestas
         </a>
         <a href="lesiones.html">
@@ -1159,7 +1159,7 @@ a {
 
       <div class="columna-izquierda">
 
-        <!-- ÚLTIMOS 2 PARTIDOS JUGADOS (DESDE TORITO-Partidos.html) -->
+        <!-- ÚLTIMOS 2 PARTIDOS JUGADOS (DESDE PARQUE-Partidos.html) -->
         <article class="panel">
 
           <div class="panel-cabecera">
@@ -1185,7 +1185,7 @@ a {
 
           <div class="lista-resultados" id="listaFixture"></div>
 
-          <a class="boton-secundario" href="TORITO-Partidos.html">
+          <a class="boton-secundario" href="PARQUE-Partidos.html">
             Ver todos los partidos →
           </a>
 
@@ -1217,7 +1217,7 @@ a {
 
           <div class="lista-cumpleanos" id="listaCumpleanos"></div>
 
-          <a class="boton-secundario" href="TORITO-jugadoras.html">
+          <a class="boton-secundario" href="PARQUE-jugadoras.html">
             Ver plantel completo →
           </a>
 
@@ -1293,7 +1293,7 @@ a {
             Bajo
           </div>
           <div class="leyenda-item">
-            <span class="punto-leyenda" style="background:#f3c928"></span>
+            <span class="punto-leyenda" style="background:#28f351"></span>
             Medio
           </div>
           <div class="leyenda-item">
@@ -1309,7 +1309,7 @@ a {
           </p>
         </div>
 
-        <a class="boton-secundario" href="TORITO-calendario.html">
+        <a class="boton-secundario" href="PARQUE-calendario.html">
           Abrir calendario completo →
         </a>
 
@@ -1361,7 +1361,7 @@ let cacheJugadorasNube = [];
 const usuarioGuardado = localStorage.getItem("usuarioPARQUEFIELD");
 
 if (!usuarioGuardado) {
-  window.location.href = "TORITO-Loing.html";
+  window.location.href = "PARQUE-Login.html";
 }
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
@@ -1454,7 +1454,7 @@ window.cerrarSesion = function(event) {
   event.preventDefault();
 
   localStorage.removeItem("usuarioPARQUEFIELD");
-  window.location.href = "TORITO-Loing.html";
+  window.location.href = "PARQUE-Login.html";
 };
 
 /* =====================================================
@@ -1992,7 +1992,7 @@ window.renderizarFixture = function() {
 
     const mensaje = document.createElement("p");
     mensaje.textContent =
-      "Cuando se carguen resultados o partidos jugados en TORITO-Partidos.html, aparecerán los últimos 2 acá.";
+      "Cuando se carguen resultados o partidos jugados en PARQUE-Partidos.html, aparecerán los últimos 2 acá.";
 
     vacio.append(simbolo, titulo, mensaje);
     contenedor.append(vacio);
@@ -2154,7 +2154,7 @@ window.renderizarCumpleanos = function() {
 
     const mensaje = document.createElement("p");
     mensaje.textContent =
-      "Cargá la fecha de nacimiento de las jugadoras en TORITO-jugadoras.html para ver los próximos cumpleaños.";
+      "Cargá la fecha de nacimiento de las jugadoras en PARQUE-jugadoras.html para ver los próximos cumpleaños.";
 
     vacio.append(simbolo, titulo, mensaje);
     contenedor.append(vacio);
@@ -2288,10 +2288,10 @@ function obtenerColorActividad(actividad) {
     "#008000": "#2eaa62",
     "#00ff00": "#2eaa62",
     "#2eaa62": "#2eaa62",
-    "amarillo": "#f3c928",
-    "medio": "#f3c928",
-    "#ffff00": "#f3c928",
-    "#f3c928": "#f3c928",
+    "amarillo": "#28f351",
+    "medio": "#28f351",
+    "#ffff00": "#28f351",
+    "#28f351": "#28f351",
     "rojo": "#e74c3c",
     "alto": "#e74c3c",
     "#ff0000": "#e74c3c",
@@ -2558,7 +2558,7 @@ window.addEventListener("storage", evento => {
 
 /* =====================================================
    CATÁLOGO DE CLUBES Y ESCUDOS
-   Compatible con TORITO-Partidos.html
+   Compatible con PARQUE-Partidos.html
 ===================================================== */
 
 const ESCUDOS_CLUBES = [
