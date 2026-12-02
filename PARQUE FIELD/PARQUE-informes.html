@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Informes | PARQUE FIELD FEMENINO</title>
+<title>Informes | PARQUE FIELD</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2834,7 +2834,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
     <div class="grupo-menu cerrado">
       <button class="titulo-grupo" type="button" aria-expanded="false">
         <span class="grupo-izquierdo">
-          <span class="icono-menu">⚽</span>
+          <span class="icono-menu">🏀</span>
           <span>ENTRENAMIENTO</span>
         </span>
         <span class="flecha">›</span>
@@ -2922,7 +2922,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
     </section>
     <section class="metricas" aria-label="Resumen de informes">
       <article class="metrica">
-        <div class="metrica-icono">⚽</div>
+        <div class="metrica-icono">🏀</div>
         <div class="metrica-texto">
           <div class="metrica-etiqueta">Partidos cargados</div>
           <div class="metrica-valor" id="totalPartidos">0</div>
@@ -3073,7 +3073,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
             <div class="escudo-bloque">
               <img class="escudo-preview oculto" id="previewRival" alt="Escudo rival">
-              <div class="escudo-placeholder" id="placeholderRival">⚽</div>
+              <div class="escudo-placeholder" id="placeholderRival">🏀</div>
               <div class="escudo-info">
                 <strong id="nombreEscudoRival">Club rival</strong>
                 <small id="ayudaEscudoRival">Seleccioná un rival para ver su escudo.</small>
@@ -3159,7 +3159,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
               </section>
 
               <section class="evento-card evento-goles">
-                <div class="evento-card-cabecera"><span class="evento-icono">⚽</span><div><h4>Goles</h4><p>Elegí la goleadora y ubicá el gol en el tiempo y minuto correspondiente.</p></div></div>
+                <div class="evento-card-cabecera"><span class="evento-icono">🏀</span><div><h4>Goles</h4><p>Elegí la goleadora y ubicá el gol en el tiempo y minuto correspondiente.</p></div></div>
                 <div id="tablaGoles" class="lista-eventos lista-eventos-goles" aria-live="polite" aria-label="Goles cargados"></div>
                 <button class="btn-agregar-evento" type="button" onclick="agregarEventoGol()">＋ Agregar gol</button>
                 <div class="texto-aclaracion">Cada registro corresponde a un gol. El marcador se carga en el bloque superior.</div>
@@ -4994,7 +4994,7 @@ function renderizarEventosGoles(eventos=[]) {
   const lista=eventos||[];
   $("tablaGoles").innerHTML=lista.length
     ? lista.map(filaGol).join("")
-    : `<div class="eventos-vacio"><span class="eventos-vacio-icono">⚽</span><div><strong>Todavía no hay goles cargados</strong><small>Agregá un registro por cada gol del partido.</small></div></div>`;
+    : `<div class="eventos-vacio"><span class="eventos-vacio-icono">🏀</span><div><strong>Todavía no hay goles cargados</strong><small>Agregá un registro por cada gol del partido.</small></div></div>`;
   renumerarGoles();
   actualizarAvisoGoles();
 }
@@ -5923,7 +5923,7 @@ function renderizarPartidos() {
   if (!lista.length) {
     $("listaPartidos").innerHTML=`
       <div class="vacío">
-        <div class="vacio-icono">⚽</div>
+        <div class="vacio-icono">🏀</div>
         <h4>No hay informes para mostrar</h4>
         <p>Cargá un encuentro o cambiá los filtros de búsqueda.</p>
         <button class="btn btn-primary" style="margin-top:12px;" type="button"
@@ -5943,7 +5943,7 @@ function renderizarPartidos() {
 
     const escudo=p.escudoRival
       ? `<img src="${escaparHTML(p.escudoRival)}" alt="Escudo rival" onerror="this.style.display='none'">`
-      : "⚽";
+      : "🏀";
 
     const marcador=p.golesFavor!==null&&p.golesContra!==null
       ? `${p.golesFavor}<small>–</small>${p.golesContra}`
@@ -5965,7 +5965,7 @@ function renderizarPartidos() {
 
         <div class="partido-detalles">
           <span class="etiqueta etiqueta-verde">♙ ${participaron} participantes</span>
-          <span class="etiqueta etiqueta-naranja">⚽ ${goles} goles</span>
+          <span class="etiqueta etiqueta-naranja">🏀 ${goles} goles</span>
           <span class="etiqueta">◷ ${minutos} minutos</span>
           <span class="etiqueta etiqueta-amarilla">🟨 ${amarillas} amarillas</span>
           <span class="etiqueta">🟥 ${rojas} rojas</span>
