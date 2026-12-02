@@ -8,8 +8,8 @@
 (function () {
   "use strict";
 
-  const LOGIN_URL = "TORITO-Loing.html";
-  const INICIO_URL = "TORITO-Pagina Principal.html";
+  const LOGIN_URL = "PARQUE-Login.html";
+  const INICIO_URL = "PARQUE-Pagina Principal.html";
   const normalizar = value => String(value ?? "")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[\s._-]+/g, "").trim();
@@ -21,16 +21,16 @@
   const USUARIOS = Object.freeze({});;
 
   const PAGINAS_JUGADORAS = new Set([
-    "torito-pagina principal.html",
-    "torito-jugadoras.html",
-    "torito-asistencia.html",
-    "torito-calendario.html",
-    "torito-gimnasio.html",
-    "torito-partidos.html",
-    "torito-testeos.html",
-    "torito-pruebas.html",
-    "torito-encuestas.html",
-    "torito-estadisticas.html"
+    "parque-pagina principal.html",
+    "parque-jugadoras.html",
+    "parque-asistencia.html",
+    "parque-calendario.html",
+    "parque-gimnasio.html",
+    "parque-partidos.html",
+    "parque-testeos.html",
+    "parque-pruebas.html",
+    "parque-encuestas.html",
+    "parque-estadisticas.html"
   ]);
 
   const DIVISIONES = {
@@ -235,7 +235,7 @@
       root.querySelectorAll("form").forEach(form => form.addEventListener("submit", bloquearAccion, true));
       return;
     }
-    if (pagina === "torito-asistencia.html") {
+    if (pagina === "parque-asistencia.html") {
       [...(root.matches?.("button[data-fecha][data-jugadora]") ? [root] : []), ...root.querySelectorAll("button[data-fecha][data-jugadora]")].forEach(el => {
         el.disabled = true;
         el.setAttribute("aria-disabled", "true");
@@ -243,14 +243,14 @@
       });
       return;
     }
-    if (pagina === "torito-jugadoras.html") {
+    if (pagina === "parque-jugadoras.html") {
       ["botonAgregar", "modalJugadora"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.hidden = true;
       });
       return;
     }
-    if (!["torito-calendario.html", "torito-partidos.html", "torito-gimnasio.html"].includes(pagina)) return;
+    if (!["parque-calendario.html", "parque-partidos.html", "parque-gimnasio.html"].includes(pagina)) return;
 
     const permitidos = new Set([
       "mesAnterior", "mesSiguiente", "categoria", "division", "buscarRutina",
@@ -273,7 +273,7 @@
       el.classList.add("torito-solo-lectura");
     });
 
-    if (pagina === "torito-calendario.html") {
+    if (pagina === "parque-calendario.html") {
       document.body.classList.add("torito-vista-calendario-jugadora");
       const modal = document.getElementById("fondoModal");
       if (modal) {
@@ -281,7 +281,7 @@
         modal.hidden = true;
       }
     }
-    if (pagina === "torito-asistencia.html") {
+    if (pagina === "parque-asistencia.html") {
       [...(root.matches?.("button[data-fecha][data-jugadora]") ? [root] : []), ...root.querySelectorAll("button[data-fecha][data-jugadora]")].forEach(el => {
         el.disabled = true;
         el.setAttribute("aria-disabled", "true");
@@ -289,7 +289,7 @@
       });
     }
 
-    if (pagina === "torito-partidos.html") {
+    if (pagina === "parque-partidos.html") {
       ["contadorSub10", "contadorSub12", "contadorSub14", "contadorPrimera"].forEach(id => {
         const contador = document.getElementById(id);
         const tarjeta = contador?.closest(".stat");
@@ -302,7 +302,7 @@
       [...(root.matches?.("[data-accion]") ? [root] : []), ...root.querySelectorAll("[data-accion]")].forEach(el => el.remove());
     }
 
-    if (pagina === "torito-gimnasio.html") {
+    if (pagina === "parque-gimnasio.html") {
       ["panelControlesRutina", "panelEditorRutina", "botonesGestion"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.hidden = true;
@@ -358,7 +358,7 @@
         if (!enlaces.length) grupo.hidden = true;
       });
       // Gimnasio: mostrar solo biblioteca; se conservan PDF y cantidad de personas al imprimir.
-      if (pagina === "torito-gimnasio.html") {
+      if (pagina === "parque-gimnasio.html") {
         ["panelControlesRutina", "panelEditorRutina", "botonesGestion"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.hidden = true;
@@ -371,7 +371,7 @@
         });
       }
       // Testeos: para las jugadoras se muestra exclusivamente la pestaña Estadísticas.
-      if (pagina === "torito-testeos.html") {
+      if (pagina === "parque-testeos.html") {
         ["btnTabCarga", "btnTabBiblioteca"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.hidden = true;
@@ -548,14 +548,14 @@
           }));
           if (!refrescoInicialRealizado) {
             refrescoInicialRealizado = true;
-            if (paginaActual() === "torito-asistencia.html") {
+            if (paginaActual() === "parque-asistencia.html") {
               window.renderizarMatriz?.();
               window.renderizarSeguimientoIndividual?.();
-            } else if (paginaActual() === "torito-partidos.html") {
+            } else if (paginaActual() === "parque-partidos.html") {
               window.renderizarFixture?.();
-            } else if (paginaActual() === "torito-testeos.html") {
+            } else if (paginaActual() === "parque-testeos.html") {
               window.cambiarPestana?.("stats");
-            } else if (paginaActual() === "torito-calendario.html") {
+            } else if (paginaActual() === "parque-calendario.html") {
               window.renderizarCalendario?.();
             }
           }
@@ -623,7 +623,7 @@
   // En Partidos no ocultamos todo el documento mientras se resuelve la sesión:
   // la pantalla en blanco impedía ver incluso el error real de inicialización.
   // Los permisos de edición/categoría siguen aplicándose al confirmar Firebase.
-  const esPaginaPartidos = paginaActual() === "torito-partidos.html";
+  const esPaginaPartidos = paginaActual() === "parque-partidos.html";
   if (!esPaginaPartidos) {
     document.documentElement.classList.add("torito-permisos-pendientes");
     const estiloEspera = document.createElement("style");

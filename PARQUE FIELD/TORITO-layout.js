@@ -57,14 +57,14 @@
   ];
 
   const equivalencias = {
-    "torito-pruebas.html": "torito-testeos.html"
+    "parque-pruebas.html": "parque-testeos.html"
   };
 
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
 
   const estilo = document.createElement("style");
-  estilo.id = "torito-layout-compartido";
+  estilo.id = "parque-layout-compartido";
   estilo.textContent = `
     .barra-superior {
       position: sticky !important;
@@ -426,7 +426,7 @@
   // la selección de categoría. La página principal queda expresamente excluida.
   if (ARCHIVO_ACTUAL !== PRINCIPAL.toLowerCase()) {
     const paginas = {
-      "torito-biblioteca.html": {
+      "parque-biblioteca.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".page-heading",
@@ -434,7 +434,7 @@
         titulo: "Biblioteca de ejercicios",
         descripcion: "Creá, representá y reutilizá tareas técnico-tácticas y de preparación física por categoría."
       },
-      "torito-video-analisis.html": {
+      "parque-video-analisis.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: ["#selectorCategoria"],
         selector: ".page-heading",
@@ -442,7 +442,7 @@
         titulo: "Análisis de video",
         descripcion: "Organizá partidos, clips, observaciones y dibujos tácticos para analizar el juego."
       },
-      "torito-psicologia.html": {
+      "parque-psicologia.html": {
         controlesCategoria: ["categoria", "categoriaFiltro"],
         ocultarSelectores: ["#categoria", ".filters label:last-child"],
         selector: ".page-heading",
@@ -450,7 +450,7 @@
         titulo: "Psicología deportiva",
         descripcion: "Registrá actividades y seguimientos deportivos con acceso limitado al personal autorizado."
       },
-      "torito-jugadoras.html": {
+      "parque-jugadoras.html": {
         controlesCategoria: ["categoriaPrincipal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".encabezado-pagina",
@@ -458,7 +458,7 @@
         titulo: "Plantel de jugadoras",
         descripcion: "Administrá la información personal y deportiva de TORITO FEMENINO."
       },
-      "torito-asistencia.html": {
+      "parque-asistencia.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: [".selector-categoria-panel"],
         selector: ".cabecera-pagina",
@@ -466,7 +466,7 @@
         titulo: "Asistencia mensual",
         descripcion: "Registrá la asistencia por categoría y consultá el seguimiento individual de cada jugadora al final de la página."
       },
-      "torito-calendario.html": {
+      "parque-calendario.html": {
         controlesCategoria: ["categoria"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".encabezado-calendario",
@@ -474,7 +474,7 @@
         titulo: "Calendario de actividades",
         descripcion: "Organizá y consultá las actividades de cada categoría en un solo lugar."
       },
-      "torito-planificacion.html": {
+      "parque-planificacion.html": {
         controlesCategoria: ["selectCategoria"],
         ocultarSelectores: [".panel-semanal"],
         selector: ".cabecera-pagina",
@@ -482,7 +482,7 @@
         titulo: "Planificación de microciclos",
         descripcion: "Organizá las sesiones semanales y consultá los contenidos técnicos y físicos de cada categoría."
       },
-      "torito-gimnasio.html": {
+      "parque-gimnasio.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".selector-categoria-superior"],
         selector: ".cabecera-pagina",
@@ -490,7 +490,7 @@
         titulo: "Gimnasio",
         descripcion: "Creá, organizá y consultá las rutinas de fuerza del plantel."
       },
-      "torito-calculadora.html": {
+      "parque-calculadora.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".field.campo-categoria"],
         selector: ".cabecera-pagina",
@@ -498,7 +498,7 @@
         titulo: "Calculadora de cargas y volúmenes",
         descripcion: "Calculadora atemporal para registrar distancias, pasadas y tiempos de trabajo."
       },
-      "torito-partidos.html": {
+      "parque-partidos.html": {
         controlesCategoria: ["filtroDivision"],
         ocultarSelectores: [".filters .field:nth-child(2)"],
         selector: ".page-heading",
@@ -506,7 +506,7 @@
         titulo: "Fixture de competencia",
         descripcion: "Organizá los partidos por división, competición y fecha del torneo."
       },
-      "torito-informes.html": {
+      "parque-informes.html": {
         controlesCategoria: ["division","filtroDivisionPartidos","filtroDivisionEstadisticas"],
         ocultarSelectores: [".selector-categoria-general, #filtroDivisionPartidos, #filtroDivisionEstadisticas"],
         selector: ".page-heading",
@@ -514,7 +514,7 @@
         titulo: "Informes de partidos",
         descripcion: "Una planilla más simple para registrar cada encuentro, organizar la formación y mantener el seguimiento de minutos, goles y tarjetas de cada jugadora."
       },
-      "torito-estadisticas.html": {
+      "parque-estadisticas.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: ["#selectorCategoria"],
         selector: ".encabezado-seccion",
@@ -522,7 +522,7 @@
         titulo: "Estadísticas del club",
         descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
-      "torito-testeos.html": {
+      "parque-testeos.html": {
         controlesCategoria: ["selectDivision"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".encabezado",
@@ -530,7 +530,7 @@
         titulo: "Testeos y evaluaciones físicas",
         descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
       },
-      "torito-tiempos.html": {
+      "parque-tiempos.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -538,7 +538,7 @@
         titulo: "Tiempos y rendimiento físico",
         descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar."
       },
-      "torito-encuestas.html": {
+      "parque-encuestas.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: ["#bloqueCategoria"],
         selector: ".cabecera-pagina",
@@ -546,7 +546,7 @@
         titulo: "Encuestas del plantel",
         descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento."
       },
-      "PARQUE-lesiones.html": {
+      "parque-lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -665,7 +665,7 @@
   const barra = document.querySelector(".barra-superior");
   const sidebar = document.getElementById("sidebar");
   if (!barra || !sidebar) {
-    console.error("TORITO: no se encontró la barra superior o el contenedor lateral.");
+    console.error("PARQUE FIELD: no se encontró la barra superior o el contenedor lateral.");
     return;
   }
 
@@ -890,7 +890,7 @@
   // La única excepción es Página Principal: allí el menú inicia abierto.
   // En todas las demás páginas (incluida Biblioteca) inicia cerrado.
   const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
-  const esPaginaPrincipal = archivoActual === "torito-pagina principal.html";
+  const esPaginaPrincipal = archivoActual === "parque-pagina principal.html";
 
   function ajustarPantalla() {
     if (esPaginaPrincipal) sidebar.classList.remove("oculto");
