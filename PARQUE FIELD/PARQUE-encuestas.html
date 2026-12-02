@@ -7,9 +7,9 @@
 
 <style>
 :root {
-  --naranja: #17834a;
-  --naranja-oscuro: #dc5e0b;
-  --naranja-claro: #fff0e6;
+  --naranja: #238343;
+  --naranja-oscuro: #176331;
+  --naranja-claro: #fff5c7;
   --negro: #171717;
   --gris: #f4f5f7;
   --gris-texto: #747474;
@@ -792,7 +792,7 @@ a {
 <div class="contenedor">
   <!-- BARRA LATERAL -->
   <aside class="sidebar" id="sidebar">
-    <a class="menu-inicio" href="TORITO-Pagina Principal.html">
+    <a class="menu-inicio" href="PARQUE-Pagina Principal.html">
       <span class="icono-inicio">⌂</span> INICIO
     </a>
     <div class="grupo-menu cerrado" id="grupoPlantel">
@@ -800,8 +800,8 @@ a {
         <span>PLANTEL</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="TORITO-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a>
-        <a href="TORITO-asistencia.html"><span class="nav-punto"></span>Asistencia</a>
+        <a href="PARQUE-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a>
+        <a href="PARQUE-asistencia.html"><span class="nav-punto"></span>Asistencia</a>
       </div>
     </div>
     <div class="grupo-menu cerrado" id="grupoEntrenamiento">
@@ -809,9 +809,9 @@ a {
         <span>ENTRENAMIENTO</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="TORITO-calendario.html"><span class="nav-punto"></span>Calendario</a>
-        <a href="TORITO-planificacion.html"><span class="nav-punto"></span>Planificación</a>
-        <a href="TORITO-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a>
+        <a href="PARQUE-calendario.html"><span class="nav-punto"></span>Calendario</a>
+        <a href="PARQUE-planificacion.html"><span class="nav-punto"></span>Planificación</a>
+        <a href="PARQUE-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a>
       </div>
     </div>
     <div class="grupo-menu cerrado" id="grupoCompetencia">
@@ -819,9 +819,9 @@ a {
         <span>COMPETENCIA</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="TORITO-Partidos.html"><span class="nav-punto"></span>Partidos</a>
-        <a href="TORITO-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a>
-        <a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a>
+        <a href="PARQUE-Partidos.html"><span class="nav-punto"></span>Partidos</a>
+        <a href="PARQUE-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a>
+        <a href="PARQUE-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a>
       </div>
     </div>
     <div class="grupo-menu" id="grupoRendimientos">
@@ -829,10 +829,10 @@ a {
         <span>RENDIMIENTOS</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="TORITO-testeos.html"><span class="nav-punto"></span>Planilla de testeos</a>
-        <a href="TORITO-tiempos.html"><span class="nav-punto"></span>Tiempos</a>
+        <a href="PARQUE-testeos.html"><span class="nav-punto"></span>Planilla de testeos</a>
+        <a href="PARQUE-tiempos.html"><span class="nav-punto"></span>Tiempos</a>
         <a href="multimedia.html"><span class="nav-punto"></span>Multimedia</a>
-        <a href="TORITO-encuestas.html" class="activo"><span class="nav-punto"></span>Encuestas</a>
+        <a href="PARQUE-encuestas.html" class="activo"><span class="nav-punto"></span>Encuestas</a>
         <a href="lesiones.html"><span class="nav-punto"></span>Lesiones</a>
       </div>
     </div>
@@ -1309,7 +1309,7 @@ a {
 ===================================================== */
 const usuarioGuardado = (localStorage.getItem("usuarioPARQUEFIELD") || "").trim();
 if (!usuarioGuardado) {
-  window.location.href = "TORITO-Loing.html";
+  window.location.href = "PARQUE-Login.html";
 }
 
 const usuarioNormalizado = usuarioGuardado.toLowerCase();
@@ -1332,7 +1332,7 @@ if (esFran || esToto) {
 function cerrarSesion(event) {
   event.preventDefault();
   localStorage.removeItem("usuarioPARQUEFIELD");
-  window.location.href = "TORITO-Loing.html";
+  window.location.href = "PARQUE-Login.html";
 }
 
 function alternarSidebar() {
