@@ -440,7 +440,8 @@
         selector: ".page-heading",
         eyebrow: "COMPETENCIA · ANÁLISIS",
         titulo: "Análisis de video",
-        descripcion: "Organizá partidos, clips, observaciones y dibujos tácticos para analizar el juego."
+        descripcion: "Organizá partidos, clips, observaciones y dibujos tácticos para analizar el juego.",
+        acciones: ["#btnAgregarVideo"]
       },
       "parque-psicologia.html": {
         controlesCategoria: ["categoria", "categoriaFiltro"],
@@ -480,7 +481,8 @@
         selector: ".cabecera-pagina",
         eyebrow: "ENTRENAMIENTO · PLANIFICACIÓN",
         titulo: "Planificación de microciclos",
-        descripcion: "Organizá las sesiones semanales y consultá los contenidos técnicos y físicos de cada categoría."
+        descripcion: "Organizá las sesiones semanales y consultá los contenidos técnicos y físicos de cada categoría.",
+        acciones: ["#botonAgregarSesion"]
       },
       "parque-gimnasio.html": {
         controlesCategoria: ["division"],
@@ -488,7 +490,8 @@
         selector: ".cabecera-pagina",
         eyebrow: "ENTRENAMIENTO · FUERZA",
         titulo: "Gimnasio",
-        descripcion: "Creá, organizá y consultá las rutinas de fuerza del plantel."
+        descripcion: "Creá, organizá y consultá las rutinas de fuerza del plantel.",
+        acciones: ["#nuevaRutina"]
       },
       "parque-calculadora.html": {
         controlesCategoria: ["division"],
@@ -496,7 +499,8 @@
         selector: ".cabecera-pagina",
         eyebrow: "ENTRENAMIENTO · CARGAS",
         titulo: "Calculadora de cargas y volúmenes",
-        descripcion: "Calculadora atemporal para registrar distancias, pasadas y tiempos de trabajo."
+        descripcion: "Calculadora atemporal para registrar distancias, pasadas y tiempos de trabajo.",
+        acciones: ["#configureDaysBtn"]
       },
       "parque-partidos.html": {
         controlesCategoria: ["filtroDivision"],
@@ -520,7 +524,17 @@
         selector: ".encabezado-seccion",
         eyebrow: "COMPETENCIA · ANÁLISIS",
         titulo: "Estadísticas del club",
-        descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
+        descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones.",
+        acciones: ["button.btn-accion.btn-primario"]
+      },
+      "parque-pruebas.html": {
+        controlesCategoria: ["selectDivision"],
+        ocultarSelectores: [],
+        selector: ".encabezado-seccion",
+        eyebrow: "RENDIMIENTOS · PLANILLA DE TESTEOS",
+        titulo: "Planilla de testeos físicos",
+        descripcion: "Cargá y consultá las evaluaciones físicas de cada categoría.",
+        acciones: [".acciones-columnas"]
       },
       "parque-testeos.html": {
         controlesCategoria: ["selectDivision"],
@@ -528,7 +542,8 @@
         selector: ".encabezado",
         eyebrow: "RENDIMIENTOS · TESTEOS",
         titulo: "Testeos y evaluaciones físicas",
-        descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
+        descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora.",
+        acciones: ["#btnGuardarPlanilla"]
       },
       "parque-tiempos.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
@@ -536,7 +551,8 @@
         selector: ".page-heading",
         eyebrow: "RENDIMIENTOS · TIEMPOS",
         titulo: "Tiempos y rendimiento físico",
-        descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar."
+        descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar.",
+        acciones: ["#btnNuevaEvaluacion"]
       },
       "parque-encuestas.html": {
         controlesCategoria: ["filtroCategoria"],
@@ -544,7 +560,8 @@
         selector: ".cabecera-pagina",
         eyebrow: "RENDIMIENTOS · SEGUIMIENTO DIARIO",
         titulo: "Encuestas del plantel",
-        descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento."
+        descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento.",
+        acciones: ["#contenedorBtnAgregarDia"]
       },
       "parque-lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
@@ -559,12 +576,12 @@
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "torito-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .torito-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#191919 0%,#282828 65%,#203b25 100%);color:#fff;box-shadow:0 12px 30px #17171712}
-      .torito-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
-      .torito-panel-texto{min-width:0;flex:1 1 auto}.torito-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#7dff97;font-size:10px;font-weight:850;letter-spacing:1.6px}.torito-panel-eyebrow:before{content:"";width:22px;height:2px;background:#17834a}.torito-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.torito-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
-      .torito-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.torito-panel-control label{display:block;margin:0 0 7px;color:#91ffa7;font-size:9px;font-weight:850;letter-spacing:1px}.torito-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.torito-panel-control select:focus{box-shadow:0 0 0 3px #17834a40}.torito-categoria-integrada{display:none!important}
-      .torito-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
-      @media(max-width:760px){.torito-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.torito-panel-titulo{font-size:23px}.torito-panel-descripcion{font-size:11px}.torito-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.torito-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
+      .torito-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border:1px solid #176331;border-left:6px solid #f4d44d;border-radius:18px;background:linear-gradient(112deg,#176331 0%,#238343 68%,#2f9650 100%);color:#fff;box-shadow:0 10px 26px #17633118}
+      .torito-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+      .torito-panel-texto{min-width:0;flex:1 1 auto}.torito-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#fff0a6;font-size:10px;font-weight:850;letter-spacing:1.5px}.torito-panel-eyebrow:before{content:"";width:22px;height:2px;background:#f4d44d}.torito-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px;line-height:1.2}.torito-panel-descripcion{max-width:760px;margin:0;color:#eff9f0;font-size:12px;line-height:1.6}
+      .torito-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff45;border-radius:13px;background:#ffffff16}.torito-panel-control label{display:block;margin:0 0 7px;color:#fff0a6;font-size:9px;font-weight:850;letter-spacing:1px}.torito-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #dcebdd;border-radius:9px;outline:none;background:#fff;color:#176331;font-size:12px;font-weight:800}.torito-panel-control select:focus{box-shadow:0 0 0 3px #f4d44d66}.torito-categoria-integrada{display:none!important}
+      .torito-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.torito-panel-acciones button,.torito-panel-acciones a{min-height:39px;padding:9px 14px;border:1px solid #f4d44d;border-radius:9px;background:#fff5c7;color:#176331;font-size:11px;font-weight:850;text-decoration:none;box-shadow:0 2px 8px #102d171c}.torito-panel-acciones button:hover,.torito-panel-acciones a:hover{background:#f4d44d;color:#124d26}.torito-panel-acciones button:disabled{opacity:.55;cursor:not-allowed}.torito-panel-acciones .estado-guardado{color:#fff}
+      @media(max-width:760px){.torito-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:15px}.torito-panel-titulo{font-size:23px}.torito-panel-descripcion{font-size:11px}.torito-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.torito-panel-acciones{justify-content:flex-start;flex-wrap:wrap}.torito-panel-acciones button,.torito-panel-acciones a{flex:0 0 auto}}
     `;
     document.head.appendChild(panelEstilo);
     const zonaPrincipal = document.querySelector("main.contenido, main.main, main, .contenido, .contenido-principal");
@@ -590,14 +607,26 @@
       controlesOriginales.forEach(select => depositoControles.appendChild(select));
       const encabezadoOriginal = zonaPrincipal.querySelector(configPagina.selector);
       if (encabezadoOriginal) {
+        const acciones = document.createElement("div");
+        acciones.className = "torito-panel-acciones";
         const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
-        if (bloquesConAcciones.length) {
-          const acciones = document.createElement("div");
-          acciones.className = "torito-panel-acciones";
-          bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
-          panel.appendChild(acciones);
-        }
+        bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
         encabezadoOriginal.remove();
+        (configPagina.acciones || []).forEach(selector => {
+          document.querySelectorAll(selector).forEach(nodo => {
+            if (!panel.contains(nodo) && !acciones.contains(nodo)) acciones.appendChild(nodo);
+          });
+        });
+        if (acciones.children.length) panel.appendChild(acciones);
+      } else {
+        const acciones = document.createElement("div");
+        acciones.className = "torito-panel-acciones";
+        (configPagina.acciones || []).forEach(selector => {
+          document.querySelectorAll(selector).forEach(nodo => {
+            if (!panel.contains(nodo) && !acciones.contains(nodo)) acciones.appendChild(nodo);
+          });
+        });
+        if (acciones.children.length) panel.appendChild(acciones);
       }
       zonaPrincipal.insertBefore(panel, zonaPrincipal.firstChild);
       const categorias = ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
