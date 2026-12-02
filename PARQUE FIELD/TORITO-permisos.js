@@ -1,5 +1,5 @@
 /* ==========================================================
-   TORITO FEMENINO · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
+   PARQUE FIELD · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
    La autenticación y los perfiles se validan con Firebase.
    Esta matriz central define roles, categorías y restricciones
    de interfaz. La seguridad de datos requiere además reglas
