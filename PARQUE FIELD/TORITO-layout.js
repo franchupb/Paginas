@@ -457,7 +457,7 @@
         selector: ".encabezado-pagina",
         eyebrow: "PLANTEL · EQUIPO",
         titulo: "Plantel de jugadoras",
-        descripcion: "Administrá la información personal y deportiva de TORITO FEMENINO."
+        descripcion: "Administrá la información personal y deportiva de PARQUE FIELD."
       },
       "parque-asistencia.html": {
         controlesCategoria: ["filtroCategoria"],
