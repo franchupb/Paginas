@@ -1,6 +1,6 @@
-# Perfiles de acceso de TORITO
+# Perfiles de acceso de PARQUE FIELD
 
-Los usuarios de TORITO se administran en el proyecto Firebase **parque-field**. No se deben crear en el proyecto de ADIUR.
+Los usuarios de PARQUE FIELD se administran en el proyecto Firebase **parque-field**. No se deben crear en el proyecto de ADIUR.
 
 ## 1. Crear la cuenta de acceso
 
@@ -82,11 +82,11 @@ Categorías admitidas: `Sub 10`, `Sub 12`, `Sub 14`, `Sub 16` y `Primera`. Los p
 - Los demás perfiles solo ven las categorías asignadas en `categorias`.
 - Si el perfil tiene una sola categoría, el selector queda fijado.
 - Si tiene varias, puede cambiar entre esas categorías, pero no acceder a otras.
-- Si se completa `paginasPermitidas`, el acceso también queda limitado a esos archivos. Los nombres deben coincidir con los archivos HTML, por ejemplo `TORITO-Partidos.html`.
+- Si se completa `paginasPermitidas`, el acceso también queda limitado a esos archivos. Los nombres deben coincidir con los archivos HTML, por ejemplo `PARQUE FIELD-Partidos.html`.
 
 ## Importante sobre la seguridad
 
-Los filtros de la interfaz no reemplazan las reglas de seguridad de Firestore. Las reglas del proyecto TORITO deben exigir una sesión autenticada y validar el UID, el rol y las categorías antes de permitir leer o modificar cada colección. Como mínimo, para que el Login pueda consultar el perfil propio, la regla de `usuarios` debe permitir únicamente leer el documento cuyo ID coincide con el UID autenticado:
+Los filtros de la interfaz no reemplazan las reglas de seguridad de Firestore. Las reglas del proyecto PARQUE FIELD deben exigir una sesión autenticada y validar el UID, el rol y las categorías antes de permitir leer o modificar cada colección. Como mínimo, para que el Login pueda consultar el perfil propio, la regla de `usuarios` debe permitir únicamente leer el documento cuyo ID coincide con el UID autenticado:
 
 ```js
 match /usuarios/{uid} {
