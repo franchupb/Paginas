@@ -79,7 +79,7 @@
       const enlace = document.createElement("a");
       enlace.href = enlaceAccion.href;
       enlace.textContent = enlaceAccion.texto || "Continuar";
-      enlace.style.cssText = "display:inline-flex;align-items:center;margin:12px 0 0 12px;color:#b94f0b;font-weight:700;font-size:14px;text-decoration:none";
+      enlace.style.cssText = "display:inline-flex;align-items:center;margin:12px 0 0 12px;color:#176331;font-weight:700;font-size:14px;text-decoration:none";
       tarjeta.appendChild(enlace);
     }
     pantalla.appendChild(tarjeta);
