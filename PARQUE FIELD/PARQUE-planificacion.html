@@ -5142,7 +5142,7 @@ function crearHTMLPreviewRivales(valores, rivalLegado = "", tipoPartido = "parti
   if (!rivales.length) return crearHTMLPreviewRival("");
   const lista = `<div class="preview-rivales-lista">${rivales.map(nombre => {
     const club = obtenerClubPorNombre(nombre);
-    return `<span class="preview-rival-chip">${club ? `<img src="${escaparHTML(club.ruta)}" alt="" onerror="this.hidden=true">` : "⚽"}<strong>${escaparHTML(nombre)}</strong></span>`;
+    return `<span class="preview-rival-chip">${club ? `<img src="${escaparHTML(club.ruta)}" alt="" onerror="this.hidden=true">` : "🏀"}<strong>${escaparHTML(nombre)}</strong></span>`;
   }).join("")}</div>`;
   return tipoPartido === "torneo"
     ? lista + `<span class="nombre-preview-rival">${rivales.length} rival${rivales.length === 1 ? "" : "es"} seleccionado${rivales.length === 1 ? "" : "s"}</span>`
@@ -5697,7 +5697,7 @@ function crearHTMLPreviewRival(nombre) {
 
   if (!club) {
     return `
-      <div class="placeholder-rival" aria-hidden="true">⚽</div>
+      <div class="placeholder-rival" aria-hidden="true">🏀</div>
       <span class="nombre-preview-rival">${nombre ? escaparHTML(nombre) : "Seleccioná el rival"}</span>
       <p class="aviso-imagen-rival">El escudo aparecerá al elegir un club del catálogo.</p>
     `;
@@ -5710,7 +5710,7 @@ function crearHTMLPreviewRival(nombre) {
       alt="Escudo de ${escaparHTML(club.nombre)}"
       onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
     >
-    <div class="placeholder-rival" style="display:none" aria-hidden="true">⚽</div>
+    <div class="placeholder-rival" style="display:none" aria-hidden="true">🏀</div>
     <span class="nombre-preview-rival">${escaparHTML(club.nombre)}</span>
   `;
 }
