@@ -11,15 +11,15 @@
         content="Inicio de sesión de TORITO. Accedé al sistema de gestión del club."
     >
 
-    <title>Iniciar sesión | TORITO</title>
+    <title>Iniciar sesión | PARQUE FIELD</title>
 
     <style>
         /* =====================================================
-           IDENTIDAD VISUAL TORITO
+           IDENTIDAD VISUAL PARQUE FIELD
         ===================================================== */
 
         :root {
-            --naranja: #f47721;
+            --naranja: #17834a;
             --naranja-oscuro: #dc5e0b;
             --naranja-claro: #fff0e6;
 
@@ -153,7 +153,7 @@
         }
 
         /* =====================================================
-           LOGO OFICIAL DEL TORITO
+           LOGO OFICIAL DPARQUE FIELD
         ===================================================== */
 
         .logo-contenedor {
@@ -905,9 +905,9 @@
 
 <body>
 
-    <section class="pantalla-inicial" id="pantallaInicial" aria-label="Acceso a TORITO">
-        <button type="button" class="boton-escudo" id="botonAcceso" aria-label="Ingresar al sistema de TORITO">
-            <img src="/Paginas/PARQUE%20FIELD/TORITO%20-%20Logo.png" alt="Identidad de Parque Field">
+    <section class="pantalla-inicial" id="pantallaInicial" aria-label="Acceso a Parque Field">
+        <button type="button" class="boton-escudo" id="botonAcceso" aria-label="Acceso a Parque Field">
+            <img src="/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg" alt="Identidad de Parque Field">
         </button>
         </section>
 
@@ -929,8 +929,8 @@
 
             <div class="logo-contenedor">
                 <img
-                    src="/Paginas/PARQUE%20FIELD/TORITO%20-%20Logo.png"
-                    alt="Escudo oficial de C.A. El Torito"
+                    src="/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg"
+                    alt="Identidad de Parque Field"
                     class="logo"
                     onerror="this.onerror=null;this.style.visibility='hidden';"
                 >
@@ -943,7 +943,7 @@
                 CLUB DEPORTIVO
             </div>
 
-            <h1>EL TORITO</h1>
+            <h1>PARQUE FIELD</h1>
 
             <p class="subtitulo">
                 Pasión, compromiso y trabajo en equipo
@@ -1046,7 +1046,7 @@
     </main>
 
     <script type="module">
-import { iniciarSesionTORITO } from "./TORITO-auth.js?v=20261124-auth1";
+import { iniciarSesionPARQUE FIELD } from "./PARQUE FIELD-auth.js?v=20261124-auth1";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -1068,7 +1068,7 @@ botonVerContrasena?.addEventListener("click", () => {
   botonVerContrasena.setAttribute("aria-pressed", String(mostrar));
 });
 
-function mostrarErrorTORITO(mensaje, campo = null) {
+function mostrarErrorPARQUE FIELD(mensaje, campo = null) {
   if (mensajeError) {
     mensajeError.textContent = mensaje;
     mensajeError.classList.add("visible");
@@ -1078,40 +1078,40 @@ function mostrarErrorTORITO(mensaje, campo = null) {
     campo.focus();
   }
 }
-function ocultarErrorTORITO() {
+function ocultarErrorPARQUE FIELD() {
   mensajeError?.classList.remove("visible");
   campoUsuario?.removeAttribute("aria-invalid");
   campoContrasena?.removeAttribute("aria-invalid");
 }
-campoUsuario?.addEventListener("input", ocultarErrorTORITO);
-campoContrasena?.addEventListener("input", ocultarErrorTORITO);
+campoUsuario?.addEventListener("input", ocultarErrorPARQUE FIELD);
+campoContrasena?.addEventListener("input", ocultarErrorPARQUE FIELD);
 
 if (loginForm && campoUsuario && campoContrasena && botonLogin) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    ocultarErrorTORITO();
+    ocultarErrorPARQUE FIELD();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorTORITO("Ingresá tu nombre de usuario.", campoUsuario);
-    if (!contrasena) return mostrarErrorTORITO("Ingresá tu contraseña para continuar.", campoContrasena);
+    if (!usuario) return mostrarErrorPARQUE FIELD("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!contrasena) return mostrarErrorPARQUE FIELD("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
-      await iniciarSesionTORITO(usuario, contrasena);
-      window.location.replace("TORITO-Pagina Principal.html");
+      await iniciarSesionPARQUE FIELD(usuario, contrasena);
+      window.location.replace("PARQUE FIELD-Pagina Principal.html");
     } catch (error) {
-      console.error("TORITO: error al iniciar sesión.", error);
+      console.error("PARQUE FIELD: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");
       const mensaje = error?.message || "";
       if (codigo.includes("auth/invalid-credential") || codigo.includes("auth/wrong-password") || codigo.includes("auth/user-not-found")) {
-        mostrarErrorTORITO("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
+        mostrarErrorPARQUE FIELD("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
       } else if (codigo.includes("auth/too-many-requests")) {
-        mostrarErrorTORITO("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
+        mostrarErrorPARQUE FIELD("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
       } else if (codigo.includes("auth/network-request-failed")) {
-        mostrarErrorTORITO("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
+        mostrarErrorPARQUE FIELD("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
       } else {
-        mostrarErrorTORITO(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
+        mostrarErrorPARQUE FIELD(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
       }
       campoContrasena.value = "";
     } finally {

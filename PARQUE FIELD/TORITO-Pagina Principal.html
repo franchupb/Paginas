@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Página Principal - TORITO</title>
+<title>Página Principal - PARQUE FIELD</title>
 
 <style>
 :root {
-  --naranja: #f47721;
+  --naranja: #17834a;
   --naranja-oscuro: #dc5e0b;
   --naranja-claro: #fff0e6;
   --negro: #171717;
@@ -353,7 +353,7 @@ a {
   overflow: hidden;
   background:
     linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.25)),
-    url("TORITO - Familia2.jpg") center 45% / cover no-repeat;
+    linear-gradient(135deg,#08120b,#1a4d30);
   color: white;
 }
 
@@ -957,13 +957,13 @@ a {
 
   <img
     class="logo-superior"
-    src="/Paginas/PARQUE%20FIELD/TORITO%20-%20Logo.png"
-    alt="Escudo oficial de TORITO"
+    src="/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg"
+    alt="Identidad de Parque Field"
     onerror="this.onerror=null;this.style.visibility='hidden';"
   >
 
   <div class="titulo-superior">
-    <h1>TORITO</h1>
+    <h1>PARQUE FIELD</h1>
     <p>Página Principal</p>
   </div>
 
@@ -971,7 +971,7 @@ a {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club Torito</div>
+      <div class="rol-perfil" id="rolUsuario">Club Parque Field</div>
     </div>
   </div>
 
@@ -1135,7 +1135,7 @@ a {
     <section class="bienvenida">
       <div>
         <h2>¡Bienvenido/a, <span id="saludoUsuario">jugador/a</span>!</h2>
-        <p>Todo lo importante de TORITO, en un solo lugar.</p>
+        <p>Todo lo importante de PARQUE FIELD, en un solo lugar.</p>
       </div>
       <div class="fecha-hoy" id="fechaHoy"></div>
     </section>
@@ -1157,7 +1157,7 @@ a {
           <div class="panel-cabecera">
             <div>
               <h3>ÚLTIMOS PARTIDOS JUGADOS</h3>
-              <p>Últimos 2 encuentros disputados en TORITO-Partidos.html.</p>
+              <p>Últimos 2 encuentros disputados en PARQUE FIELD-Partidos.html.</p>
             </div>
 
             <select
@@ -1223,7 +1223,7 @@ a {
         <div class="panel-cabecera">
           <div>
             <h3>Calendario del club</h3>
-            <p>Actividades guardadas en TORITO-calendario.html.</p>
+            <p>Actividades guardadas en PARQUE FIELD-calendario.html.</p>
           </div>
 
           <select
@@ -1310,7 +1310,7 @@ a {
     </section>
 
     <footer class="pie-pagina">
-      TORITO · Pasión de barrio, que alcanza el mundo.
+      PARQUE FIELD · Pasión de barrio, que alcanza el mundo.
     </footer>
 
   </main>
@@ -1321,16 +1321,16 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONEXIÓN A FIRESTORE (TORITO)
+   CONEXIÓN A FIRESTORE (PARQUE FIELD)
 ===================================================== */
 const firebaseConfig = {
-    apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
-    authDomain: "torito-56078.firebaseapp.com",
-    projectId: "torito-56078",
-    storageBucket: "torito-56078.firebasestorage.app",
-    messagingSenderId: "497702302753",
-    appId: "1:497702302753:web:04d419e13ded4b59371f60",
-    measurementId: "G-32VFQHWP5Y"
+    apiKey: "AIzaSyDq91GOSNziIwGhrzcz6tZ4urSzPRV8ENE",
+    authDomain: "parque-field.firebaseapp.com",
+    projectId: "parque-field",
+    storageBucket: "parque-field.firebasestorage.app",
+    messagingSenderId: "316109151813",
+    appId: "1:316109151813:web:18843d34765f559e6bcd2c",
+    measurementId: "G-CW7PV1HK3C"
   };
 
 let db = null;
@@ -1350,18 +1350,18 @@ let cacheJugadorasNube = [];
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioTORITO");
+const usuarioGuardado = localStorage.getItem("usuarioPARQUE FIELD");
 
 if (!usuarioGuardado) {
-  window.location.href = "TORITO-Loing.html";
+  window.location.href = "PARQUE FIELD-Loing.html";
 }
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
 
-const rolPerfilTORITO = (localStorage.getItem("rolTORITO") || "").trim().toLowerCase();
-const esFran = rolPerfilTORITO === "admin";
-const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilTORITO);
-const esBianca = rolPerfilTORITO === "jugadora";
+const rolPerfilPARQUE FIELD = (localStorage.getItem("rolPARQUE FIELD") || "").trim().toLowerCase();
+const esFran = rolPerfilPARQUE FIELD === "admin";
+const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilPARQUE FIELD);
+const esBianca = rolPerfilPARQUE FIELD === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -1374,7 +1374,7 @@ document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
   esBianca ? "Jugadora · Sub 14" :
-  "Club Torito";
+  "Club Parque Field";
 
 document.getElementById("fechaHoy").textContent =
   new Intl.DateTimeFormat("es-AR", {
@@ -1387,10 +1387,10 @@ document.getElementById("fechaHoy").textContent =
 /* Preferencias de división */
 
 const clavePreferencia =
-  "divisionPreferidaTORITO_" + usuarioNormalizado;
+  "divisionPreferidaparque_field_" + usuarioNormalizado;
 
 function divisionPredeterminada() {
-  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) { return []; } })();
+  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasPARQUE FIELD") || "[]"); } catch (_) { return []; } })();
   if (categoriasPerfil.length) return categoriasPerfil[0];
 
   const guardada = localStorage.getItem(clavePreferencia);
@@ -1445,8 +1445,8 @@ if (esBianca) {
 window.cerrarSesion = function(event) {
   event.preventDefault();
 
-  localStorage.removeItem("usuarioTORITO");
-  window.location.href = "TORITO-Loing.html";
+  localStorage.removeItem("usuarioPARQUE FIELD");
+  window.location.href = "PARQUE FIELD-Loing.html";
 };
 
 /* =====================================================
@@ -1591,7 +1591,7 @@ function construirEscudo(url, nombre) {
 async function sincronizarPartidosDesdeNube() {
   if (!nubeActiva || !db) return;
   try {
-    const snap = await getDocs(collection(db,"torito_partidos"));
+    const snap = await getDocs(collection(db,"parque_field_partidos"));
     const lista = [];
     snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
     cachePartidosNube = lista;
@@ -1620,9 +1620,9 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
     "fixtures",
     "encuentros",
     "partidosFixture",
-    "fixtureTORITO",
+    "fixturePARQUE FIELD",
     "resultados",
-    "resultadosTORITO"
+    "resultadosPARQUE FIELD"
   ]) {
     if (Array.isArray(datos[clave])) {
       return listaDesdeDatosFixture(datos[clave], divisionPadre);
@@ -1689,18 +1689,18 @@ function leerTodosLosPartidos() {
   // Las secciones del club comparten el mismo origen de GitHub Pages y, por lo tanto,
   // también comparten localStorage. Leer claves genéricas como "fixture" o
   // recorrer todas las claves del navegador mezcla accidentalmente los clubes.
-  // Por eso acá solo se consultan claves identificadas explícitamente como TORITO.
+  // Por eso acá solo se consultan claves identificadas explícitamente como PARQUE FIELD.
   const combinados = [...cachePartidosNube];
 
-  const clavesExclusivasTORITO = [
-    "fixtureTORITO",
-    "partidosTORITO",
-    "resultadosTORITO",
-    "partidosJugadosTORITO",
-    "partidosFixtureTORITO"
+  const clavesExclusivasPARQUE FIELD = [
+    "fixturePARQUE FIELD",
+    "partidosPARQUE FIELD",
+    "resultadosPARQUE FIELD",
+    "partidosJugadosPARQUE FIELD",
+    "partidosFixturePARQUE FIELD"
   ];
 
-  for (const clave of clavesExclusivasTORITO) {
+  for (const clave of clavesExclusivasPARQUE FIELD) {
     try {
       const texto = localStorage.getItem(clave);
       if (!texto) continue;
@@ -1709,7 +1709,7 @@ function leerTodosLosPartidos() {
       const partidos = listaDesdeDatosFixture(datos);
       if (partidos.length) combinados.push(...partidos);
     } catch (error) {
-      console.warn("No se pudo leer el registro propio de TORITO:", clave, error);
+      console.warn("No se pudo leer el registro propio de PARQUE FIELD:", clave, error);
     }
   }
 
@@ -1815,7 +1815,7 @@ function crearPartidoJugadoCard(partido) {
   const nombreLocal = "TORITO";
 
   local.append(
-    construirEscudo("/Paginas/PARQUE%20FIELD/TORITO%20-%20Logo.png", nombreLocal)
+    construirEscudo("/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg", nombreLocal)
   );
 
   const textoLocal = document.createElement("div");
@@ -1984,7 +1984,7 @@ window.renderizarFixture = function() {
 
     const mensaje = document.createElement("p");
     mensaje.textContent =
-      "Cuando se carguen resultados o partidos jugados en TORITO-Partidos.html, aparecerán los últimos 2 acá.";
+      "Cuando se carguen resultados o partidos jugados en PARQUE FIELD-Partidos.html, aparecerán los últimos 2 acá.";
 
     vacio.append(simbolo, titulo, mensaje);
     contenedor.append(vacio);
@@ -2004,11 +2004,11 @@ async function sincronizarJugadorasDesdeNube() {
   let lista = [];
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_jugadoras"));
+      const snap = await getDocs(collection(db,"parque_field_jugadoras"));
       snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
 
       if (lista.length === 0) {
-        const docPlantel = await getDoc(doc(db,"torito_plantel", "jugadoras"));
+        const docPlantel = await getDoc(doc(db,"parque_field_plantel", "jugadoras"));
         if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
           lista = docPlantel.data().lista;
         }
@@ -2019,7 +2019,7 @@ async function sincronizarJugadorasDesdeNube() {
   }
 
   if (lista.length === 0) {
-    const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
+    const raw = localStorage.getItem("jugadorasPARQUE FIELD") || localStorage.getItem("plantelPARQUE FIELD");
     if (raw) {
       try { lista = JSON.parse(raw); } catch (e) {}
     }
@@ -2030,7 +2030,7 @@ async function sincronizarJugadorasDesdeNube() {
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
-  const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
+  const raw = localStorage.getItem("jugadorasPARQUE FIELD") || localStorage.getItem("plantelPARQUE FIELD");
   if (raw) {
     try { return JSON.parse(raw); } catch (e) {}
   }
@@ -2146,7 +2146,7 @@ window.renderizarCumpleanos = function() {
 
     const mensaje = document.createElement("p");
     mensaje.textContent =
-      "Cargá la fecha de nacimiento de las jugadoras en TORITO-jugadoras.html para ver los próximos cumpleaños.";
+      "Cargá la fecha de nacimiento de las jugadoras en PARQUE FIELD-jugadoras.html para ver los próximos cumpleaños.";
 
     vacio.append(simbolo, titulo, mensaje);
     contenedor.append(vacio);
@@ -2210,7 +2210,7 @@ let fechaSeleccionada = fechaISODeHoy();
 function leerActividades() {
   try {
     const datos = JSON.parse(
-      localStorage.getItem("actividadesTORITO") || "{}"
+      localStorage.getItem("actividadesPARQUE FIELD") || "{}"
     );
 
     return datos &&
@@ -2254,7 +2254,7 @@ function obtenerActividadFecha(division, fecha) {
 
 function obtenerColorActividad(actividad) {
   if (!actividad || typeof actividad !== "object") {
-    return "#f47721";
+    return "#17834a";
   }
 
   const valor = String(
@@ -2290,7 +2290,7 @@ function obtenerColorActividad(actividad) {
     "#e74c3c": "#e74c3c"
   };
 
-  return colores[valor] || "#f47721";
+  return colores[valor] || "#17834a";
 }
 
 function obtenerNombreEstado(actividad) {
@@ -2532,7 +2532,7 @@ window.addEventListener("focus", async () => {
 });
 
 window.addEventListener("storage", evento => {
-  if (evento.key === "actividadesTORITO") {
+  if (evento.key === "actividadesPARQUE FIELD") {
     renderizarCalendario();
   }
 
@@ -2550,7 +2550,7 @@ window.addEventListener("storage", evento => {
 
 /* =====================================================
    CATÁLOGO DE CLUBES Y ESCUDOS
-   Compatible con TORITO-Partidos.html
+   Compatible con PARQUE FIELD-Partidos.html
 ===================================================== */
 
 const ESCUDOS_CLUBES = [
@@ -2579,7 +2579,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "Sparta", ruta: "CLUBES/SPARTA.jpg" },
   { nombre: "Tiro Federal", ruta: "CLUBES/TIRO FEDERAL.jpg" },
   { nombre: "Tiro Suizo", ruta: "CLUBES/TIRO SUIZO.jpg" },
-  { nombre: "Torito", ruta: "/Paginas/PARQUE%20FIELD/TORITO%20-%20Logo.png" },
+  { nombre: "Torito", ruta: "/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg" },
   { nombre: "Unión Americana", ruta: "CLUBES/UNION AMERICANA.png" },
   { nombre: "Villa Gobernador Gálvez", ruta: "CLUBES/VG GALVEZ.png" }
 ];
