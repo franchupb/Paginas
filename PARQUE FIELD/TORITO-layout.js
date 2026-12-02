@@ -1,5 +1,5 @@
 /* =========================================================
-   TORITO FEMENINO · NAVEGACIÓN COMPARTIDA
+   PARQUE FIELD · NAVEGACIÓN COMPARTIDA
    Barra superior y lateral unificadas desde la página principal.
    No modifica los módulos ni sus datos.
 ========================================================= */
@@ -10,48 +10,48 @@
   window.parque_field_LAYOUT_INICIALIZADO = true;
 
   const ARCHIVO_ACTUAL = (location.pathname.split("/").pop() || "").toLowerCase();
-  const PRINCIPAL = "TORITO-Pagina Principal.html";
+  const PRINCIPAL = "PARQUE-Pagina Principal.html";
 
   const grupos = [
     {
       id: "grupoPlantel",
       nombre: "PLANTEL",
       paginas: [
-        ["TORITO-jugadoras.html", "Jugadoras", false],
-        ["TORITO-asistencia.html", "Asistencia", false]
+        ["PARQUE-jugadoras.html", "Jugadoras", false],
+        ["PARQUE-asistencia.html", "Asistencia", false]
       ]
     },
     {
       id: "grupoEntrenamiento",
       nombre: "ENTRENAMIENTO",
       paginas: [
-        ["TORITO-calendario.html", "Calendario", false],
-        ["TORITO-planificacion.html", "Planificación", true],
-        ["TORITO-biblioteca.html", "Biblioteca Ejercicios", true],
-        ["TORITO-gimnasio.html", "Gimnasio", false],
-        ["TORITO-calculadora.html", "Calculadora", true]
+        ["PARQUE-calendario.html", "Calendario", false],
+        ["PARQUE-planificacion.html", "Planificación", true],
+        ["PARQUE-biblioteca.html", "Biblioteca Ejercicios", true],
+        ["PARQUE-gimnasio.html", "Gimnasio", false],
+        ["PARQUE-calculadora.html", "Calculadora", true]
       ]
     },
     {
       id: "grupoCompetencia",
       nombre: "COMPETENCIA",
       paginas: [
-        ["TORITO-Partidos.html", "Partidos", false],
-        ["TORITO-informes.html", "Informes", true],
-        ["TORITO-estadisticas.html", "Estadísticas", true],
-        ["TORITO-video-analisis.html", "Video Análisis", true],
-        ["TORITO-pizarra.html", "Pizarra táctica", true]
+        ["PARQUE-Partidos.html", "Partidos", false],
+        ["PARQUE-informes.html", "Informes", true],
+        ["PARQUE-estadisticas.html", "Estadísticas", true],
+        ["PARQUE-video-analisis.html", "Video Análisis", true],
+        ["PARQUE-pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["TORITO-encuestas.html", "Encuestas", false],
-        ["TORITO-tiempos.html", "Tiempos", false],
-        ["TORITO-testeos.html", "Planilla de testeos", false],
-        ["TORITO-lesiones.html", "Lesiones", false],
-        ["TORITO-psicologia.html", "Psicología", true]
+        ["PARQUE-encuestas.html", "Encuestas", false],
+        ["PARQUE-tiempos.html", "Tiempos", false],
+        ["PARQUE-testeos.html", "Planilla de testeos", false],
+        ["PARQUE-lesiones.html", "Lesiones", false],
+        ["PARQUE-psicologia.html", "Psicología", true]
       ]
     }
   ];
@@ -264,8 +264,8 @@
     }
     #sidebar .menu-inicio:hover { background: #f8f8f8 !important; }
     #sidebar .menu-inicio.activo {
-      background: var(--naranja-claro, #fff0e6) !important;
-      color: var(--naranja-oscuro, #dc5e0b) !important;
+      background: var(--naranja-claro, #fff5c7) !important;
+      color: var(--naranja-oscuro, #0bdc35) !important;
     }
     #sidebar .icono-inicio {
       width: 15px !important;
@@ -325,8 +325,8 @@
     }
     #sidebar .submenu a:hover { background: #f6f6f6 !important; color: #181818 !important; }
     #sidebar .submenu a.activo {
-      background: var(--naranja-claro, #fff0e6) !important;
-      color: var(--naranja-oscuro, #dc5e0b) !important;
+      background: var(--naranja-claro, #fff5c7) !important;
+      color: var(--naranja-oscuro, #0bdc35) !important;
       font-weight: 800 !important;
     }
     #sidebar .nav-punto {
@@ -336,7 +336,7 @@
       border-radius: 50% !important;
       background: #d7d9de !important;
     }
-    #sidebar .submenu a.activo .nav-punto { background: var(--naranja, #17834a) !important; }
+    #sidebar .submenu a.activo .nav-punto { background: var(--naranja, #238343) !important; }
     #sidebar .separador-sesion {
       margin: auto 0 0 !important;
       padding-top: 12px !important;
@@ -546,7 +546,7 @@
         titulo: "Encuestas del plantel",
         descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento."
       },
-      "TORITO-lesiones.html": {
+      "PARQUE-lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -559,10 +559,10 @@
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "torito-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .torito-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#191919 0%,#282828 65%,#3b2a20 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .torito-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#191919 0%,#282828 65%,#203b25 100%);color:#fff;box-shadow:0 12px 30px #17171712}
       .torito-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
-      .torito-panel-texto{min-width:0;flex:1 1 auto}.torito-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#ffb17d;font-size:10px;font-weight:850;letter-spacing:1.6px}.torito-panel-eyebrow:before{content:"";width:22px;height:2px;background:#17834a}.torito-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.torito-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
-      .torito-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.torito-panel-control label{display:block;margin:0 0 7px;color:#ffbd91;font-size:9px;font-weight:850;letter-spacing:1px}.torito-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.torito-panel-control select:focus{box-shadow:0 0 0 3px #17834a40}.torito-categoria-integrada{display:none!important}
+      .torito-panel-texto{min-width:0;flex:1 1 auto}.torito-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#7dff97;font-size:10px;font-weight:850;letter-spacing:1.6px}.torito-panel-eyebrow:before{content:"";width:22px;height:2px;background:#17834a}.torito-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.torito-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
+      .torito-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.torito-panel-control label{display:block;margin:0 0 7px;color:#91ffa7;font-size:9px;font-weight:850;letter-spacing:1px}.torito-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.torito-panel-control select:focus{box-shadow:0 0 0 3px #17834a40}.torito-categoria-integrada{display:none!important}
       .torito-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
       @media(max-width:760px){.torito-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.torito-panel-titulo{font-size:23px}.torito-panel-descripcion{font-size:11px}.torito-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.torito-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
     `;
@@ -750,7 +750,7 @@
     submenu.className = "submenu";
     grupo.paginas.forEach(([href, texto, restringido]) => {
       const link = document.createElement("a");
-      link.href = href === "TORITO-pizarra.html" ? "TORITO-pizarra.html?v=20261124pizarra1" : href;
+      link.href = href === "PARQUE-pizarra.html" ? "PARQUE-pizarra.html?v=20261124pizarra1" : href;
       link.innerHTML = '<span class="nav-punto" aria-hidden="true"></span>' + texto;
       if (restringido) link.setAttribute("data-ocultar-bianca", "");
       if (normalizarArchivo(href.toLowerCase()) === actual) {
@@ -779,7 +779,7 @@
     try {
       const modulo = await import("./TORITO-auth.js?v=20261124-auth1");
       await modulo.cerrarSesionTORITO();
-      window.location.href = "TORITO-Loing.html";
+      window.location.href = "PARQUE-Login.html";
     } catch (error) {
       console.error("No se pudo cerrar la sesión:", error);
       alert("No se pudo cerrar la sesión. Intentá nuevamente.");

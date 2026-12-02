@@ -60,7 +60,7 @@ function drawObject(ctx,o) {
   else if(o.type==="triangle"||o.type==="diamond"){
     ctx.beginPath();if(o.type==="triangle"){ctx.moveTo(0,-h/2);ctx.lineTo(w/2,h/2);ctx.lineTo(-w/2,h/2)}else{ctx.moveTo(0,-h/2);ctx.lineTo(w/2,0);ctx.lineTo(0,h/2);ctx.lineTo(-w/2,0)}ctx.closePath();ctx.fill();ctx.stroke();
   } else if(o.type==="text"){ctx.setLineDash([]);ctx.font="700 "+Math.max(12,o.size||22)+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.fillText(o.label||"Texto",0,0)}
-  else if(o.type==="cone"){ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(-w/2,h/2);ctx.lineTo(w/2,h/2);ctx.closePath();ctx.fillStyle=fill==="#fff0e6"?"#ff7a1a":fill;ctx.fill();ctx.stroke();ctx.fillStyle="#ffffffaa";ctx.fillRect(-w*.09,-h*.3,w*.18,h*.52)}
+  else if(o.type==="cone"){ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(-w/2,h/2);ctx.lineTo(w/2,h/2);ctx.closePath();ctx.fillStyle=fill==="#fff0e6"?"#1aff48":fill;ctx.fill();ctx.stroke();ctx.fillStyle="#ffffffaa";ctx.fillRect(-w*.09,-h*.3,w*.18,h*.52)}
   else if(o.type==="turtle"){ctx.beginPath();ctx.ellipse(0,0,w/2,h*.28,0,0,Math.PI*2);ctx.fillStyle=fill==="#fff0e6"?"#12a889":fill;ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,w*.28,h*.13,0,0,Math.PI*2);ctx.stroke()}
   else if(o.type==="hurdle"){ctx.lineWidth=Math.max(4,o.strokeWidth||5);ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.lineTo(-w/2,h/2);ctx.moveTo(w/2,-h/2);ctx.lineTo(w/2,h/2);ctx.moveTo(-w/2,-h/2);ctx.lineTo(w/2,-h/2);ctx.stroke()}
   else if(o.type==="boxjump"){box(-w/2,-h/2,w,h);ctx.setLineDash([]);ctx.fillStyle=color;ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("CAJÓN",0,4)}
