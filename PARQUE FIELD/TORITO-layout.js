@@ -72,9 +72,9 @@
       z-index: 200 !important;
       display: flex !important;
       align-items: center !important;
-      gap: 15px !important;
-      min-height: 84px !important;
-      padding: 12px 25px !important;
+      gap: 14px !important;
+      min-height: 88px !important;
+      padding: 8px 24px !important;
       background: #fff !important;
       border-bottom: 1px solid var(--borde, #e8e8e8) !important;
       box-sizing: border-box !important;
@@ -99,11 +99,11 @@
     .barra-superior .logo-club,
     .barra-superior .identidad-club img {
       display: block !important;
-      width: 55px !important;
-      height: 55px !important;
-      flex: 0 0 55px !important;
+      width: 58px !important;
+      height: 58px !important;
+      flex: 0 0 58px !important;
       object-fit: contain !important;
-      border-radius: 50% !important;
+      border-radius: 0 !important;
       padding: 2px !important;
       background: #fff !important;
       box-sizing: border-box !important;
@@ -123,7 +123,7 @@
     .barra-superior .titulo-superior h1,
     .barra-superior .textos-club h1 {
       margin: 0 0 5px !important;
-      color: var(--negro, #171717) !important;
+      color: #176331 !important;
       font-size: 23px !important;
       font-weight: 900 !important;
       letter-spacing: .5px !important;
@@ -159,7 +159,7 @@
       height: 42px !important;
       flex: 0 0 42px !important;
       border-radius: 50% !important;
-      background: var(--negro, #171717) !important;
+      background: #238343 !important;
       color: #fff !important;
       font-size: 14px !important;
       font-weight: 900 !important;
@@ -174,7 +174,7 @@
       display: block !important;
       max-width: 150px !important;
       overflow: hidden !important;
-      color: var(--negro, #171717) !important;
+      color: #176331 !important;
       font-size: 13px !important;
       font-weight: 800 !important;
       text-overflow: ellipsis !important;
@@ -257,7 +257,7 @@
       margin: 0 0 16px !important;
       border-radius: 11px !important;
       background: #fff !important;
-      color: var(--negro, #171717) !important;
+      color: #176331 !important;
       font-size: 13px !important;
       font-weight: 850 !important;
       text-decoration: none !important;
@@ -370,18 +370,18 @@
         flex-basis: 38px !important;
         font-size: 24px !important;
       }
-      .barra-superior .logo-superior,
+       .barra-superior .logo-superior,
       .barra-superior .logo-club,
       .barra-superior .identidad-club img {
-        width: 44px !important;
-        height: 44px !important;
-        flex-basis: 44px !important;
+        width: 48px !important;
+        height: 48px !important;
+        flex-basis: 48px !important;
       }
       .barra-superior .titulo-superior h1,
-      .barra-superior .textos-club h1 { font-size: 16px !important; }
+      .barra-superior .textos-club h1 { color: #176331 !important; font-size: 16px !important; }
       .barra-superior .titulo-superior p,
       .barra-superior .textos-club p { font-size: 11px !important; }
-      .barra-superior .nombre-perfil { max-width: 80px !important; font-size: 12px !important; }
+      .barra-superior .nombre-perfil { max-width: 80px !important; color: #176331 !important; font-size: 12px !important; }
       .barra-superior .rol-perfil { display: none !important; }
       .barra-superior .avatar { width: 36px !important; height: 36px !important; flex-basis: 36px !important; }
       .contenedor { min-height: calc(100vh - 72px) !important; }
@@ -705,8 +705,8 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "PARQUE FIELD - Logo.svg";
-    logo.alt = "Escudo TORITO";
+    logo.src = "PARQUE - Logo.png";
+    logo.alt = "Escudo Parque Field";
     logo.classList.add("logo-superior");
   }
 
@@ -831,7 +831,7 @@
     menuPerfil.addEventListener("click", event => event.stopPropagation());
     menuPerfil.querySelector("#cerrarSesionPerfil")?.addEventListener("click", event => {
       event.preventDefault();
-      if (window.confirm("¿Querés cerrar la sesión de TORITO?")) importarCerrarSesionTORITO();
+      if (window.confirm("¿Querés cerrar la sesión de Parque Field?")) importarCerrarSesionTORITO();
     });
     document.addEventListener("click", event => {
       if (!perfil.contains(event.target) && !menuPerfil.contains(event.target)) cerrarMenuPerfil();
