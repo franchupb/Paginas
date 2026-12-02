@@ -1,5 +1,5 @@
 /* =========================================================
-   PARQUE FIELD · NAVEGACIÓN COMPARTIDA
+   TORITO FEMENINO · NAVEGACIÓN COMPARTIDA
    Barra superior y lateral unificadas desde la página principal.
    No modifica los módulos ni sus datos.
 ========================================================= */
@@ -456,7 +456,7 @@
         selector: ".encabezado-pagina",
         eyebrow: "PLANTEL · EQUIPO",
         titulo: "Plantel de jugadoras",
-        descripcion: "Administrá la información personal y deportiva de PARQUE FIELD."
+        descripcion: "Administrá la información personal y deportiva de TORITO FEMENINO."
       },
       "torito-asistencia.html": {
         controlesCategoria: ["filtroCategoria"],
@@ -546,7 +546,7 @@
         titulo: "Encuestas del plantel",
         descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento."
       },
-      "PARQUE FIELD-lesiones.html": {
+      "TORITO-lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -665,7 +665,7 @@
   const barra = document.querySelector(".barra-superior");
   const sidebar = document.getElementById("sidebar");
   if (!barra || !sidebar) {
-    console.error("PARQUE FIELD: no se encontró la barra superior o el contenedor lateral.");
+    console.error("TORITO: no se encontró la barra superior o el contenedor lateral.");
     return;
   }
 
@@ -706,7 +706,7 @@
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
     logo.src = "PARQUE FIELD - Logo.svg";
-    logo.alt = "Escudo PARQUE FIELD";
+    logo.alt = "Escudo TORITO";
     logo.classList.add("logo-superior");
   }
 
@@ -750,7 +750,7 @@
     submenu.className = "submenu";
     grupo.paginas.forEach(([href, texto, restringido]) => {
       const link = document.createElement("a");
-      link.href = href === "PARQUE FIELD-pizarra.html" ? "PARQUE FIELD-pizarra.html?v=20261124pizarra1" : href;
+      link.href = href === "TORITO-pizarra.html" ? "TORITO-pizarra.html?v=20261124pizarra1" : href;
       link.innerHTML = '<span class="nav-punto" aria-hidden="true"></span>' + texto;
       if (restringido) link.setAttribute("data-ocultar-bianca", "");
       if (normalizarArchivo(href.toLowerCase()) === actual) {
@@ -831,7 +831,7 @@
     menuPerfil.addEventListener("click", event => event.stopPropagation());
     menuPerfil.querySelector("#cerrarSesionPerfil")?.addEventListener("click", event => {
       event.preventDefault();
-      if (window.confirm("¿Querés cerrar la sesión de PARQUE FIELD?")) importarCerrarSesionPARQUE FIELD();
+      if (window.confirm("¿Querés cerrar la sesión de TORITO?")) importarCerrarSesionTORITO();
     });
     document.addEventListener("click", event => {
       if (!perfil.contains(event.target) && !menuPerfil.contains(event.target)) cerrarMenuPerfil();

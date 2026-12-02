@@ -1,5 +1,5 @@
 /* ==========================================================
-   PARQUE FIELD · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
+   TORITO FEMENINO · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
    La autenticación y los perfiles se validan con Firebase.
    Esta matriz central define roles, categorías y restricciones
    de interfaz. La seguridad de datos requiere además reglas
@@ -16,7 +16,7 @@
 
   // ÚNICO LUGAR PARA CONFIGURAR USUARIOS Y SUS PERMISOS.
   // Las contraseñas nunca se guardan aquí: las administra Firebase Authentication.
-  // Los perfiles de PARQUE FIELD se administran en Firestore (usuarios/{uid}).
+  // Los perfiles de TORITO se administran en Firestore (usuarios/{uid}).
   // No se almacenan contraseñas ni hace falta editar este archivo para sumar usuarios.
   const USUARIOS = Object.freeze({});;
 
@@ -56,7 +56,7 @@
   }
 
   function mostrarErrorInicializacion(error, tituloMensaje, detalleMensaje, enlaceAccion = null) {
-    console.error("PARQUE FIELD: no se pudo completar la validación de permisos.", error);
+    console.error("TORITO: no se pudo completar la validación de permisos.", error);
     document.documentElement.classList.remove("torito-permisos-pendientes");
     const pantalla = document.createElement("main");
     pantalla.setAttribute("role", "alert");
@@ -325,7 +325,7 @@
     const pagina = paginaActual();
     if (Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => String(x).split(/[?#]/)[0].split("/").pop().toLowerCase() === pagina)) {
       accesoPaginaDenegado = true;
-      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de PARQUE FIELD no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
+      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de TORITO no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
       return false;
     }
     if (Array.isArray(configActiva.paginasPermitidas)) {
@@ -407,8 +407,8 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./PARQUE FIELD-auth.js?v=20261124-auth1");
-      await modulo.observarSesionPARQUE FIELD(async user => {
+      const modulo = await import("./TORITO-auth.js?v=20261124-auth1");
+      await modulo.observarSesionTORITO(async user => {
         // Firebase puede entregar un estado inicial vacío en algunos entornos.
         // Antes de considerar la sesión cerrada, consultamos la instancia ya restaurada.
         const usuarioAutenticado = user || modulo.auth.currentUser;
@@ -416,7 +416,7 @@
           mostrarErrorInicializacion(
             new Error("Firebase no devolvió un usuario autenticado."),
             "No se pudo confirmar tu sesión",
-            "No te redirigimos automáticamente ni modificamos tu sesión. Si acabás de ingresar, probá Reintentar. Si cerraste sesión, podés volver al acceso de PARQUE FIELD.",
+            "No te redirigimos automáticamente ni modificamos tu sesión. Si acabás de ingresar, probá Reintentar. Si cerraste sesión, podés volver al acceso de TORITO.",
             { href: LOGIN_URL, texto: "Ir al inicio de sesión" }
           );
           return;
@@ -425,7 +425,7 @@
         try {
           let perfil;
           try {
-            perfil = await modulo.obtenerPerfilPARQUE FIELD(user);
+            perfil = await modulo.obtenerPerfilTORITO(user);
           } catch (errorPerfil) {
             mostrarErrorInicializacion(
               errorPerfil,
