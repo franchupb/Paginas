@@ -71,7 +71,8 @@ export function guardarPerfilLocalTORITO(perfil, usuarioAlternativo = "") {
   try {
     localStorage.setItem("usuarioPARQUEFIELD", usuario);
     localStorage.setItem("nombrePARQUEFIELD", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolPARQUEFIELD", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    const rolCanonico = String(perfil?.rol || perfil?.tipo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[\s.-]+/g, "_");
+    localStorage.setItem("rolPARQUEFIELD", rolCanonico);
     localStorage.setItem("categoriasPARQUEFIELD", JSON.stringify(categorias));
     localStorage.setItem("jugadoraPARQUEFIELD", String(perfil?.jugadora || ""));
     localStorage.setItem("puedeEditarPARQUEFIELD", String(perfil?.puedeEditar === true));
