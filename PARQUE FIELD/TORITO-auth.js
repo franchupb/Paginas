@@ -69,16 +69,16 @@ export function guardarPerfilLocalTORITO(perfil, usuarioAlternativo = "") {
   const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
-    localStorage.setItem("usuarioTORITO", usuario);
-    localStorage.setItem("nombreTORITO", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolTORITO", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
-    localStorage.setItem("categoriasTORITO", JSON.stringify(categorias));
-    localStorage.setItem("jugadoraTORITO", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarTORITO", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarTORITO", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosTORITO", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasTORITO", JSON.stringify(perfil.paginasPermitidas));
-    else localStorage.removeItem("paginasPermitidasTORITO");
+    localStorage.setItem("usuarioPARQUEFIELD", usuario);
+    localStorage.setItem("nombrePARQUEFIELD", String(perfil?.nombre || usuario).trim());
+    localStorage.setItem("rolPARQUEFIELD", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    localStorage.setItem("categoriasPARQUEFIELD", JSON.stringify(categorias));
+    localStorage.setItem("jugadoraPARQUEFIELD", String(perfil?.jugadora || ""));
+    localStorage.setItem("puedeEditarPARQUEFIELD", String(perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarPARQUEFIELD", String(perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosPARQUEFIELD", String(perfil?.puedeGestionarUsuarios === true));
+    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasPARQUEFIELD", JSON.stringify(perfil.paginasPermitidas));
+    else localStorage.removeItem("paginasPermitidasPARQUEFIELD");
   } catch (error) {
     console.warn("TORITO: no se pudo guardar el perfil de compatibilidad.", error);
   }

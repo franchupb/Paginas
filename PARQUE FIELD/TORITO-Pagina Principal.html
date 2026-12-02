@@ -1350,7 +1350,7 @@ let cacheJugadorasNube = [];
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioTORITO");
+const usuarioGuardado = localStorage.getItem("usuarioPARQUEFIELD");
 
 if (!usuarioGuardado) {
   window.location.href = "TORITO-Loing.html";
@@ -1358,7 +1358,7 @@ if (!usuarioGuardado) {
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
 
-const rolPerfilTORITO = (localStorage.getItem("rolTORITO") || "").trim().toLowerCase();
+const rolPerfilTORITO = (localStorage.getItem("rolPARQUEFIELD") || "").trim().toLowerCase();
 const esFran = rolPerfilTORITO === "admin";
 const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilTORITO);
 const esBianca = rolPerfilTORITO === "jugadora";
@@ -1390,7 +1390,7 @@ const clavePreferencia =
   "divisionPreferidaparque_field_" + usuarioNormalizado;
 
 function divisionPredeterminada() {
-  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) { return []; } })();
+  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasPARQUEFIELD") || "[]"); } catch (_) { return []; } })();
   if (categoriasPerfil.length) return categoriasPerfil[0];
 
   const guardada = localStorage.getItem(clavePreferencia);
@@ -1445,7 +1445,7 @@ if (esBianca) {
 window.cerrarSesion = function(event) {
   event.preventDefault();
 
-  localStorage.removeItem("usuarioTORITO");
+  localStorage.removeItem("usuarioPARQUEFIELD");
   window.location.href = "TORITO-Loing.html";
 };
 
@@ -2019,7 +2019,7 @@ async function sincronizarJugadorasDesdeNube() {
   }
 
   if (lista.length === 0) {
-    const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
+    const raw = localStorage.getItem("jugadorasPARQUEFIELD") || localStorage.getItem("plantelPARQUEFIELD");
     if (raw) {
       try { lista = JSON.parse(raw); } catch (e) {}
     }
@@ -2030,7 +2030,7 @@ async function sincronizarJugadorasDesdeNube() {
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
-  const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
+  const raw = localStorage.getItem("jugadorasPARQUEFIELD") || localStorage.getItem("plantelPARQUEFIELD");
   if (raw) {
     try { return JSON.parse(raw); } catch (e) {}
   }
@@ -2210,7 +2210,7 @@ let fechaSeleccionada = fechaISODeHoy();
 function leerActividades() {
   try {
     const datos = JSON.parse(
-      localStorage.getItem("actividadesTORITO") || "{}"
+      localStorage.getItem("actividadesPARQUEFIELD") || "{}"
     );
 
     return datos &&

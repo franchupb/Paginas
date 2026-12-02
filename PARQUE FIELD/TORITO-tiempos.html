@@ -1044,7 +1044,7 @@ $("tbodyRendimientos").addEventListener("click",e=>{
 });
 
 /* Perfil, navegación, sesión y sincronización */
-function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioTORITO");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
+function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioPARQUEFIELD");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
 function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club TORITO";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club TORITO";}
 function abrirPerfil(){$("modalPerfil").classList.add("visible");}
 function cerrarPerfil(){$("modalPerfil").classList.remove("visible");}

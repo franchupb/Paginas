@@ -1307,13 +1307,13 @@ a {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-const usuarioGuardado = (localStorage.getItem("usuarioTORITO") || "").trim();
+const usuarioGuardado = (localStorage.getItem("usuarioPARQUEFIELD") || "").trim();
 if (!usuarioGuardado) {
   window.location.href = "TORITO-Loing.html";
 }
 
 const usuarioNormalizado = usuarioGuardado.toLowerCase();
-const rolPerfilTORITO = (localStorage.getItem("rolTORITO") || "").trim().toLowerCase();
+const rolPerfilTORITO = (localStorage.getItem("rolPARQUEFIELD") || "").trim().toLowerCase();
 const esFran = rolPerfilTORITO === "admin";
 const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilTORITO);
 const esBianca = rolPerfilTORITO === "jugadora";
@@ -1331,7 +1331,7 @@ if (esFran || esToto) {
 
 function cerrarSesion(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioTORITO");
+  localStorage.removeItem("usuarioPARQUEFIELD");
   window.location.href = "TORITO-Loing.html";
 }
 
@@ -1348,7 +1348,7 @@ function toggleGrupo(id) {
    ESTRUCTURA DE DATOS (LOCALSTORAGE)
 ===================================================== */
 function obtenerJugadorasDivision(division) {
-  let datos = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
+  let datos = localStorage.getItem("jugadorasPARQUEFIELD") || localStorage.getItem("plantelPARQUEFIELD");
   let lista = [];
   if (datos) {
     try { lista = JSON.parse(datos); } catch(e) {}
@@ -1357,7 +1357,7 @@ function obtenerJugadorasDivision(division) {
 }
 
 function obtenerEstructuraEncuestas() {
-  let datos = localStorage.getItem("diasEncuestasTORITO");
+  let datos = localStorage.getItem("diasEncuestasPARQUEFIELD");
   if (datos) {
     try { return JSON.parse(datos); } catch(e) {}
   }
@@ -1365,7 +1365,7 @@ function obtenerEstructuraEncuestas() {
 }
 
 function guardarEstructuraEncuestas(datos) {
-  localStorage.setItem("diasEncuestasTORITO", JSON.stringify(datos));
+  localStorage.setItem("diasEncuestasPARQUEFIELD", JSON.stringify(datos));
 }
 
 function obtenerRespuestas() {

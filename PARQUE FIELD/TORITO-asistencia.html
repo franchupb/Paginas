@@ -2382,7 +2382,7 @@ a {
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioTORITO");
+const usuarioGuardado = localStorage.getItem("usuarioPARQUEFIELD");
 
 // La sesión y el rol se validan en TORITO-permisos.js con Firebase Auth.
  // No se redirige por la ausencia temporal de datos de compatibilidad en localStorage.
@@ -2404,7 +2404,7 @@ function normalizarCategoria(valor) {
 const usuarioNormalizado = normalizarTexto(usuarioGuardado)
   .replace(/[^a-z0-9]/g, "");
 
-const rolTORITO = localStorage.getItem("rolTORITO") || "";
+const rolTORITO = localStorage.getItem("rolPARQUEFIELD") || "";
 const esFran = rolTORITO === "admin";
 const esToto = ["editor", "cuerpo_tecnico"].includes(rolTORITO);
 const esBianca = rolTORITO === "jugadora";
@@ -2433,7 +2433,7 @@ document.getElementById("rolUsuario").textContent =
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioTORITO");
+  localStorage.removeItem("usuarioPARQUEFIELD");
   window.location.href = "TORITO-Loing.html";
 }
 

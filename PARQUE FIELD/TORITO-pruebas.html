@@ -955,9 +955,9 @@ try {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-let usuarioGuardado = (localStorage.getItem("usuarioTORITO") || "").trim();
+let usuarioGuardado = (localStorage.getItem("usuarioPARQUEFIELD") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
-let rolTORITO = localStorage.getItem("rolTORITO") || "";
+let rolTORITO = localStorage.getItem("rolPARQUEFIELD") || "";
 let esFran = rolTORITO === "admin";
 let esToto = ["editor", "cuerpo_tecnico"].includes(rolTORITO);
 let esBianca = rolTORITO === "jugadora";
@@ -971,7 +971,7 @@ function normalizarCategoriaPruebas(valor) {
 
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
-  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioTORITO") || "").trim();
+  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioPARQUEFIELD") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
   rolTORITO = String(perfil.rol || "").toLowerCase();
   esFran = rolTORITO === "admin";
@@ -997,7 +997,7 @@ else window.addEventListener("torito-permisos-listos", event => aplicarPerfilCen
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioTORITO");
+  localStorage.removeItem("usuarioPARQUEFIELD");
   window.location.href = "TORITO-Loing.html";
 };
 
@@ -1076,7 +1076,7 @@ async function cargarJugadorasPorDivision(division) {
 
   // 2. Respaldo / fusión con localStorage de TORITO-jugadoras.html
   if (listaTotal.length === 0) {
-    const rawLocal = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
+    const rawLocal = localStorage.getItem("jugadorasPARQUEFIELD") || localStorage.getItem("plantelPARQUEFIELD");
     if (rawLocal) {
       try { listaTotal = JSON.parse(rawLocal); } catch (e) {}
     }
@@ -1453,7 +1453,7 @@ window.eliminarColumna = function(indice) {
 window.addEventListener("DOMContentLoaded", () => {
   if (esBianca) {
     let categorias = [];
-    try { categorias = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) {}
+    try { categorias = JSON.parse(localStorage.getItem("categoriasPARQUEFIELD") || "[]"); } catch (_) {}
     if (categorias.length) document.getElementById("selectDivision").value = categorias[0];
   }
   cambiarFiltroPlanilla();

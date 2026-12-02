@@ -1720,7 +1720,7 @@
     // USUARIO Y PERMISOS
     // =====================================================
     let usuarioGuardado = (
-      localStorage.getItem("usuarioTORITO") || ""
+      localStorage.getItem("usuarioPARQUEFIELD") || ""
     ).trim();
     function normalizarUsuario(nombre) {
       return String(nombre || "")
@@ -1730,7 +1730,7 @@
         .toLowerCase();
     }
     let usuarioActual = normalizarUsuario(usuarioGuardado);
-    let rolTORITO = localStorage.getItem("rolTORITO") || "";
+    let rolTORITO = localStorage.getItem("rolPARQUEFIELD") || "";
     function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolTORITO); }
     function esBianca() { return rolTORITO === "jugadora"; }
     function esFran() { return rolTORITO === "admin"; }
@@ -1750,9 +1750,9 @@
     };
 
     function iniciarConPerfilCentral(perfil) {
-      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioTORITO") || "").trim();
+      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioPARQUEFIELD") || "").trim();
       usuarioActual = normalizarUsuario(usuarioGuardado);
-      rolTORITO = String(perfil?.rol || localStorage.getItem("rolTORITO") || "").trim().toLowerCase();
+      rolTORITO = String(perfil?.rol || localStorage.getItem("rolPARQUEFIELD") || "").trim().toLowerCase();
 
       if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolTORITO)) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="TORITO-Pagina Principal.html">Volver al inicio</a></main>';

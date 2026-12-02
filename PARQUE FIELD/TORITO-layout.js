@@ -643,7 +643,7 @@
       }
       function configurarSelectorGlobal() {
         const disponibles = categoriasAutorizadas();
-        const anterior = selectorGlobal.value || localStorage.getItem("toritoCategoriaGlobal") || "";
+        const anterior = selectorGlobal.value || localStorage.getItem("PARQUEFIELDCategoriaGlobal") || "";
         selectorGlobal.replaceChildren(...disponibles.map(c => new Option(c,c)));
         const elegida = disponibles.find(c => normalizarCategoriaGlobal(c) === normalizarCategoriaGlobal(anterior));
         selectorGlobal.value = elegida || disponibles[0] || "";
@@ -652,7 +652,7 @@
         sincronizarControlesCategoria();
       }
       selectorGlobal.addEventListener("change", () => {
-        try { localStorage.setItem("toritoCategoriaGlobal", selectorGlobal.value); } catch (_) {}
+        try { localStorage.setItem("PARQUEFIELDCategoriaGlobal", selectorGlobal.value); } catch (_) {}
         sincronizarControlesCategoria();
       });
       const observerCategorias = new MutationObserver(() => sincronizarControlesCategoria());

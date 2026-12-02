@@ -2980,7 +2980,7 @@ function cerrarSesion(evento) {
   }
 
   try {
-    localStorage.removeItem("usuarioTORITO");
+    localStorage.removeItem("usuarioPARQUEFIELD");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -2996,7 +2996,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuarioTORITO");
+    const guardado = localStorage.getItem("usuarioPARQUEFIELD");
 
     if (guardado) {
       try {
@@ -3389,7 +3389,7 @@ window.guardarCalculadoraNube = function() {
   const payload = {
     plans: window.obtenerPlanesCalculadora ? window.obtenerPlanesCalculadora() : {},
     trainingDays: window.obtenerDiasCalculadora ? window.obtenerDiasCalculadora() : {},
-    volume: localStorage.getItem("calculadoraTORITOVolumenDeseadoV1") || ""
+    volume: localStorage.getItem("calculadoraPARQUEFIELDVolumenDeseadoV1") || ""
   };
   cola = cola.catch(()=>{}).then(()=>setDoc(ref,{...payload,actualizadoEn:new Date().toISOString()}));
   cola.catch(error=>console.error("No se pudo guardar la calculadora en Firestore:",error));
@@ -3400,16 +3400,16 @@ window.guardarCalculadoraNube = function() {
   try{
     const snap=await getDoc(ref);
     const nube=snap.exists()?snap.data():{};
-    const localPlans=JSON.parse(localStorage.getItem("calculadoraTORITOPlanAtemporalV1")||"{}");
-    const localDays=JSON.parse(localStorage.getItem("calculadoraTORITODiasV1")||"{}");
+    const localPlans=JSON.parse(localStorage.getItem("calculadoraPARQUEFIELDPlanAtemporalV1")||"{}");
+    const localDays=JSON.parse(localStorage.getItem("calculadoraPARQUEFIELDDiasV1")||"{}");
     const plans=unirPlanes(localPlans,nube.plans||{});
     const trainingDays=Object.keys(nube.trainingDays||{}).length?nube.trainingDays:localDays;
-    const localVolume=localStorage.getItem("calculadoraTORITOVolumenDeseadoV1")||"";
+    const localVolume=localStorage.getItem("calculadoraPARQUEFIELDVolumenDeseadoV1")||"";
     const volume=nube.volume!==undefined&&nube.volume!==""?String(nube.volume):localVolume;
 
-    localStorage.setItem("calculadoraTORITOPlanAtemporalV1",JSON.stringify(plans));
-    localStorage.setItem("calculadoraTORITODiasV1",JSON.stringify(trainingDays));
-    if(volume!=="")localStorage.setItem("calculadoraTORITOVolumenDeseadoV1",volume);
+    localStorage.setItem("calculadoraPARQUEFIELDPlanAtemporalV1",JSON.stringify(plans));
+    localStorage.setItem("calculadoraPARQUEFIELDDiasV1",JSON.stringify(trainingDays));
+    if(volume!=="")localStorage.setItem("calculadoraPARQUEFIELDVolumenDeseadoV1",volume);
 
     if(typeof window.aplicarCalculadoraNube==="function"){
       window.aplicarCalculadoraNube({plans,trainingDays,volume});

@@ -5393,7 +5393,7 @@ function cargarPartidos() {
   // Copia cruda de las fuentes antiguas antes de consolidarlas.
   if (cantidadRespaldoAntiguo > 0) {
     try {
-      localStorage.setItem("informesTORITORespaldoMigracionV1", JSON.stringify({
+      localStorage.setItem("informesPARQUEFIELDRespaldoMigracionV1", JSON.stringify({
         fechaRespaldo: new Date().toISOString(),
         fuentes: respaldosEncontrados
       }));
@@ -6559,7 +6559,7 @@ window.addEventListener("storage",evento=>{
   onSnapshot(collection(dbInformes, "parque_field_partidos"), snapshot => {
     const fixtureNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
     try {
-      localStorage.setItem("fixtureTORITO", JSON.stringify(fixtureNube));
+      localStorage.setItem("fixturePARQUEFIELD", JSON.stringify(fixtureNube));
     } catch (error) {
       console.warn("No se pudo guardar la copia local del fixture:", error);
     }

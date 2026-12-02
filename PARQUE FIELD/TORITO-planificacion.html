@@ -2991,7 +2991,7 @@ function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, sele
   catalogoTesteosError = false;
   const mapa = new Map();
   try {
-    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosTORITO") || "[]");
+    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosPARQUEFIELD") || "[]");
     if (Array.isArray(biblioteca)) biblioteca.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
   } catch (error) { console.warn("No se pudo leer la biblioteca local de testeos.", error); }
   try {
@@ -3401,7 +3401,7 @@ function obtenerClavePreferenciaCategoria() {
   let usuario = "";
 
   try {
-    usuario = localStorage.getItem("usuarioTORITO") || "";
+    usuario = localStorage.getItem("usuarioPARQUEFIELD") || "";
   } catch (error) {
     usuario = "";
   }
@@ -6725,7 +6725,7 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("usuarioTORITO");
+    localStorage.removeItem("usuarioPARQUEFIELD");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -6741,7 +6741,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuarioTORITO");
+    const guardado = localStorage.getItem("usuarioPARQUEFIELD");
 
     if (guardado) {
       try {

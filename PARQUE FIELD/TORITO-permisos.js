@@ -511,16 +511,16 @@
           // La matriz central es la fuente de verdad también para las páginas
           // que aún conservan controles de compatibilidad locales.
           try {
-            localStorage.setItem("usuarioTORITO", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
-            localStorage.setItem("nombreTORITO", base.nombre);
-            localStorage.setItem("rolTORITO", base.rol);
-            localStorage.setItem("categoriasTORITO", JSON.stringify(base.categorias));
-            localStorage.setItem("jugadoraTORITO", base.jugadora || "");
-            localStorage.setItem("puedeEditarTORITO", String(base.puedeEditar));
-            localStorage.setItem("puedeEliminarTORITO", String(base.puedeEliminar));
-            localStorage.setItem("puedeGestionarUsuariosTORITO", String(base.puedeGestionarUsuarios));
-            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasTORITO", JSON.stringify(base.paginasPermitidas));
-            else localStorage.removeItem("paginasPermitidasTORITO");
+            localStorage.setItem("usuarioPARQUEFIELD", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
+            localStorage.setItem("nombrePARQUEFIELD", base.nombre);
+            localStorage.setItem("rolPARQUEFIELD", base.rol);
+            localStorage.setItem("categoriasPARQUEFIELD", JSON.stringify(base.categorias));
+            localStorage.setItem("jugadoraPARQUEFIELD", base.jugadora || "");
+            localStorage.setItem("puedeEditarPARQUEFIELD", String(base.puedeEditar));
+            localStorage.setItem("puedeEliminarPARQUEFIELD", String(base.puedeEliminar));
+            localStorage.setItem("puedeGestionarUsuariosPARQUEFIELD", String(base.puedeGestionarUsuarios));
+            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasPARQUEFIELD", JSON.stringify(base.paginasPermitidas));
+            else localStorage.removeItem("paginasPermitidasPARQUEFIELD");
           } catch (error) {
             console.warn("No se pudieron sincronizar los permisos locales TORITO:", error);
           }

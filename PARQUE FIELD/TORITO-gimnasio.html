@@ -3058,11 +3058,11 @@ function leerUsuario() {
     const parseado = JSON.parse(valor);
 
     if (typeof parseado === "string") {
-      return { usuario: parseado, nombre: localStorage.getItem("nombreTORITO") || parseado, rol: localStorage.getItem("rolTORITO") || "", jugadora: localStorage.getItem("jugadoraTORITO") || "" };
+      return { usuario: parseado, nombre: localStorage.getItem("nombrePARQUEFIELD") || parseado, rol: localStorage.getItem("rolPARQUEFIELD") || "", jugadora: localStorage.getItem("jugadoraPARQUEFIELD") || "" };
     }
 
     if (parseado && typeof parseado === "object") {
-      return { ...parseado, rol: localStorage.getItem("rolTORITO") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraTORITO") || parseado.jugadora || "" };
+      return { ...parseado, rol: localStorage.getItem("rolPARQUEFIELD") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraPARQUEFIELD") || parseado.jugadora || "" };
     }
   } catch (error) {
     // No es JSON: se interpreta como el nombre guardado por el login.
@@ -3070,9 +3070,9 @@ function leerUsuario() {
 
   return {
     usuario: valor.trim(),
-    nombre: localStorage.getItem("nombreTORITO") || valor.trim(),
-    rol: localStorage.getItem("rolTORITO") || "",
-    jugadora: localStorage.getItem("jugadoraTORITO") || ""
+    nombre: localStorage.getItem("nombrePARQUEFIELD") || valor.trim(),
+    rol: localStorage.getItem("rolPARQUEFIELD") || "",
+    jugadora: localStorage.getItem("jugadoraPARQUEFIELD") || ""
   };
 }
 

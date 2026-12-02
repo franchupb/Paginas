@@ -2389,7 +2389,7 @@ function normalizarUsuario(valor) {
 
 const usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-const rolTORITO = localStorage.getItem("rolTORITO") || "";
+const rolTORITO = localStorage.getItem("rolPARQUEFIELD") || "";
 function esFran() { return rolTORITO === "admin"; }
 function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolTORITO); }
 function esBianca() { return rolTORITO === "jugadora"; }
@@ -2599,7 +2599,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasPARQUEFIELD") || "[]"); } catch (_) {}
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;

@@ -2340,7 +2340,7 @@ function normalizarUsuario(valor) {
 
 function leerUsuario() {
     try {
-        return (localStorage.getItem("usuarioTORITO") || "").trim();
+        return (localStorage.getItem("usuarioPARQUEFIELD") || "").trim();
     } catch (error) {
         return "";
     }
@@ -2349,7 +2349,7 @@ function leerUsuario() {
 let usuarioGuardado = leerUsuario();
 let usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-let rolTORITO = localStorage.getItem("rolTORITO") || "";
+let rolTORITO = localStorage.getItem("rolPARQUEFIELD") || "";
 function esFran() { return rolTORITO === "admin"; }
 function esToto() { return rolTORITO === "cuerpo_tecnico"; }
 function esBianca() { return rolTORITO === "jugadora"; }
@@ -2390,7 +2390,7 @@ function obtenerCategoriasVisiblesPartidos() {
     let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
     if (!categorias) {
         try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasTORITO") || "null");
+            const guardadas = JSON.parse(localStorage.getItem("categoriasPARQUEFIELD") || "null");
             if (Array.isArray(guardadas)) categorias = guardadas;
         } catch (_) {}
     }
@@ -2570,7 +2570,7 @@ document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
 
     try {
-        localStorage.removeItem("usuarioTORITO");
+        localStorage.removeItem("usuarioPARQUEFIELD");
     } catch (error) {
         console.warn("No se pudo limpiar el usuario guardado.");
     }

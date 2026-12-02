@@ -1183,11 +1183,11 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
-var savedUser=localStorage.getItem("usuarioTORITO")||"Usuario";
-var role=(localStorage.getItem("rolTORITO")||"").toLowerCase();
+var savedUser=localStorage.getItem("usuarioPARQUEFIELD")||"Usuario";
+var role=(localStorage.getItem("rolPARQUEFIELD")||"").toLowerCase();
 // El acceso real lo valida TORITO-permisos.js; esta página no debe expulsar
 // una sesión válida por faltar los datos locales de compatibilidad.
-var userName=localStorage.getItem("nombreTORITO")||savedUser;
+var userName=localStorage.getItem("nombrePARQUEFIELD")||savedUser;
 $("nombreUsuario").textContent=userName;
 $("avatarUsuario").textContent=(userName.trim().charAt(0)||"U").toUpperCase();
 $("rolUsuario").textContent=role==="admin"?"Administración":role==="coordinadora"?"Coordinación":role==="cuerpo_tecnico"?"Cuerpo técnico":"Jugadora";

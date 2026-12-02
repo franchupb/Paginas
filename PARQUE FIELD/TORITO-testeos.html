@@ -2423,13 +2423,13 @@ try{
    USUARIO Y PERMISOS
 ===================================================== */
 
-let usuarioGuardado=(localStorage.getItem("usuarioTORITO")||"").trim();
+let usuarioGuardado=(localStorage.getItem("usuarioPARQUEFIELD")||"").trim();
 let usuarioNormalizado=usuarioGuardado.toLowerCase();
-let rolTORITO=localStorage.getItem("rolTORITO")||"";
+let rolTORITO=localStorage.getItem("rolPARQUEFIELD")||"";
 let esFran=rolTORITO==="admin";
 let esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
 let esBianca=rolTORITO==="jugadora";
-let puedeEditar=localStorage.getItem("puedeEditarTORITO")==="true";
+let puedeEditar=localStorage.getItem("puedeEditarPARQUEFIELD")==="true";
 let puedeGestionarPruebas=false;
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
@@ -2437,7 +2437,7 @@ let puedeGestionarPruebas=false;
 
 function aplicarPerfilCentralTesteos(perfil){
   if(!perfil)return;
-  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioTORITO")||"").trim();
+  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioPARQUEFIELD")||"").trim();
   usuarioNormalizado=usuarioGuardado.toLowerCase();
   rolTORITO=String(perfil.rol||"").toLowerCase();
   esFran=rolTORITO==="admin";
@@ -2631,7 +2631,7 @@ function actualizarEstadoNube(tipo,texto){
 
 window.cerrarSesion=function(event){
   event.preventDefault();
-  localStorage.removeItem("usuarioTORITO");
+  localStorage.removeItem("usuarioPARQUEFIELD");
   window.location.href="TORITO-Loing.html";
 };
 
@@ -2830,7 +2830,7 @@ async function cargarJugadorasPorDivision(division){
   }
 
   if(listaTotal.length===0){
-    const raw=localStorage.getItem("jugadorasTORITO")||localStorage.getItem("plantelTORITO");
+    const raw=localStorage.getItem("jugadorasPARQUEFIELD")||localStorage.getItem("plantelPARQUEFIELD");
 
     if(raw){
       try{listaTotal=JSON.parse(raw)}catch(e){}
@@ -3712,7 +3712,7 @@ window.eliminarColumna=function(indice){
 
 function leerBibliotecaLocal(){
   try{
-    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosTORITO")||"[]");
+    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosPARQUEFIELD")||"[]");
     return Array.isArray(datos)?datos:[];
   }catch(e){
     return [];
@@ -3720,7 +3720,7 @@ function leerBibliotecaLocal(){
 }
 
 function escribirBibliotecaLocal(datos){
-  localStorage.setItem("bibliotecaTesteosTORITO",JSON.stringify(datos));
+  localStorage.setItem("bibliotecaTesteosPARQUEFIELD",JSON.stringify(datos));
 }
 
 async function cargarBiblioteca(){
@@ -4802,7 +4802,7 @@ window.addEventListener("DOMContentLoaded",()=>{
 
   if(esBianca){
     let categorias=[];
-    try{categorias=JSON.parse(localStorage.getItem("categoriasTORITO")||"[]");}catch(_){}
+    try{categorias=JSON.parse(localStorage.getItem("categoriasPARQUEFIELD")||"[]");}catch(_){}
     if(categorias.length)document.getElementById("selectDivision").value=categorias[0];
   }
 
