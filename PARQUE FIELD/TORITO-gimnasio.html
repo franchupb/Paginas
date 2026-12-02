@@ -2782,7 +2782,7 @@ const firebaseConfig = {
 
   const app = initializeApp(firebaseConfig);
   const dbCloud = getFirestore(app);
-  const referenciaCloud = doc(dbCloud,"parque_field_gimnasioPARQUE FIELD", "principal");
+  const referenciaCloud = doc(dbCloud,"parque_field_gimnasioTORITO", "principal");
 
   window.cargarGimnasioNube = async () => {
     const resultado = await getDoc(referenciaCloud);
@@ -2835,9 +2835,9 @@ const $ = id => document.getElementById(id);
    CONFIGURACIÓN
 ===================================================== */
 
-const KEY = "gimnasioPARQUE FIELDRutinasV1";
-const PLAYERS_KEY = "jugadorasPARQUE FIELD";
-const SESSION_KEY = "usuarioPARQUE FIELD";
+const KEY = "gimnasioTORITORutinasV1";
+const PLAYERS_KEY = "jugadorasTORITO";
+const SESSION_KEY = "usuarioTORITO";
 
 const DIVISIONES = [
   "Sub 10",
@@ -3058,11 +3058,11 @@ function leerUsuario() {
     const parseado = JSON.parse(valor);
 
     if (typeof parseado === "string") {
-      return { usuario: parseado, nombre: localStorage.getItem("nombrePARQUE FIELD") || parseado, rol: localStorage.getItem("rolPARQUE FIELD") || "", jugadora: localStorage.getItem("jugadoraPARQUE FIELD") || "" };
+      return { usuario: parseado, nombre: localStorage.getItem("nombreTORITO") || parseado, rol: localStorage.getItem("rolTORITO") || "", jugadora: localStorage.getItem("jugadoraTORITO") || "" };
     }
 
     if (parseado && typeof parseado === "object") {
-      return { ...parseado, rol: localStorage.getItem("rolPARQUE FIELD") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraPARQUE FIELD") || parseado.jugadora || "" };
+      return { ...parseado, rol: localStorage.getItem("rolTORITO") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraTORITO") || parseado.jugadora || "" };
     }
   } catch (error) {
     // No es JSON: se interpreta como el nombre guardado por el login.
@@ -3070,9 +3070,9 @@ function leerUsuario() {
 
   return {
     usuario: valor.trim(),
-    nombre: localStorage.getItem("nombrePARQUE FIELD") || valor.trim(),
-    rol: localStorage.getItem("rolPARQUE FIELD") || "",
-    jugadora: localStorage.getItem("jugadoraPARQUE FIELD") || ""
+    nombre: localStorage.getItem("nombreTORITO") || valor.trim(),
+    rol: localStorage.getItem("rolTORITO") || "",
+    jugadora: localStorage.getItem("jugadoraTORITO") || ""
   };
 }
 
@@ -3493,7 +3493,7 @@ function guardarDB() {
     // No sobrescribir Firebase si la carga inicial falló.
     if (!nubeListaParaGuardar) {
       console.warn(
-        "PARQUE FIELD: guardado local. Firebase todavía no está habilitado."
+        "TORITO: guardado local. Firebase todavía no está habilitado."
       );
 
       return true;
@@ -3510,7 +3510,7 @@ function guardarDB() {
       .then(() => {
         mostrarEstado("Rutina guardada correctamente en la nube.");
 
-        console.log("PARQUE FIELD: Rutinas sincronizadas con Firestore.");
+        console.log("TORITO: Rutinas sincronizadas con Firestore.");
       })
       .catch(error => {
         nubeListaParaGuardar = false;
@@ -4564,7 +4564,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
         >
 
         <div class="planilla-cabecera-texto">
-          <strong>PARQUE FIELD</strong>
+          <strong>TORITO</strong>
           <span>${escaparHTML(normalizada.nombre || "Rutina sin título")}</span>
           <small>${escaparHTML(division.toUpperCase())} · Bloque ${totalSemanas} Semanas</small>
         </div>
@@ -4693,7 +4693,7 @@ function renderizarBiblioteca() {
       </div>
 
       <div class="miniatura-cabecera">
-        <div class="miniatura-club">PARQUE FIELD</div>
+        <div class="miniatura-club">TORITO</div>
         <h4>${escaparHTML(rutina.nombre || "Rutina sin título")}</h4>
 
         <div class="miniatura-detalle">
@@ -4901,7 +4901,7 @@ function descargarRutinaPDF(indice, cantidadPersonas = 1) {
   );
 
   document.title =
-    "PARQUE FIELD - " + rutina.nombre + " - " + division;
+    "TORITO - " + rutina.nombre + " - " + division;
 
   document.body.classList.add("imprimir-solo-rutina");
 
@@ -5047,7 +5047,7 @@ function configurarMenu() {
     if (!confirm("¿Querés cerrar la sesión?")) return;
 
     localStorage.removeItem(SESSION_KEY);
-    window.location.href = "PARQUE FIELD-Loing.html";
+    window.location.href = "TORITO-Loing.html";
   });
 }
 
@@ -5132,7 +5132,7 @@ async function sincronizarGimnasioConNube() {
     renderizarBiblioteca();
 
     mostrarEstado("Datos del gimnasio sincronizados.");
-    console.log("PARQUE FIELD: sincronización inicial completada.");
+    console.log("TORITO: sincronización inicial completada.");
 
   } catch (error) {
     nubeListaParaGuardar = false;

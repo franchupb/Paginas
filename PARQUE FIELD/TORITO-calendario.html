@@ -2372,7 +2372,7 @@ function eliminarAlmacenamiento(clave) {
 ===================================================== */
 
 function leerUsuarioActual() {
-    const valor = leerAlmacenamiento("usuarioPARQUE FIELD");
+    const valor = leerAlmacenamiento("usuarioTORITO");
     return valor && valor.trim() ? valor.trim() : "";
 }
 
@@ -2389,10 +2389,10 @@ function normalizarUsuario(valor) {
 
 const usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-const rolPARQUE FIELD = localStorage.getItem("rolPARQUE FIELD") || "";
-function esFran() { return rolPARQUE FIELD === "admin"; }
-function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolPARQUE FIELD); }
-function esBianca() { return rolPARQUE FIELD === "jugadora"; }
+const rolTORITO = localStorage.getItem("rolTORITO") || "";
+function esFran() { return rolTORITO === "admin"; }
+function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolTORITO); }
+function esBianca() { return rolTORITO === "jugadora"; }
 
 document.getElementById("nombreUsuario").textContent =
     usuarioGuardado || "Usuario";
@@ -2406,7 +2406,7 @@ document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
     esBianca() ? "Jugadora" :
-    "Club PARQUE FIELD";
+    "Club TORITO";
 
 document.getElementById("nombrePerfil").textContent =
     usuarioGuardado || "Usuario";
@@ -2498,7 +2498,7 @@ document.querySelectorAll(".sidebar a").forEach(enlace => {
 
 /* PERMISOS DE BIANCA */
 
-// El menú se filtra desde PARQUE FIELD-permisos.js según el perfil autenticado.
+// El menú se filtra desde TORITO-permisos.js según el perfil autenticado.
 
 /* =====================================================
    PERFIL
@@ -2527,8 +2527,8 @@ document.getElementById("fondoPerfil").addEventListener("click", event => {
 
 document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
-    eliminarAlmacenamiento("usuarioPARQUE FIELD");
-    window.location.href = "PARQUE FIELD-Loing.html";
+    eliminarAlmacenamiento("usuarioTORITO");
+    window.location.href = "TORITO-Loing.html";
 });
 
 /* =====================================================
@@ -2599,7 +2599,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasPARQUE FIELD") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) {}
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
@@ -2679,7 +2679,7 @@ const NOMBRES_POR_ARCHIVO = {
     "SPARTA.jpg": "Sparta",
     "TIRO FEDERAL.jpg": "Tiro Federal",
     "TIRO SUIZO.jpg": "Tiro Suizo",
-    "PARQUE FIELD.png": "Torito",
+    "TORITO.png": "Torito",
     "UNION AMERICANA.png": "Unión Americana",
     "VG GALVEZ.png": "Villa Gobernador Gálvez"
 };
@@ -2732,7 +2732,7 @@ function nombreClubDesdeRuta(ruta) {
         .pop();
 
     if (archivo.toLowerCase().startsWith("logo torito")) {
-        return "PARQUE FIELD";
+        return "TORITO";
     }
 
     const clave = Object.keys(NOMBRES_POR_ARCHIVO).find(nombre => {
@@ -3286,7 +3286,7 @@ function fechaLegible(fecha) {
 
 function leerDatos() {
     try {
-        const texto = leerAlmacenamiento("actividadesPARQUE FIELD");
+        const texto = leerAlmacenamiento("actividadesTORITO");
 
         if (!texto) return {};
 
@@ -3305,7 +3305,7 @@ function leerDatos() {
 
 function guardarDatos(datos) {
     guardarAlmacenamiento(
-        "actividadesPARQUE FIELD",
+        "actividadesTORITO",
         JSON.stringify(datos)
     );
 }
@@ -3322,7 +3322,7 @@ function obtenerActividad(cat, fecha) {
     // No mostrar copias locales antiguas de microciclos si ya no existen
     // (o dejaron de estar guardados) en la fuente compartida de Firestore.
     if (original && typeof original === "object" &&
-        original.origen === "planificacionMicrocicloPARQUE FIELD") {
+        original.origen === "planificacionMicrocicloTORITO") {
         return null;
     }
 
@@ -3748,13 +3748,13 @@ document.getElementById("mesSiguiente").addEventListener("click", () => {
 ===================================================== */
 
 window.addEventListener("storage", event => {
-    if (event.key === "actividadesPARQUE FIELD") {
+    if (event.key === "actividadesTORITO") {
         renderizarCalendario();
     }
 
-    if (event.key === "usuarioPARQUE FIELD") {
+    if (event.key === "usuarioTORITO") {
         if (!event.newValue) {
-            window.location.href = "PARQUE FIELD-Loing.html";
+            window.location.href = "TORITO-Loing.html";
         } else {
             window.location.reload();
         }
@@ -3805,7 +3805,7 @@ window.actividadesPlanificacionNube = {};
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
 
     const db = getFirestore(app);
-    const referencia = doc(db, "parque_field_planificacionPARQUE FIELD", "principal");
+    const referencia = doc(db, "parque_field_planificacionTORITO", "principal");
     // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
     // no duplicar archivos base64 dentro del documento semanal de planificación.
     const bibliotecaSnapshot = await getDocs(collection(db, "parque_field_biblioteca_ejercicios"));
@@ -3922,7 +3922,7 @@ window.actividadesPlanificacionNube = {};
               rivales,
               competicion,
               torneo: competicion,
-              origen: "planificacionMicrocicloPARQUE FIELD",
+              origen: "planificacionMicrocicloTORITO",
               microcicloSemana: registro.claveSemana || "",
               indiceSesion: indice
             };

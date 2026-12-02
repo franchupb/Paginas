@@ -2052,7 +2052,7 @@ body { background: #fafafa; color: #242424; }
 
 /* =====================================================
    PULIDO DE INTERFAZ Y ACCESIBILIDAD
-   Inspirado en los componentes compartidos de PARQUE FIELD FEM.
+   Inspirado en los componentes compartidos de TORITO FEM.
    No reemplaza ni modifica la barra lateral original.
 ===================================================== */
 button:disabled { opacity: .5; cursor: not-allowed; }
@@ -2461,7 +2461,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .enlace-cerrar:hover { background: #fff2f1; color: #a93226; }
 .capa-sidebar { display: none; }
 
-/* Perfil desplegable igual al de PARQUE FIELD-Partidos.html. */
+/* Perfil desplegable igual al de TORITO-Partidos.html. */
 .fondo-perfil {
   display: none;
   position: fixed;
@@ -3091,7 +3091,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
             <div class="numeros-goles">
               <input type="number" id="golesAdiur" min="0" max="99" placeholder="–"
-                aria-label="Goles de TORITO" required>
+                aria-label="Acceso a Parque Field" required>
               <span>–</span>
               <input type="number" id="golesRival" min="0" max="99" placeholder="–"
                 aria-label="Goles del rival" required>
@@ -3437,11 +3437,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
    CONFIGURACIÓN
 ===================================================== */
 
-const CLAVE_PARTIDOS = "informesPARQUE FIELDPartidosV2";
+const CLAVE_PARTIDOS = "informesTORITOPartidosV2";
 const CLAVE_PLANTEL = "toritoJugadorasInformesV1";
-const CLAVE_SESION = "usuarioPARQUE FIELD";
-const CLAVE_FIXTURE = "fixturePARQUE FIELD";
-const CLAVE_INFORMES_ANTERIORES = "informesPARQUE FIELDJornadasV1";
+const CLAVE_SESION = "usuarioTORITO";
+const CLAVE_FIXTURE = "fixtureTORITO";
+const CLAVE_INFORMES_ANTERIORES = "informesTORITOJornadasV1";
 
 const DIVISIONES = ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
 
@@ -3674,7 +3674,7 @@ function actualizarResumenRevision() {
     </div>
     <div class="resumen-revision-card principal">
       <small>Resultado final</small>
-      <strong>PARQUE FIELD ${golesAdiur} – ${golesRival} ${escaparHTML(rival)}</strong>
+      <strong>TORITO ${golesAdiur} – ${golesRival} ${escaparHTML(rival)}</strong>
       <p>Duración: ${numeroSeguro($("duracionPartido").value) || 90} minutos</p>
     </div>
     <div class="resumen-revision-card">
@@ -3690,7 +3690,7 @@ function actualizarResumenRevision() {
     <div class="resumen-revision-card">
       <small>Vinculación con el fixture</small>
       <strong>${$("fixtureIdVinculado").value ? "Partido vinculado" : "Carga manual"}</strong>
-      <p>${$("fixtureIdVinculado").value ? "El informe conserva el identificador del partido guardado en PARQUE FIELD-Partidos.html." : "Este informe no está vinculado a un partido del fixture."}</p>
+      <p>${$("fixtureIdVinculado").value ? "El informe conserva el identificador del partido guardado en TORITO-Partidos.html." : "Este informe no está vinculado a un partido del fixture."}</p>
     </div>
     <div class="resumen-revision-card">
       <small>Observaciones</small>
@@ -4009,7 +4009,7 @@ function actualizarEscudoRival() {
 }
 
 /* =====================================================
-   FIXTURE: PARQUE FIELD-Partidos.html
+   FIXTURE: TORITO-Partidos.html
 ===================================================== */
 
 function normalizarCompeticion(division,competicion) {
@@ -4023,7 +4023,7 @@ function normalizarCompeticion(division,competicion) {
 }
 
 function crearIdLegadoFixture(partido, indice, division, competicion, rival, fecha, lugar) {
-  // PARQUE FIELD-Partidos.html genera IDs únicos al crear registros. Para registros antiguos sin ID,
+  // TORITO-Partidos.html genera IDs únicos al crear registros. Para registros antiguos sin ID,
   // se construye una referencia determinista a partir de sus datos disponibles.
   const base = [
     division,
@@ -4049,7 +4049,7 @@ function cargarFixture() {
   if (!Array.isArray(datos)) return [];
 
   return datos.filter(p => p && typeof p === "object" && !Array.isArray(p)).map((p, indice) => {
-    // Esquema real de PARQUE FIELD-Partidos.html: id, division, competicion, jornada,
+    // Esquema real de TORITO-Partidos.html: id, division, competicion, jornada,
     // fechaPartido, lugarPartido, rival, escudoRival, golesAdiur y golesRival.
     const division = normalizarDivision(p.division || p.categoria || p.category);
     const rival = String(p.rival || p.equipoRival || p.clubRival || "").trim();
@@ -4079,7 +4079,7 @@ function cargarFixture() {
       competicion,
       jornada,
       rival,
-      escudoAdiur: p.escudoAdiur || "PARQUE FIELD-Logo PARQUE FIELD.jpg",
+      escudoAdiur: p.escudoAdiur || "TORITO-Logo TORITO.jpg",
       escudoRival: escudo,
       golesAdiur: golesAdiur === null ? "" : String(golesAdiur),
       golesRival: golesRival === null ? "" : String(golesRival),
@@ -4125,7 +4125,7 @@ function actualizarSelectorFixture() {
     opcion.value = String(partido.id);
 
     const resultado = partido.golesAdiur !== "" && partido.golesRival !== ""
-      ? `PARQUE FIELD ${partido.golesAdiur}-${partido.golesRival}`
+      ? `TORITO ${partido.golesAdiur}-${partido.golesRival}`
       : "Resultado pendiente";
 
     opcion.textContent = [
@@ -4425,7 +4425,7 @@ function cargarPlantelPropio() {
   }
 
   // Respaldo local por si Firebase todavía no cargó o no hay conexión.
-  const datosLocales = leerJSON("jugadorasPARQUE FIELD", null) || leerJSON(CLAVE_PLANTEL, []);
+  const datosLocales = leerJSON("jugadorasTORITO", null) || leerJSON(CLAVE_PLANTEL, []);
 
   return (Array.isArray(datosLocales) ? datosLocales : [])
     .map((j, i) => normalizarJugador(j, "propio", i))
@@ -5209,7 +5209,7 @@ function actualizarAvisoGoles() {
     texto.innerHTML=`El marcador indica <strong>${marcador} goles</strong>, pero hay <strong>${individuales} goles individuales</strong> detallados. Revisá si falta cargar algún gol.`;
   } else {
     aviso.className="aviso exito";
-    texto.innerHTML=`Los goles individuales coinciden con el marcador de PARQUE FIELD: <strong>${marcador}</strong>.`;
+    texto.innerHTML=`Los goles individuales coinciden con el marcador de TORITO: <strong>${marcador}</strong>.`;
   }
 }
 
@@ -5393,14 +5393,14 @@ function cargarPartidos() {
   // Copia cruda de las fuentes antiguas antes de consolidarlas.
   if (cantidadRespaldoAntiguo > 0) {
     try {
-      localStorage.setItem("informesPARQUE FIELDRespaldoMigracionV1", JSON.stringify({
+      localStorage.setItem("informesTORITORespaldoMigracionV1", JSON.stringify({
         fechaRespaldo: new Date().toISOString(),
         fuentes: respaldosEncontrados
       }));
     } catch (error) {
       console.warn("No se pudo crear una copia previa de los respaldos de Informes.", error);
     }
-    console.info("PARQUE FIELD Informes: registros encontrados en claves antiguas:", cantidadRespaldoAntiguo);
+    console.info("TORITO Informes: registros encontrados en claves antiguas:", cantidadRespaldoAntiguo);
   }
 
   try {
@@ -5999,7 +5999,7 @@ function verDetallePartido(id) {
 
   alert([
     `${formatearFecha(p.fecha)} — ${p.division} — ${p.torneo}`,
-    `PARQUE FIELD ${p.golesFavor??"–"} - ${p.golesContra??"–"} ${p.rival}`,
+    `TORITO ${p.golesFavor??"–"} - ${p.golesContra??"–"} ${p.rival}`,
     `Jornada: ${p.jornada||"Sin indicar"}`,
     `Lugar: ${p.lugar||"Sin indicar"}`,
     `Duración: ${p.duracionPartido} minutos`,
@@ -6051,7 +6051,7 @@ function descargarArchivo(nombre,contenido,tipo) {
 function exportarPartidosCSV() {
   const filas=[[
     "Fecha","Hora","División","Competición","Jornada","Condición","Rival","Lugar",
-    "Goles PARQUE FIELD","Goles rival","Duración","Participantes","Goles individuales",
+    "Goles TORITO","Goles rival","Duración","Participantes","Goles individuales",
     "Amarillas","Rojas","Minutos totales","Observaciones"
   ]];
 
@@ -6185,7 +6185,7 @@ function configurarNavegacion() {
     } catch (error) {
       console.warn("No se pudo limpiar la sesión guardada.", error);
     }
-    window.location.href="PARQUE FIELD-Loing.html";
+    window.location.href="TORITO-Loing.html";
   });
 
   // En pantallas pequeñas, cerrar el panel al navegar desde cualquier enlace.
@@ -6267,7 +6267,7 @@ window.recibirJugadorasFirebase = function(listaNube) {
   renderizarEstadisticas();
 
   console.log(
-    "PARQUE FIELD Informes: jugadoras recibidas desde Firebase:",
+    "TORITO Informes: jugadoras recibidas desde Firebase:",
     plantelPropio.length,
     plantelPropio
   );
@@ -6463,7 +6463,7 @@ window.addEventListener("storage",evento=>{
   }
 
   if (evento.key===CLAVE_SESION && !evento.newValue) {
-    window.location.href="PARQUE FIELD-Loing.html";
+    window.location.href="TORITO-Loing.html";
   }
 });
 </script>
@@ -6505,7 +6505,7 @@ window.addEventListener("storage",evento=>{
 
   // Esperar a que Firebase restaure la sesión y el control central confirme
   // el perfil antes de consultar colecciones protegidas.
-  function esperarPermisosPARQUE FIELD() {
+  function esperarPermisosTORITO() {
     if (window.parque_field_PERMISOS) return Promise.resolve(window.parque_field_PERMISOS);
     return new Promise(resolve => {
       window.addEventListener("torito-permisos-listos", evento => {
@@ -6514,7 +6514,7 @@ window.addEventListener("storage",evento=>{
     });
   }
 
-  esperarPermisosPARQUE FIELD().then(() => {
+  esperarPermisosTORITO().then(() => {
   // ESCUCHAR LA COLECCIÓN DE JUGADORAS
 
   onSnapshot(
@@ -6559,13 +6559,13 @@ window.addEventListener("storage",evento=>{
   onSnapshot(collection(dbInformes, "parque_field_partidos"), snapshot => {
     const fixtureNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
     try {
-      localStorage.setItem("fixturePARQUE FIELD", JSON.stringify(fixtureNube));
+      localStorage.setItem("fixtureTORITO", JSON.stringify(fixtureNube));
     } catch (error) {
       console.warn("No se pudo guardar la copia local del fixture:", error);
     }
     partidosFixture = cargarFixture();
     actualizarSelectorFixture();
-    console.info("PARQUE FIELD Informes: fixture recibido desde Firestore:", fixtureNube.length);
+    console.info("TORITO Informes: fixture recibido desde Firestore:", fixtureNube.length);
   }, error => {
     console.error("No se pudo cargar el fixture de Partidos para Informes:", error);
     mostrarMensaje("No se pudo consultar el fixture de Partidos (" + (error?.code || "error") + ").", "error");
@@ -6603,7 +6603,7 @@ window.addEventListener("storage",evento=>{
           await setDoc(doc(dbInformes, "informes_partidos", String(partido.id)), partido);
           idsInformesNube.add(String(partido.id));
         }
-        console.info("PARQUE FIELD: informes locales recuperados en Firestore:", pendientes.length);
+        console.info("TORITO: informes locales recuperados en Firestore:", pendientes.length);
       } catch (error) {
         console.error("No se pudieron recuperar todos los informes locales:", error);
       }

@@ -2340,7 +2340,7 @@ function normalizarUsuario(valor) {
 
 function leerUsuario() {
     try {
-        return (localStorage.getItem("usuarioPARQUE FIELD") || "").trim();
+        return (localStorage.getItem("usuarioTORITO") || "").trim();
     } catch (error) {
         return "";
     }
@@ -2349,12 +2349,12 @@ function leerUsuario() {
 let usuarioGuardado = leerUsuario();
 let usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-let rolPARQUE FIELD = localStorage.getItem("rolPARQUE FIELD") || "";
-function esFran() { return rolPARQUE FIELD === "admin"; }
-function esToto() { return rolPARQUE FIELD === "cuerpo_tecnico"; }
-function esBianca() { return rolPARQUE FIELD === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolPARQUE FIELD);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolPARQUE FIELD);
+let rolTORITO = localStorage.getItem("rolTORITO") || "";
+function esFran() { return rolTORITO === "admin"; }
+function esToto() { return rolTORITO === "cuerpo_tecnico"; }
+function esBianca() { return rolTORITO === "jugadora"; }
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
+let puedeEliminar = ["admin", "coordinadora"].includes(rolTORITO);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
@@ -2362,13 +2362,13 @@ function sincronizarPerfilPartidos(evento) {
     if (!perfil) return;
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
-    rolPARQUE FIELD = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolPARQUE FIELD);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolPARQUE FIELD);
+    rolTORITO = String(perfil.rol || "").toLowerCase();
+    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
+    puedeEliminar = ["admin", "coordinadora"].includes(rolTORITO);
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
-    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolPARQUE FIELD] || "Club PARQUE FIELD";
+    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolTORITO] || "Club TORITO";
     ["nombreUsuario","nombrePerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre; });
     ["avatarUsuario","avatarPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre.charAt(0).toUpperCase(); });
     ["rolUsuario","rolPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=rolTexto; });
@@ -2385,12 +2385,12 @@ if (window.parque_field_PERMISOS) sincronizarPerfilPartidos({ detail: window.par
 function obtenerCategoriasVisiblesPartidos() {
     const perfil = window.parque_field_PERMISOS;
     // El rol Admin es el único que obtiene la vista completa.
-    if (perfil?.rol === "admin" || rolPARQUE FIELD === "admin") return [...DIVISIONES];
+    if (perfil?.rol === "admin" || rolTORITO === "admin") return [...DIVISIONES];
 
     let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
     if (!categorias) {
         try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasPARQUE FIELD") || "null");
+            const guardadas = JSON.parse(localStorage.getItem("categoriasTORITO") || "null");
             if (Array.isArray(guardadas)) categorias = guardadas;
         } catch (_) {}
     }
@@ -2424,7 +2424,7 @@ document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
     esBianca() ? "Jugadora" :
-    "Club PARQUE FIELD";
+    "Club TORITO";
 
 document.getElementById("nombrePerfil").textContent =
     usuarioGuardado || "Usuario";
@@ -2437,7 +2437,7 @@ document.getElementById("avatarPerfil").textContent =
 document.getElementById("rolPerfil").textContent =
     document.getElementById("rolUsuario").textContent;
 
-/* La sesión se valida en PARQUE FIELD-permisos.js con Firebase Auth.
+/* La sesión se valida en TORITO-permisos.js con Firebase Auth.
    No redirigir por localStorage vacío: Firebase puede tardar en restaurarla. */
 
 /* Permisos */
@@ -2452,7 +2452,7 @@ if (puedeEliminar) {
 
 /* Permisos visuales de Bianca */
 
-// El menú y las restricciones de jugadoras se centralizan en PARQUE FIELD-permisos.js.
+// El menú y las restricciones de jugadoras se centralizan en TORITO-permisos.js.
 
 /* =====================================================
    BARRA LATERAL
@@ -2570,12 +2570,12 @@ document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
 
     try {
-        localStorage.removeItem("usuarioPARQUE FIELD");
+        localStorage.removeItem("usuarioTORITO");
     } catch (error) {
         console.warn("No se pudo limpiar el usuario guardado.");
     }
 
-    window.location.href = "PARQUE FIELD-Loing.html";
+    window.location.href = "TORITO-Loing.html";
 });
 
 /* =====================================================
@@ -2634,8 +2634,8 @@ const ORDEN_COMPETICIONES = [
     "Amistoso"
 ];
 
-const CLAVE_FIXTURE = "fixturePARQUE FIELD";
-const LOGO_parque_field_FIJO = "PARQUE FIELD-Logo PARQUE FIELD.jpg";
+const CLAVE_FIXTURE = "fixtureTORITO";
+const LOGO_parque_field_FIJO = "TORITO-Logo TORITO.jpg";
 
 /* =====================================================
    CLUBES Y ESCUDOS
@@ -2693,7 +2693,7 @@ function rutaImagen(nombre) {
 
     if (
         minusculas === "torito" ||
-        minusculas === "PARQUE FIELD-Logo PARQUE FIELD.jpg" ||
+        minusculas === "TORITO-Logo TORITO.jpg" ||
         minusculas === "logo torito.png" ||
         minusculas === "logo torito.jpeg"
     ) {
@@ -3204,7 +3204,7 @@ function abrirModal(id = null) {
 
     previewAdiur.onerror = function() {
         this.onerror = null;
-        this.src = "PARQUE FIELD-Logo PARQUE FIELD.jpg";
+        this.src = "TORITO-Logo TORITO.jpg";
     };
 
     previewAdiur.src = LOGO_parque_field_FIJO;
@@ -3346,7 +3346,7 @@ async function guardarPartido(event) {
             Number(golesAdiurIngresados) > 99
         )
     ) {
-        alert("Ingresá una cantidad válida de goles para PARQUE FIELD (0 a 99).");
+        alert("Ingresá una cantidad válida de goles para TORITO (0 a 99).");
         return;
     }
 
@@ -3688,14 +3688,14 @@ function renderizarFixture() {
 
                         const escudoAdiur = construirEscudo(
                             LOGO_parque_field_FIJO,
-                            "PARQUE FIELD",
+                            "TORITO",
                             true
                         );
 
                         html += `
                             <article class="partido ${modoEliminar ? "modo-eliminar" : ""}">
                                 ${escudoAdiur}
-                                <span class="equipo-nombre">PARQUE FIELD</span>
+                                <span class="equipo-nombre">TORITO</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesAdiur)}</span>
                                 <span class="vs">VS</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesRival)}</span>
@@ -3804,9 +3804,9 @@ window.addEventListener("storage", event => {
         renderizarFixture();
     }
 
-    if (event.key === "usuarioPARQUE FIELD") {
+    if (event.key === "usuarioTORITO") {
         if (!event.newValue) {
-            window.location.href = "PARQUE FIELD-Loing.html";
+            window.location.href = "TORITO-Loing.html";
         } else {
             window.location.reload();
         }

@@ -782,7 +782,7 @@ a {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club Torito</div>
+      <div class="rol-perfil" id="rolUsuario">Club Parque Field</div>
     </div>
   </div>
 </header>
@@ -1307,20 +1307,20 @@ a {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-const usuarioGuardado = (localStorage.getItem("usuarioPARQUE FIELD") || "").trim();
+const usuarioGuardado = (localStorage.getItem("usuarioTORITO") || "").trim();
 if (!usuarioGuardado) {
-  window.location.href = "PARQUE FIELD-Loing.html";
+  window.location.href = "TORITO-Loing.html";
 }
 
 const usuarioNormalizado = usuarioGuardado.toLowerCase();
-const rolPerfilPARQUE FIELD = (localStorage.getItem("rolPARQUE FIELD") || "").trim().toLowerCase();
-const esFran = rolPerfilPARQUE FIELD === "admin";
-const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilPARQUE FIELD);
-const esBianca = rolPerfilPARQUE FIELD === "jugadora";
+const rolPerfilTORITO = (localStorage.getItem("rolTORITO") || "").trim().toLowerCase();
+const esFran = rolPerfilTORITO === "admin";
+const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilTORITO);
+const esBianca = rolPerfilTORITO === "jugadora";
 
 document.getElementById("nombreUsuario").textContent = usuarioGuardado;
 document.getElementById("avatarUsuario").textContent = usuarioGuardado.charAt(0).toUpperCase();
-document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora · Sub 14" : "Club Torito";
+document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora · Sub 14" : "Club Parque Field";
 
 // Mostrar botón para agregar día a DT o Admin
 if (esFran || esToto) {
@@ -1331,8 +1331,8 @@ if (esFran || esToto) {
 
 function cerrarSesion(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioPARQUE FIELD");
-  window.location.href = "PARQUE FIELD-Loing.html";
+  localStorage.removeItem("usuarioTORITO");
+  window.location.href = "TORITO-Loing.html";
 }
 
 function alternarSidebar() {
@@ -1348,7 +1348,7 @@ function toggleGrupo(id) {
    ESTRUCTURA DE DATOS (LOCALSTORAGE)
 ===================================================== */
 function obtenerJugadorasDivision(division) {
-  let datos = localStorage.getItem("jugadorasPARQUE FIELD") || localStorage.getItem("plantelPARQUE FIELD");
+  let datos = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
   let lista = [];
   if (datos) {
     try { lista = JSON.parse(datos); } catch(e) {}
@@ -1357,7 +1357,7 @@ function obtenerJugadorasDivision(division) {
 }
 
 function obtenerEstructuraEncuestas() {
-  let datos = localStorage.getItem("diasEncuestasPARQUE FIELD");
+  let datos = localStorage.getItem("diasEncuestasTORITO");
   if (datos) {
     try { return JSON.parse(datos); } catch(e) {}
   }
@@ -1365,7 +1365,7 @@ function obtenerEstructuraEncuestas() {
 }
 
 function guardarEstructuraEncuestas(datos) {
-  localStorage.setItem("diasEncuestasPARQUE FIELD", JSON.stringify(datos));
+  localStorage.setItem("diasEncuestasTORITO", JSON.stringify(datos));
 }
 
 function obtenerRespuestas() {

@@ -2382,9 +2382,9 @@ a {
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioPARQUE FIELD");
+const usuarioGuardado = localStorage.getItem("usuarioTORITO");
 
-// La sesión y el rol se validan en PARQUE FIELD-permisos.js con Firebase Auth.
+// La sesión y el rol se validan en TORITO-permisos.js con Firebase Auth.
  // No se redirige por la ausencia temporal de datos de compatibilidad en localStorage.
 
 function normalizarTexto(valor) {
@@ -2404,10 +2404,10 @@ function normalizarCategoria(valor) {
 const usuarioNormalizado = normalizarTexto(usuarioGuardado)
   .replace(/[^a-z0-9]/g, "");
 
-const rolPARQUE FIELD = localStorage.getItem("rolPARQUE FIELD") || "";
-const esFran = rolPARQUE FIELD === "admin";
-const esToto = ["editor", "cuerpo_tecnico"].includes(rolPARQUE FIELD);
-const esBianca = rolPARQUE FIELD === "jugadora";
+const rolTORITO = localStorage.getItem("rolTORITO") || "";
+const esFran = rolTORITO === "admin";
+const esToto = ["editor", "cuerpo_tecnico"].includes(rolTORITO);
+const esBianca = rolTORITO === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -2420,12 +2420,12 @@ document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
   esBianca ? "Jugadora" :
-  "Club PARQUE FIELD";
+  "Club TORITO";
 
-// PARQUE FIELD-permisos.js aplica el rol y las categorías reales del perfil.
+// TORITO-permisos.js aplica el rol y las categorías reales del perfil.
 
 // El menú y la visualización de datos propios de cada jugadora se aplican
-// desde PARQUE FIELD-permisos.js para todos los perfiles de jugadora.
+// desde TORITO-permisos.js para todos los perfiles de jugadora.
 
 /* =====================================================
    MENÚ Y SESIÓN
@@ -2433,8 +2433,8 @@ document.getElementById("rolUsuario").textContent =
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioPARQUE FIELD");
-  window.location.href = "PARQUE FIELD-Loing.html";
+  localStorage.removeItem("usuarioTORITO");
+  window.location.href = "TORITO-Loing.html";
 }
 
 window.alternarSidebar = function() {
@@ -2500,12 +2500,12 @@ ajustarSidebarPorPantalla();
    CLAVES DE ALMACENAMIENTO Y NUBE
 ===================================================== */
 
-const CLAVE_JUGADORAS = "jugadorasPARQUE FIELD";
-const CLAVE_DIAS_SEMANA = "diasEntrenamientoSemanaPARQUE FIELD";
-const CLAVE_DIAS_SIN_ENTRENO = "diasSinEntrenamientoPARQUE FIELD";
-const CLAVE_CATEGORIA = "categoriaAsistenciaSeleccionadaPARQUE FIELD";
-const CLAVE_JUGADORA_SEGUIMIENTO = "jugadoraSeguimientoAsistenciaPARQUE FIELD";
-const CLAVE_ORDEN_LISTA = "ordenAsistenciaJugadorasPARQUE FIELD";
+const CLAVE_JUGADORAS = "jugadorasTORITO";
+const CLAVE_DIAS_SEMANA = "diasEntrenamientoSemanaTORITO";
+const CLAVE_DIAS_SIN_ENTRENO = "diasSinEntrenamientoTORITO";
+const CLAVE_CATEGORIA = "categoriaAsistenciaSeleccionadaTORITO";
+const CLAVE_JUGADORA_SEGUIMIENTO = "jugadoraSeguimientoAsistenciaTORITO";
+const CLAVE_ORDEN_LISTA = "ordenAsistenciaJugadorasTORITO";
 
 const DIAS_SEMANA = [
   { valor: 1, nombre: "Lunes" },
@@ -3048,7 +3048,7 @@ function guardarSesionesLocales() {
 
 let sesiones = cargarSesionesLocales();
 
-onSnapshot(collection(db, "parque_field_asistenciaPARQUE FIELD"), async (snapshot) => {
+onSnapshot(collection(db, "parque_field_asistenciaTORITO"), async (snapshot) => {
   const remotas = {};
   snapshot.forEach(docSnap => { remotas[docSnap.id] = docSnap.data(); });
   const combinadas = { ...remotas };
@@ -3084,7 +3084,7 @@ onSnapshot(collection(db, "parque_field_asistenciaPARQUE FIELD"), async (snapsho
 
   for (const [id, sesion] of pendientes) {
     try {
-      await setDoc(doc(db, "parque_field_asistenciaPARQUE FIELD", id), sesion);
+      await setDoc(doc(db, "parque_field_asistenciaTORITO", id), sesion);
     } catch (error) {
       console.error("No se pudo recuperar una sesión local de asistencia:", id, error);
     }
@@ -3155,7 +3155,7 @@ window.guardarTodoManual = async function() {
       if (!sesion) return Promise.resolve();
       // Aseguramos que el ID del documento Firestore sea limpio y seguro para cualquier categoría
       const docId = clave.replace(/[\s\/]+/g, "_");
-      return setDoc(doc(db, "parque_field_asistenciaPARQUE FIELD", docId), sesion);
+      return setDoc(doc(db, "parque_field_asistenciaTORITO", docId), sesion);
     });
 
     await Promise.all(promesas);

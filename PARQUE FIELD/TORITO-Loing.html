@@ -15,7 +15,7 @@
 
     <style>
         /* =====================================================
-           IDENTIDAD VISUAL PARQUE FIELD
+           IDENTIDAD VISUAL TORITO
         ===================================================== */
 
         :root {
@@ -153,7 +153,7 @@
         }
 
         /* =====================================================
-           LOGO OFICIAL DPARQUE FIELD
+           LOGO OFICIAL DEL TORITO
         ===================================================== */
 
         .logo-contenedor {
@@ -907,7 +907,7 @@
 
     <section class="pantalla-inicial" id="pantallaInicial" aria-label="Acceso a Parque Field">
         <button type="button" class="boton-escudo" id="botonAcceso" aria-label="Acceso a Parque Field">
-            <img src="/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg" alt="Identidad de Parque Field">
+            <img src="PARQUE%20FIELD%20-%20Logo.svg" alt="Identidad de Parque Field">
         </button>
         </section>
 
@@ -929,7 +929,7 @@
 
             <div class="logo-contenedor">
                 <img
-                    src="/Paginas/PARQUE%20FIELD/PARQUE%20FIELD%20-%20Logo.svg"
+                    src="PARQUE%20FIELD%20-%20Logo.svg"
                     alt="Identidad de Parque Field"
                     class="logo"
                     onerror="this.onerror=null;this.style.visibility='hidden';"
@@ -943,7 +943,7 @@
                 CLUB DEPORTIVO
             </div>
 
-            <h1>PARQUE FIELD</h1>
+            <h1>EL PARQUE FIELD</h1>
 
             <p class="subtitulo">
                 Pasión, compromiso y trabajo en equipo
@@ -1046,7 +1046,7 @@
     </main>
 
     <script type="module">
-import { iniciarSesionPARQUE FIELD } from "./PARQUE FIELD-auth.js?v=20261124-auth1";
+import { iniciarSesionTORITO } from "./TORITO-auth.js?v=20261124-auth1";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -1068,7 +1068,7 @@ botonVerContrasena?.addEventListener("click", () => {
   botonVerContrasena.setAttribute("aria-pressed", String(mostrar));
 });
 
-function mostrarErrorPARQUE FIELD(mensaje, campo = null) {
+function mostrarErrorTORITO(mensaje, campo = null) {
   if (mensajeError) {
     mensajeError.textContent = mensaje;
     mensajeError.classList.add("visible");
@@ -1078,40 +1078,40 @@ function mostrarErrorPARQUE FIELD(mensaje, campo = null) {
     campo.focus();
   }
 }
-function ocultarErrorPARQUE FIELD() {
+function ocultarErrorTORITO() {
   mensajeError?.classList.remove("visible");
   campoUsuario?.removeAttribute("aria-invalid");
   campoContrasena?.removeAttribute("aria-invalid");
 }
-campoUsuario?.addEventListener("input", ocultarErrorPARQUE FIELD);
-campoContrasena?.addEventListener("input", ocultarErrorPARQUE FIELD);
+campoUsuario?.addEventListener("input", ocultarErrorTORITO);
+campoContrasena?.addEventListener("input", ocultarErrorTORITO);
 
 if (loginForm && campoUsuario && campoContrasena && botonLogin) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    ocultarErrorPARQUE FIELD();
+    ocultarErrorTORITO();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorPARQUE FIELD("Ingresá tu nombre de usuario.", campoUsuario);
-    if (!contrasena) return mostrarErrorPARQUE FIELD("Ingresá tu contraseña para continuar.", campoContrasena);
+    if (!usuario) return mostrarErrorTORITO("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!contrasena) return mostrarErrorTORITO("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
-      await iniciarSesionPARQUE FIELD(usuario, contrasena);
-      window.location.replace("PARQUE FIELD-Pagina Principal.html");
+      await iniciarSesionTORITO(usuario, contrasena);
+      window.location.replace("TORITO-Pagina Principal.html");
     } catch (error) {
-      console.error("PARQUE FIELD: error al iniciar sesión.", error);
+      console.error("TORITO: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");
       const mensaje = error?.message || "";
       if (codigo.includes("auth/invalid-credential") || codigo.includes("auth/wrong-password") || codigo.includes("auth/user-not-found")) {
-        mostrarErrorPARQUE FIELD("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
+        mostrarErrorTORITO("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
       } else if (codigo.includes("auth/too-many-requests")) {
-        mostrarErrorPARQUE FIELD("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
+        mostrarErrorTORITO("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
       } else if (codigo.includes("auth/network-request-failed")) {
-        mostrarErrorPARQUE FIELD("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
+        mostrarErrorTORITO("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
       } else {
-        mostrarErrorPARQUE FIELD(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
+        mostrarErrorTORITO(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
       }
       campoContrasena.value = "";
     } finally {

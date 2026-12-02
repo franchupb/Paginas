@@ -2655,7 +2655,7 @@ button:disabled {
 "use strict";
 
 // =====================================================
-// CONEXIÓN FIREBASE - PLANIFICACIÓN PARQUE FIELD
+// CONEXIÓN FIREBASE - PLANIFICACIÓN TORITO
 // =====================================================
 
 window.firebasePlanificacionReady = (async () => {
@@ -2692,7 +2692,7 @@ window.firebasePlanificacionReady = (async () => {
     measurementId: "G-CW7PV1HK3C"
 };
 
-  // Reutilizar solamente una app conectada al proyecto PARQUE FIELD.
+  // Reutilizar solamente una app conectada al proyecto TORITO.
   const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId)
     || initializeApp(firebaseConfig, "torito-planificacion");
   // En pestañas privadas la restauración de la sesión puede tardar más.
@@ -2716,9 +2716,9 @@ window.firebasePlanificacionReady = (async () => {
     return snapshot.docs.map(documento => ({ id: documento.id, ...documento.data() }));
   };
 
-  const referencia = doc(db, "parque_field_planificacionPARQUE FIELD", "principal");
+  const referencia = doc(db, "parque_field_planificacionTORITO", "principal");
 
-  // La lectura mantiene compatibilidad con el documento que ya utiliza PARQUE FIELD.
+  // La lectura mantiene compatibilidad con el documento que ya utiliza TORITO.
   window.cargarPlanificacionNube = async () => {
     const resultado = await getDoc(referencia);
     return resultado.exists() ? (resultado.data()?.datos || {}) : {};
@@ -2855,8 +2855,8 @@ window.firebasePlanificacionReady = (async () => {
 
 
 const CLAVE_PLANIFICACION = "microciclosPlanificacionparque_field_Sub16_v1";
-const CLAVE_CALENDARIO = "actividadesPARQUE FIELD";
-const ORIGEN_PLANIFICACION = "planificacionMicrocicloPARQUE FIELD";
+const CLAVE_CALENDARIO = "actividadesTORITO";
+const ORIGEN_PLANIFICACION = "planificacionMicrocicloTORITO";
 
 const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
 
@@ -2991,7 +2991,7 @@ function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, sele
   catalogoTesteosError = false;
   const mapa = new Map();
   try {
-    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosPARQUE FIELD") || "[]");
+    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosTORITO") || "[]");
     if (Array.isArray(biblioteca)) biblioteca.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
   } catch (error) { console.warn("No se pudo leer la biblioteca local de testeos.", error); }
   try {
@@ -6725,12 +6725,12 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("usuarioPARQUE FIELD");
+    localStorage.removeItem("usuarioTORITO");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
 
-  window.location.href = "PARQUE FIELD-Loing.html";
+  window.location.href = "TORITO-Loing.html";
 }
 
 /* =====================================================
@@ -6741,7 +6741,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuarioPARQUE FIELD");
+    const guardado = localStorage.getItem("usuarioTORITO");
 
     if (guardado) {
       try {

@@ -911,7 +911,7 @@ tbody tr:hover td.fija-izquierda {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club Torito</div>
+      <div class="rol-perfil" id="rolUsuario">Club Parque Field</div>
     </div>
   </div>
 </header>
@@ -1337,7 +1337,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONEXIÓN A FIRESTORE (PARQUE FIELD)
+   CONEXIÓN A FIRESTORE (TORITO)
 ===================================================== */
 const firebaseConfig = {
     apiKey: "AIzaSyDq91GOSNziIwGhrzcz6tZ4urSzPRV8ENE",
@@ -1389,18 +1389,18 @@ function obtenerMinutosReglamentarios(division) {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-const usuarioGuardado = localStorage.getItem("usuarioPARQUE FIELD");
+const usuarioGuardado = localStorage.getItem("usuarioTORITO");
 
 if (!usuarioGuardado) {
-  window.location.href = "PARQUE FIELD-Loing.html";
+  window.location.href = "TORITO-Loing.html";
 }
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
 
-const rolPerfilPARQUE FIELD = (localStorage.getItem("rolPARQUE FIELD") || "").trim().toLowerCase();
-const esFran = rolPerfilPARQUE FIELD === "admin";
-const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilPARQUE FIELD);
-const esBianca = rolPerfilPARQUE FIELD === "jugadora";
+const rolPerfilTORITO = (localStorage.getItem("rolTORITO") || "").trim().toLowerCase();
+const esFran = rolPerfilTORITO === "admin";
+const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilTORITO);
+const esBianca = rolPerfilTORITO === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -1411,7 +1411,7 @@ document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
   esBianca ? "Jugadora · Sub 14" :
-  "Club Torito";
+  "Club Parque Field";
 
 if (esBianca) {
   document.getElementById("grupoPlantel")?.remove();
@@ -1423,8 +1423,8 @@ if (esBianca) {
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioPARQUE FIELD");
-  window.location.href = "PARQUE FIELD-Loing.html";
+  localStorage.removeItem("usuarioTORITO");
+  window.location.href = "TORITO-Loing.html";
 };
 
 /* =====================================================
@@ -1505,7 +1505,7 @@ async function sincronizarJugadorasDesdeBase() {
   }
 
   if (lista.length === 0) {
-    const rawLocal = localStorage.getItem("jugadorasPARQUE FIELD") || localStorage.getItem("plantelPARQUE FIELD");
+    const rawLocal = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
     if (rawLocal) {
       try { lista = JSON.parse(rawLocal); } catch (e) {}
     }
@@ -1716,7 +1716,7 @@ window.seleccionarJugadoraFicha = async function(jugadoraId) {
     tarjetasHtml += `
       <div class="ficha-card">
         <div class="ficha-card-titulo">
-          <span>⚽ Partidos (PARQUE FIELD-Partidos.html)</span>
+          <span>⚽ Partidos (TORITO-Partidos.html)</span>
           <a href="TORITO-Partidos.html">Ir a Partidos →</a>
         </div>
         ${datosPartidosExt}
@@ -1727,7 +1727,7 @@ window.seleccionarJugadoraFicha = async function(jugadoraId) {
     tarjetasHtml += `
       <div class="ficha-card">
         <div class="ficha-card-titulo">
-          <span>📋 Informes (PARQUE FIELD-informes.html)</span>
+          <span>📋 Informes (TORITO-informes.html)</span>
           <a href="TORITO-informes.html">Ir a Informes →</a>
         </div>
         ${datosInformes}
@@ -1792,7 +1792,7 @@ window.cerrarFichaJugadora = function() {
   renderizarVistaActiva();
 };
 
-/* --- EXTRAER PARTIDOS DE PARQUE FIELD-Partidos.html --- */
+/* --- EXTRAER PARTIDOS DE TORITO-Partidos.html --- */
 async function obtenerTodosPartidosExternos() {
   let partidos = [];
 
@@ -1803,7 +1803,7 @@ async function obtenerTodosPartidosExternos() {
     } catch (e) {}
   }
 
-  ["partidosPARQUE FIELD", "registroPartidosPARQUE FIELD", "fixturePARQUE FIELD", "partidosJugadosPARQUE FIELD"].forEach(k => {
+  ["partidosTORITO", "registroPartidosTORITO", "fixtureTORITO", "partidosJugadosTORITO"].forEach(k => {
     const raw = localStorage.getItem(k);
     if (raw) {
       try {
@@ -1826,7 +1826,7 @@ async function obtenerTodosInformesExternos() {
     } catch (e) {}
   }
 
-  ["informesPARQUE FIELD", "informesJugadorasPARQUE FIELD", "informesPartidosPARQUE FIELD", "informesTecnicosPARQUE FIELD"].forEach(k => {
+  ["informesTORITO", "informesJugadorasTORITO", "informesPartidosTORITO", "informesTecnicosTORITO"].forEach(k => {
     const raw = localStorage.getItem(k);
     if (raw) {
       try {
@@ -1862,7 +1862,7 @@ async function obtenerInfoPartidosExternosJugadora(jugadora) {
   });
 
   if (deJugadora.length === 0) {
-    return `<div class="ficha-vacio">Sin partidos cargados en PARQUE FIELD-Partidos.html para esta jugadora.</div>`;
+    return `<div class="ficha-vacio">Sin partidos cargados en TORITO-Partidos.html para esta jugadora.</div>`;
   }
 
   return `<div class="ficha-lista-items">` + deJugadora.slice(0, 6).map(p => {
@@ -1879,7 +1879,7 @@ async function obtenerInfoPartidosExternosJugadora(jugadora) {
   }).join("") + `</div>`;
 }
 
-/* --- 1. EXTRAER DATOS DE PARQUE FIELD-testeos.html --- */
+/* --- 1. EXTRAER DATOS DE TORITO-testeos.html --- */
 async function obtenerInfoTesteosJugadora(jugadora) {
   const meses = ["Diciembre", "Noviembre", "Octubre", "Septiembre", "Agosto", "Julio", "Junio", "Mayo", "Abril", "Marzo", "Febrero", "Enero"];
   const divKey = jugadora.categoria.replace(/\s+/g, "_");
@@ -1944,13 +1944,13 @@ async function obtenerInfoTesteosJugadora(jugadora) {
   };
 }
 
-/* --- 2. EXTRAER DATOS DE PARQUE FIELD-asistencia.html (CON FILTRO DE MES O TOTAL) --- */
+/* --- 2. EXTRAER DATOS DE TORITO-asistencia.html (CON FILTRO DE MES O TOTAL) --- */
 async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
   let registros = [];
 
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"parque_field_asistenciaPARQUE FIELD"));
+      const snap = await getDocs(collection(db,"parque_field_asistenciaTORITO"));
       snap.forEach(d => {
         const dato = d.data();
         // Si el ID del documento contiene la fecha (ej: Sub_14_2026-11-15), la preservamos
@@ -1963,8 +1963,8 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
     } catch (e) {}
   }
 
-  // Leer todas las posibles estructuras guardadas por PARQUE FIELD-asistencia.html en localStorage
-  const clavesPosibles = ["asistenciaPARQUE FIELD", "asistenciasPARQUE FIELD", "registroAsistenciaPARQUE FIELD"];
+  // Leer todas las posibles estructuras guardadas por TORITO-asistencia.html en localStorage
+  const clavesPosibles = ["asistenciaTORITO", "asistenciasTORITO", "registroAsistenciaTORITO"];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && k.toLowerCase().includes("asistencia") && !clavesPosibles.includes(k)) {
@@ -2075,7 +2075,7 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
   };
 }
 
-/* --- 3. EXTRAER DATOS DE PARQUE FIELD-informes.html --- */
+/* --- 3. EXTRAER DATOS DE TORITO-informes.html --- */
 async function obtenerInfoInformesJugadora(jugadora) {
   const informes = await obtenerTodosInformesExternos();
   const deJugadora = informes.filter(inf => inf && coincideJugadora(inf, jugadora));
@@ -2097,7 +2097,7 @@ async function obtenerInfoInformesJugadora(jugadora) {
   }).join("") + `</div>`;
 }
 
-/* --- 4. EXTRAER DATOS DE PARQUE FIELD-tiempos.html --- */
+/* --- 4. EXTRAER DATOS DE TORITO-tiempos.html --- */
 async function obtenerInfoTiemposJugadora(jugadora) {
   let tiempos = [];
 
@@ -2108,7 +2108,7 @@ async function obtenerInfoTiemposJugadora(jugadora) {
     } catch (e) {}
   }
 
-  ["tiemposPARQUE FIELD", "registroTiemposPARQUE FIELD", "tiemposEntrenamientoPARQUE FIELD"].forEach(k => {
+  ["tiemposTORITO", "registroTiemposTORITO", "tiemposEntrenamientoTORITO"].forEach(k => {
     const raw = localStorage.getItem(k);
     if (raw) {
       try {
@@ -2154,7 +2154,7 @@ async function obtenerInfoLesionesJugadora(jugadora) {
     } catch (e) {}
   }
 
-  ["lesionesPARQUE FIELD", "registroLesionesPARQUE FIELD", "historialLesionesPARQUE FIELD"].forEach(k => {
+  ["lesionesTORITO", "registroLesionesTORITO", "historialLesionesTORITO"].forEach(k => {
     const raw = localStorage.getItem(k);
     if (raw) {
       try {
@@ -2232,7 +2232,7 @@ async function renderizarPanelPartidosEInformesExternos() {
 
   const contPartidos = document.getElementById("listaPartidosExternos");
   if (partidosDiv.length === 0) {
-    contPartidos.innerHTML = `<div class="ficha-vacio">No hay partidos registrados en PARQUE FIELD-Partidos.html para ${divisionSeleccionada}.</div>`;
+    contPartidos.innerHTML = `<div class="ficha-vacio">No hay partidos registrados en TORITO-Partidos.html para ${divisionSeleccionada}.</div>`;
   } else {
     contPartidos.innerHTML = partidosDiv.slice(0, 8).map(p => {
       const rival = p.rival || p.equipoRival || p.contrincante || "Rival";
@@ -2242,7 +2242,7 @@ async function renderizarPanelPartidosEInformesExternos() {
       return `
         <div class="item-partido-info">
           <div class="meta">${fecha} ${comp ? `· ${comp}` : ""}</div>
-          <strong>PARQUE FIELD vs. ${rival}</strong> ${res ? `<span class="badge-titular" style="margin-left:6px;">${res}</span>` : ""}
+          <strong>TORITO vs. ${rival}</strong> ${res ? `<span class="badge-titular" style="margin-left:6px;">${res}</span>` : ""}
         </div>
       `;
     }).join("");
@@ -2250,7 +2250,7 @@ async function renderizarPanelPartidosEInformesExternos() {
 
   const contInformes = document.getElementById("listaInformesExternos");
   if (informesDiv.length === 0) {
-    contInformes.innerHTML = `<div class="ficha-vacio">No hay informes cargados en PARQUE FIELD-informes.html para ${divisionSeleccionada}.</div>`;
+    contInformes.innerHTML = `<div class="ficha-vacio">No hay informes cargados en TORITO-informes.html para ${divisionSeleccionada}.</div>`;
   } else {
     contInformes.innerHTML = informesDiv.slice(0, 8).map(inf => {
       const titulo = inf.titulo || inf.rival || inf.tipo || "Informe";
@@ -2557,7 +2557,7 @@ window.renderizarEstadisticas = function() {
 
   if (jugadorasFiltradas.length === 0) {
     let tr = document.createElement("tr");
-    tr.innerHTML = `<td colspan="${11 + jornadas.length}" style="text-align: center; padding: 30px; color: #777;">No hay jugadoras cargadas en la división ${divisionSeleccionada}. Agrégalas desde PARQUE FIELD-jugadoras.html</td>`;
+    tr.innerHTML = `<td colspan="${11 + jornadas.length}" style="text-align: center; padding: 30px; color: #777;">No hay jugadoras cargadas en la división ${divisionSeleccionada}. Agrégalas desde TORITO-jugadoras.html</td>`;
     tbody.appendChild(tr);
     return;
   }

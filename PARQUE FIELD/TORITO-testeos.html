@@ -2423,13 +2423,13 @@ try{
    USUARIO Y PERMISOS
 ===================================================== */
 
-let usuarioGuardado=(localStorage.getItem("usuarioPARQUE FIELD")||"").trim();
+let usuarioGuardado=(localStorage.getItem("usuarioTORITO")||"").trim();
 let usuarioNormalizado=usuarioGuardado.toLowerCase();
-let rolPARQUE FIELD=localStorage.getItem("rolPARQUE FIELD")||"";
-let esFran=rolPARQUE FIELD==="admin";
-let esToto=["editor","cuerpo_tecnico"].includes(rolPARQUE FIELD);
-let esBianca=rolPARQUE FIELD==="jugadora";
-let puedeEditar=localStorage.getItem("puedeEditarPARQUE FIELD")==="true";
+let rolTORITO=localStorage.getItem("rolTORITO")||"";
+let esFran=rolTORITO==="admin";
+let esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
+let esBianca=rolTORITO==="jugadora";
+let puedeEditar=localStorage.getItem("puedeEditarTORITO")==="true";
 let puedeGestionarPruebas=false;
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
@@ -2437,18 +2437,18 @@ let puedeGestionarPruebas=false;
 
 function aplicarPerfilCentralTesteos(perfil){
   if(!perfil)return;
-  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioPARQUE FIELD")||"").trim();
+  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioTORITO")||"").trim();
   usuarioNormalizado=usuarioGuardado.toLowerCase();
-  rolPARQUE FIELD=String(perfil.rol||"").toLowerCase();
-  esFran=rolPARQUE FIELD==="admin";
-  esToto=["editor","cuerpo_tecnico"].includes(rolPARQUE FIELD);
-  esBianca=rolPARQUE FIELD==="jugadora";
+  rolTORITO=String(perfil.rol||"").toLowerCase();
+  esFran=rolTORITO==="admin";
+  esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
+  esBianca=rolTORITO==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
   document.getElementById("avatarUsuario").textContent=(perfil.nombre||usuarioGuardado||"U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolPARQUE FIELD==="editor"?"Editor":rolPARQUE FIELD==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club PARQUE FIELD";
+  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolTORITO==="editor"?"Editor":rolTORITO==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club TORITO";
 
   ["accionesTecnico","accionesGestion"].forEach(id=>{
     const el=document.getElementById(id);
@@ -2470,7 +2470,7 @@ function aplicarPerfilCentralTesteos(perfil){
 if(window.parque_field_PERMISOS)aplicarPerfilCentralTesteos(window.parque_field_PERMISOS);
 else window.addEventListener("torito-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.parque_field_PERMISOS),{once:true});
 
-/* Los permisos de menú, categoría y solo lectura se aplican en PARQUE FIELD-permisos.js. */
+/* Los permisos de menú, categoría y solo lectura se aplican en TORITO-permisos.js. */
 /* =====================================================
    PERMISOS DE VISUALIZACIÓN DEL MENÚ
 ===================================================== */
@@ -2490,7 +2490,7 @@ document.getElementById("rolUsuario").textContent=
   esFran?"Administrador":
   esToto?"Cuerpo técnico":
   esBianca?"Jugadora":
-  "Club PARQUE FIELD";
+  "Club TORITO";
 
 if(!puedeEditar){
   const accionesTecnico=document.getElementById("accionesTecnico");
@@ -2631,8 +2631,8 @@ function actualizarEstadoNube(tipo,texto){
 
 window.cerrarSesion=function(event){
   event.preventDefault();
-  localStorage.removeItem("usuarioPARQUE FIELD");
-  window.location.href="PARQUE FIELD-Loing.html";
+  localStorage.removeItem("usuarioTORITO");
+  window.location.href="TORITO-Loing.html";
 };
 
 /* =====================================================
@@ -2830,7 +2830,7 @@ async function cargarJugadorasPorDivision(division){
   }
 
   if(listaTotal.length===0){
-    const raw=localStorage.getItem("jugadorasPARQUE FIELD")||localStorage.getItem("plantelPARQUE FIELD");
+    const raw=localStorage.getItem("jugadorasTORITO")||localStorage.getItem("plantelTORITO");
 
     if(raw){
       try{listaTotal=JSON.parse(raw)}catch(e){}
@@ -3712,7 +3712,7 @@ window.eliminarColumna=function(indice){
 
 function leerBibliotecaLocal(){
   try{
-    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosPARQUE FIELD")||"[]");
+    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosTORITO")||"[]");
     return Array.isArray(datos)?datos:[];
   }catch(e){
     return [];
@@ -3720,7 +3720,7 @@ function leerBibliotecaLocal(){
 }
 
 function escribirBibliotecaLocal(datos){
-  localStorage.setItem("bibliotecaTesteosPARQUE FIELD",JSON.stringify(datos));
+  localStorage.setItem("bibliotecaTesteosTORITO",JSON.stringify(datos));
 }
 
 async function cargarBiblioteca(){
@@ -4199,7 +4199,7 @@ window.imprimirPlanillaBiblioteca=function(){
 
   destino.innerHTML=construirDocumentoPlanilla(planillaActiva);
 
-  document.title=`PARQUE FIELD - ${planillaActiva.division} - ${planillaActiva.mes}`;
+  document.title=`TORITO - ${planillaActiva.division} - ${planillaActiva.mes}`;
 
   document.body.classList.add("imprimir-solo-testeos");
 
@@ -4802,7 +4802,7 @@ window.addEventListener("DOMContentLoaded",()=>{
 
   if(esBianca){
     let categorias=[];
-    try{categorias=JSON.parse(localStorage.getItem("categoriasPARQUE FIELD")||"[]");}catch(_){}
+    try{categorias=JSON.parse(localStorage.getItem("categoriasTORITO")||"[]");}catch(_){}
     if(categorias.length)document.getElementById("selectDivision").value=categorias[0];
   }
 

@@ -545,7 +545,7 @@ window.aplicarJugadorasTiemposNube = function(lista){
     
 /* Obtiene las jugadoras guardadas por Jugadoras.html sin inventar nombres ni registros. */
 function leerBaseJugadoras(){
-    const claves=["jugadorasPARQUE FIELD","jugadoras","jugadorasparque_field_v1","plantelPARQUE FIELD","baseJugadorasPARQUE FIELD","toritoJugadoras"];
+    const claves=["jugadorasTORITO","jugadoras","jugadorasparque_field_v1","plantelTORITO","baseJugadorasTORITO","toritoJugadoras"];
     const encontrados=[];
     const visitar=(v,catHeredada="")=>{
         if(Array.isArray(v)){
@@ -1044,8 +1044,8 @@ $("tbodyRendimientos").addEventListener("click",e=>{
 });
 
 /* Perfil, navegación, sesión y sincronización */
-function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioPARQUE FIELD");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
-function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club PARQUE FIELD";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club PARQUE FIELD";}
+function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioTORITO");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
+function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club TORITO";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club TORITO";}
 function abrirPerfil(){$("modalPerfil").classList.add("visible");}
 function cerrarPerfil(){$("modalPerfil").classList.remove("visible");}
 $("botonPerfil").addEventListener("click",abrirPerfil);
@@ -1062,7 +1062,7 @@ botonMenu.addEventListener("click",()=>{sidebar.classList.toggle("oculto");actua
 fondoSidebar.addEventListener("click",cerrarMenu);
 window.addEventListener("resize",ajustarMenu);
 document.querySelectorAll(".titulo-grupo[data-grupo]").forEach(b=>b.addEventListener("click",()=>{const g=$(b.dataset.grupo);if(!g)return;g.classList.toggle("cerrado");b.setAttribute("aria-expanded",String(!g.classList.contains("cerrado")));}));
-$("cerrarSesion").addEventListener("click",e=>{e.preventDefault();if(confirm("¿Querés cerrar la sesión de PARQUE FIELD?"))window.location.href="PARQUE FIELD-Loing.html";});
+$("cerrarSesion").addEventListener("click",e=>{e.preventDefault();if(confirm("¿Querés cerrar la sesión de TORITO?"))window.location.href="TORITO-Loing.html";});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){cerrarModal();cerrarPerfil();if(esMovil())cerrarMenu();}});
 
 window.addEventListener("storage",e=>{
@@ -1070,7 +1070,7 @@ window.addEventListener("storage",e=>{
         datasetRendimiento=cargarRegistros();
         actualizarTodo();
     }
-    if(e.key==="usuarioPARQUE FIELD")actualizarPerfil();
+    if(e.key==="usuarioTORITO")actualizarPerfil();
     if(e.key&&/jugadora|plantel/i.test(e.key)){
         baseJugadoras=leerBaseJugadoras();
         cargarCategorias();
