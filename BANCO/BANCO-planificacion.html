@@ -3304,7 +3304,7 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
 
       while (bloques.length > 1) {
         const ultimo = bloques[bloques.length - 1];
-        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim()) break;
+        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim() || ultimo.bibliotecaImportado === true) break;
         bloques.pop();
       }
 
@@ -5315,25 +5315,27 @@ function renderizarContenidoSesionLectura(sesion, indice) {
 
   const bloquesTTT = (sesion.tttBloques || [])
     .map((bloque, indiceBloque) =>
-      crearHTMLContenidoLectura(
-        "TTT · Tarea técnico-táctica",
-        bloque.contenido,
-        bloque.duracion,
-        indiceBloque + 1
-      )
+      bloque.bibliotecaImportado
+        ? `<div class="lectura-bloque"><div class="lectura-bloque-cabecera"><strong>TTT · BLOQUE ${indiceBloque + 1} · COMPLETO</strong></div>${renderizarEjercicioBiblioteca(bloque)}</div>`
+        : crearHTMLContenidoLectura("TTT · Tarea técnico-táctica", bloque.contenido, bloque.duracion, indiceBloque + 1)
     )
     .filter(Boolean)
     .join("");
 
   const bloquesFisicos = (sesion.fisicoBloques || [])
     .map((bloque, indiceBloque) =>
-      crearHTMLLecturaFisica(bloque, indiceBloque)
+      bloque.bibliotecaImportado
+        ? `<div class="lectura-bloque"><div class="lectura-bloque-cabecera"><strong>FÍSICO · BLOQUE ${indiceBloque + 1} · COMPLETO</strong></div>${renderizarEjercicioBiblioteca(bloque)}</div>`
+        : crearHTMLLecturaFisica(bloque, indiceBloque)
     )
     .filter(Boolean)
     .join("");
 
   const contenidoEC = String(sesion.ec || "").trim();
   const duracionEC = String(sesion.ecDuracion || "").trim();
+  const entradaCalorImportada = sesion.ecBibliotecaImportado
+    ? renderizarEjercicioBiblioteca({bibliotecaImportado:true,bibliotecaImagen:sesion.ecBibliotecaImagen,bibliotecaNombre:sesion.ecBibliotecaNombre,bibliotecaDescripcion:sesion.ecBibliotecaDescripcion})
+    : "";
 
   return `
     <section class="lectura-seccion">
@@ -5342,14 +5344,9 @@ function renderizarContenidoSesionLectura(sesion, indice) {
         ENTRADA EN CALOR
       </h5>
 
-      ${contenidoEC || duracionEC
-        ? crearHTMLContenidoLectura(
-            "Entrada en calor",
-            contenidoEC,
-            duracionEC
-          )
-        : `<p class="lectura-vacio">Sin contenido registrado.</p>`
-      }
+      ${entradaCalorImportada || (contenidoEC || duracionEC
+        ? crearHTMLContenidoLectura("Entrada en calor", contenidoEC, duracionEC)
+        : `<p class="lectura-vacio">Sin contenido registrado.</p>`)}
     </section>
 
     <section class="lectura-seccion">
