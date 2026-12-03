@@ -217,7 +217,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
    </div>
    <div class="saved-results-line"><span id="count">0 ejercicios</span><span class="saved-results-hint">Las nuevas tareas aparecerán automáticamente acá.</span></div>
    <div id="lista" class="saved-grid"></div>
-   <div id="detalle"></div><div id="modalSubirPlan" hidden style="position:fixed;inset:0;background:#0008;z-index:9999;display:grid;place-items:center;padding:16px"><div style="width:min(480px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0003"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Subir a planificación</h3><button type="button" class="btn light small" id="cerrarSubirPlan">✕</button></div><p class="muted" style="margin:10px 0 16px">Seleccioná el destino del ejercicio.</p><div class="form" style="grid-template-columns:1fr"><label>CATEGORÍA<select id="subirCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></label><label>SEMANA<input id="subirSemana" placeholder="Número de microciclo" type="number" min="1"></label><label>DÍA<select id="subirDia"><option value="0">Lunes</option><option value="1">Martes</option><option value="2">Miércoles</option><option value="3">Jueves</option><option value="4">Viernes</option><option value="5">Sábado</option><option value="6">Domingo</option></select></label><label>UBICACIÓN<select id="subirUbicacion"><option value="ttt">Técnico - Táctico</option><option value="fisico">Preparación Física</option></select></label><label>BLOQUE DE DESTINO<select id="subirBloque"></select></label></div><div class="actions" style="justify-content:flex-end;margin-top:18px"><button class="btn light" id="cancelarSubirPlan">Cancelar</button><button class="btn primary" id="confirmarSubirPlan">Subir contenido</button></div></div></div><style>#modalSubirPlan[hidden]{display:none!important}#modalSubirPlan label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:800;color:#555}#modalSubirPlan input,#modalSubirPlan select{width:100%;min-height:42px;border:1px solid #dfe1e5;border-radius:9px;padding:10px;font:13px Arial}</style>
+   <div id="detalle"></div><div id="modalSubirPlan" hidden style="position:fixed;inset:0;background:#0008;z-index:9999;display:grid;place-items:center;padding:16px"><div style="width:min(480px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0003"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Subir a planificación</h3><button type="button" class="btn light small" id="cerrarSubirPlan">✕</button></div><p class="muted" style="margin:10px 0 16px">Seleccioná el destino del ejercicio.</p><div class="form" style="grid-template-columns:1fr"><label>CATEGORÍA<select id="subirCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></label><label>SEMANA<select id="subirSemana"></select></label><label>DÍA<select id="subirDia"></select></label><label>UBICACIÓN<select id="subirUbicacion"><option value="ttt">Técnico - Táctico</option><option value="fisico">Preparación Física</option></select></label><label>BLOQUE DE DESTINO<select id="subirBloque"></select></label></div><div class="actions" style="justify-content:flex-end;margin-top:18px"><button class="btn light" id="cancelarSubirPlan">Cancelar</button><button class="btn primary" id="confirmarSubirPlan">Subir contenido</button></div></div></div><style>#modalSubirPlan[hidden]{display:none!important}#modalSubirPlan label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:800;color:#555}#modalSubirPlan input,#modalSubirPlan select{width:100%;min-height:42px;border:1px solid #dfe1e5;border-radius:9px;padding:10px;font:13px Arial}</style>
   </section>
  </div>
 </section>
@@ -397,10 +397,71 @@ $("detalle").addEventListener("click",e=>{const b=e.target.closest("[data-action
 function exportRecordPNG(r){try{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=Array.isArray(r.boardData)&&r.boardData.length?760:900;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#173e70";ctx.font="bold 38px Arial";ctx.fillText(String(r.nombre||"Ejercicio").slice(0,48),48,64);ctx.fillStyle="#555";ctx.font="bold 20px Arial";ctx.fillText("BANCO · "+(r.areaKey==="fisica"?"PREPARACIÓN FÍSICA":"TÉCNICO - TÁCTICO")+" · "+String(r.categoria||"Todas"),48,105);let y=150;const campos=r.areaKey==="fisica"?[["Objetivo / contenido",r.objetivo]]:[["Objetivo",r.objetivo],["Organización",r.organizacion],["Espacio",r.espacio],["Duración",r.duracion],["Intensidad / pausa",r.intensidad],["Materiales",r.materiales],["Desarrollo",r.desarrollo],["Variantes",r.variantes]];ctx.font="bold 22px Arial";for(const [label,val] of campos){if(!val)continue;ctx.fillStyle="#173e70";ctx.fillText(label,48,y);y+=30;ctx.fillStyle="#222";ctx.font="20px Arial";const lines=String(val).split("\n");for(const line of lines){ctx.fillText(line.slice(0,110),48,y);y+=26;}y+=14;ctx.font="bold 22px Arial";}if(Array.isArray(r.boardData)&&r.boardData.length){const board=document.createElement("canvas");board.width=900;board.height=520;const k=r.areaKey==="fisica"?"fisica":"tactico",old=boards[k];boards[k]=r.boardData.map(o=>({...o}));boardDraw(k,board);boards[k]=old;ctx.drawImage(board,48,Math.min(y,canvas.height-560),900,520);}const a=document.createElement("a");a.download=(String(r.nombre||"ejercicio").replace(/[^a-z0-9_-]+/gi,"-"))+"-BANCO.png";a.href=canvas.toDataURL("image/png");a.click();}catch(err){console.error(err);aviso("No se pudo generar el PNG de este contenido.");}}
 let registroParaPlan=null;
 const CATEGORIAS_PLAN_BANCO=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
-function abrirSubirPlan(r){registroParaPlan=r;$("modalSubirPlan").hidden=false;$("subirSemana").value="";$("subirCategoria").value=(r.categoria&&r.categoria!=="Todas"&&CATEGORIAS_PLAN_BANCO.includes(r.categoria))?r.categoria:"Sub 16";$("subirUbicacion").innerHTML=r.areaKey==="fisica"?'<option value="fisico">Preparación Física</option>':'<option value="ttt">Técnico - Táctico</option>';$("subirUbicacion").disabled=true;actualizarDestinosPlan();}
+let planificacionParaSubir={};
+let semanaActualParaSubir=1;
+const NOMBRES_DIAS_PLAN=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+function calcularSemanaActualParaSubir(){
+ let inicio="2026-10-19";
+ try{const cfg=JSON.parse(localStorage.getItem("configuracionMicrociclosBANCO_v1")||"{}");inicio=cfg.pretemporadaDesde||cfg.fechaInicio||inicio;}catch(_){}
+ const parse=valor=>{const p=String(valor||"").split("-").map(Number);return p.length===3?new Date(p[0],p[1]-1,p[2],12):null;};
+ const lunes=fecha=>{const d=new Date(fecha);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;};
+ const base=parse(inicio);if(!base||Number.isNaN(base.getTime()))return 1;
+ return Math.max(1,Math.floor((lunes(new Date())-lunes(base))/(7*86400000))+1);
+}
+async function cargarPlanificacionParaSubir(){
+ try{
+  if(typeof window.__bancoObtenerPlanificacion==="function")planificacionParaSubir=await window.__bancoObtenerPlanificacion()||{};
+  else planificacionParaSubir=JSON.parse(localStorage.getItem("microciclosPlanificacionBANCO_Sub16_v1")||"{}");
+ }catch(error){
+  console.warn("No se pudo leer la planificación de Firebase para Biblioteca; se usará la copia local.",error);
+  try{planificacionParaSubir=JSON.parse(localStorage.getItem("microciclosPlanificacionBANCO_Sub16_v1")||"{}");}catch(_){planificacionParaSubir={};}
+ }
+}
+function semanasDisponiblesParaSubir(categoria){
+ const semanas=planificacionParaSubir?.[categoria]||{};
+ const existentes=Object.keys(semanas).map(Number).filter(n=>Number.isInteger(n)&&n>0);
+ const maximo=Math.max(semanaActualParaSubir,...existentes,semanaActualParaSubir+12);
+ return Array.from({length:maximo},(_,i)=>i+1);
+}
+function sesionesSemanaParaSubir(categoria,numero){
+ const registro=planificacionParaSubir?.[categoria]?.[String(numero)];
+ if(Array.isArray(registro))return registro;
+ if(Array.isArray(registro?.sesiones))return registro.sesiones;
+ return [];
+}
+function actualizarSemanasYDiasParaSubir(seleccionarActual=false){
+ const categoria=$("subirCategoria").value;
+ const semanaSel=$("subirSemana"),diaSel=$("subirDia");
+ const anterior=Number(semanaSel.value);
+ const semanas=semanasDisponiblesParaSubir(categoria);
+ semanaSel.innerHTML=semanas.map(n=>'<option value="'+n+'">Microciclo '+n+(n===semanaActualParaSubir?' · Actual':'')+'</option>').join("");
+ const elegida=seleccionarActual||!semanas.includes(anterior)?semanaActualParaSubir:anterior;
+ semanaSel.value=String(semanas.includes(elegida)?elegida:semanaActualParaSubir);
+ const sesiones=sesionesSemanaParaSubir(categoria,Number(semanaSel.value));
+ const dias=[...new Set(sesiones.map((sesion,indice)=>{
+  let dia=Number(sesion?.diaSemana);
+  if(!Number.isInteger(dia)||dia<0||dia>6){
+   const texto=String(sesion?.dia||"").toLocaleLowerCase("es");
+   dia=NOMBRES_DIAS.findIndex(nombre=>nombre.toLocaleLowerCase("es")===texto);
+  }
+  return dia>=0&&dia<=6?dia:null;
+ }).filter(dia=>dia!==null))].sort((a,b)=>a-b);
+ diaSel.innerHTML=dias.length?dias.map(d=>'<option value="'+d+'">'+NOMBRES_DIAS[d]+'</option>').join(""):'<option value="">No hay días configurados en este microciclo</option>';
+ diaSel.disabled=!dias.length;
+ $("confirmarSubirPlan").disabled=!dias.length;
+}
+async function abrirSubirPlan(r){
+ registroParaPlan=r;$("modalSubirPlan").hidden=false;
+ $("subirCategoria").value=(r.categoria&&r.categoria!=="Todas"&&CATEGORIAS_PLAN_BANCO.includes(r.categoria))?r.categoria:"Sub 16";
+ $("subirUbicacion").innerHTML=r.areaKey==="fisica"?'<option value="fisico">Preparación Física</option>':'<option value="ttt">Técnico - Táctico</option>';
+ $("subirUbicacion").disabled=true;actualizarDestinosPlan();
+ semanaActualParaSubir=calcularSemanaActualParaSubir();
+ await cargarPlanificacionParaSubir();
+ actualizarSemanasYDiasParaSubir(true);
+}
 function actualizarDestinosPlan(){const ubic=$("subirUbicacion").value,sel=$("subirBloque");sel.innerHTML=ubic==="ttt"?'<option value="ttt:0">TTT · Bloque 1</option><option value="ttt:1">TTT · Bloque 2</option><option value="ttt:2">TTT · Bloque 3</option>':(registroParaPlan?.areaKey==="fisica"?'<option value="fisico:0">Preparación Física · Bloque 1</option><option value="fisico:1">Preparación Física · Bloque 2</option><option value="fisico:2">Preparación Física · Bloque 3</option><option value="ec:0">Entrada en calor</option>':'<option value="fisico:0">Preparación Física · Bloque 1</option>');}
 function cerrarSubirPlan(){$("modalSubirPlan").hidden=true;registroParaPlan=null;}
-$("subirUbicacion").addEventListener("change",actualizarDestinosPlan);
+$("subirUbicacion").addEventListener("change",actualizarDestinosPlan);$("subirCategoria").addEventListener("change",()=>actualizarSemanasYDiasParaSubir(true));$("subirSemana").addEventListener("change",()=>actualizarSemanasYDiasParaSubir(false));
 $("cerrarSubirPlan").onclick=$("cancelarSubirPlan").onclick=cerrarSubirPlan;
 $("modalSubirPlan").addEventListener("click",e=>{if(e.target.id==="modalSubirPlan")cerrarSubirPlan();});
 async function crearPNGDePizarra(r){const c=document.createElement("canvas");c.width=900;c.height=520;const k=r.areaKey==="fisica"?"fisica":"tactico",anterior=boards[k],bgAnterior=boardBackgroundImages[k],bgDataAnterior=boardBackgroundData[k];try{boards[k]=Array.isArray(r.boardData)?r.boardData.map(o=>({...o})):[];if(r.boardBackground)await cargarImagenFondo(k,r.boardBackground);else{boardBackgroundImages[k]=null;boardBackgroundData[k]="";}boardDraw(k,c);return c.toDataURL("image/png");}finally{boards[k]=anterior;boardBackgroundImages[k]=bgAnterior;boardBackgroundData[k]=bgDataAnterior;boardDraw(k);}}
@@ -424,8 +485,15 @@ $("confirmarSubirPlan").addEventListener("click",async()=>{
 <script type="module">
 import { db, auth } from "./BANCO-auth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+const referenciaPlanificacion = doc(db, "banco_planificacionBANCO", "principal");
+window.__bancoObtenerPlanificacion = async () => {
+  const snapshot = await getDoc(referenciaPlanificacion);
+  if (snapshot.exists()) return snapshot.data().datos || {};
+  try { return JSON.parse(localStorage.getItem("microciclosPlanificacionBANCO_Sub16_v1") || "{}"); }
+  catch (_) { return {}; }
+};
 const coleccion = collection(db, "banco_biblioteca_ejercicios");
 const claveLocal = "banco_biblioteca_ejercicios_v1";
 let usuarioActivo = null;
