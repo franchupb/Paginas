@@ -428,6 +428,7 @@ const coleccion = collection(db, "banco_biblioteca_ejercicios");
 const claveLocal = "banco_biblioteca_ejercicios_v1";
 let usuarioActivo = null;
 let unsubscribe = null;
+let primerSnapshot = true;
 let resolverSesion;
 const sesionLista = new Promise(resolve => { resolverSesion = resolve; });
 
@@ -478,13 +479,17 @@ onAuthStateChanged(auth, user => {
     }));
     window.__setClubRecords?.(registros);
 
-    // Migra únicamente registros locales que todavía no existen en la nube.
-    for (const registro of local) {
-      if (registro && registro.id != null && !idsNube.has(String(registro.id))) {
-        try {
-          await window.__clubModuleCloud.save(registro);
-        } catch (error) {
-          console.error("BANCO Biblioteca: no se pudo migrar un ejercicio local a Firestore:", error);
+    // La migración se ejecuta una sola vez, al recibir el primer snapshot.
+    // Evita que cada actualización en tiempo real vuelva a escribir los mismos datos.
+    if (primerSnapshot) {
+      primerSnapshot = false;
+      for (const registro of local) {
+        if (registro && registro.id != null && !idsNube.has(String(registro.id))) {
+          try {
+            await window.__clubModuleCloud.save(registro);
+          } catch (error) {
+            console.error("BANCO Biblioteca: no se pudo migrar un ejercicio local a Firestore:", error);
+          }
         }
       }
     }
