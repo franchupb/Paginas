@@ -412,7 +412,7 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./BANCO_SANTA_FE-auth.js?v=20261128-sesion-unificada2");
+      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261203-auth-path-fix");
       await modulo.observarSesionBANCO_SANTA_FE(async user => {
         // En algunos navegadores la restauración de la persistencia local puede
         // terminar después del primer evento del observador. No interpretar ese
