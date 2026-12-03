@@ -18,7 +18,7 @@
 
     <style>
         /* =====================================================
-           IDENTIDAD VISUAL SANTELMO
+           IDENTIDAD VISUAL BANCO SANTA FE
         ===================================================== */
 
         :root {
@@ -695,7 +695,7 @@
 
         <div class="login-contenido">
 
-            <!-- LOGO OFICIAL DE SANTELMO -->
+            <!-- LOGO OFICIAL DE BANCO SANTA FE -->
             <div class="logo-contenedor">
                 <img
                     src="BANCO SANTA FE - Logo.jpg"
@@ -801,7 +801,7 @@
             <footer class="pie-login">
                 <strong></strong>
     <script type="module">
-import { iniciarSesionSANTELMO } from "./BANCO SANTA FE-auth.js?v=20261127-acceso-santelmo2";
+import { iniciarSesionBANCO SANTA FE } from "./BANCO SANTA FE-auth.js?v=20261127-acceso-banco-santa-fe2";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -823,7 +823,7 @@ botonVerContrasena?.addEventListener("click", () => {
   botonVerContrasena.setAttribute("aria-pressed", String(mostrar));
 });
 
-function mostrarErrorSANTELMO(mensaje, campo = null) {
+function mostrarErrorBANCO SANTA FE(mensaje, campo = null) {
   if (mensajeError) {
     mensajeError.textContent = mensaje;
     mensajeError.classList.add("visible");
@@ -833,40 +833,40 @@ function mostrarErrorSANTELMO(mensaje, campo = null) {
     campo.focus();
   }
 }
-function ocultarErrorSANTELMO() {
+function ocultarErrorBANCO SANTA FE() {
   mensajeError?.classList.remove("visible");
   campoUsuario?.removeAttribute("aria-invalid");
   campoContrasena?.removeAttribute("aria-invalid");
 }
-campoUsuario?.addEventListener("input", ocultarErrorSANTELMO);
-campoContrasena?.addEventListener("input", ocultarErrorSANTELMO);
+campoUsuario?.addEventListener("input", ocultarErrorBANCO SANTA FE);
+campoContrasena?.addEventListener("input", ocultarErrorBANCO SANTA FE);
 
 if (loginForm && campoUsuario && campoContrasena && botonLogin) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    ocultarErrorSANTELMO();
+    ocultarErrorBANCO SANTA FE();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorSANTELMO("Ingresá tu nombre de usuario.", campoUsuario);
-    if (!contrasena) return mostrarErrorSANTELMO("Ingresá tu contraseña para continuar.", campoContrasena);
+    if (!usuario) return mostrarErrorBANCO SANTA FE("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!contrasena) return mostrarErrorBANCO SANTA FE("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
-      await iniciarSesionSANTELMO(usuario, contrasena);
-      window.location.replace("bancosantafe-Pagina Principal.html");
+      await iniciarSesionBANCO SANTA FE(usuario, contrasena);
+      window.location.replace("BANCO SANTA FE - Página principal.html");
     } catch (error) {
-      console.error("SANTELMO: error al iniciar sesión.", error);
+      console.error("BANCO SANTA FE: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");
       const mensaje = error?.message || "";
       if (codigo.includes("auth/invalid-credential") || codigo.includes("auth/wrong-password") || codigo.includes("auth/user-not-found")) {
-        mostrarErrorSANTELMO("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
+        mostrarErrorBANCO SANTA FE("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
       } else if (codigo.includes("auth/too-many-requests")) {
-        mostrarErrorSANTELMO("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
+        mostrarErrorBANCO SANTA FE("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
       } else if (codigo.includes("auth/network-request-failed")) {
-        mostrarErrorSANTELMO("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
+        mostrarErrorBANCO SANTA FE("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
       } else {
-        mostrarErrorSANTELMO(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
+        mostrarErrorBANCO SANTA FE(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
       }
       campoContrasena.value = "";
     } finally {
