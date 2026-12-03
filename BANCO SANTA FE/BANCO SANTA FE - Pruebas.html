@@ -956,10 +956,10 @@ try {
 ===================================================== */
 let usuarioGuardado = (localStorage.getItem("usuarioBANCO_SANTA_FE") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
-let rolBANCO SANTA FE = localStorage.getItem("rolBANCO_SANTA_FE") || "";
-let esFran = rolBANCO SANTA FE === "admin";
+let rolbancosantafe = localStorage.getItem("rolBANCO_SANTA_FE") || "";
+let esFran = rolbancosantafe === "admin";
 let esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
-let esBianca = rolBANCO SANTA FE === "jugadora";
+let esBianca = rolbancosantafe === "jugadora";
 let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
 
 function normalizarCategoriaPruebas(valor) {
@@ -972,14 +972,14 @@ function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
   usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioBANCO_SANTA_FE") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
-  rolBANCO SANTA FE = String(perfil.rol || "").toLowerCase();
-  esFran = rolBANCO SANTA FE === "admin";
-  esToto = rolBANCO SANTA FE === "cuerpo_tecnico";
-  esBianca = rolBANCO SANTA FE === "jugadora";
+  rolbancosantafe = String(perfil.rol || "").toLowerCase();
+  esFran = rolbancosantafe === "admin";
+  esToto = rolbancosantafe === "cuerpo_tecnico";
+  esBianca = rolbancosantafe === "jugadora";
   puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolBANCO SANTA FE === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club bancosantafe";
+  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolbancosantafe === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club bancosantafe";
   const acciones = document.getElementById("accionesTecnico");
   if (acciones) acciones.style.display = puedeEditar ? "" : "none";
   if (esBianca && Array.isArray(perfil.categorias) && perfil.categorias.length) {
