@@ -4205,9 +4205,10 @@ async function confirmarReinicioMicrociclos(evento) {
 
   try {
     await window.firebasePlanificacionReady;
-    const { getAuth, EmailAuthProvider, reauthenticateWithCredential } =
-      await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-    const usuario = getAuth().currentUser;
+    const { auth } = await import("./BANCO-auth.js");
+    const { EmailAuthProvider, reauthenticateWithCredential } =
+      await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+    const usuario = auth.currentUser;
     if (!usuario || !usuario.email) {
       throw new Error("No se pudo identificar la sesión activa. Volvé a iniciar sesión.");
     }
