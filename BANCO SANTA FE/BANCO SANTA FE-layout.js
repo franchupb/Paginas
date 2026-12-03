@@ -797,7 +797,7 @@
 
   async function importarCerrarSesionBANCO_SANTA_FE() {
     try {
-      const modulo = await import("./BANCO_SANTA_FE-auth.js?v=20261128-sesion-unificada2");
+      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261203-auth-path-fix");
       await modulo.cerrarSesionBANCO_SANTA_FE();
       window.location.href = "BANCO SANTA FE - Login.html";
     } catch (error) {
