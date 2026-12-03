@@ -430,12 +430,19 @@
         try {
           let perfil;
           try {
-            perfil = await modulo.obtenerPerfilBANCO(user);
+            perfil = await Promise.race([
+              modulo.obtenerPerfilBANCO(user),
+              new Promise((_, reject) => setTimeout(() => {
+                const error = new Error("La consulta a Firestore no respondió dentro de 12 segundos. La autenticación existe, pero la lectura de usuarios/{uid} quedó pendiente.");
+                error.code = "banco/profile-read-timeout";
+                reject(error);
+              }, 12000))
+            ]);
           } catch (errorPerfil) {
             mostrarErrorInicializacion(
               errorPerfil,
               "No se pudo leer tu perfil",
-              "La sesión está iniciada, pero no se pudo consultar el perfil de esta cuenta. No cerramos tu sesión ni te enviamos al Login. Revisá la conexión e intentá nuevamente."
+              "La sesión está iniciada, pero no se pudo consultar usuarios/{uid} en Firestore. No cerramos tu sesión ni te enviamos al Login. Detalle técnico: " + String(errorPerfil?.code || "sin código") + " · " + String(errorPerfil?.message || errorPerfil)
             );
             return;
           }
