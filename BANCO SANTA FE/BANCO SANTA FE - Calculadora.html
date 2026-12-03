@@ -3042,7 +3042,7 @@ function cerrarSesion(evento) {
   }
 
   try {
-    localStorage.removeItem("usuarioBANCO_SANTA_FE");
+    localStorage.removeItem("usuariobancosantafe");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -3058,7 +3058,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuarioBANCO_SANTA_FE");
+    const guardado = localStorage.getItem("usuariobancosantafe");
 
     if (guardado) {
       try {

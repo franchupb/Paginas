@@ -2382,7 +2382,7 @@ a {
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioBANCO_SANTA_FE");
+const usuarioGuardado = localStorage.getItem("usuariobancosantafe");
 
 // La sesión y el rol se validan en BANCO SANTA FE-permisos.js con Firebase Auth.
  // No se redirige por la ausencia temporal de datos de compatibilidad en localStorage.
@@ -2404,7 +2404,7 @@ function normalizarCategoria(valor) {
 const usuarioNormalizado = normalizarTexto(usuarioGuardado)
   .replace(/[^a-z0-9]/g, "");
 
-const rolbancosantafe = localStorage.getItem("rolBANCO_SANTA_FE") || "";
+const rolbancosantafe = localStorage.getItem("rolbancosantafe") || "";
 const esFran = rolbancosantafe === "admin";
 const esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
 const esBianca = rolbancosantafe === "jugadora";
@@ -2433,7 +2433,7 @@ document.getElementById("rolUsuario").textContent =
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioBANCO_SANTA_FE");
+  localStorage.removeItem("usuariobancosantafe");
   window.location.href = "BANCO SANTA FE - Login.html";
 }
 
@@ -2500,7 +2500,7 @@ ajustarSidebarPorPantalla();
    CLAVES DE ALMACENAMIENTO Y NUBE
 ===================================================== */
 
-const CLAVE_JUGADORAS = "jugadorasBANCO_SANTA_FE";
+const CLAVE_JUGADORAS = "jugadorasbancosantafe";
 const CLAVE_DIAS_SEMANA = "diasEntrenamientoSemanaBANCO_SANTA_FE";
 const CLAVE_DIAS_SIN_ENTRENO = "diasSinEntrenamientoBANCO_SANTA_FE";
 const CLAVE_CATEGORIA = "categoriaAsistenciaSeleccionadaBANCO_SANTA_FE";

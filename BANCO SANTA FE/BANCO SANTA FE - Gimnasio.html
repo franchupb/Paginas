@@ -2747,8 +2747,8 @@ const $ = id => document.getElementById(id);
 ===================================================== */
 
 const KEY = "gimnasioBANCO_SANTA_FERutinasV1";
-const PLAYERS_KEY = "jugadorasBANCO_SANTA_FE";
-const SESSION_KEY = "usuarioBANCO_SANTA_FE";
+const PLAYERS_KEY = "jugadorasbancosantafe";
+const SESSION_KEY = "usuariobancosantafe";
 
 const DIVISIONES = ["Sub 10", "Sub 12", "Sub 14", "Sub 16",
   "Primera"
@@ -2795,11 +2795,11 @@ function leerUsuario() {
     const parseado = JSON.parse(valor);
 
     if (typeof parseado === "string") {
-      return { usuario: parseado, nombre: localStorage.getItem("nombreBANCO_SANTA_FE") || parseado, rol: localStorage.getItem("rolBANCO_SANTA_FE") || "", jugadora: localStorage.getItem("jugadoraBANCO_SANTA_FE") || "" };
+      return { usuario: parseado, nombre: localStorage.getItem("nombrebancosantafe") || parseado, rol: localStorage.getItem("rolbancosantafe") || "", jugadora: localStorage.getItem("jugadorabancosantafe") || "" };
     }
 
     if (parseado && typeof parseado === "object") {
-      return { ...parseado, rol: localStorage.getItem("rolBANCO_SANTA_FE") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraBANCO_SANTA_FE") || parseado.jugadora || "" };
+      return { ...parseado, rol: localStorage.getItem("rolbancosantafe") || parseado.rol || "", jugadora: localStorage.getItem("jugadorabancosantafe") || parseado.jugadora || "" };
     }
   } catch (error) {
     // No es JSON: se interpreta como el nombre guardado por el login.
@@ -2807,9 +2807,9 @@ function leerUsuario() {
 
   return {
     usuario: valor.trim(),
-    nombre: localStorage.getItem("nombreBANCO_SANTA_FE") || valor.trim(),
-    rol: localStorage.getItem("rolBANCO_SANTA_FE") || "",
-    jugadora: localStorage.getItem("jugadoraBANCO_SANTA_FE") || ""
+    nombre: localStorage.getItem("nombrebancosantafe") || valor.trim(),
+    rol: localStorage.getItem("rolbancosantafe") || "",
+    jugadora: localStorage.getItem("jugadorabancosantafe") || ""
   };
 }
 

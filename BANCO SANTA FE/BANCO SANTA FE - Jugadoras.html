@@ -1718,7 +1718,7 @@
     // USUARIO Y PERMISOS
     // =====================================================
     let usuarioGuardado = (
-      localStorage.getItem("usuarioBANCO_SANTA_FE") || ""
+      localStorage.getItem("usuariobancosantafe") || ""
     ).trim();
     function normalizarUsuario(nombre) {
       return String(nombre || "")
@@ -1728,7 +1728,7 @@
         .toLowerCase();
     }
     let usuarioActual = normalizarUsuario(usuarioGuardado);
-    let rolbancosantafe = localStorage.getItem("rolBANCO_SANTA_FE") || "";
+    let rolbancosantafe = localStorage.getItem("rolbancosantafe") || "";
     function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE); }
     function esBianca() { return rolbancosantafe === "jugadora"; }
     function esFran() { return rolbancosantafe === "admin"; }
@@ -1748,9 +1748,9 @@
     };
 
     function iniciarConPerfilCentral(perfil) {
-      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioBANCO_SANTA_FE") || "").trim();
+      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuariobancosantafe") || "").trim();
       usuarioActual = normalizarUsuario(usuarioGuardado);
-      rolbancosantafe = String(perfil?.rol || localStorage.getItem("rolBANCO_SANTA_FE") || "").trim().toLowerCase();
+      rolbancosantafe = String(perfil?.rol || localStorage.getItem("rolbancosantafe") || "").trim().toLowerCase();
 
       if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolBANCO_SANTA_FE)) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="BANCO SANTA FE - Página principal.html">Volver al inicio</a></main>';

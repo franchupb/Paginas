@@ -2371,7 +2371,7 @@ function eliminarAlmacenamiento(clave) {
 ===================================================== */
 
 function leerUsuarioActual() {
-    const valor = leerAlmacenamiento("usuarioBANCO_SANTA_FE");
+    const valor = leerAlmacenamiento("usuariobancosantafe");
     return valor && valor.trim() ? valor.trim() : "";
 }
 
@@ -2388,7 +2388,7 @@ function normalizarUsuario(valor) {
 
 const usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-const rolBANCO_SANTA_FE = localStorage.getItem("rolBANCO_SANTA_FE") || "";
+const rolBANCO_SANTA_FE = localStorage.getItem("rolbancosantafe") || "";
 function esFran() { return rolBANCO_SANTA_FE === "admin"; }
 function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE); }
 function esBianca() { return rolBANCO_SANTA_FE === "jugadora"; }
@@ -2526,7 +2526,7 @@ document.getElementById("fondoPerfil").addEventListener("click", event => {
 
 document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
-    eliminarAlmacenamiento("usuarioBANCO_SANTA_FE");
+    eliminarAlmacenamiento("usuariobancosantafe");
     window.location.href = "BANCO SANTA FE - Login.html";
 });
 
@@ -2594,7 +2594,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasBANCO_SANTA_FE") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasbancosantafe") || "[]"); } catch (_) {}
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
@@ -3733,7 +3733,7 @@ window.addEventListener("storage", event => {
         renderizarCalendario();
     }
 
-    if (event.key === "usuarioBANCO_SANTA_FE") {
+    if (event.key === "usuariobancosantafe") {
         if (!event.newValue) {
             window.location.href = "BANCO SANTA FE - Login.html";
         } else {
