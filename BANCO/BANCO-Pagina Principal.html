@@ -1369,31 +1369,10 @@ a {
 </div>
 
 <script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { db } from "./BANCO-auth.js";
+import { collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-/* =====================================================
-   CONEXIÓN A FIRESTORE (BANCO)
-===================================================== */
-const firebaseConfig = {
-  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
-  authDomain: "banco-e0.firebaseapp.com",
-  projectId: "banco-e0",
-  storageBucket: "banco-e0.firebasestorage.app",
-  messagingSenderId: "185122576443",
-  appId: "1:185122576443:web:581371934aeb3bbedd241e",
-  measurementId: "G-EYYCX59RE8"
-};
-
-let db = null;
-let nubeActiva = false;
-try {
-  const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
-  db = getFirestore(app);
-  nubeActiva = true;
-} catch (e) {
-  console.warn("Modo local activo:", e);
-}
+const nubeActiva = true;
 
 let cachePartidosNube = [];
 let cacheJugadorasNube = [];
