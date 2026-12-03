@@ -6248,11 +6248,56 @@ function inicializarPerfil() {
   document.getElementById("avatarUsuario").textContent = iniciales || "DT";
 }
 
+function aplicarImportacionBibliotecaPendiente(almacen) {
+  let pendiente;
+  try { pendiente = JSON.parse(localStorage.getItem("bancoBibliotecaImportPendiente_v1") || "null"); }
+  catch (error) { console.error("No se pudo leer la importación pendiente de Biblioteca:", error); return null; }
+  if (!pendiente || !pendiente.categoria || !pendiente.semana || !pendiente.ejercicio) return null;
+  const categoria = String(pendiente.categoria);
+  const semanaNumero = Number(pendiente.semana);
+  const dia = Number(pendiente.diaSemana);
+  const tipo = String(pendiente.tipo || "");
+  const indice = Number(pendiente.indice);
+  if (!CATEGORIAS.includes(categoria) || !Number.isInteger(semanaNumero) || semanaNumero < 1 || !Number.isInteger(dia) || dia < 0 || dia > 6 || !Number.isInteger(indice) || indice < 0 || indice > 2) return null;
+  if (!almacen[categoria] || typeof almacen[categoria] !== "object") almacen[categoria] = {};
+  localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacen));
+  let semana = obtenerSemana(semanaNumero, categoria);
+  if (semana.guardada) { localStorage.removeItem("bancoBibliotecaImportPendiente_v1"); mostrarNotificacion("No se pudo importar: el microciclo está guardado y bloqueado. Activá Editar y volvé a enviarlo."); return null; }
+  let sesion = semana.sesiones.find(item => Number(item.diaSemana) === dia);
+  if (!sesion) { sesion = crearSesionVacia(dia); semana.sesiones.push(sesion); }
+  const ejercicio = pendiente.ejercicio;
+  if (tipo === "ttt") {
+    sesion.tttBloques = normalizarBloquesEntrenamiento(sesion.tttBloques, sesion.ttt || "");
+    while (sesion.tttBloques.length <= indice) sesion.tttBloques.push({ contenido: "", duracion: "" });
+    const bloque = sesion.tttBloques[indice];
+    if ((String(bloque.contenido || "").trim() || bloque.bibliotecaImportado) && !confirm("El bloque TTT elegido ya tiene contenido. ¿Querés reemplazarlo por el ejercicio de Biblioteca?")) { localStorage.removeItem("bancoBibliotecaImportPendiente_v1"); return null; }
+    Object.assign(bloque, ejercicio, { contenido: "", duracion: "" });
+    sesion.ttt = sesion.tttBloques.map(item => item.bibliotecaDescripcion || item.contenido || "").filter(Boolean).join("\n\n");
+  } else if (tipo === "fisico") {
+    sesion.fisicoBloques = normalizarBloquesFisicos(sesion.fisicoBloques, sesion.fisico || "");
+    while (sesion.fisicoBloques.length <= indice) sesion.fisicoBloques.push(crearBloqueFisicoVacio());
+    const bloque = sesion.fisicoBloques[indice];
+    if ((bloque.tipo || bloque.notaAnterior || bloque.bibliotecaImportado) && !confirm("El bloque físico elegido ya tiene contenido. ¿Querés reemplazarlo por el ejercicio de Biblioteca?")) { localStorage.removeItem("bancoBibliotecaImportPendiente_v1"); return null; }
+    Object.assign(bloque, ejercicio, { tipo: "", notaAnterior: "", duracion: "" });
+    sesion.fisico = sesion.fisicoBloques.map(item => item.bibliotecaDescripcion || item.notaAnterior || "").filter(Boolean).join("\n\n");
+  } else if (tipo === "ec") {
+    if ((sesion.ec || sesion.ecBibliotecaImportado) && !confirm("La entrada en calor ya tiene contenido. ¿Querés reemplazarlo por el ejercicio de Biblioteca?")) { localStorage.removeItem("bancoBibliotecaImportPendiente_v1"); return null; }
+    Object.assign(sesion, { ec: "", ecDuracion: "", ecBibliotecaImportado: true, ecBibliotecaImagen: ejercicio.bibliotecaImagen, ecBibliotecaNombre: ejercicio.bibliotecaNombre, ecBibliotecaDescripcion: ejercicio.bibliotecaDescripcion });
+  } else { return null; }
+  sesion.activa = true;
+  semana.sesiones = semana.sesiones.map(item => normalizarSesion(item, item.diaSemana));
+  almacen[categoria][String(semanaNumero)] = semana;
+  localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacen));
+  localStorage.removeItem("bancoBibliotecaImportPendiente_v1");
+  return { categoria, semana: semanaNumero };
+}
+
 /* =====================================================
    INICIALIZACIÓN
 ===================================================== */
 
 async function inicializarPlanificacion() {
+  let importacionBibliotecaAplicada = null;
   inicializarPerfil();
 
   // Mostrar inmediatamente la planificación local. La pantalla no debe
@@ -6340,9 +6385,8 @@ async function inicializarPlanificacion() {
 
     const datosCombinados = combinarSinPerderDatos(datosLocales, datosNube || {});
     localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(datosCombinados));
-
-    // Publicar la unión para recuperar en Firestore cualquier semana que
-    // estuviera guardada únicamente en este navegador.
+    importacionBibliotecaAplicada = aplicarImportacionBibliotecaPendiente(datosCombinados);
+    localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(datosCombinados));
     if (Object.keys(datosCombinados).length > 0) {
       await window.guardarPlanificacionEnNube(datosCombinados);
     }
@@ -6360,7 +6404,7 @@ async function inicializarPlanificacion() {
 
   }
 
-  categoriaActual = obtenerCategoriaPredeterminada();
+  categoriaActual = importacionBibliotecaAplicada?.categoria || obtenerCategoriaPredeterminada();
   await cargarCatalogoTesteos(categoriaActual);
 
 // Calcular automáticamente el microciclo según la fecha actual
@@ -6375,7 +6419,7 @@ const diferenciaSemanas = Math.floor(
   (fechaActual - fechaReferencia) / (7 * 24 * 60 * 60 * 1000)
 );
 
-semanaActual = SEMANA_REFERENCIA + diferenciaSemanas;
+semanaActual = importacionBibliotecaAplicada?.semana || (SEMANA_REFERENCIA + diferenciaSemanas);
 
   const semana = obtenerSemana(semanaActual, categoriaActual);
 
