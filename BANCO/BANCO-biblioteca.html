@@ -386,7 +386,9 @@ function applyPermissions(){
 }
 document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.phys-editor button,.phys-properties input,.phys-properties select,[data-load-background],[data-clear-background],input[type=file][id^=background-file],.board-tools .tool,.board-actions button").forEach(el=>{el.disabled=true;});
 window.addEventListener("banco-permisos-listos",applyPermissions);
-applyPermissions();
+// El script de permisos puede publicar el perfil antes de que este modulo registre el listener.
+if (window.BANCO_PERMISOS) applyPermissions();
+else applyPermissions();
 
 
 $("detalle").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;if(b.dataset.action==="print")printRecord(r);if(b.dataset.action==="png")exportRecordPNG(r);if(b.dataset.action==="plan")abrirSubirPlan(r);if(b.dataset.action==="edit")editRecord(r)});
