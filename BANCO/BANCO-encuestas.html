@@ -381,7 +381,7 @@ async function cargarEncuestaPublica(){
 async function iniciar(){
  if(!modoPublico){try{iniciarMenu()}catch(error){console.error("BANCO Encuestas · menú:",error);estado("El menú no pudo inicializarse correctamente: "+(error?.message||"error desconocido"),"error")}}
  try{
-  const authMod=await import("./BANCO-auth.js?v=20261127-acceso-banco2");fb=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const authMod=await import("./BANCO-auth.js?v=20261127-acceso-banco2");fb=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
   auth=authMod.auth;db=authMod.db;
   if(modoPublico){document.body.classList.add("modo-publico");await cargarEncuestaPublica();return}
   const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.BANCO_PERMISOS){resolve(window.BANCO_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("banco-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.BANCO_PERMISOS)},{once:true})});
