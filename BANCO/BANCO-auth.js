@@ -28,10 +28,10 @@ export const auth = getAuth(app);
 // queda bloqueado y Firestore informa falsamente que el cliente está offline.
 let firestore;
 try {
-  firestore = initializeFirestore(app, { experimentalForceLongPolling: true });
+  firestore = initializeFirestore(app, { experimentalForceLongPolling: true }, "default");
 } catch (error) {
   // Si otra página ya inicializó Firestore en esta misma app, reutilizamos esa instancia.
-  firestore = getFirestore(app);
+  firestore = getFirestore(app, "default");
 }
 export const db = firestore;
 
