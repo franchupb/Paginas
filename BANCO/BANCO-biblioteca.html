@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><title>Biblioteca de ejercicios | BANCO</title>
-<!-- Biblioteca BANCO: modo local independiente, sin carga de permisos Firebase -->
+<script src="./BANCO-permisos.js" defer></script>
+<!-- Biblioteca BANCO: guardado centralizado en Firestore y permisos Firebase -->
 <style>
 :root{--accent:#173e70;--dark:#102b4e;--soft:#e8f5fa;--ink:#171717;--muted:#747474;--line:#e8e8e8;--bg:#f7f8fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}.contenedor{display:flex;min-height:calc(100vh - 84px)}main.main{min-width:0;flex:1;padding:28px clamp(14px,3vw,36px) 45px}.page-heading{margin:0 0 20px}.tabs{display:flex;gap:8px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:18px;overflow:auto}.tab{border:0;background:transparent;color:#555;border-radius:9px;padding:12px 17px;font:700 13px Arial;white-space:nowrap;cursor:pointer}.tab.active{background:var(--accent);color:white}.tabview[hidden]{display:none!important}.workspace{display:grid;grid-template-columns:minmax(290px,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #00000006}.panel h3{margin:0 0 7px;font-size:16px}.muted{color:var(--muted);font-size:12px;line-height:1.55;margin:0 0 17px}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label,.filters label{display:flex;flex-direction:column;gap:7px;color:#555;font-size:11px;font-weight:800}.form input,.form select,.form textarea,.filters input,.filters select{width:100%;min-height:40px;padding:10px;border:1px solid #dfe1e5;border-radius:9px;background:#fff;color:#222;font:13px Arial,sans-serif}.form textarea{resize:vertical;line-height:1.5}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{min-height:38px;padding:9px 13px;border:1px solid transparent;border-radius:9px;font:700 12px Arial,sans-serif;cursor:pointer}.primary{background:var(--accent);color:#fff}.light{background:#fff;border-color:var(--line);color:#333}.danger{background:#fff4f4;border-color:#efcccc;color:#a12626}.small{min-height:31px;padding:6px 9px;font-size:11px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.filters input{grid-column:1/-1}.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.count{font-size:11px;font-weight:800;color:var(--muted)}.item{padding:15px 0;border-top:1px solid #f0f0f0;display:flex;gap:12px;align-items:flex-start}.item-main{min-width:0;flex:1}.item-main strong{font-size:13px}.item-main p{font-size:12px;line-height:1.5;color:#666;white-space:pre-wrap;margin:6px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{padding:5px 7px;border-radius:6px;background:var(--soft);color:var(--dark);font-size:10px;font-weight:800}.item-actions{display:flex;gap:5px;flex-wrap:wrap}.empty{padding:30px 14px;text-align:center;color:var(--muted);border:1px dashed #d9dce1;border-radius:12px;font-size:12px;line-height:1.6}.detail{margin-top:15px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fafafa}.detail h3{margin:0 0 10px}.detail dl{display:grid;grid-template-columns:145px 1fr;gap:8px 12px;font-size:12px}.detail dt{font-weight:800;color:#777}.detail dd{margin:0;white-space:pre-wrap;line-height:1.5}.board-tools{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tool{background:#fff;border:1px solid #dfe1e5;border-radius:8px;padding:8px 10px;font:700 11px Arial;cursor:pointer}.tool.active{background:var(--soft);border-color:var(--accent);color:var(--dark)}.board-wrap{width:100%;overflow:auto;border:1px solid #d8e1d7;border-radius:12px;background:#e9f2e7}.physical-board-wrap{border:1px solid #dfe3e8!important;background:#fff!important;box-shadow:none!important}.physical-board-wrap .board{background:#fff;cursor:crosshair}.board{display:block;width:100%;min-width:520px;height:auto;touch-action:none;cursor:crosshair}.board-help{font-size:11px;color:#777;line-height:1.5;margin:8px 0 0}.board-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.toast{position:fixed;right:18px;bottom:18px;padding:12px 16px;border-radius:10px;background:#222;color:#fff;font-size:12px;z-index:500}.toast[hidden]{display:none}.library-layout{display:grid;grid-template-columns:1fr;gap:18px}.preview{width:100%;max-width:360px;border:1px solid var(--line);border-radius:10px;margin-top:12px}.section-note{padding:12px 14px;background:#fafafa;border:1px solid var(--line);border-radius:10px;color:#666;font-size:12px;line-height:1.5;margin-bottom:14px}@media(max-width:1000px){.workspace{grid-template-columns:1fr}}@media(max-width:760px){main.main{padding:18px 13px 30px}.form{grid-template-columns:1fr}.full{grid-column:auto}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.item{flex-wrap:wrap}.item-actions{width:100%}.detail dl{grid-template-columns:1fr}.detail dd{margin-bottom:8px}.panel{padding:15px}}
 
@@ -237,13 +238,13 @@ function comprimirImagenFondo(file){return new Promise((resolve,reject)=>{if(!fi
 document.querySelectorAll("[data-load-background]").forEach(btn=>btn.addEventListener("click",()=>$("background-file-"+btn.dataset.loadBackground)?.click()));
 document.querySelectorAll("[data-clear-background]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("¿Quitar la imagen de fondo? Los dibujos se van a conservar."))return;await cargarImagenFondo(btn.dataset.clearBackground,"");aviso("Se quitó la imagen de fondo. Los dibujos se conservaron.")}));
 ["tactico","fisica"].forEach(kind=>$("background-file-"+kind)?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=await comprimirImagenFondo(file);await cargarImagenFondo(kind,data);aviso("Imagen cargada. Se guardará junto con el ejercicio cuando pulses Guardar.")}catch(error){aviso(error.message||"No se pudo cargar la imagen.")}finally{e.target.value=""}}));
-const canEdit=()=>{const p=window.BANCO_PERMISOS||window.CLUB_PERMISOS;return !p||p.puedeEditar!==false};
-const canDelete=()=>{const p=window.BANCO_PERMISOS||window.CLUB_PERMISOS;return !p||p.puedeEliminar!==false};
+const canEdit=()=>window.BANCO_PERMISOS?.puedeEditar===true;
+const canDelete=()=>window.BANCO_PERMISOS?.puedeEliminar===true;
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
 function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
-async function saveRecord(r){persistLocal();if(!window.__clubModuleCloud||typeof window.__clubModuleCloud.save!=="function"){setSyncState("error");aviso("Firebase todavía no está listo. El ejercicio quedó guardado en este dispositivo, pero no se confirmó en la nube.");return false}setSyncState("sync");try{await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}catch(e){console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("error");return false}}
-async function removeRecord(id){if(!window.__clubModuleCloud||typeof window.__clubModuleCloud.remove!=="function"){setSyncState("error");aviso("Firebase todavía no está listo. No se confirmó la eliminación en la nube.");return false}setSyncState("sync");try{await window.__clubModuleCloud.remove(id);setSyncState("ok");return true}catch(e){console.error(e);setSyncState("error");return false}}
+async function saveRecord(r){persistLocal();try{if(!window.__clubModuleCloud?.ready)throw new Error("El módulo de Firebase no se inicializó.");await window.__clubModuleCloud.ready;setSyncState("sync");await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}catch(e){console.error("BANCO Biblioteca: error guardando en Firestore:",e);cloudError=true;setSyncState("error");aviso("No se pudo confirmar el guardado en Firebase. El ejercicio quedó conservado en este dispositivo; revisá la conexión y volvé a intentar.");return false}}
+async function removeRecord(id){try{if(!window.__clubModuleCloud?.ready)throw new Error("El módulo de Firebase no se inicializó.");await window.__clubModuleCloud.ready;setSyncState("sync");await window.__clubModuleCloud.remove(id);setSyncState("ok");return true}catch(e){console.error("BANCO Biblioteca: error eliminando en Firestore:",e);setSyncState("error");aviso("No se pudo confirmar la eliminación en Firebase. El ejercicio se conservó.");return false}}
 function setTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tabview").forEach(v=>v.hidden=v.id!=="view-"+name);if(name==="biblioteca"){render();$("detalle").innerHTML="";return}requestAnimationFrame(()=>boardDraw(name))}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));document.querySelectorAll("[data-tab]").forEach(b=>{if(!b.classList.contains("tab"))b.addEventListener("click",()=>setTab(b.dataset.tab))});
 function boardDraw(kind,target){
@@ -376,11 +377,15 @@ window.__setClubRecords=list=>{registros=Array.isArray(list)?list.map(r=>({...r,
 try{registros=JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}))}catch(e){registros=[]}render();boardDraw("tactico");boardDraw("fisica");
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){const k=$("view-fisica").hidden?"tactico":"fisica";e.preventDefault();e.shiftKey?redo(k):undo(k)}if(e.key==="Escape")$("detalle").innerHTML=""});
 function applyPermissions(){
- // Modo local independiente: no espera Firebase ni permisos externos.
- document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.phys-editor button,.phys-properties input,.phys-properties select,[data-load-background],[data-clear-background],input[type=file][id^=background-file],.board-tools .tool,.board-actions button").forEach(el=>{el.disabled=false});
- ["estado-guardado-tactico","estado-guardado-fisica"].forEach(id=>{const estado=$(id);if(estado){estado.hidden=false;estado.textContent="Modo local activo · Los ejercicios se guardan en este dispositivo.";}});
+ const perfil=window.BANCO_PERMISOS;
+ const editable=perfil?.puedeEditar===true;
+ const controles=document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.phys-editor button,.phys-properties input,.phys-properties select,[data-load-background],[data-clear-background],input[type=file][id^=background-file],.board-tools .tool,.board-actions button");
+ controles.forEach(el=>{el.disabled=!editable;});
+ ["estado-guardado-tactico","estado-guardado-fisica"].forEach(id=>{const estado=$(id);if(estado){estado.hidden=false;estado.textContent=!perfil?"Verificando usuario y permisos…":editable?"Conectando con Firebase…":"Modo consulta · No tenés permiso para editar.";}});
  render();
 }
+document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.phys-editor button,.phys-properties input,.phys-properties select,[data-load-background],[data-clear-background],input[type=file][id^=background-file],.board-tools .tool,.board-actions button").forEach(el=>{el.disabled=true;});
+window.addEventListener("banco-permisos-listos",applyPermissions);
 applyPermissions();
 
 
@@ -420,39 +425,52 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/fi
 import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const coleccion = collection(db, "banco_biblioteca_ejercicios");
-let usuarioActivo = null;
-let primerSnapshot = true;
-let unsubscribe = null;
 const claveLocal = "banco_biblioteca_ejercicios_v1";
+let usuarioActivo = null;
+let unsubscribe = null;
+let resolverSesion;
+const sesionLista = new Promise(resolve => { resolverSesion = resolve; });
 
 window.__clubModuleCloud = {
+  ready: sesionLista.then(user => {
+    if (!user) throw new Error("No hay una sesión autenticada en BANCO.");
+    return user;
+  }),
   save: async registro => {
-    if (!usuarioActivo) throw new Error("No hay una sesión autenticada para guardar en Firebase.");
-    const copia = { ...registro, actualizadoEn: serverTimestamp(), actualizadoPor: usuarioActivo.uid };
+    const user = await window.__clubModuleCloud.ready;
+    if (!registro || registro.id == null) throw new Error("El ejercicio no tiene un identificador válido.");
+    const copia = { ...registro, actualizadoEn: serverTimestamp(), actualizadoPor: user.uid };
     await setDoc(doc(coleccion, String(registro.id)), copia, { merge: true });
   },
   remove: async id => {
-    if (!usuarioActivo) throw new Error("No hay una sesión autenticada para eliminar en Firebase.");
+    await window.__clubModuleCloud.ready;
+    if (id == null) throw new Error("No se recibió el identificador del ejercicio.");
     await deleteDoc(doc(coleccion, String(id)));
   }
 };
 
 onAuthStateChanged(auth, user => {
   usuarioActivo = user || null;
+  resolverSesion(usuarioActivo);
   if (unsubscribe) { unsubscribe(); unsubscribe = null; }
-  if (!user) {
+  if (!usuarioActivo) {
     window.__setClubRecords?.([]);
+    const estado = document.getElementById("syncState");
+    if (estado) { estado.dataset.state = "error"; estado.textContent = "Sin sesión de BANCO"; }
     return;
   }
+
   unsubscribe = onSnapshot(coleccion, async snapshot => {
-    const nube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    const nube = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
     let local = [];
     try { local = JSON.parse(localStorage.getItem(claveLocal) || "[]"); } catch (_) {}
     if (!Array.isArray(local)) local = [];
 
     const idsNube = new Set(nube.map(r => String(r.id)));
     const combinados = new Map(nube.map(r => [String(r.id), r]));
-    local.forEach(r => { if (r && r.id != null && !combinados.has(String(r.id))) combinados.set(String(r.id), r); });
+    local.forEach(r => {
+      if (r && r.id != null && !combinados.has(String(r.id))) combinados.set(String(r.id), r);
+    });
 
     const registros = [...combinados.values()].map(r => ({
       ...r,
@@ -460,12 +478,13 @@ onAuthStateChanged(auth, user => {
     }));
     window.__setClubRecords?.(registros);
 
-    if (primerSnapshot) {
-      primerSnapshot = false;
-      for (const registro of local) {
-        if (registro && registro.id != null && !idsNube.has(String(registro.id))) {
-          try { await window.__clubModuleCloud.save(registro); }
-          catch (error) { console.error("BANCO: no se pudo migrar un ejercicio local a Firestore:", error); }
+    // Migra únicamente registros locales que todavía no existen en la nube.
+    for (const registro of local) {
+      if (registro && registro.id != null && !idsNube.has(String(registro.id))) {
+        try {
+          await window.__clubModuleCloud.save(registro);
+        } catch (error) {
+          console.error("BANCO Biblioteca: no se pudo migrar un ejercicio local a Firestore:", error);
         }
       }
     }
@@ -475,5 +494,5 @@ onAuthStateChanged(auth, user => {
     if (estado) { estado.dataset.state = "error"; estado.textContent = "Error de sincronización"; }
   });
 });
-</script>
+</script></script>
 <script type="module" src="BANCO-layout.js?v=20261127-biblioteca-guardados2"></script></body></html>
