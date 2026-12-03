@@ -1,0 +1,52 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profilePath() {
+      return /databases/(default)/documents/usuarios/$(request.auth.uid);
+    }
+
+    function hasProfile() {
+      return signedIn() && firestore.exists(profilePath());
+    }
+
+    function profile() {
+      return firestore.get(profilePath()).data;
+    }
+
+    function activeUser() {
+      return hasProfile() && profile().activo == true;
+    }
+
+    function role() {
+      return activeUser() ? profile().rol : '';
+    }
+
+    function isStaff() {
+      return activeUser() && role() in [
+        'admin', 'Admin', 'administrador', 'Administrador',
+        'coordinadora', 'Coordinadora', 'coordinador', 'Coordinador',
+        'cuerpo_tecnico', 'Cuerpo Técnico', 'Cuerpo tecnico'
+      ];
+    }
+
+    function canDelete() {
+      return activeUser() && role() in [
+        'admin', 'Admin', 'administrador', 'Administrador',
+        'coordinadora', 'Coordinadora', 'coordinador', 'Coordinador'
+      ];
+    }
+
+    match /banco-santa-fe/video-analisis/{categoria}/{archivo} {
+      allow read: if activeUser();
+      allow create, update: if isStaff()
+        && request.resource != null
+        && request.resource.size <= 1073741824
+        && request.resource.contentType.matches('video/.*');
+      allow delete: if canDelete();
+    }
+  }
+}
