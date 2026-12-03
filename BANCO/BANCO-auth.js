@@ -145,8 +145,10 @@ export function limpiarSesionBANCO() {
   } catch (_) {}
 }
 
-export async function observarSesionBANCO(callback) {
-  if (typeof auth.authStateReady === "function") await auth.authStateReady();
+export function observarSesionBANCO(callback) {
+  // onAuthStateChanged espera la restauración inicial de persistencia antes
+  // de emitir el primer usuario. No bloqueamos la página con authStateReady,
+  // que en algunos navegadores puede quedar pendiente indefinidamente.
   return onAuthStateChanged(auth, callback);
 }
 
