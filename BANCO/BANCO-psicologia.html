@@ -293,10 +293,8 @@ onSnapshot(col,snap=>{
 },err=>{console.error("Error al sincronizar Psicología con Firestore:",err);});
 </script>
 <script type="module">
-import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",authDomain:"banco-e0.firebaseapp.com",projectId:"banco-e0",storageBucket:"banco-e0.firebasestorage.app",messagingSenderId:"185122576443",appId:"1:185122576443:web:581371934aeb3bbedd241e",measurementId:"G-EYYCX59RE8"};
-const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"banco-psicologia"),db=getFirestore(app);
+import { db } from "./BANCO-auth.js";
+import {collection,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 onSnapshot(collection(db,"banco_jugadoras"),snap=>{
  const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
  const opts=snap.docs.map(d=>{const x=d.data(),nombre=x.nombreCompleto||[x.nombre,x.apellido].filter(Boolean).join(" ")||x.nombre||d.id;return {nombre,categoria:x.categoria||x.division||""}}).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
