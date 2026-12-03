@@ -2282,40 +2282,16 @@ body.eliminando .btn-puntos {
 </div>
 
 <script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { db } from "./BANCO-auth.js";
 import {
-    getFirestore,
     collection,
     doc,
     setDoc,
     deleteDoc,
     onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-/* =====================================================
-   CONEXIÓN A FIREBASE CLOUD FIRESTORE (banco-e0)
-===================================================== */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
-  authDomain: "banco-e0.firebaseapp.com",
-  projectId: "banco-e0",
-  storageBucket: "banco-e0.firebasestorage.app",
-  messagingSenderId: "185122576443",
-  appId: "1:185122576443:web:581371934aeb3bbedd241e",
-  measurementId: "G-EYYCX59RE8"
-};
-
-let db = null;
-let nubeActiva = false;
-
-try {
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    nubeActiva = true;
-} catch (error) {
-    console.warn("Firebase en modo local:", error);
-}
+const nubeActiva = true;
 
 const elEstadoGuardado = document.getElementById("estadoGuardado");
 
