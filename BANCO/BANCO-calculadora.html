@@ -3342,21 +3342,32 @@ inicializarCalculadora();
 
 
 <script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { db, auth } from "./BANCO-auth.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
-  authDomain: "banco-e0.firebaseapp.com",
-  projectId: "banco-e0",
-  storageBucket: "banco-e0.firebasestorage.app",
-  messagingSenderId: "185122576443",
-  appId: "1:185122576443:web:581371934aeb3bbedd241e",
-  measurementId: "G-EYYCX59RE8"
-};
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const db = getFirestore(app);
 const ref = doc(db, "banco_calculadoraBANCO", "principal");
+
+function esperarSesion() {
+  if (auth.currentUser) return Promise.resolve(auth.currentUser);
+  return new Promise((resolve, reject) => {
+    let unsubscribe = () => {};
+    const timeout = setTimeout(() => {
+      unsubscribe();
+      reject(new Error("No se pudo confirmar la sesión autenticada de BANCO."));
+    }, 12000);
+    unsubscribe = onAuthStateChanged(auth, user => {
+      clearTimeout(timeout);
+      unsubscribe();
+      if (user) resolve(user);
+      else reject(new Error("No hay una sesión autenticada de BANCO."));
+    }, error => {
+      clearTimeout(timeout);
+      unsubscribe();
+      reject(error);
+    });
+  });
+}
 
 function unirPlanes(local, nube) {
   if (Array.isArray(local) || Array.isArray(nube)) {
@@ -3385,19 +3396,27 @@ function unirPlanes(local, nube) {
 }
 
 let cola = Promise.resolve();
+let nubeLista = false;
 window.guardarCalculadoraNube = function() {
+  if (!nubeLista || !auth.currentUser) {
+    return Promise.reject(new Error("La calculadora todavía no confirmó la sesión y la carga de Firebase."));
+  }
   const payload = {
     plans: window.obtenerPlanesCalculadora ? window.obtenerPlanesCalculadora() : {},
     trainingDays: window.obtenerDiasCalculadora ? window.obtenerDiasCalculadora() : {},
     volume: localStorage.getItem("calculadoraBANCOVolumenDeseadoV1") || ""
   };
-  cola = cola.catch(()=>{}).then(()=>setDoc(ref,{...payload,actualizadoEn:new Date().toISOString()}));
-  cola.catch(error=>console.error("No se pudo guardar la calculadora en Firestore:",error));
+  cola = cola.catch(()=>{}).then(()=>setDoc(ref,{
+    ...payload,
+    actualizadoEn: serverTimestamp(),
+    actualizadoPor: auth.currentUser.uid
+  }));
   return cola;
 };
 
 (async()=>{
   try{
+    await esperarSesion();
     const snap=await getDoc(ref);
     const nube=snap.exists()?snap.data():{};
     const localPlans=JSON.parse(localStorage.getItem("calculadoraBANCOPlanAtemporalV1")||"{}");
@@ -3414,7 +3433,7 @@ window.guardarCalculadoraNube = function() {
     if(typeof window.aplicarCalculadoraNube==="function"){
       window.aplicarCalculadoraNube({plans,trainingDays,volume});
     }
-    // Publicar la unión solo después de recuperar primero el estado local.
+    nubeLista = true;
     if(JSON.stringify(plans)!==JSON.stringify(nube.plans||{}) ||
        JSON.stringify(trainingDays)!==JSON.stringify(nube.trainingDays||{}) ||
        String(volume)!==String(nube.volume||"")){
@@ -3422,7 +3441,8 @@ window.guardarCalculadoraNube = function() {
     }
     console.info("BANCO: calculadora recuperada y sincronizada con Firestore.");
   }catch(error){
-    console.error("No se pudo sincronizar la calculadora. Se mantiene la copia local.",error);
+    nubeLista = false;
+    console.error("No se pudo sincronizar la calculadora con Firebase. Se conserva la copia local.",error);
   }
 })();
 </script>
