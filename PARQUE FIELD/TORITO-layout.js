@@ -9,7 +9,12 @@
   if (window.parque_field_LAYOUT_INICIALIZADO) return;
   window.parque_field_LAYOUT_INICIALIZADO = true;
 
-  const ARCHIVO_ACTUAL = (location.pathname.split("/").pop() || "").toLowerCase();
+  // Decodificar el nombre evita fallos cuando el navegador conserva espacios como %20.
+  const ARCHIVO_ACTUAL = (() => {
+    const archivo = location.pathname.split("/").pop() || "";
+    try { return decodeURIComponent(archivo).toLowerCase(); }
+    catch (_) { return archivo.toLowerCase(); }
+  })();
   const PRINCIPAL = "PARQUE-Pagina Principal.html";
 
   const grupos = [
@@ -115,28 +120,33 @@
       flex: 1 1 auto !important;
       min-width: 0 !important;
     }
-    .barra-superior .textos-club { min-width: 0 !important; }
+    .barra-superior .textos-club,
+    .barra-superior .marca { min-width: 0 !important; }
+    .barra-superior .marca { flex: 1 1 auto !important; }
     .barra-superior .titulo-superior {
       flex: 1 1 auto !important;
       min-width: 0 !important;
     }
     .barra-superior .titulo-superior h1,
-    .barra-superior .textos-club h1 {
+    .barra-superior .textos-club h1,
+    .barra-superior .marca h1 {
       margin: 0 0 5px !important;
-      color: #176331 !important;
+      color: var(--negro, #171717) !important;
       font-size: 23px !important;
       font-weight: 900 !important;
       letter-spacing: .5px !important;
       line-height: 1.2 !important;
     }
     .barra-superior .titulo-superior p,
-    .barra-superior .textos-club p {
+    .barra-superior .textos-club p,
+    .barra-superior .marca p {
       margin: 0 !important;
       color: var(--gris-texto, #747474) !important;
       font-size: 13px !important;
       line-height: 1.4 !important;
     }
-    .barra-superior .perfil {
+    .barra-superior .perfil,
+    .barra-superior .perfil-superior {
       display: flex !important;
       align-items: center !important;
       gap: 10px !important;
@@ -151,7 +161,8 @@
       text-align: left !important;
       cursor: pointer !important;
     }
-    .barra-superior .perfil:hover { background: #f7f7f7 !important; }
+    .barra-superior .perfil:hover,
+    .barra-superior .perfil-superior:hover { background: #f7f7f7 !important; }
     .barra-superior .avatar {
       display: grid !important;
       place-items: center !important;
@@ -160,7 +171,7 @@
       flex: 0 0 42px !important;
       border-radius: 50% !important;
       background: #238343 !important;
-      color: #fff !important;
+      color: #ffffff !important;
       font-size: 14px !important;
       font-weight: 900 !important;
     }
@@ -170,17 +181,19 @@
       gap: 0 !important;
       min-width: 0 !important;
     }
-    .barra-superior .nombre-perfil {
+    .barra-superior .nombre-perfil,
+    .barra-superior #nombrePerfil {
       display: block !important;
       max-width: 150px !important;
       overflow: hidden !important;
-      color: #176331 !important;
+      color: #238343 !important;
       font-size: 13px !important;
       font-weight: 800 !important;
       text-overflow: ellipsis !important;
       white-space: nowrap !important;
     }
-    .barra-superior .rol-perfil {
+    .barra-superior .rol-perfil,
+    .barra-superior #rolPerfil {
       display: block !important;
       margin-top: 4px !important;
       color: var(--gris-texto, #747474) !important;
@@ -257,7 +270,7 @@
       margin: 0 0 16px !important;
       border-radius: 11px !important;
       background: #fff !important;
-      color: #176331 !important;
+      color: var(--negro, #171717) !important;
       font-size: 13px !important;
       font-weight: 850 !important;
       text-decoration: none !important;
@@ -265,7 +278,7 @@
     #sidebar .menu-inicio:hover { background: #f8f8f8 !important; }
     #sidebar .menu-inicio.activo {
       background: var(--naranja-claro, #fff5c7) !important;
-      color: var(--naranja-oscuro, #0bdc35) !important;
+      color: var(--naranja-oscuro, #176331) !important;
     }
     #sidebar .icono-inicio {
       width: 15px !important;
@@ -326,7 +339,7 @@
     #sidebar .submenu a:hover { background: #f6f6f6 !important; color: #181818 !important; }
     #sidebar .submenu a.activo {
       background: var(--naranja-claro, #fff5c7) !important;
-      color: var(--naranja-oscuro, #0bdc35) !important;
+      color: var(--naranja-oscuro, #176331) !important;
       font-weight: 800 !important;
     }
     #sidebar .nav-punto {
@@ -360,7 +373,7 @@
     @media (max-width: 760px) {
       .barra-superior {
         min-height: 72px !important;
-        padding: 10px 13px !important;
+        padding: 6px 12px !important;
         gap: 9px !important;
       }
       .barra-superior .boton-menu,
@@ -370,7 +383,7 @@
         flex-basis: 38px !important;
         font-size: 24px !important;
       }
-       .barra-superior .logo-superior,
+      .barra-superior .logo-superior,
       .barra-superior .logo-club,
       .barra-superior .identidad-club img {
         width: 48px !important;
@@ -378,11 +391,15 @@
         flex-basis: 48px !important;
       }
       .barra-superior .titulo-superior h1,
-      .barra-superior .textos-club h1 { color: #176331 !important; font-size: 16px !important; }
+      .barra-superior .textos-club h1,
+      .barra-superior .marca h1 { font-size: 16px !important; }
       .barra-superior .titulo-superior p,
-      .barra-superior .textos-club p { font-size: 11px !important; }
-      .barra-superior .nombre-perfil { max-width: 80px !important; color: #176331 !important; font-size: 12px !important; }
-      .barra-superior .rol-perfil { display: none !important; }
+      .barra-superior .textos-club p,
+      .barra-superior .marca p { font-size: 11px !important; }
+      .barra-superior .nombre-perfil,
+      .barra-superior #nombrePerfil { max-width: 70px !important; font-size: 12px !important; }
+      .barra-superior .rol-perfil,
+      .barra-superior #rolPerfil { display: none !important; }
       .barra-superior .avatar { width: 36px !important; height: 36px !important; flex-basis: 36px !important; }
       .contenedor { min-height: calc(100vh - 72px) !important; }
       #sidebar.sidebar, #sidebar.barra-lateral {
@@ -414,10 +431,12 @@
         background: rgba(0,0,0,.32) !important;
       }
     }
-    @media (max-width: 380px) {
+    @media (max-width: 370px) {
       .barra-superior .titulo-superior h1,
-      .barra-superior .textos-club h1 { font-size: 14px !important; }
-      .barra-superior .nombre-perfil { max-width: 60px !important; }
+      .barra-superior .textos-club h1,
+      .barra-superior .marca h1 { font-size: 14px !important; }
+      .barra-superior .nombre-perfil,
+      .barra-superior #nombrePerfil { max-width: 60px !important; }
     }
   `;
   document.head.appendChild(estilo);
