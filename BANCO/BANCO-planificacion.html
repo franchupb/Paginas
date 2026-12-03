@@ -6394,14 +6394,17 @@ async function inicializarPlanificacion() {
 
   } catch (error) {
 
-    console.error(
-      "No se pudo recuperar la planificación de Firebase:",
-      error
-    );
+    console.error("No se pudo recuperar la planificación de Firebase:", error);
+    console.warn("Se continuará utilizando el almacenamiento local.");
 
-    console.warn(
-      "Se continuará utilizando el almacenamiento local."
-    );
+    // Si la nube no responde, la importación se aplica igualmente al borrador local.
+    try {
+      const almacenLocal = cargarAlmacen();
+      importacionBibliotecaAplicada = aplicarImportacionBibliotecaPendiente(almacenLocal);
+      localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacenLocal));
+    } catch (errorLocal) {
+      console.error("No se pudo aplicar la importación al borrador local:", errorLocal);
+    }
 
   }
 
