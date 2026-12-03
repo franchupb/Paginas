@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Entrenamiento - Banco Santa Fe</title>
+<title>Calculadora de Entrenamiento - BANCO SANTA FE</title>
 
 <style>
 :root {
   --naranja: #173e70;
   --naranja-oscuro: #102b4e;
-  --naranja-claro: #eef0ff;
+  --naranja-claro: #eef0fb;
   --negro: #171717;
   --gris: #f4f5f7;
   --gris-texto: #747474;
@@ -17,7 +17,7 @@
   --verde: #18864b;
   --verde-fondo: #e3f7eb;
   --rojo: #173e70;
-  --rojo-fondo: #eef0ff;
+  --rojo-fondo: #eef0fb;
   --radio: 12px;
   --alto-topbar: 84px;
 }
@@ -1615,7 +1615,7 @@ hr {
   }
 }
 </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -1633,12 +1633,12 @@ hr {
   <img
     class="logo-superior"
     src="BANCO SANTA FE - Logo.jpg"
-    alt="Logo Banco Santa Fe"
+    alt="Logo BANCO SANTA FE"
     onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='BANCO SANTA FE - Logo.jpg'}else{this.style.display='none'}"
   >
 
   <div class="titulo-superior">
-    <h1>Banco Santa Fe</h1>
+    <h1>BANCO SANTA FE</h1>
     <p>Calculadora de entrenamiento</p>
   </div>
 
@@ -1857,18 +1857,18 @@ hr {
             </p>
             <span class="badge training">Documento de referencia · PDF</span>
             <p class="hint" style="margin:12px 0 0;">
-              El archivo debe estar guardado en la misma carpeta que BANCO SANTA FE - Calculadora.html con el nombre <strong>Banco Santa Fe-Areas.pdf</strong>.
+              El archivo debe estar guardado en la misma carpeta que BANCO SANTA FE - Calculadora.html con el nombre <strong>BANCO SANTA FE-Areas.pdf</strong>.
             </p>
           </div>
           <div class="preview-pdf-column">
             <div class="preview-pdf-trigger" id="previewAreasBtn" role="button" tabindex="0"
               aria-label="Ampliar vista previa del documento de áreas funcionales">
-              <iframe id="areasPreviewFrame" title="Vista previa del PDF Banco Santa Fe-Areas.pdf"
-                src="bancosantafe-Areas.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0&amp;view=FitH"
+              <iframe id="areasPreviewFrame" title="Vista previa del PDF BANCO SANTA FE-Areas.pdf"
+                src="BANCO SANTA FE-Areas.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0&amp;view=FitH"
                 loading="lazy"></iframe>
               <span>VER VISTA GENERAL ↗</span>
             </div>
-            <a class="pdf-open-link" href="bancosantafe-Areas.pdf" target="_blank" rel="noopener">
+            <a class="pdf-open-link" href="BANCO SANTA FE-Areas.pdf" target="_blank" rel="noopener">
               Abrir PDF en otra pestaña ↗
             </a>
           </div>
@@ -2039,9 +2039,9 @@ hr {
     </div>
     <iframe class="vista-pdf-documento" id="areasModalFrame"
       title="Documento completo de referencia de áreas funcionales"
-      src="bancosantafe-Areas.pdf#page=1&amp;toolbar=1&amp;navpanes=0&amp;view=Fit"></iframe>
+      src="BANCO SANTA FE-Areas.pdf#page=1&amp;toolbar=1&amp;navpanes=0&amp;view=Fit"></iframe>
     <p class="hint" style="margin:10px 0 0;">
-      Estás viendo el archivo Banco Santa Fe-Areas.pdf. También podés <a href="bancosantafe-Areas.pdf" target="_blank" rel="noopener" style="color:var(--naranja-oscuro);font-weight:800;">abrirlo en otra pestaña</a>.
+      Estás viendo el archivo BANCO SANTA FE-Areas.pdf. También podés <a href="BANCO SANTA FE-Areas.pdf" target="_blank" rel="noopener" style="color:var(--naranja-oscuro);font-weight:800;">abrirlo en otra pestaña</a>.
     </p>
   </div>
 </div>
@@ -2060,9 +2060,9 @@ hr {
    CONFIGURACIÓN
 ===================================================== */
 
-const STORAGE_KEY = "calculadoraBANCO_SANTA_FEPlanAtemporalV1";
-const LEGACY_STORAGE_KEY = "calculadoraBANCO_SANTA_FEPlanSemanalV3";
-const DAYS_KEY = "calculadoraBANCO_SANTA_FEDiasV1";
+const STORAGE_KEY = "calculadorabanco_santa_fePlanAtemporalV1";
+const LEGACY_STORAGE_KEY = "calculadorabanco_santa_fePlanSemanalV3";
+const DAYS_KEY = "calculadorabanco_santa_feDiasV1";
 
 const DAYS = [
   "Lunes",
@@ -2074,9 +2074,7 @@ const DAYS = [
   "Domingo"
 ];
 
-const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16",
-  "Primera"
-];
+const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
 
 const DEFAULT_TRAINING_DAYS = {
   "Sub 10": ["Lunes", "Miércoles", "Viernes"],
@@ -3042,12 +3040,12 @@ function cerrarSesion(evento) {
   }
 
   try {
-    localStorage.removeItem("usuariobancosantafe");
+    localStorage.removeItem("usuariobanco_santa_fe");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
 
-  window.location.href = "BANCO SANTA FE - Login.html";
+  window.location.href = "BANCO_SANTA_FE-Loing.html";
 }
 
 /* =====================================================
@@ -3058,7 +3056,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuariobancosantafe");
+    const guardado = localStorage.getItem("usuariobanco_santa_fe");
 
     if (guardado) {
       try {
@@ -3143,7 +3141,7 @@ function mostrarNotificacion(texto) {
    CALCULADORA INTERACTIVA DE DISTRIBUCIÓN DE VOLUMEN
 ===================================================== */
 
-const VOLUME_STORAGE_KEY = "calculadoraBANCO_SANTA_FEVolumenDeseadoV1";
+const VOLUME_STORAGE_KEY = "calculadorabanco_santa_feVolumenDeseadoV1";
 
 const DISTRIBUCION_VOLUMEN = [
   { id: "pelota", porcentaje: 14 },
@@ -3417,7 +3415,7 @@ const firebaseConfig = {
 };
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const ref = doc(db, "banco_santa_fe_calculadora", "principal");
+const ref = doc(db, "banco_santa_fe_calculadorabanco_santa_fe", "principal");
 
 function unirPlanes(local, nube) {
   if (Array.isArray(local) || Array.isArray(nube)) {
@@ -3450,7 +3448,7 @@ window.guardarCalculadoraNube = function() {
   const payload = {
     plans: window.obtenerPlanesCalculadora ? window.obtenerPlanesCalculadora() : {},
     trainingDays: window.obtenerDiasCalculadora ? window.obtenerDiasCalculadora() : {},
-    volume: localStorage.getItem("calculadoraBANCO_SANTA_FEVolumenDeseadoV1") || ""
+    volume: localStorage.getItem("calculadorabanco_santa_feVolumenDeseadoV1") || ""
   };
   cola = cola.catch(()=>{}).then(()=>setDoc(ref,{...payload,actualizadoEn:new Date().toISOString()}));
   cola.catch(error=>console.error("No se pudo guardar la calculadora en Firestore:",error));
@@ -3461,16 +3459,16 @@ window.guardarCalculadoraNube = function() {
   try{
     const snap=await getDoc(ref);
     const nube=snap.exists()?snap.data():{};
-    const localPlans=JSON.parse(localStorage.getItem("calculadoraBANCO_SANTA_FEPlanAtemporalV1")||"{}");
-    const localDays=JSON.parse(localStorage.getItem("calculadoraBANCO_SANTA_FEDiasV1")||"{}");
+    const localPlans=JSON.parse(localStorage.getItem("calculadorabanco_santa_fePlanAtemporalV1")||"{}");
+    const localDays=JSON.parse(localStorage.getItem("calculadorabanco_santa_feDiasV1")||"{}");
     const plans=unirPlanes(localPlans,nube.plans||{});
     const trainingDays=Object.keys(nube.trainingDays||{}).length?nube.trainingDays:localDays;
-    const localVolume=localStorage.getItem("calculadoraBANCO_SANTA_FEVolumenDeseadoV1")||"";
+    const localVolume=localStorage.getItem("calculadorabanco_santa_feVolumenDeseadoV1")||"";
     const volume=nube.volume!==undefined&&nube.volume!==""?String(nube.volume):localVolume;
 
-    localStorage.setItem("calculadoraBANCO_SANTA_FEPlanAtemporalV1",JSON.stringify(plans));
-    localStorage.setItem("calculadoraBANCO_SANTA_FEDiasV1",JSON.stringify(trainingDays));
-    if(volume!=="")localStorage.setItem("calculadoraBANCO_SANTA_FEVolumenDeseadoV1",volume);
+    localStorage.setItem("calculadorabanco_santa_fePlanAtemporalV1",JSON.stringify(plans));
+    localStorage.setItem("calculadorabanco_santa_feDiasV1",JSON.stringify(trainingDays));
+    if(volume!=="")localStorage.setItem("calculadorabanco_santa_feVolumenDeseadoV1",volume);
 
     if(typeof window.aplicarCalculadoraNube==="function"){
       window.aplicarCalculadoraNube({plans,trainingDays,volume});
@@ -3481,13 +3479,13 @@ window.guardarCalculadoraNube = function() {
        String(volume)!==String(nube.volume||"")){
       await window.guardarCalculadoraNube();
     }
-    console.info("BANCO_SANTA_FE: calculadora recuperada y sincronizada con Firestore.");
+    console.info("banco_santa_fe: calculadora recuperada y sincronizada con Firestore.");
   }catch(error){
     console.error("No se pudo sincronizar la calculadora. Se mantiene la copia local.",error);
   }
 })();
 </script>
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

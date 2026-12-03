@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
-<title>Encuestas | Banco Santa Fe</title>
+<title>Encuestas | BANCO SANTA FE</title>
 <script>
 window.SAN_TELMO_MODO_ENCUESTA_PUBLICA = new URLSearchParams(location.search).has("encuesta");
 if (!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA) {
  const permisos = document.createElement("script");
- permisos.src = "BANCO SANTA FE-permisos.js?v=20261127-permisos4";
+ permisos.src = "BANCO_SANTA_FE-permisos.js?v=20261127-permisos4";
  permisos.async = false;
  document.head.appendChild(permisos);
 }
 </script>
 <style>
-:root{--naranja:#173e70;--naranja-oscuro:#102b4e;--naranja-claro:#eef0ff;--negro:#171717;--gris:#f4f5f7;--gris-texto:#747474;--borde:#e8e8e8;--verde:#18743b;--rojo:#102b4e}
+:root{--naranja:#173e70;--naranja-oscuro:#102b4e;--naranja-claro:#eef0fb;--negro:#171717;--gris:#f4f5f7;--gris-texto:#747474;--borde:#e8e8e8;--verde:#18743b;--rojo:#102b4e}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--gris);color:var(--negro)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
 .barra-superior{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:15px;min-height:84px;padding:12px 25px;background:#fff;border-bottom:1px solid var(--borde)}
 .boton-menu{width:42px;height:42px;flex-shrink:0;border:0;background:#fff;border-radius:9px;font-size:27px}.logo-superior{width:55px;height:55px;object-fit:contain;border-radius:50%;padding:2px}.titulo-superior{flex:1;min-width:0}.titulo-superior h1{margin:0 0 5px;font-size:23px;font-weight:900;letter-spacing:.5px}.titulo-superior p{margin:0;color:var(--gris-texto);font-size:13px}
@@ -34,7 +34,7 @@ if (!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA) {
 .escala-rpe{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin-top:8px}.rpe-opcion{border:1px solid var(--borde);background:#fff;border-radius:8px;padding:10px 2px;font-size:13px;font-weight:900;color:#555}.rpe-opcion.seleccionado{background:var(--naranja);border-color:var(--naranja);color:#fff}.rpe-opcion:focus-visible{outline:2px solid var(--negro);outline-offset:2px}
 .form-acciones{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}.mensaje{padding:12px 14px;border-radius:9px;background:#f7f8fa;border:1px solid var(--borde);font-size:12px;color:#555;margin-bottom:14px}.mensaje.error{background:#fff2f1;border-color:#b8d9e8;color:var(--rojo)}.mensaje.ok{background:#edf8f0;border-color:#cdebd5;color:var(--verde)}
 .metricas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.metrica{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:15px;min-width:0}.metrica span{display:block;color:var(--gris-texto);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}.metrica strong{display:block;font-size:25px;margin-top:7px;line-height:1.1}.metrica small{display:block;color:var(--gris-texto);font-size:10px;margin-top:5px}
-.filtros{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.filtros .campo{min-width:140px}.tabla-scroll{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px;font-size:12px}th{text-align:left;color:#777;font-size:10px;text-transform:uppercase;letter-spacing:.4px;padding:11px 9px;border-bottom:1px solid var(--borde);white-space:nowrap}td{padding:12px 9px;border-bottom:1px solid #f0f0f0;vertical-align:middle}tbody tr:hover{background:#fafafa}.nombre-jugadora{font-weight:800}.dato-secundario{display:block;color:var(--gris-texto);font-size:10px;margin-top:3px}.pill{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:800;background:#f2f3f5;color:#555}.pill.alerta{background:#eef0ff;color:#8b243b}.pill.ok{background:#eaf7ee;color:var(--verde)}
+.filtros{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.filtros .campo{min-width:140px}.tabla-scroll{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px;font-size:12px}th{text-align:left;color:#777;font-size:10px;text-transform:uppercase;letter-spacing:.4px;padding:11px 9px;border-bottom:1px solid var(--borde);white-space:nowrap}td{padding:12px 9px;border-bottom:1px solid #f0f0f0;vertical-align:middle}tbody tr:hover{background:#fafafa}.nombre-jugadora{font-weight:800}.dato-secundario{display:block;color:var(--gris-texto);font-size:10px;margin-top:3px}.pill{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:800;background:#f2f3f5;color:#555}.pill.alerta{background:#eef0fb;color:#8b243b}.pill.ok{background:#eaf7ee;color:var(--verde)}
 .barra-progreso{height:7px;border-radius:20px;background:#eee;overflow:hidden;min-width:75px}.barra-progreso span{display:block;height:100%;background:var(--naranja);border-radius:20px}.vacio{text-align:center;padding:28px 15px;color:var(--gris-texto);font-size:12px;border:1px dashed var(--borde);border-radius:10px}
 .detalle-lista{display:grid;gap:8px}.detalle-fila{display:flex;justify-content:space-between;gap:14px;padding:10px 12px;background:#f8f9fa;border-radius:8px;font-size:12px}.detalle-fila strong{font-size:12px}
 .modal{display:none;position:fixed;inset:0;z-index:500;background:#0008;align-items:center;justify-content:center;padding:18px}.modal.activo{display:flex}.modal-contenido{background:#fff;border-radius:14px;width:100%;max-width:720px;max-height:90vh;overflow:auto;padding:22px}.modal-cabecera{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.modal-cabecera h3{margin:0;font-size:17px}.cerrar-modal{border:0;background:transparent;font-size:24px;color:#777}
@@ -55,7 +55,7 @@ body.modo-publico #vistaPublica{display:block!important}
 body.modo-publico #formularioPublico{display:block}
 body.modo-publico .form-grid .campo label{display:block}
 @media(max-width:600px){body.modo-publico .contenido{padding:16px 12px}.publico-encabezado{padding:18px}}
-/* BANCO SANTA FE ENCUESTAS · interfaz renovada */
+/* banco_santa_fe ENCUESTAS · interfaz renovada */
 :root{--fondo:#f6f7f9;--texto-suave:#7b8491;--linea:#e9edf2;--azul-suave:#eef4ff;--verde-suave:#eaf8ef}
 body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--fondo);color:#202631}
 button,input,select,textarea{font-family:inherit}
@@ -68,13 +68,13 @@ button,input,select,textarea{font-family:inherit}
 .btn-principal{background:#173e70;box-shadow:0 4px 10px #173e702b}
 .selector-categoria{border-radius:15px;box-shadow:0 3px 14px #202b3d06}
 .jugadora-bienvenida{display:flex;align-items:center;gap:18px;padding:23px;background:linear-gradient(120deg,#fff 0%,#f4f7fb 100%);border:1px solid #dce7f0;border-radius:20px;margin-bottom:18px}
-.bienvenida-icono{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#eef0ff;color:#102b4e;font-size:25px;flex-shrink:0}
+.bienvenida-icono{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#eef0fb;color:#102b4e;font-size:25px;flex-shrink:0}
 .jugadora-bienvenida h3{font-size:22px;margin:2px 0 5px;letter-spacing:-.5px}.jugadora-bienvenida p{margin:0;color:#77808c;font-size:13px;line-height:1.5}
 .encuestas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .encuesta-tarjeta{border:1px solid var(--linea);border-radius:18px;padding:20px;box-shadow:0 5px 20px #202b3d08;transition:transform .18s,box-shadow .18s}
 .encuesta-tarjeta:hover{transform:translateY(-2px);box-shadow:0 10px 24px #202b3d10}
 .tarjeta-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
-.encuesta-tarjeta .icono{width:46px;height:46px;border-radius:15px;background:#eef0ff;font-size:22px;margin:0}
+.encuesta-tarjeta .icono{width:46px;height:46px;border-radius:15px;background:#eef0fb;font-size:22px;margin:0}
 .encuesta-tarjeta h3{font-size:19px;letter-spacing:-.4px}.encuesta-tarjeta p{font-size:13px;color:#77808c}
 .estado-encuesta{margin:0;background:#fff5e9;color:#b85c16}.estado-encuesta.respondida{background:#eaf8ef;color:#23834b}
 .tarjeta-meta{display:flex;gap:13px;color:#89919c;font-size:11px;margin:14px 0}
@@ -91,12 +91,12 @@ button,input,select,textarea{font-family:inherit}
 .ct-tab{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:10px;padding:14px;border:1px solid var(--linea);border-radius:15px;background:#fff;color:#303846}
 .ct-tab>span{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#f2f4f7;color:#687385;font-size:19px}
 .ct-tab b{font-size:13px}.ct-tab small{font-size:10px;color:#89929e;margin-top:3px}
-.ct-tab.activa{border-color:#b8d9e8;background:#fffaf6;box-shadow:0 4px 14px #173e7010}.ct-tab.activa>span{background:#eef0ff;color:#102b4e}
+.ct-tab.activa{border-color:#b8d9e8;background:#fffaf6;box-shadow:0 4px 14px #173e7010}.ct-tab.activa>span{background:#eef0fb;color:#102b4e}
 .ct-titulo-seccion{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:22px 0 13px}.ct-titulo-seccion h3{font-size:19px;letter-spacing:-.45px;margin:0 0 5px}.ct-titulo-seccion p{font-size:12px;color:#7f8996;margin:0;line-height:1.5}
 .publicacion-form{padding:20px}.carpetas-periodos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .periodo-card{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:17px;min-width:0;box-shadow:0 4px 16px #202b3d06}
 .periodo-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.periodo-icono{width:38px;height:38px;border-radius:12px;background:#eef0ff;display:grid;place-items:center;font-size:18px}
+.periodo-icono{width:38px;height:38px;border-radius:12px;background:#eef0fb;display:grid;place-items:center;font-size:18px}
 .pill-abierta{background:#eaf8ef;color:#23834b}.pill-cerrada{background:#f0f2f5;color:#737e8b}.pill-alerta{background:#fff0ed;color:#ba4d3f}
 .periodo-fecha{font-size:11px;color:#929aa5;font-weight:700}.periodo-card h4{font-size:17px;margin:4px 0}.periodo-categoria{font-size:11px;color:#7d8793}
 .periodo-participacion{display:flex;justify-content:space-between;align-items:center;margin:17px 0 8px;font-size:11px;color:#7b8491}.periodo-participacion b{font-size:14px;color:#303846}
@@ -117,8 +117,8 @@ button,input,select,textarea{font-family:inherit}
 <body>
 <header class="barra-superior">
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-expanded="true">☰</button>
-<img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo BANCO_SANTA_FE" onerror="this.style.display='none'">
-<div class="titulo-superior"><h1>Banco Santa Fe</h1><p>Encuestas del plantel</p></div>
+<img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo banco_santa_fe" onerror="this.style.display='none'">
+<div class="titulo-superior"><h1>BANCO SANTA FE</h1><p>Encuestas del plantel</p></div>
 <div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Perfil</div></div></div>
 </header>
 <div class="capa-sidebar" id="capaSidebar"></div>
@@ -134,7 +134,7 @@ button,input,select,textarea{font-family:inherit}
 <main class="contenido">
 <section class="cabecera-pagina"><div><span class="etiqueta">RENDIMIENTO · SEGUIMIENTO DIARIO</span><h2>Encuestas del plantel</h2><p id="descripcionPagina">Publicaciones, respuestas y seguimiento del bienestar y la carga de entrenamiento.</p></div></section>
 <section class="selector-categoria" id="bloqueCategoria"><div style="flex:1"><label for="filtroCategoria">CATEGORÍA</label><select id="filtroCategoria"></select></div><div class="pie-nota">Cada categoría conserva sus propias publicaciones y resultados.</div></section>
-<div id="estadoGeneral" class="mensaje">Conectando con BANCO_SANTA_FE...</div>
+<div id="estadoGeneral" class="mensaje">Conectando con banco_santa_fe...</div>
 <section id="vistaJugadora" class="oculto">
  <div class="jugadora-bienvenida"><div class="bienvenida-icono">✦</div><div><span class="etiqueta">TU ESPACIO DE RESPUESTAS</span><h3>¿Cómo estuvo tu día?</h3><p>Elegí la encuesta disponible y completala. Es rápido y nos ayuda a acompañar mejor tu entrenamiento.</p></div></div>
  <div id="encuestasDisponibles" class="encuestas-grid"></div>
@@ -142,7 +142,7 @@ button,input,select,textarea{font-family:inherit}
  <div id="formularioJugador" class="panel oculto"></div>
 </section>
 <section id="vistaPublica" class="oculto">
- <div class="publico-encabezado"><span class="etiqueta">Banco Santa Fe · ENCUESTA</span><h2 id="tituloPublico">Encuesta del plantel</h2><p id="detallePublico">Completá tus datos y respondé la encuesta.</p></div>
+ <div class="publico-encabezado"><span class="etiqueta">BANCO SANTA FE · ENCUESTA</span><h2 id="tituloPublico">Encuesta del plantel</h2><p id="detallePublico">Completá tus datos y respondé la encuesta.</p></div>
  <div id="estadoPublico" class="publico-mensaje">Cargando encuesta...</div>
  <div id="formularioPublico" class="panel oculto"></div>
 </section>
@@ -184,7 +184,7 @@ const fmtFecha=s=>{if(!s)return "—";const p=s.split("-");return p.length===3?p
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TIPOS={post_partido:{nombre:"Post Partido",icono:"⚽",descripcion:"Contanos cómo terminaste el partido y cómo te sentís."},post_entrenamiento:{nombre:"Post Entrenamiento",icono:"⚡",descripcion:"Registrá el esfuerzo que te demandó la sesión."}};
 let perfil=null,auth=null,db=null,fb=null,rol="",uid="",nombre="",jugadoraNombre="",categorias=[],categoriaActiva="",plantel=[],periodos=[],respuestas=[],unsubs=[],periodoSeleccionado="",ctTab="publicaciones",rpeSeleccionado=null;
-function estado(msg,tipo){const el=$(modoPublico?"estadoPublico":"estadoGeneral")||$("estadoGeneral")||$("estadoPublico");if(!el){console.error("bancosantafe Encuestas · no se encontró un contenedor para mostrar el estado:",msg);return}el.textContent=msg;el.className=(modoPublico?"publico-mensaje":"mensaje")+(tipo?" "+tipo:"")}
+function estado(msg,tipo){const el=$(modoPublico?"estadoPublico":"estadoGeneral")||$("estadoGeneral")||$("estadoPublico");if(!el){console.error("BANCO_SANTA_FE Encuestas · no se encontró un contenedor para mostrar el estado:",msg);return}el.textContent=msg;el.className=(modoPublico?"publico-mensaje":"mensaje")+(tipo?" "+tipo:"")}
 function esJugadora(){return rol==="jugadora"}
 function puedePublicar(){return typeof perfil?.puedeEditar==="boolean"?perfil.puedeEditar:["admin","editor","coordinador","coordinadora","cuerpo_tecnico"].includes(rol)}
 function fechaCorta(p){return fmtFecha(p.fecha)}
@@ -192,7 +192,7 @@ function tipoNombre(t){return TIPOS[t]?.nombre||String(t||"Encuesta")}
 function tipoConfig(t){return TIPOS[t]||{nombre:tipoNombre(t),icono:"📋",descripcion:"Esta encuesta fue creada con un formato anterior y no tiene una descripción disponible."}}
 function categoriaPermitida(){return Array.isArray(perfil?.categorias)?perfil.categorias:[]}
 function mostrarPerfil(){const nombreEl=$("nombreUsuario"),avatarEl=$("avatarUsuario"),rolEl=$("rolUsuario");if(nombreEl)nombreEl.textContent=nombre;if(avatarEl)avatarEl.textContent=(nombre.trim()[0]||"U").toUpperCase();if(rolEl)rolEl.textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rol]||rol}
- function actualizarDescripcionPagina(texto){const el=$("descripcionPagina")||document.querySelector(".bancosantafe-panel-descripcion");if(el)el.textContent=texto}
+ function actualizarDescripcionPagina(texto){const el=$("descripcionPagina")||document.querySelector(".banco_santa_fe-panel-descripcion");if(el)el.textContent=texto}
 function poblarCategorias(){
  categorias=categoriaPermitida();const selects=[$("filtroCategoria"),$("nuevaCategoria")];
  selects.forEach(s=>{s.innerHTML="";categorias.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;s.appendChild(o)})});
@@ -217,17 +217,17 @@ function cargarPlantel(){
  const permitidas=Array.isArray(perfil?.categorias)?perfil.categorias:[];
  if(!permitidas.length){estado("Tu perfil no tiene categorías habilitadas para consultar el plantel.","error");return;}
  const consulta=fb.query(fb.collection(db,"banco_santa_fe_jugadoras"),fb.where("categoria","in",permitidas));
- const unsub=fb.onSnapshot(consulta,snap=>{plantel=snap.docs.map(d=>{const x=d.data();return{id:d.id,nombre:String(x.nombre||x.nombreCompleto||x.nombre_completo||[x.nombres,x.apellido||x.apellidos].filter(Boolean).join(" ")||"").trim(),categoria:x.categoria||x.division||x.categoría||x.category||"",estado:x.estado||x.status||"Activo"}}).filter(p=>p.nombre);renderTodo()},e=>{console.error("bancosantafe Encuestas · plantel:",e);estado("No se pudo cargar el plantel de tus categorías. Revisá los permisos de Firestore.","error")});unsubs.push(unsub)
+ const unsub=fb.onSnapshot(consulta,snap=>{plantel=snap.docs.map(d=>{const x=d.data();return{id:d.id,nombre:String(x.nombre||x.nombreCompleto||x.nombre_completo||[x.nombres,x.apellido||x.apellidos].filter(Boolean).join(" ")||"").trim(),categoria:x.categoria||x.division||x.categoría||x.category||"",estado:x.estado||x.status||"Activo"}}).filter(p=>p.nombre);renderTodo()},e=>{console.error("BANCO_SANTA_FE Encuestas · plantel:",e);estado("No se pudo cargar el plantel de tus categorías. Revisá los permisos de Firestore.","error")});unsubs.push(unsub)
 }
 function escucharDatos(){
  const permitidas=Array.isArray(perfil?.categorias)?perfil.categorias:[];
  if(!permitidas.length){estado("Tu perfil no tiene categorías habilitadas para consultar encuestas.","error");return;}
  const periodosRef=fb.collection(db,"banco_santa_fe_encuestas_periodos");
  const consultaPeriodos=fb.query(periodosRef,fb.where("categoria","in",permitidas));
- const up=fb.onSnapshot(consultaPeriodos,s=>{periodos=s.docs.map(d=>({id:d.id,...d.data()}));renderTodo()},e=>{console.error("bancosantafe Encuestas · publicaciones:",e);estado("No se pudieron cargar las publicaciones de tus categorías. Revisá los permisos de Firestore.","error")});unsubs.push(up);
+ const up=fb.onSnapshot(consultaPeriodos,s=>{periodos=s.docs.map(d=>({id:d.id,...d.data()}));renderTodo()},e=>{console.error("BANCO_SANTA_FE Encuestas · publicaciones:",e);estado("No se pudieron cargar las publicaciones de tus categorías. Revisá los permisos de Firestore.","error")});unsubs.push(up);
  const respuestasRef=fb.collection(db,"banco_santa_fe_encuestas_respuestas");
  const consultaRespuestas=esJugadora()?fb.query(respuestasRef,fb.where("uid","==",uid)):fb.query(respuestasRef,fb.where("categoria","in",permitidas));
- const ur=fb.onSnapshot(consultaRespuestas,s=>{respuestas=s.docs.map(d=>({id:d.id,...d.data()}));renderTodo()},e=>{console.error("bancosantafe Encuestas · respuestas:",e);estado("No se pudieron cargar las respuestas autorizadas. Revisá los permisos de Firestore.","error")});unsubs.push(ur)
+ const ur=fb.onSnapshot(consultaRespuestas,s=>{respuestas=s.docs.map(d=>({id:d.id,...d.data()}));renderTodo()},e=>{console.error("BANCO_SANTA_FE Encuestas · respuestas:",e);estado("No se pudieron cargar las respuestas autorizadas. Revisá los permisos de Firestore.","error")});unsubs.push(ur)
 }
 function renderTodo(){if(!perfil)return;if(esJugadora())renderJugadora();else renderCT()}
 function renderJugadora(){
@@ -288,7 +288,7 @@ async function publicarPeriodo(e){
  if(!categorias.includes(categoria)||!TIPOS[tipo]||!fecha){estado("Revisá categoría, encuesta y fecha antes de publicar.","error");return}
  const b=$("btnPublicar");b.disabled=true;b.textContent="Creando...";
  try{await fb.addDoc(fb.collection(db,"banco_santa_fe_encuestas_periodos"),{categoria,tipo,fecha,estado:"abierta",creadoPor:uid,creadoPorNombre:nombre,creadoEn:fb.serverTimestamp(),actualizadoEn:fb.serverTimestamp()});$("filtroCategoria").value=categoria;categoriaActiva=categoria;estado("Período creado correctamente.","ok");$("formPublicacion").reset();$("nuevaCategoria").value=categoria;$("nuevaFecha").value=fechaLocal();renderCT()}
- catch(err){console.error("bancosantafe Encuestas · error al publicar:",err);const codigo=err?.code?(" ["+err.code+"]"):"";const detalle=err?.message||"Error desconocido";estado("No se pudo crear el período"+codigo+": "+detalle,"error")}finally{b.disabled=false;b.textContent="Crear período"}
+ catch(err){console.error("BANCO_SANTA_FE Encuestas · error al publicar:",err);const codigo=err?.code?(" ["+err.code+"]"):"";const detalle=err?.message||"Error desconocido";estado("No se pudo crear el período"+codigo+": "+detalle,"error")}finally{b.disabled=false;b.textContent="Crear período"}
 }
 async function cambiarEstadoPeriodo(id,nuevo){
  if(!puedePublicar())return;
@@ -355,7 +355,7 @@ function exportarPeriodo(p,rs){
 }
 function renderCT(){renderPublicaciones();if(ctTab==="resultados"){poblarSelectorResultados();renderResultadoSeleccionado()}}
 function validarPerfil(){
- if(!perfil)throw new Error("No se pudo identificar el perfil de bancosantafe.");rol=perfil.rol||"";
+ if(!perfil)throw new Error("No se pudo identificar el perfil de BANCO_SANTA_FE.");rol=perfil.rol||"";
  if(!["admin","editor","coordinador","coordinadora","cuerpo_tecnico","jugadora"].includes(rol))throw new Error("Tu perfil no tiene acceso a Encuestas.");
  uid=auth.currentUser?.uid||"";nombre=perfil.nombre||perfil.usuario||"Usuario";jugadoraNombre=perfil.jugadora||perfil.nombre||"";
  mostrarPerfil();poblarCategorias();
@@ -378,20 +378,20 @@ async function cargarEncuestaPublica(){
  }catch(err){console.error(err);$("estadoPublico").textContent=err.message||"No se pudo abrir la encuesta.";$("estadoPublico").className="publico-mensaje error"}
 }
 async function iniciar(){
- if(!modoPublico){try{iniciarMenu()}catch(error){console.error("bancosantafe Encuestas · menú:",error);estado("El menú no pudo inicializarse correctamente: "+(error?.message||"error desconocido"),"error")}}
+ if(!modoPublico){try{iniciarMenu()}catch(error){console.error("BANCO_SANTA_FE Encuestas · menú:",error);estado("El menú no pudo inicializarse correctamente: "+(error?.message||"error desconocido"),"error")}}
  try{
-  const authMod=await import("./BANCO SANTA FE-auth.js?v=20261127-acceso-bancosantafe2");fb=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const authMod=await import("./BANCO_SANTA_FE-auth.js?v=20261127-acceso-banco_santa_fe2");fb=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
   auth=authMod.auth;db=authMod.db;
   if(modoPublico){document.body.classList.add("modo-publico");await cargarEncuestaPublica();return}
-  const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.banco_santa_fe_PERMISOS){resolve(window.banco_santa_fe_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("bancosantafe-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.banco_santa_fe_PERMISOS)},{once:true})});
+  const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.banco_santa_fe_PERMISOS){resolve(window.banco_santa_fe_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("banco_santa_fe-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.banco_santa_fe_PERMISOS)},{once:true})});
   perfil=await esperarPerfil();validarPerfil();if(!esJugadora())cargarPlantel();escucharDatos();
-  estado("Conectado con bancosantafe · Publicaciones y respuestas sincronizadas.","ok");
+  estado("Conectado con BANCO_SANTA_FE · Publicaciones y respuestas sincronizadas.","ok");
   window.addEventListener("beforeunload",()=>unsubs.forEach(fn=>fn()));
- }catch(err){console.error("bancosantafe Encuestas · inicialización:",err);const mensaje="No se pudo iniciar Encuestas: "+(err?.code?("["+err.code+"] "):"")+(err?.message||"Error desconocido");if(modoPublico){const aviso=$("estadoPublico");if(aviso){aviso.textContent=mensaje;aviso.className="publico-mensaje error"}}else estado(mensaje,"error");document.getElementById("vistaTecnico")?.classList.add("oculto");document.getElementById("vistaJugadora")?.classList.add("oculto")}
+ }catch(err){console.error("BANCO_SANTA_FE Encuestas · inicialización:",err);const mensaje="No se pudo iniciar Encuestas: "+(err?.code?("["+err.code+"] "):"")+(err?.message||"Error desconocido");if(modoPublico){const aviso=$("estadoPublico");if(aviso){aviso.textContent=mensaje;aviso.className="publico-mensaje error"}}else estado(mensaje,"error");document.getElementById("vistaTecnico")?.classList.add("oculto");document.getElementById("vistaJugadora")?.classList.add("oculto")}
 }
 iniciar();
 })();
 </script>
-<script type="module">if(!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA)import("./BANCO SANTA FE-layout.js?v=20261128-cabecera2");</script>
+<script type="module">if(!window.SAN_TELMO_MODO_ENCUESTA_PUBLICA)import("./BANCO_SANTA_FE-layout.js?v=20261128-cabecera2");</script>
 </body>
 </html>

@@ -1,26 +1,24 @@
 # Banco Santa Fe · Futsal
 
-Plataforma independiente basada en la versión de HORIZONTE, adaptada al Club Banco Provincial de Santa Fe.
+Copia independiente de la plataforma de HORIZONTE, adaptada al Club Banco Provincial de Santa Fe y a sus cinco categorías.
 
-- Firebase: `banco-santa-fe-futsal`
+- Firebase project: `banco-santa-fe-futsal`
 - Hosting: https://banco-santa-fe-futsal.web.app/
 - Categorías: Sub 10, Sub 12, Sub 14, Sub 16 y Primera.
-- Perfil administrativo informado: Fran (UID `taGYLByYjaXGXZQlwAnin8VWISy1`), activo, rol Admin, con acceso a las cinco categorías.
+- Perfil administrativo: Fran, activo, rol Admin, UID `taGYLByYjaXGXZQlwAnin8VWISy1`.
 
 ## Publicación
 
-Abrí una terminal dentro de esta carpeta y ejecutá `firebase login` si todavía no iniciaste sesión. Luego:
+Desde esta carpeta, con Firebase CLI instalada y sesión iniciada:
 
 ```bash
 firebase deploy
 ```
 
-El archivo `firebase.json` publica Hosting y las reglas de Firestore y Storage de este club. La copia en GitHub no publica automáticamente Firebase ni crea cuentas en Authentication.
+Esto publica Hosting, Firestore Rules y Storage Rules del proyecto configurado en `.firebaserc`. Confirmá que Firebase CLI esté apuntando a `banco-santa-fe-futsal` antes de ejecutar el deploy.
 
-## Perfil de Fran
+## Firebase
 
-El documento debe existir en Firestore en `usuarios/taGYLByYjaXGXZQlwAnin8VWISy1`, y la cuenta correspondiente debe existir en Firebase Authentication del proyecto indicado. El contenido esperado está en `PERFILES-FIREBASE.md`.
+La cuenta de Fran debe existir en Firebase Authentication. El perfil de Firestore debe estar en `usuarios/taGYLByYjaXGXZQlwAnin8VWISy1`; el contenido está documentado en `PERFILES-FIREBASE.md`.
 
-## Seguridad
-
-Las reglas incluidas restringen el acceso a perfiles autenticados y activos. Se adaptaron a las colecciones y al almacenamiento de esta copia; no se copiaron reglas abiertas de lectura/escritura. Revisalas en Firebase Console antes de publicarlas en producción.
+Las reglas limitan el acceso a usuarios autenticados con perfil activo y a colecciones prefijadas de este club. Revisalas en Firebase Console antes de publicarlas en producción.

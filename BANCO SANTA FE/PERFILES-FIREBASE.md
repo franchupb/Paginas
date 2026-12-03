@@ -14,4 +14,4 @@ Documento (UID): `taGYLByYjaXGXZQlwAnin8VWISy1`
 }
 ```
 
-La cuenta de acceso debe existir en Firebase Authentication del proyecto `banco-santa-fe-futsal` y su UID debe coincidir con el ID del documento anterior.
+La cuenta correspondiente debe existir en Firebase Authentication del proyecto `banco-santa-fe-futsal` y su UID debe coincidir con el ID del documento.

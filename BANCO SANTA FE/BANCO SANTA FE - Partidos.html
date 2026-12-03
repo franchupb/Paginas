@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Partidos | Banco Santa Fe</title>
+<title>Partidos | BANCO SANTA FE</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 :root {
     --naranja: #173e70;
     --naranja-oscuro: #102b4e;
-    --naranja-claro: #eef0ff;
+    --naranja-claro: #eef0fb;
     --naranja-suave: #f1f8fb;
     --negro: #171717;
     --rojo: #102b4e;
@@ -410,7 +410,7 @@ main {
 }
 
 /* =====================================================
-   CABECERA ESTÁNDAR bancosantafe
+   CABECERA ESTÁNDAR BANCO SANTA FE
 ===================================================== */
 
 .page-heading {
@@ -545,7 +545,7 @@ main {
 
 .btn-danger {
     border-color: #f1cccc;
-    background: #eef0ff;
+    background: #eef0fb;
     color: #ae2525;
 }
 
@@ -939,7 +939,7 @@ body.eliminando .partido {
 
 .btn-seleccionar-eliminar:hover {
     border-color: #e9aaaa;
-    background: #eef0ff;
+    background: #eef0fb;
 }
 
 body.eliminando .btn-seleccionar-eliminar {
@@ -1752,7 +1752,7 @@ body.eliminando .btn-puntos {
     }
 }
 </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -1773,12 +1773,12 @@ body.eliminando .btn-puntos {
         <img
             class="logo-club"
             src="BANCO SANTA FE - Logo.jpg"
-            alt="Logo Banco Santa Fe"
+            alt="Logo BANCO SANTA FE"
             onerror="this.onerror=null;this.src='BANCO SANTA FE - Logo.jpg';"
         >
 
         <div class="textos-club">
-            <h1>Banco Santa Fe</h1>
+            <h1>BANCO SANTA FE</h1>
             <p>Partidos</p>
         </div>
 
@@ -1794,7 +1794,7 @@ body.eliminando .btn-puntos {
 
         <span class="informacion-perfil">
             <span class="nombre-perfil" id="nombreUsuario">Usuario</span>
-            <span class="rol-perfil" id="rolUsuario">Club Banco Santa Fe</span>
+            <span class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</span>
         </span>
     </button>
 
@@ -2013,6 +2013,7 @@ body.eliminando .btn-puntos {
             <div class="stat"><span>Sub 12</span><strong id="contadorPrimeraFem">0</strong></div>
             <div class="stat"><span>Sub 14</span><strong id="contadorReservaMasc">0</strong></div>
             <div class="stat"><span>Sub 16</span><strong id="contadorReservaFem">0</strong></div>
+            <div class="stat"><span>Primera</span><strong id="contadorPrimera">0</strong></div>
         </section>
 
         <section class="filters">
@@ -2121,7 +2122,7 @@ body.eliminando .btn-puntos {
                             type="text"
                             id="lugarPartido"
                             maxlength="120"
-                            placeholder="Ej.: Cancha de Banco Santa Fe"
+                            placeholder="Ej.: Cancha de BANCO SANTA FE"
                         >
                     </div>
 
@@ -2133,7 +2134,7 @@ body.eliminando .btn-puntos {
                     </div>
 
                     <div class="field">
-                        <label for="golesAdiur">Goles Banco Santa Fe</label>
+                        <label for="golesAdiur">Goles BANCO SANTA FE</label>
                         <input
                             type="number"
                             id="golesAdiur"
@@ -2162,13 +2163,13 @@ body.eliminando .btn-puntos {
 
                     <div class="escudo-upload">
 
-                        <label>Escudo de Banco Santa Fe</label>
+                        <label>Escudo de BANCO SANTA FE</label>
 
                         <img
                             id="previewAdiur"
                             class="escudo-preview"
                             src="BANCO SANTA FE - Logo.jpg"
-                            alt="Escudo de Banco Santa Fe"
+                            alt="Escudo de BANCO SANTA FE"
                             onerror="this.onerror=null;this.src='BANCO SANTA FE - Logo.jpg';"
                         >
 
@@ -2245,7 +2246,7 @@ body.eliminando .btn-puntos {
 
         <h2 id="nombrePerfil">Usuario</h2>
 
-        <p id="rolPerfil">Club Banco Santa Fe</p>
+        <p id="rolPerfil">Club BANCO SANTA FE</p>
 
         <button
             class="boton-cerrar-perfil"
@@ -2316,7 +2317,7 @@ function normalizarUsuario(valor) {
 
 function leerUsuario() {
     try {
-        return (localStorage.getItem("usuariobancosantafe") || "").trim();
+        return (localStorage.getItem("usuarioBANCO_SANTA_FE") || "").trim();
     } catch (error) {
         return "";
     }
@@ -2325,26 +2326,26 @@ function leerUsuario() {
 let usuarioGuardado = leerUsuario();
 let usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-let rolbancosantafe = localStorage.getItem("rolbancosantafe") || "";
-function esFran() { return rolbancosantafe === "admin"; }
-function esToto() { return rolbancosantafe === "cuerpo_tecnico"; }
-function esBianca() { return rolbancosantafe === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolbancosantafe);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolbancosantafe);
+let rolBANCO_SANTA_FE = localStorage.getItem("rolBANCO_SANTA_FE") || "";
+function esFran() { return rolBANCO_SANTA_FE === "admin"; }
+function esToto() { return rolBANCO_SANTA_FE === "cuerpo_tecnico"; }
+function esBianca() { return rolBANCO_SANTA_FE === "jugadora"; }
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
+let puedeEliminar = ["admin", "coordinadora"].includes(rolBANCO_SANTA_FE);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
-    const perfil = evento.detail || window.banco_santa_fe_PERMISOS;
+    const perfil = evento.detail || window.BANCO_SANTA_FE_PERMISOS;
     if (!perfil) return;
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
-    rolbancosantafe = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolbancosantafe);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolbancosantafe);
+    rolBANCO_SANTA_FE = String(perfil.rol || "").toLowerCase();
+    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
+    puedeEliminar = ["admin", "coordinadora"].includes(rolBANCO_SANTA_FE);
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
-    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolbancosantafe] || "Club bancosantafe";
+    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolBANCO_SANTA_FE] || "Club BANCO_SANTA_FE";
     ["nombreUsuario","nombrePerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre; });
     ["avatarUsuario","avatarPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre.charAt(0).toUpperCase(); });
     ["rolUsuario","rolPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=rolTexto; });
@@ -2355,18 +2356,18 @@ function sincronizarPerfilPartidos(evento) {
     if(borrar) borrar.style.display=puedeEliminar ? "inline-flex" : "none";
     window.renderizarFixture?.();
 }
-window.addEventListener("bancosantafe-permisos-listos", sincronizarPerfilPartidos);
-if (window.banco_santa_fe_PERMISOS) sincronizarPerfilPartidos({ detail: window.banco_santa_fe_PERMISOS });
+window.addEventListener("banco_santa_fe-permisos-listos", sincronizarPerfilPartidos);
+if (window.BANCO_SANTA_FE_PERMISOS) sincronizarPerfilPartidos({ detail: window.BANCO_SANTA_FE_PERMISOS });
 
 function obtenerCategoriasVisiblesPartidos() {
-    const perfil = window.banco_santa_fe_PERMISOS;
+    const perfil = window.BANCO_SANTA_FE_PERMISOS;
     // El rol Admin es el único que obtiene la vista completa.
-    if (perfil?.rol === "admin" || rolbancosantafe === "admin") return [...DIVISIONES];
+    if (perfil?.rol === "admin" || rolBANCO_SANTA_FE === "admin") return [...DIVISIONES];
 
     let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
     if (!categorias) {
         try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasbancosantafe") || "null");
+            const guardadas = JSON.parse(localStorage.getItem("categoriasBANCO_SANTA_FE") || "null");
             if (Array.isArray(guardadas)) categorias = guardadas;
         } catch (_) {}
     }
@@ -2400,7 +2401,7 @@ document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
     esBianca() ? "Jugadora" :
-    "Club bancosantafe";
+    "Club BANCO_SANTA_FE";
 
 document.getElementById("nombrePerfil").textContent =
     usuarioGuardado || "Usuario";
@@ -2413,7 +2414,7 @@ document.getElementById("avatarPerfil").textContent =
 document.getElementById("rolPerfil").textContent =
     document.getElementById("rolUsuario").textContent;
 
-/* La sesión se valida en BANCO SANTA FE-permisos.js con Firebase Auth.
+/* La sesión se valida en BANCO_SANTA_FE-permisos.js con Firebase Auth.
    No redirigir por localStorage vacío: Firebase puede tardar en restaurarla. */
 
 /* Permisos */
@@ -2428,7 +2429,7 @@ if (puedeEliminar) {
 
 /* Permisos visuales de Bianca */
 
-// El menú y las restricciones de jugadoras se centralizan en BANCO SANTA FE-permisos.js.
+// El menú y las restricciones de jugadoras se centralizan en BANCO_SANTA_FE-permisos.js.
 
 /* =====================================================
    BARRA LATERAL
@@ -2546,7 +2547,7 @@ document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
 
     try {
-        localStorage.removeItem("usuariobancosantafe");
+        localStorage.removeItem("usuarioBANCO_SANTA_FE");
     } catch (error) {
         console.warn("No se pudo limpiar el usuario guardado.");
     }
@@ -2562,7 +2563,8 @@ const DIVISIONES = [
     "Sub 10",
     "Sub 12",
     "Sub 14",
-    "Sub 16", "Primera"
+    "Sub 16",
+    "Primera"
 ];
 
 const COMPETICIONES_BASE = ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"];
@@ -2570,10 +2572,11 @@ const COMPETICIONES_POR_DIVISION = {
     "Sub 10": [...COMPETICIONES_BASE],
     "Sub 12": ["Fase regular", "Copa Oro", "Copa Plata", "Copa Argentina", "Amistoso"],
     "Sub 14": [...COMPETICIONES_BASE],
-    "Sub 16": [...COMPETICIONES_BASE]
+    "Sub 16": [...COMPETICIONES_BASE],
+    "Primera": [...COMPETICIONES_BASE]
 };
 const ORDEN_COMPETICIONES = ["Fase regular", "Copa Oro", "Copa Plata", "Copa Argentina", "Amistoso"];
-const CLAVE_FIXTURE = "fixturebancosantafe";
+const CLAVE_FIXTURE = "fixtureBANCO_SANTA_FE";
 const LOGO_banco_santa_fe_FIJO = "BANCO SANTA FE - Logo.jpg";
 
 /* =====================================================
@@ -2624,7 +2627,7 @@ function rutaImagen(nombre) {
 
     const minusculas = archivo.toLowerCase();
 
-    if (["bancosantafe", "bancosantafe - logo.png", "banco santa fe - logo.jpg", "logo banco santa fe - logo.jpg"].includes(minusculas)) {
+    if (["banco_santa_fe", "banco_santa_fe - logo.png", "banco_santa_fe.png", "logo banco_santa_fe.png"].includes(minusculas)) {
         return LOGO_banco_santa_fe_FIJO;
     }
 
@@ -2748,8 +2751,8 @@ completarSelectorRival();
 function normalizarObjetoPartido(p, indice = 0) {
     const divisionOriginal = p.division || p.categoria || "";
     const equivalenciasCategoria = {
-        "primera": "Sub 12",
-        "primera femenina": "Sub 12",
+        "primera": "Primera",
+        "primera femenina": "Primera",
         "primera masculino": "Sub 10",
         "primera masculina": "Sub 10",
         "reserva": "Sub 16",
@@ -2760,7 +2763,7 @@ function normalizarObjetoPartido(p, indice = 0) {
     const divisionNormalizada = String(divisionOriginal).trim().toLowerCase();
     const division = DIVISIONES.includes(divisionOriginal)
         ? divisionOriginal
-        : (equivalenciasCategoria[divisionNormalizada] || "Sub 12");
+        : (equivalenciasCategoria[divisionNormalizada] || "Primera");
 
     let competicion = p.competicion || "";
 
@@ -2828,7 +2831,7 @@ function cargarPartidosLocales() {
 let partidos = cargarPartidosLocales();
 let idEditando = null;
 let modoEliminar = false;
-const CLAVE_MIGRACION_FIXTURE = "fixturebanco_santa_fe_migracion_v1";
+const CLAVE_MIGRACION_FIXTURE = "fixtureBANCO_SANTA_FE_migracion_v1";
 let migracionInicialRealizada = (() => {
     try {
         return localStorage.getItem(CLAVE_MIGRACION_FIXTURE) === "1";
@@ -2985,7 +2988,8 @@ function actualizarContadoresCategorias() {
         "Sub 10": "contadorPrimeraMasc",
         "Sub 12": "contadorPrimeraFem",
         "Sub 14": "contadorReservaMasc",
-        "Sub 16": "contadorReservaFem"
+        "Sub 16": "contadorReservaFem",
+        "Primera": "contadorPrimera"
     };
     const visibles = new Set(obtenerCategoriasVisiblesPartidos());
 
@@ -3281,7 +3285,7 @@ async function guardarPartido(event) {
             Number(golesAdiurIngresados) > 99
         )
     ) {
-        alert("Ingresá una cantidad válida de goles para bancosantafe (0 a 99).");
+        alert("Ingresá una cantidad válida de goles para BANCO_SANTA_FE (0 a 99).");
         return;
     }
 
@@ -3623,14 +3627,14 @@ function renderizarFixture() {
 
                         const escudoAdiur = construirEscudo(
                             LOGO_banco_santa_fe_FIJO,
-                            "bancosantafe",
+                            "BANCO_SANTA_FE",
                             true
                         );
 
                         html += `
                             <article class="partido ${modoEliminar ? "modo-eliminar" : ""}">
                                 ${escudoAdiur}
-                                <span class="equipo-nombre">bancosantafe</span>
+                                <span class="equipo-nombre">BANCO_SANTA_FE</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesAdiur)}</span>
                                 <span class="vs">VS</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesRival)}</span>
@@ -3739,7 +3743,7 @@ window.addEventListener("storage", event => {
         renderizarFixture();
     }
 
-    if (event.key === "usuariobancosantafe") {
+    if (event.key === "usuarioBANCO_SANTA_FE") {
         if (!event.newValue) {
             window.location.href = "BANCO SANTA FE - Login.html";
         } else {
@@ -3756,12 +3760,12 @@ window.addEventListener("storage", event => {
 // la sesión y el fixture se vuelve a dibujar con las categorías reales del perfil.
 window.renderizarFixture = () => renderizarFixture();
 function iniciarPartidosConSesion() {
-    if (window.banco_santa_fe_PERMISOS) {
+    if (window.BANCO_SANTA_FE_PERMISOS) {
         iniciarSincronizacionNube();
         renderizarFixture();
         return;
     }
-    window.addEventListener("bancosantafe-permisos-listos", () => {
+    window.addEventListener("banco_santa_fe-permisos-listos", () => {
         renderizarFixture();
         iniciarSincronizacionNube();
     }, { once: true });
@@ -3795,6 +3799,6 @@ if (document.readyState === "loading") {
 
 
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

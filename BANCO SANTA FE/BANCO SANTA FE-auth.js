@@ -1,7 +1,7 @@
-/* bancosantafe · AUTENTICACIÓN CENTRALIZADA CON FIREBASE
+/* BANCO_SANTA_FE · AUTENTICACIÓN CENTRALIZADA CON FIREBASE
    Las cuentas se administran en Firebase Authentication.
    El perfil se valida en Firestore: usuarios/{uid}.
-   Este módulo utiliza exclusivamente el proyecto Firebase de bancosantafe.
+   Este módulo utiliza exclusivamente el proyecto Firebase de BANCO_SANTA_FE.
 */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -17,23 +17,29 @@ const firebaseConfig = {
   measurementId: "G-Q8G7N1C4HL"
 };
 
-const app = getApps().find(item => item.name === "banco-santa-fe-auth") || initializeApp(firebaseConfig, "banco-santa-fe-auth");
+const app = getApps().find(item => item.name === "banco_santa_fe-auth") || initializeApp(firebaseConfig, "banco_santa_fe-auth");
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-export function normalizarUsuariobancosantafe(usuario) {
+export function normalizarUsuarioBANCO_SANTA_FE(usuario) {
   return String(usuario || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
 }
 
-export function correoTecnicobancosantafe(usuario) {
-  const limpio = normalizarUsuariobancosantafe(usuario);
+export function correoTecnicoBANCO_SANTA_FE(usuario) {
+  const limpio = normalizarUsuarioBANCO_SANTA_FE(usuario);
   if (!limpio) throw new Error("Ingresá un nombre de usuario válido.");
 
-  // Cada usuario se autentica con su alias dentro del proyecto independiente del club.
-  return limpio + "@banco-santa-fe-futsal.firebaseapp.com";
+  // Se conserva la distinción entre las dos cuentas llamadas Kevin.
+  // Los alias pertenecen exclusivamente al proyecto de BANCO_SANTA_FE.
+  const correosEspeciales = {
+    "kevin": "kevin@banco-santa-fe-futsal.firebaseapp.com",
+    "kevin_": "kevin_@banco-santa-fe-futsal.firebaseapp.com"
+  };
+
+  return correosEspeciales[limpio] || (limpio + "@banco-santa-fe-futsal.firebaseapp.com");
 }
 
-export async function obtenerPerfilbancosantafe(user) {
+export async function obtenerPerfilBANCO_SANTA_FE(user) {
   if (!user) return null;
   const snapshot = await getDoc(doc(db, "usuarios", user.uid));
   if (!snapshot.exists()) return null;
@@ -48,63 +54,63 @@ export async function obtenerPerfilbancosantafe(user) {
   return { ...perfil, categorias };
 }
 
-export async function iniciarSesionbancosantafe(usuario, contrasena) {
+export async function iniciarSesionBANCO_SANTA_FE(usuario, contrasena) {
   try {
     await setPersistence(auth, browserLocalPersistence);
   } catch (error) {
-    console.warn("bancosantafe: no se pudo fijar la persistencia local; se usará la persistencia disponible de Firebase.", error);
+    console.warn("BANCO_SANTA_FE: no se pudo fijar la persistencia local; se usará la persistencia disponible de Firebase.", error);
   }
-  const credencial = await signInWithEmailAndPassword(auth, correoTecnicobancosantafe(usuario), contrasena);
+  const credencial = await signInWithEmailAndPassword(auth, correoTecnicoBANCO_SANTA_FE(usuario), contrasena);
   let perfil;
   try {
-    perfil = await obtenerPerfilbancosantafe(credencial.user);
+    perfil = await obtenerPerfilBANCO_SANTA_FE(credencial.user);
   } catch (error) {
     await signOut(auth);
     throw new Error("La cuenta inició sesión, pero no se pudo consultar su perfil en Firestore. Revisá los permisos de la colección usuarios.");
   }
   if (!perfil) {
     await signOut(auth);
-    limpiarSesionbancosantafe();
-    throw new Error("La cuenta todavía no tiene un perfil activo en bancosantafe. Contactá al administrador del club.");
+    limpiarSesionBANCO_SANTA_FE();
+    throw new Error("La cuenta todavía no tiene un perfil activo en BANCO_SANTA_FE. Contactá al administrador del club.");
   }
-  guardarPerfilLocalbancosantafe(perfil, usuario);
+  guardarPerfilLocalBANCO_SANTA_FE(perfil, usuario);
   return { user: credencial.user, perfil };
 }
 
-export function guardarPerfilLocalbancosantafe(perfil, usuarioAlternativo = "") {
+export function guardarPerfilLocalBANCO_SANTA_FE(perfil, usuarioAlternativo = "") {
   const categorias = Array.isArray(perfil?.categorias)
     ? perfil.categorias
     : (perfil?.categoria ? [perfil.categoria] : []);
   const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
-    localStorage.setItem("usuariobancosantafe", usuario);
-    localStorage.setItem("nombrebancosantafe", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolbancosantafe", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
-    localStorage.setItem("categoriasbancosantafe", JSON.stringify(categorias));
-    localStorage.setItem("jugadorabancosantafe", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarbancosantafe", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarbancosantafe", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosbancosantafe", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasbancosantafe", JSON.stringify(perfil.paginasPermitidas));
-    else localStorage.removeItem("paginasPermitidasbancosantafe");
+    localStorage.setItem("usuarioBANCO_SANTA_FE", usuario);
+    localStorage.setItem("nombreBANCO_SANTA_FE", String(perfil?.nombre || usuario).trim());
+    localStorage.setItem("rolBANCO_SANTA_FE", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    localStorage.setItem("categoriasBANCO_SANTA_FE", JSON.stringify(categorias));
+    localStorage.setItem("jugadoraBANCO_SANTA_FE", String(perfil?.jugadora || ""));
+    localStorage.setItem("puedeEditarBANCO_SANTA_FE", String(perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarBANCO_SANTA_FE", String(perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosBANCO_SANTA_FE", String(perfil?.puedeGestionarUsuarios === true));
+    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO_SANTA_FE", JSON.stringify(perfil.paginasPermitidas));
+    else localStorage.removeItem("paginasPermitidasBANCO_SANTA_FE");
   } catch (error) {
-    console.warn("bancosantafe: no se pudo guardar el perfil de compatibilidad.", error);
+    console.warn("BANCO_SANTA_FE: no se pudo guardar el perfil de compatibilidad.", error);
   }
 }
 
-export function limpiarSesionbancosantafe() {
+export function limpiarSesionBANCO_SANTA_FE() {
   try {
-    ["usuariobancosantafe","nombrebancosantafe","rolbancosantafe","categoriasbancosantafe","jugadorabancosantafe","puedeEditarbancosantafe","puedeEliminarbancosantafe","puedeGestionarUsuariosbancosantafe","paginasPermitidasbancosantafe"].forEach(key => localStorage.removeItem(key));
+    ["usuarioBANCO_SANTA_FE","nombreBANCO_SANTA_FE","rolBANCO_SANTA_FE","categoriasBANCO_SANTA_FE","jugadoraBANCO_SANTA_FE","puedeEditarBANCO_SANTA_FE","puedeEliminarBANCO_SANTA_FE","puedeGestionarUsuariosBANCO_SANTA_FE","paginasPermitidasBANCO_SANTA_FE"].forEach(key => localStorage.removeItem(key));
   } catch (_) {}
 }
 
-export async function observarSesionbancosantafe(callback) {
+export async function observarSesionBANCO_SANTA_FE(callback) {
   if (typeof auth.authStateReady === "function") await auth.authStateReady();
   return onAuthStateChanged(auth, callback);
 }
 
-export async function cerrarSesionbancosantafe() {
+export async function cerrarSesionBANCO_SANTA_FE() {
   await signOut(auth);
-  limpiarSesionbancosantafe();
+  limpiarSesionBANCO_SANTA_FE();
 }

@@ -41,49 +41,23 @@ service cloud.firestore {
       ];
     }
 
-    function canDeleteClubData() {
-      return isAdmin() || isCoordinator();
+    function clubCollection(name) {
+      return name.matches('^banco_santa_fe_.*$');
     }
 
-    function coleccionBancoSantaFe(nombre) {
-      return nombre in [
-        'banco_santa_fe_jugadoras',
-        'banco_santa_fe_partidos',
-        'banco_santa_fe_asistencia',
-        'banco_santa_fe_biblioteca_ejercicios',
-        'banco_santa_fe_testeos',
-        'banco_santa_fe_tiemposRendimiento',
-        'banco_santa_fe_encuestas_periodos',
-        'banco_santa_fe_encuestas_respuestas',
-        'banco_santa_fe_lesiones',
-        'banco_santa_fe_informes_partidos',
-        'banco_santa_fe_psicologia',
-        'banco_santa_fe_plantel',
-        'banco_santa_fe_configuracion_asistencia',
-        'banco_santa_fe_planificacion',
-        'banco_santa_fe_calculadora',
-        'banco_santa_fe_gimnasio'
-      ];
-    }
-
-    // Cada usuario puede consultar su propio perfil. Solo administración gestiona perfiles.
     match /usuarios/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
-    // Datos de la institución: perfiles activos; edición para administración y cuerpo técnico.
     match /{coleccion}/{documento} {
-      allow read: if activeUser() && coleccionBancoSantaFe(coleccion);
-
-      allow create, update: if isStaff() && coleccionBancoSantaFe(coleccion);
-
+      allow read: if activeUser() && clubCollection(coleccion);
+      allow create, update: if isStaff() && clubCollection(coleccion);
       allow create: if activeUser()
         && role() in ['jugadora', 'Jugadora']
         && coleccion == 'banco_santa_fe_encuestas_respuestas';
-
-      allow delete: if canDeleteClubData() && coleccionBancoSantaFe(coleccion);
+      allow delete: if (isAdmin() || isCoordinator()) && clubCollection(coleccion);
     }
   }
 }

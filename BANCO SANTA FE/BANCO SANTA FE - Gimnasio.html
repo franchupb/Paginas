@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gimnasio y Rutinas | Banco Santa Fe</title>
+<title>Gimnasio y Rutinas | BANCO SANTA FE</title>
 
 <style>
 :root {
   --naranja: #173e70;
   --naranja-oscuro: #102b4e;
-  --naranja-claro: #eef0ff;
+  --naranja-claro: #eef0fb;
   --negro: #171717;
   --gris: #f4f5f7;
   --gris-texto: #747474;
@@ -19,7 +19,7 @@
   --verde: #18864b;
   --verde-fondo: #e3f7eb;
   --rojo: #173e70;
-  --rojo-fondo: #eef0ff;
+  --rojo-fondo: #eef0fb;
   --radio: 14px;
   --alto-topbar: 84px;
   --sombra: 0 4px 18px rgba(23,23,23,.045);
@@ -2384,7 +2384,7 @@ a:focus-visible,
   }
 }
 </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -2392,10 +2392,10 @@ a:focus-visible,
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-expanded="true">☰</button>
 
-  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo Banco Santa Fe" onerror="this.onerror=null;this.src='BANCO SANTA FE - Logo.jpg';">
+  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo BANCO SANTA FE" onerror="this.onerror=null;this.src='BANCO SANTA FE - Logo.jpg';">
 
   <div class="titulo-superior">
-    <h1>Banco Santa Fe</h1>
+    <h1>BANCO SANTA FE</h1>
     <p>Gimnasio y planificación de cargas</p>
   </div>
 
@@ -2602,7 +2602,7 @@ a:focus-visible,
 
       <div class="pie-tabla">
         <span id="textoPermisos"></span>
-        <span>Banco Santa Fe · Gimnasio</span>
+        <span>BANCO SANTA FE · Gimnasio</span>
       </div>
     </section>
 
@@ -2663,7 +2663,7 @@ a:focus-visible,
 "use strict";
 
 /* =====================================================
-   CONEXIÓN FIREBASE - GIMNASIO bancosantafe
+   CONEXIÓN FIREBASE - GIMNASIO banco_santa_fe
 ===================================================== */
 
 window.firebaseGimnasioReady = (async () => {
@@ -2693,7 +2693,7 @@ const firebaseConfig = {
 
   const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
   const dbCloud = getFirestore(app);
-  const referenciaCloud = doc(dbCloud,"banco_santa_fe_gimnasio", "principal");
+  const referenciaCloud = doc(dbCloud,"banco_santa_fe_gimnasiobanco_santa_fe", "principal");
 
   window.cargarGimnasioNube = async () => {
     const resultado = await getDoc(referenciaCloud);
@@ -2746,13 +2746,11 @@ const $ = id => document.getElementById(id);
    CONFIGURACIÓN
 ===================================================== */
 
-const KEY = "gimnasioBANCO_SANTA_FERutinasV1";
-const PLAYERS_KEY = "jugadorasbancosantafe";
-const SESSION_KEY = "usuariobancosantafe";
+const KEY = "gimnasiobanco_santa_feRutinasV1";
+const PLAYERS_KEY = "jugadorasbanco_santa_fe";
+const SESSION_KEY = "usuariobanco_santa_fe";
 
-const DIVISIONES = ["Sub 10", "Sub 12", "Sub 14", "Sub 16",
-  "Primera"
-];
+const DIVISIONES = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
 
 const DIAS_POR_SEMANA = 3;
 const CANTIDAD_RUTINAS_INICIALES = 10;
@@ -2795,11 +2793,11 @@ function leerUsuario() {
     const parseado = JSON.parse(valor);
 
     if (typeof parseado === "string") {
-      return { usuario: parseado, nombre: localStorage.getItem("nombrebancosantafe") || parseado, rol: localStorage.getItem("rolbancosantafe") || "", jugadora: localStorage.getItem("jugadorabancosantafe") || "" };
+      return { usuario: parseado, nombre: localStorage.getItem("nombrebanco_santa_fe") || parseado, rol: localStorage.getItem("rolbanco_santa_fe") || "", jugadora: localStorage.getItem("jugadorabanco_santa_fe") || "" };
     }
 
     if (parseado && typeof parseado === "object") {
-      return { ...parseado, rol: localStorage.getItem("rolbancosantafe") || parseado.rol || "", jugadora: localStorage.getItem("jugadorabancosantafe") || parseado.jugadora || "" };
+      return { ...parseado, rol: localStorage.getItem("rolbanco_santa_fe") || parseado.rol || "", jugadora: localStorage.getItem("jugadorabanco_santa_fe") || parseado.jugadora || "" };
     }
   } catch (error) {
     // No es JSON: se interpreta como el nombre guardado por el login.
@@ -2807,9 +2805,9 @@ function leerUsuario() {
 
   return {
     usuario: valor.trim(),
-    nombre: localStorage.getItem("nombrebancosantafe") || valor.trim(),
-    rol: localStorage.getItem("rolbancosantafe") || "",
-    jugadora: localStorage.getItem("jugadorabancosantafe") || ""
+    nombre: localStorage.getItem("nombrebanco_santa_fe") || valor.trim(),
+    rol: localStorage.getItem("rolbanco_santa_fe") || "",
+    jugadora: localStorage.getItem("jugadorabanco_santa_fe") || ""
   };
 }
 
@@ -3129,7 +3127,7 @@ function guardarDB() {
     // No sobrescribir Firebase si la carga inicial falló.
     if (!nubeListaParaGuardar) {
       console.warn(
-        "BANCO_SANTA_FE: guardado local. Firebase todavía no está habilitado."
+        "banco_santa_fe: guardado local. Firebase todavía no está habilitado."
       );
 
       return true;
@@ -3146,7 +3144,7 @@ function guardarDB() {
       .then(() => {
         mostrarEstado("Rutina guardada correctamente en la nube.");
 
-        console.log("BANCO_SANTA_FE: Rutinas sincronizadas con Firestore.");
+        console.log("banco_santa_fe: Rutinas sincronizadas con Firestore.");
       })
       .catch(error => {
         nubeListaParaGuardar = false;
@@ -3695,7 +3693,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
       ${bloques.length?"":'<div class="sin-ejercicios">No hay bloques activados para esta rutina.</div>'}
       <div class="planilla-nombre"><strong>Nombre y Apellido:</strong><span class="linea-nombre" aria-hidden="true"></span></div>
     </div>`;
-  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="BANCO SANTA FE - Logo.jpg" alt="Logo bancosantafe"><div class="planilla-cabecera-texto"><strong>bancosantafe</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
+  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="BANCO SANTA FE - Logo.jpg" alt="Logo BANCO_SANTA_FE"><div class="planilla-cabecera-texto"><strong>BANCO_SANTA_FE</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
 }
 
 function construirMiniatura(rutina) {
@@ -3760,7 +3758,7 @@ function renderizarBiblioteca() {
       </div>
 
       <div class="miniatura-cabecera">
-        <div class="miniatura-club"><img src="BANCO SANTA FE - Logo.jpg" alt="Escudo bancosantafe" onerror="this.style.display='none'"><span>bancosantafe</span></div>
+        <div class="miniatura-club"><img src="BANCO SANTA FE - Logo.jpg" alt="Escudo BANCO_SANTA_FE" onerror="this.style.display='none'"><span>BANCO_SANTA_FE</span></div>
         <h4>${escaparHTML(rutina.nombre || "Rutina sin título")}</h4>
 
         <div class="miniatura-detalle">
@@ -3969,7 +3967,7 @@ function descargarRutinaPDF(indice, cantidadPersonas = 1) {
   );
 
   document.title =
-    "BANCO SANTA FE - " + rutina.nombre + " - " + division;
+    "banco_santa_fe - " + rutina.nombre + " - " + division;
 
   document.body.classList.add("imprimir-solo-rutina");
 
@@ -4200,7 +4198,7 @@ async function sincronizarGimnasioConNube() {
     renderizarBiblioteca();
 
     mostrarEstado("Datos del gimnasio sincronizados.");
-    console.log("BANCO_SANTA_FE: sincronización inicial completada.");
+    console.log("banco_santa_fe: sincronización inicial completada.");
 
   } catch (error) {
     nubeListaParaGuardar = false;
@@ -4304,6 +4302,6 @@ document.addEventListener("DOMContentLoaded", inicializar);
 
 
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

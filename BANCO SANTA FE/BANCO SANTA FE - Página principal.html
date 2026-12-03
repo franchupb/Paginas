@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Página Principal - Banco Santa Fe</title>
+<title>Página Principal - BANCO SANTA FE</title>
 
 <style>
 :root {
   --azul-marino: #29358c;
-  --celeste: #c42d3b;
-  --dorado: #e5b83d;
-  --naranja: #e5b83d;
-  --naranja-oscuro: #1d266f;
-  --naranja-claro: #fff3d6;
+  --celeste: #c62d3b;
+  --dorado: #c62d3b;
+  --naranja: #c62d3b;
+  --naranja-oscuro: #1d276d;
+  --naranja-claro: #fbeaec;
   --negro: #171717;
   --gris: #f4f5f7;
   --gris-texto: #747474;
@@ -301,7 +301,7 @@ a {
 }
 
 .enlace-cerrar-sesion:hover {
-  background: #fff3d6;
+  background: #fbeaec;
   color: #a93226;
 }
 
@@ -359,7 +359,7 @@ a {
   overflow: hidden;
   background:
     linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.24)),
-    linear-gradient(135deg, rgba(41,53,140,.92), rgba(196,45,59,.72));
+    url("BANCO SANTA FE - Familia2.jpg") center 45% / cover no-repeat;
   color: white;
 }
 
@@ -956,7 +956,7 @@ a {
 .pizarra-preview-info h3{font-size:17px}
 .pizarra-preview-visual{min-height:178px;padding:15px 14px;background:#fff7f1;color:#292929;border:1px solid #d7e8ef;border-radius:10px;margin-bottom:14px}
 .preview-top{display:flex;justify-content:space-between;gap:8px;font:800 9px/1.2 Arial,sans-serif;letter-spacing:1px;color:#5c5c5c}
-.preview-live{color:#1d266f}
+.preview-live{color:#1d276d}
 .preview-field{height:130px;max-width:470px;margin:12px auto 0;position:relative;overflow:hidden;border:1px solid #d6e2d9;border-radius:5px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 20px),linear-gradient(135deg,#328452,#236b49)}
 .preview-field:before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.65)}
 .field-mid{position:absolute;top:8px;bottom:8px;left:50%;border-left:1px solid rgba(255,255,255,.65)}
@@ -970,7 +970,7 @@ a {
 @media(max-width:560px){.panel-pizarra-acceso>.boton-secundario{width:100%;text-align:center}}
 </style>
 
-<script src="BANCO SANTA FE-permisos.js?v=20261128-homefull1"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261128-homefull1"></script>
 </head>
 
 <body>
@@ -989,12 +989,12 @@ a {
   <img
     class="logo-superior"
     src="BANCO SANTA FE - Logo.jpg"
-    alt="Escudo oficial de Banco Santa Fe"
+    alt="Escudo oficial de BANCO SANTA FE"
     onerror="this.onerror=null;this.style.visibility='hidden';"
   >
 
   <div class="titulo-superior">
-    <h1>Banco Santa Fe</h1>
+    <h1>BANCO SANTA FE</h1>
     <p>Página Principal</p>
   </div>
 
@@ -1002,7 +1002,7 @@ a {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club Banco Santa Fe</div>
+      <div class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</div>
     </div>
   </div>
 
@@ -1166,7 +1166,7 @@ a {
     <section class="bienvenida">
       <div>
         <h2>¡Bienvenido/a, <span id="saludoUsuario">jugador/a</span>!</h2>
-        <p>Todo lo importante de Banco Santa Fe FUTSAL, en un solo lugar.</p>
+        <p>Todo lo importante de BANCO SANTA FE FUTSAL, en un solo lugar.</p>
       </div>
       <div class="fecha-hoy" id="fechaHoy"></div>
     </section>
@@ -1335,7 +1335,7 @@ a {
           </div>
         </div>
         <div class="pizarra-preview-visual" aria-hidden="true">
-          <div class="preview-top"><span>Banco Santa Fe · FUTSAL</span><span class="preview-live">● WORKSPACE</span></div>
+          <div class="preview-top"><span>BANCO SANTA FE · FUTSAL</span><span class="preview-live">● WORKSPACE</span></div>
           <div class="preview-field">
             <span class="field-line field-mid"></span><span class="field-circle"></span>
             <span class="field-player p1">6</span><span class="field-player p2">8</span><span class="field-player p3">9</span>
@@ -1350,7 +1350,7 @@ a {
     </section>
 
     <footer class="pie-pagina">
-      Banco Santa Fe · Más que un club, una familia.
+      BANCO SANTA FE · Más que un club, una familia.
     </footer>
 
   </main>
@@ -1361,7 +1361,7 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONEXIÓN A FIRESTORE (bancosantafe)
+   CONEXIÓN A FIRESTORE (BANCO_SANTA_FE)
 ===================================================== */
 const firebaseConfig = {
   apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",
@@ -1390,7 +1390,7 @@ let cacheJugadorasNube = [];
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuariobancosantafe");
+const usuarioGuardado = localStorage.getItem("usuarioBANCO_SANTA_FE");
 
 if (!usuarioGuardado) {
   window.location.href = "BANCO SANTA FE - Login.html";
@@ -1398,10 +1398,10 @@ if (!usuarioGuardado) {
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
 
-const rolPerfilbancosantafe = (localStorage.getItem("rolbancosantafe") || "").trim().toLowerCase();
-const esFran = rolPerfilbancosantafe === "admin";
-const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilbancosantafe);
-const esBianca = rolPerfilbancosantafe === "jugadora";
+const rolPerfilBANCO_SANTA_FE = (localStorage.getItem("rolBANCO_SANTA_FE") || "").trim().toLowerCase();
+const esFran = rolPerfilBANCO_SANTA_FE === "admin";
+const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilBANCO_SANTA_FE);
+const esBianca = rolPerfilBANCO_SANTA_FE === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -1414,7 +1414,7 @@ document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
   esBianca ? "Jugadora" :
-  "Club bancosantafe";
+  "Club BANCO_SANTA_FE";
 
 document.getElementById("fechaHoy").textContent =
   new Intl.DateTimeFormat("es-AR", {
@@ -1427,10 +1427,10 @@ document.getElementById("fechaHoy").textContent =
 /* Preferencias de división */
 
 const clavePreferencia =
-  "divisionPreferidabanco_santa_fe_" + usuarioNormalizado;
+  "divisionPreferidaBANCO_SANTA_FE_" + usuarioNormalizado;
 
 function divisionPredeterminada() {
-  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasbancosantafe") || "[]"); } catch (_) { return []; } })();
+  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasBANCO_SANTA_FE") || "[]"); } catch (_) { return []; } })();
   if (categoriasPerfil.length) return categoriasPerfil[0];
 
   const guardada = localStorage.getItem(clavePreferencia);
@@ -1439,8 +1439,8 @@ function divisionPredeterminada() {
     "Sub 10",
             "Sub 12",
             "Sub 14",
-            "Sub 16", "Primera"
-];
+            "Sub 16"
+  ];
 
   return permitidas.includes(guardada) ? guardada : "Sub 12";
 }
@@ -1455,8 +1455,8 @@ function guardarPreferenciaDesdeSelector(id) {
     "Sub 10",
             "Sub 12",
             "Sub 14",
-            "Sub 16", "Primera"
-].includes(division)) {
+            "Sub 16"
+  ].includes(division)) {
     localStorage.setItem(clavePreferencia, division);
   }
 }
@@ -1483,7 +1483,7 @@ if (esBianca) {
 window.cerrarSesion = function(event) {
   event.preventDefault();
 
-  localStorage.removeItem("usuariobancosantafe");
+  localStorage.removeItem("usuarioBANCO_SANTA_FE");
   window.location.href = "BANCO SANTA FE - Login.html";
 };
 
@@ -1658,9 +1658,9 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
     "fixtures",
     "encuentros",
     "partidosFixture",
-    "fixturebancosantafe",
+    "fixtureBANCO_SANTA_FE",
     "resultados",
-    "resultadosbancosantafe"
+    "resultadosBANCO_SANTA_FE"
   ]) {
     if (Array.isArray(datos[clave])) {
       return listaDesdeDatosFixture(datos[clave], divisionPadre);
@@ -1696,7 +1696,7 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
       "division",
       "competicion",
       "jornada",
-      "golesbancosantafe",
+      "golesbanco_santa_fe",
       "resultado"
     ].some(campo =>
       Object.prototype.hasOwnProperty.call(valor, campo)
@@ -1727,18 +1727,18 @@ function leerTodosLosPartidos() {
   // Las secciones del club comparten el mismo origen de GitHub Pages y, por lo tanto,
   // también comparten localStorage. Leer claves genéricas como "fixture" o
   // recorrer todas las claves del navegador mezcla accidentalmente los clubes.
-  // Por eso acá solo se consultan claves identificadas explícitamente como bancosantafe.
+  // Por eso acá solo se consultan claves identificadas explícitamente como BANCO_SANTA_FE.
   const combinados = [...cachePartidosNube];
 
-  const clavesExclusivasbancosantafe = [
-    "fixturebancosantafe",
-    "partidosbancosantafe",
-    "resultadosbancosantafe",
-    "partidosJugadosbancosantafe",
-    "partidosFixturebancosantafe"
+  const clavesExclusivasBANCO_SANTA_FE = [
+    "fixtureBANCO_SANTA_FE",
+    "partidosBANCO_SANTA_FE",
+    "resultadosBANCO_SANTA_FE",
+    "partidosJugadosBANCO_SANTA_FE",
+    "partidosFixtureBANCO_SANTA_FE"
   ];
 
-  for (const clave of clavesExclusivasbancosantafe) {
+  for (const clave of clavesExclusivasBANCO_SANTA_FE) {
     try {
       const texto = localStorage.getItem(clave);
       if (!texto) continue;
@@ -1747,7 +1747,7 @@ function leerTodosLosPartidos() {
       const partidos = listaDesdeDatosFixture(datos);
       if (partidos.length) combinados.push(...partidos);
     } catch (error) {
-      console.warn("No se pudo leer el registro propio de bancosantafe:", clave, error);
+      console.warn("No se pudo leer el registro propio de BANCO_SANTA_FE:", clave, error);
     }
   }
 
@@ -1778,9 +1778,9 @@ function fechaFixture(partido) {
 
 function partidoTieneMarcador(partido) {
   const tieneGolesSeparados =
-    partido.golesbancosantafe !== undefined &&
-    partido.golesbancosantafe !== null &&
-    String(partido.golesbancosantafe).trim() !== "" &&
+    partido.golesbanco_santa_fe !== undefined &&
+    partido.golesbanco_santa_fe !== null &&
+    String(partido.golesbanco_santa_fe).trim() !== "" &&
     partido.golesRival !== undefined &&
     partido.golesRival !== null &&
     String(partido.golesRival).trim() !== "";
@@ -1845,12 +1845,12 @@ function crearPartidoJugadoCard(partido) {
   const equipos = document.createElement("div");
   equipos.className = "equipos";
 
-  /* bancosantafe */
+  /* BANCO_SANTA_FE */
 
   const local = document.createElement("div");
   local.className = "equipo";
 
-  const nombreLocal = "bancosantafe";
+  const nombreLocal = "BANCO_SANTA_FE";
 
   local.append(
     construirEscudo("BANCO SANTA FE - Logo.jpg", nombreLocal)
@@ -1868,15 +1868,15 @@ function crearPartidoJugadoCard(partido) {
   marcador.className = "marcador";
 
   const tieneGoles =
-    partido.golesbancosantafe !== undefined &&
-    partido.golesbancosantafe !== null &&
-    String(partido.golesbancosantafe).trim() !== "" &&
+    partido.golesbanco_santa_fe !== undefined &&
+    partido.golesbanco_santa_fe !== null &&
+    String(partido.golesbanco_santa_fe).trim() !== "" &&
     partido.golesRival !== undefined &&
     partido.golesRival !== null &&
     String(partido.golesRival).trim() !== "";
 
   if (tieneGoles) {
-    marcador.textContent = `${partido.golesbancosantafe} - ${partido.golesRival}`;
+    marcador.textContent = `${partido.golesbanco_santa_fe} - ${partido.golesRival}`;
   } else if (partido.resultado) {
     marcador.textContent = String(partido.resultado).trim();
   } else {
@@ -2057,7 +2057,7 @@ async function sincronizarJugadorasDesdeNube() {
   }
 
   if (lista.length === 0) {
-    const raw = localStorage.getItem("jugadorasbancosantafe") || localStorage.getItem("plantelbancosantafe");
+    const raw = localStorage.getItem("jugadorasBANCO_SANTA_FE") || localStorage.getItem("plantelBANCO_SANTA_FE");
     if (raw) {
       try { lista = JSON.parse(raw); } catch (e) {}
     }
@@ -2068,7 +2068,7 @@ async function sincronizarJugadorasDesdeNube() {
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
-  const raw = localStorage.getItem("jugadorasbancosantafe") || localStorage.getItem("plantelbancosantafe");
+  const raw = localStorage.getItem("jugadorasBANCO_SANTA_FE") || localStorage.getItem("plantelBANCO_SANTA_FE");
   if (raw) {
     try { return JSON.parse(raw); } catch (e) {}
   }
@@ -2248,7 +2248,7 @@ let fechaSeleccionada = fechaISODeHoy();
 function leerActividades() {
   try {
     const datos = JSON.parse(
-      localStorage.getItem("actividadesbancosantafe") || "{}"
+      localStorage.getItem("actividadesBANCO_SANTA_FE") || "{}"
     );
 
     return datos &&
@@ -2570,7 +2570,7 @@ window.addEventListener("focus", async () => {
 });
 
 window.addEventListener("storage", evento => {
-  if (evento.key === "actividadesbancosantafe") {
+  if (evento.key === "actividadesBANCO_SANTA_FE") {
     renderizarCalendario();
   }
 
@@ -2595,7 +2595,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "14 de Junio", ruta: "CLUBES/14 JUNIO.jpg" },
   { nombre: "Alianza", ruta: "CLUBES/ALIANZA.png" },
   { nombre: "Argentino", ruta: "CLUBES/ARGENTINO.png" },
-  { nombre: "Banco", ruta: "CLUBES/bancosantafe.jpg" },
+  { nombre: "Banco", ruta: "BANCO SANTA FE - Logo.jpg" },
   { nombre: "Botafogo", ruta: "CLUBES/BOTAFOGO.jpg" },
   { nombre: "Central", ruta: "CLUBES/CENTRAL.png" },
   { nombre: "CGR", ruta: "CLUBES/CGR.png" },
@@ -2612,7 +2612,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "Renato", ruta: "CLUBES/RENATO.jpg" },
   { nombre: "San José", ruta: "CLUBES/SAN JOSE.jpg" },
   { nombre: "San Roque", ruta: "CLUBES/SAN ROQUE.jpg" },
-  { nombre: "bancosantafe", ruta: "CLUBES/BANCO.png" },
+  { nombre: "BANCO_SANTA_FE", ruta: "CLUBES/BANCO.png" },
   { nombre: "Social Lux", ruta: "CLUBES/SOCIAL LUX.jpg" },
   { nombre: "Sparta", ruta: "CLUBES/SPARTA.jpg" },
   { nombre: "Tiro Federal", ruta: "CLUBES/TIRO FEDERAL.jpg" },
@@ -2656,6 +2656,6 @@ function obtenerClubPorNombre(nombre) {
 })();
 </script>
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

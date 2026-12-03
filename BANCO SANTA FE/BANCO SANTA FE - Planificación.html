@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planificación - Banco Santa Fe</title>
+<title>Planificación - BANCO SANTA FE</title>
 
 <style>
 :root {
   --naranja: #29358c;
-  --naranja-oscuro: #1d266f;
+  --naranja-oscuro: #1d276d;
   --naranja-claro: #e4f3fb;
   --negro: #171717;
   --gris: #f4f5f7;
@@ -2454,12 +2454,12 @@ button:disabled {
 .boton-reinicio-cancelar{border-color:#e4e6e9!important;background:#fff;color:#454851}
 .boton-reinicio-cancelar:hover{background:#f6f7f8}
 .boton-configuracion-guardar{background:#29358c;color:#fff}
-.boton-configuracion-guardar:hover{background:#1d266f}
+.boton-configuracion-guardar:hover{background:#1d276d}
 @media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}.reinicio-pie{align-items:stretch}.boton-reinicio-iniciar{width:100%}}
 
 
 </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -2477,12 +2477,12 @@ button:disabled {
   <img
     class="logo-superior"
     src="BANCO SANTA FE - Logo.jpg"
-    alt="Logo Banco Santa Fe"
+    alt="Logo BANCO SANTA FE"
     onerror="this.onerror=null;this.src='BANCO SANTA FE - Logo.jpg';"
   >
 
   <div class="titulo-superior">
-    <h1>Banco Santa Fe</h1>
+    <h1>BANCO SANTA FE</h1>
     <p>Planificación semanal de entrenamientos</p>
   </div>
 
@@ -2684,7 +2684,7 @@ button:disabled {
 
     </section>
 
-    <footer class="pie-pagina">Banco Santa Fe · Planificación de microciclos</footer>
+    <footer class="pie-pagina">BANCO SANTA FE · Planificación de microciclos</footer>
 
   </main>
 </div>
@@ -2717,6 +2717,7 @@ button:disabled {
           <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 12" checked><span>Sub 12</span></label>
           <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 14" checked><span>Sub 14</span></label>
           <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Sub 16" checked><span>Sub 16</span></label>
+          <label class="reinicio-categoria-opcion"><input type="checkbox" name="categoriaReinicio" value="Primera" checked><span>Primera</span></label>
         </div>
         <div class="reinicio-pie">
           <span class="reinicio-ayuda">Vas a confirmar tu contraseña antes de borrar los datos.</span>
@@ -2778,7 +2779,7 @@ window.firebasePlanificacionReady = (async () => {
 
   const referencia = doc(
     db,
-    "banco_santa_fe_planificacion",
+    "banco_santa_fe_planificacionbanco_santa_fe",
     "principal"
   );
 
@@ -2812,7 +2813,7 @@ window.firebasePlanificacionReady = (async () => {
   };
 
   window.cargarCatalogoTesteosNube = async () => {
-    const snapshot = await getDocs(collection(db, "banco_santa_fe_testeos"));
+    const snapshot = await getDocs(collection(db, "banco_santa_fe_testeos_banco_santa_fe"));
     return snapshot.docs.map(documento => documento.data());
   };
 
@@ -2822,12 +2823,10 @@ window.firebasePlanificacionReady = (async () => {
 
 
 const CLAVE_PLANIFICACION = "microciclosPlanificacionbanco_santa_fe_Sub16_v1";
-const CLAVE_CALENDARIO = "actividadesBANCO_SANTA_FE";
-const ORIGEN_PLANIFICACION = "planificacionMicrocicloBANCO_SANTA_FE";
+const CLAVE_CALENDARIO = "actividadesbanco_santa_fe";
+const ORIGEN_PLANIFICACION = "planificacionMicrociclobanco_santa_fe";
 
-const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16",
-  "Primera"
-];
+const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
 
 const DIAS_SEMANA = [
   "Lunes", "Martes", "Miércoles", "Jueves",
@@ -2857,7 +2856,7 @@ async function cargarCatalogoTesteos(categoria) {
   catalogoTesteosError = false;
   const mapa = new Map();
   try {
-    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosbancosantafe") || "[]");
+    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosbanco_santa_fe") || "[]");
     if (Array.isArray(biblioteca)) biblioteca.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
   } catch (error) { console.warn("No se pudo leer la biblioteca local de testeos.", error); }
   try {
@@ -2886,21 +2885,23 @@ const DIAS_BASE_POR_CATEGORIA = {
   "Sub 10": [0, 1, 4, 5],
   "Sub 12": [0, 1, 4, 5],
   "Sub 14": [0, 1, 4, 5],
-  "Sub 16": [0, 1, 4, 5]
+  "Sub 16": [0, 1, 4, 5],
+  "Primera": [0, 1, 4, 5]
 };
 
 const CANTIDAD_SESIONES_BASE = {
   "Sub 10": 4,
   "Sub 12": 4,
   "Sub 14": 4,
-  "Sub 16": 4
+  "Sub 16": 4,
+  "Primera": 4
 };
 
-const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosbanco_santa_fe_v1";
+const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosBANCO_SANTA_FE_v1";
 let SEMANA_REFERENCIA = 1;
 let FECHA_REFERENCIA = cargarConfiguracionMicrociclo().fechaInicio;
 
-let categoriaActual = "Sub 12";
+let categoriaActual = "Primera";
 let semanaActual = 39;
 let fechaInicioActual = FECHA_REFERENCIA;
 let sesionesActuales = [];
@@ -2915,7 +2916,8 @@ const COMPETICIONES_POR_DIVISION = {
   "Sub 10": ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"],
   "Sub 12": ["Fase regular", "Copa Oro", "Copa Plata", "Copa Argentina", "Amistoso"],
   "Sub 14": ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"],
-  "Sub 16": ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"]
+  "Sub 16": ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"],
+  "Primera": ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"]
 };
 
 const CONFIGURACION_INTENSIDAD = {
@@ -2930,7 +2932,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "14 de Junio", ruta: "CLUBES/14 JUNIO.jpg" },
   { nombre: "Alianza", ruta: "CLUBES/ALIANZA.png" },
   { nombre: "Argentino", ruta: "CLUBES/ARGENTINO.png" },
-  { nombre: "bancosantafe", ruta: "CLUBES/bancosantafe.jpg" },
+  { nombre: "Banco Santa Fe", ruta: "BANCO SANTA FE - Logo.jpg" },
   { nombre: "Botafogo", ruta: "CLUBES/BOTAFOGO.jpg" },
   { nombre: "Central", ruta: "CLUBES/CENTRAL.png" },
   { nombre: "CGR", ruta: "CLUBES/CGR.png" },
@@ -2947,7 +2949,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "Renato", ruta: "CLUBES/RENATO.jpg" },
   { nombre: "San José", ruta: "CLUBES/SAN JOSE.jpg" },
   { nombre: "San Roque", ruta: "CLUBES/SAN ROQUE.jpg" },
-  { nombre: "bancosantafe", ruta: "CLUBES/bancosantafe.jpg" },
+  { nombre: "BANCO_SANTA_FE", ruta: "BANCO SANTA FE - Logo.jpg" },
   { nombre: "Social Lux", ruta: "CLUBES/SOCIAL LUX.jpg" },
   { nombre: "Sparta", ruta: "CLUBES/SPARTA.jpg" },
   { nombre: "Tiro Federal", ruta: "CLUBES/TIRO FEDERAL.jpg" },
@@ -3173,7 +3175,7 @@ function detectarRivalEnTexto(texto) {
 function detectarCompeticionEnTexto(texto, categoria) {
   const normalizado = normalizarTexto(texto);
   const opciones = COMPETICIONES_POR_DIVISION[categoria] ||
-    COMPETICIONES_POR_DIVISION["Sub 12"];
+    COMPETICIONES_POR_DIVISION["Primera"];
 
   if (normalizado.includes("copa oro") && opciones.includes("Copa Oro - ARF")) {
     return "Copa Oro - ARF";
@@ -3220,7 +3222,7 @@ function obtenerClavePreferenciaCategoria() {
   let usuario = "";
 
   try {
-    usuario = localStorage.getItem("bibliotecaTesteosbancosantafe") || "";
+    usuario = localStorage.getItem("bibliotecaTesteosbanco_santa_fe") || "";
   } catch (error) {
     usuario = "";
   }
@@ -3240,7 +3242,7 @@ function obtenerCategoriaPredeterminada() {
     console.warn("No se pudo leer la categoría preferida.");
   }
 
-  return "Sub 12";
+  return "Primera";
 }
 
 function guardarPreferenciaCategoria() {
@@ -3672,7 +3674,7 @@ function normalizarSesion(registro, indicePredeterminado) {
 
 function crearSesionesPredeterminadas(numeroSemana, categoria) {
   if (
-    categoria === "Sub 12" &&
+    categoria === "Primera" &&
     Array.isArray(microciclosData[numeroSemana])
   ) {
     const originales = microciclosData[numeroSemana];
@@ -3714,7 +3716,7 @@ function crearSesionesPredeterminadas(numeroSemana, categoria) {
   }
 
   const dias = DIAS_BASE_POR_CATEGORIA[categoria] ||
-    DIAS_BASE_POR_CATEGORIA["Sub 12"];
+    DIAS_BASE_POR_CATEGORIA["Primera"];
 
   const cantidad = CANTIDAD_SESIONES_BASE[categoria] || 4;
 
@@ -4068,7 +4070,7 @@ function editarSemana() {
 
 function cargarConfiguracionMicrociclo() {
   try {
-    const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosbanco_santa_fe_v1") || "{}");
+    const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosBANCO_SANTA_FE_v1") || "{}");
     const inicioPretemporada = valor.pretemporadaDesde || valor.fechaInicio || "2026-10-19";
     return { fechaInicio: inicioPretemporada, pretemporadaDesde: inicioPretemporada, pretemporadaHasta: valor.pretemporadaHasta || "", temporadaDesde: valor.temporadaDesde || "", temporadaHasta: valor.temporadaHasta || "", postemporadaDesde: valor.temporadaHasta ? sumarDiasISO(valor.temporadaHasta, 1) : (valor.postemporadaDesde || ""), postemporadaHasta: valor.postemporadaHasta || "" };
   } catch (error) {
@@ -4095,7 +4097,7 @@ function sincronizarFechasConfiguracionMicrociclo() {
 }
 
 function tieneAccesoConfiguracionMicrociclo() {
-  const rol = window.banco_santa_fe_PERMISOS?.rol;
+  const rol = window.BANCO_SANTA_FE_PERMISOS?.rol;
   return rol === "admin" || rol === "coordinadora";
 }
 
@@ -4469,7 +4471,7 @@ function obtenerEstadoRegistroSemana(registro, categoria, numero) {
     return "Borrador";
   }
 
-  if (categoria === "Sub 12" && microciclosData[numero]) {
+  if (categoria === "Primera" && microciclosData[numero]) {
     return "Histórico";
   }
 
@@ -6162,7 +6164,7 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("bibliotecaTesteosbancosantafe");
+    localStorage.removeItem("bibliotecaTesteosbanco_santa_fe");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -6178,7 +6180,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("bibliotecaTesteosbancosantafe");
+    const guardado = localStorage.getItem("bibliotecaTesteosbanco_santa_fe");
 
     if (guardado) {
       try {
@@ -6403,6 +6405,6 @@ document.addEventListener("DOMContentLoaded", inicializarPlanificacion);
 
 
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

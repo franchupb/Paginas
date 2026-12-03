@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jugadoras - Banco Santa Fe</title>
+  <title>Jugadoras - BANCO SANTA FE</title>
   <style>
     :root {
       --naranja: #173e70;
       --naranja-oscuro: #102b4e;
-      --naranja-claro: #eef0ff;
+      --naranja-claro: #eef0fb;
       --negro: #171717;
       --blanco: #fff;
       --rojo: #c8102e;
@@ -703,7 +703,7 @@
     :root {
       --naranja: #173e70;
       --naranja-oscuro: #102b4e;
-      --naranja-claro: #eef0ff;
+      --naranja-claro: #eef0fb;
       --borde: #e7e9ee;
       --gris: #f5f6f8;
       --gris-texto: #717784;
@@ -759,7 +759,7 @@
     }
     .menu-inicio { margin-bottom: 13px; }
     .menu-inicio.activo, .submenu a.activo {
-      background: #eef0ff;
+      background: #eef0fb;
       color: #102b4e;
     }
     .submenu a.activo .nav-punto { background: #173e70; }
@@ -864,7 +864,7 @@
       height: 56px;
       border: 1px solid #ffdfc9;
       border-radius: 16px;
-      background: #eef0ff;
+      background: #eef0fb;
       color: #102b4e;
     }
     .dato-categorias .dato-icono { border-color: #e2e7f0; background: #f3f5fa; color: #68748a; }
@@ -1259,7 +1259,7 @@
       .puesto-mini { min-height: 58px; }
     }
   </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 <body>
   <header class="barra-superior">
@@ -1275,18 +1275,18 @@
       class="logo-superior"
       id="logoAdiur"
       src="BANCO SANTA FE - Logo.jpg"
-      alt="Logo Banco Santa Fe"
+      alt="Logo BANCO SANTA FE"
       onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='BANCO SANTA FE - Logo.jpg'}else{this.style.display='none'}"
     >
     <div class="titulo-superior">
-      <h1>Banco Santa Fe</h1>
+      <h1>BANCO SANTA FE</h1>
       <p>Plantel de jugadoras</p>
     </div>
     <div class="perfil">
       <div class="avatar" id="avatarUsuario">U</div>
       <div class="informacion-perfil">
         <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-        <div class="rol-perfil" id="rolUsuario">Club Banco Santa Fe</div>
+        <div class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</div>
       </div>
     </div>
   </header>
@@ -1449,7 +1449,7 @@
           <span class="eyebrow-pagina">PLANTEL · EQUIPO</span>
           <h2>Plantel de jugadoras</h2>
           <p>
-            Administrá la información personal y deportiva de Banco Santa Fe.
+            Administrá la información personal y deportiva de BANCO SANTA FE.
           </p>
         </div>
         <button
@@ -1603,7 +1603,7 @@
     <div class="modal-contenido">
       <div class="modal-encabezado">
         <div class="modal-titulos">
-          <span class="modal-eyebrow">PLANTEL Banco Santa Fe</span>
+          <span class="modal-eyebrow">PLANTEL BANCO SANTA FE</span>
           <h3 id="tituloModal">Agregar jugadora</h3>
           <p>Completá los datos personales y deportivos.</p>
         </div>
@@ -1718,7 +1718,7 @@
     // USUARIO Y PERMISOS
     // =====================================================
     let usuarioGuardado = (
-      localStorage.getItem("usuariobancosantafe") || ""
+      localStorage.getItem("usuariobanco_santa_fe") || ""
     ).trim();
     function normalizarUsuario(nombre) {
       return String(nombre || "")
@@ -1728,18 +1728,18 @@
         .toLowerCase();
     }
     let usuarioActual = normalizarUsuario(usuarioGuardado);
-    let rolbancosantafe = localStorage.getItem("rolbancosantafe") || "";
-    function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE); }
-    function esBianca() { return rolbancosantafe === "jugadora"; }
-    function esFran() { return rolbancosantafe === "admin"; }
-    function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE); }
+    let rolbanco_santa_fe = localStorage.getItem("rolbanco_santa_fe") || "";
+    function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolbanco_santa_fe); }
+    function esBianca() { return rolbanco_santa_fe === "jugadora"; }
+    function esFran() { return rolbanco_santa_fe === "admin"; }
+    function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolbanco_santa_fe); }
     // La autenticación y los permisos se resuelven en el módulo central.
     // No se bloquea la página por un localStorage vacío mientras Firebase restaura la sesión.
     window.cerrarSesion = async function(event) {
       event?.preventDefault();
       try {
-        const modulo = await import("./BANCO SANTA FE-auth.js?v=20261127-acceso-bancosantafe2");
-        await modulo.cerrarSesionBANCO_SANTA_FE();
+        const modulo = await import("./BANCO_SANTA_FE-auth.js?v=20261127-acceso-banco_santa_fe2");
+        await modulo.cerrarSesionbanco_santa_fe();
         window.location.href = "BANCO SANTA FE - Login.html";
       } catch (error) {
         console.error("No se pudo cerrar la sesión:", error);
@@ -1748,11 +1748,11 @@
     };
 
     function iniciarConPerfilCentral(perfil) {
-      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuariobancosantafe") || "").trim();
+      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuariobanco_santa_fe") || "").trim();
       usuarioActual = normalizarUsuario(usuarioGuardado);
-      rolbancosantafe = String(perfil?.rol || localStorage.getItem("rolbancosantafe") || "").trim().toLowerCase();
+      rolbanco_santa_fe = String(perfil?.rol || localStorage.getItem("rolbanco_santa_fe") || "").trim().toLowerCase();
 
-      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolBANCO_SANTA_FE)) {
+      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolbanco_santa_fe)) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="BANCO SANTA FE - Página principal.html">Volver al inicio</a></main>';
         return;
       }
@@ -1763,7 +1763,7 @@
     if (window.banco_santa_fe_PERMISOS) {
       iniciarConPerfilCentral(window.banco_santa_fe_PERMISOS);
     } else {
-      window.addEventListener("bancosantafe-permisos-listos", event => {
+      window.addEventListener("banco_santa_fe-permisos-listos", event => {
         iniciarConPerfilCentral(event.detail || window.banco_santa_fe_PERMISOS);
       }, { once: true });
     }
@@ -1834,8 +1834,7 @@
       });
       ajustarSidebarPorPantalla();
 
-      const categoriasPermitidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"
-];
+      const categoriasPermitidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
       let jugadoras = [];
       let idEnEdicion = null;
 
@@ -1862,7 +1861,7 @@
         );
       }
       function puedeEliminar() {
-        return ["admin", "coordinadora"].includes(rolBANCO_SANTA_FE);
+        return ["admin", "coordinadora"].includes(rolbanco_santa_fe);
       }
 
       // --- ESCUCHAR CAMBIOS EN TIEMPO REAL DESDE FIREBASE ---
@@ -2188,8 +2187,8 @@
         }
       }
 
-      window.renderizarJugadorasbancosantafe = renderizarJugadoras;
-      window.addEventListener("bancosantafe-permisos-listos", () => renderizarJugadoras());
+      window.renderizarJugadorasbanco_santa_fe = renderizarJugadoras;
+      window.addEventListener("banco_santa_fe-permisos-listos", () => renderizarJugadoras());
       document.getElementById("buscador").addEventListener("input", renderizarJugadoras);
       document.getElementById("categoriaPrincipal").addEventListener("change", () => {
         document.getElementById("buscador").value = "";
@@ -2217,6 +2216,6 @@
   </script>
 
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

@@ -11,14 +11,14 @@
 
     <meta
         name="description"
-        content="Inicio de sesión de bancosantafe. Accedé al sistema de gestión del club."
+        content="Inicio de sesión de BANCO SANTA FE. Accedé al sistema de gestión del club."
     >
 
-    <title>Iniciar sesión | Banco Santa Fe</title>
+    <title>Iniciar sesión | BANCO SANTA FE</title>
 
     <style>
         /* =====================================================
-           IDENTIDAD VISUAL BANCO SANTA FE
+           IDENTIDAD VISUAL banco_santa_fe
         ===================================================== */
 
         :root {
@@ -695,11 +695,11 @@
 
         <div class="login-contenido">
 
-            <!-- LOGO OFICIAL DE BANCO SANTA FE -->
+            <!-- LOGO OFICIAL DE banco_santa_fe -->
             <div class="logo-contenedor">
                 <img
                     src="BANCO SANTA FE - Logo.jpg"
-                    alt="Escudo de Banco Santa Fe"
+                    alt="Escudo de BANCO SANTA FE"
                     class="logo"
                     onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='BANCO SANTA FE - Logo.jpg'}else{this.style.display='none'}"
                 >
@@ -711,7 +711,7 @@
                 CLUB DEPORTIVO
             </div>
 
-            <h1>Banco Santa Fe</h1>
+            <h1>BANCO SANTA FE</h1>
 
             <p class="subtitulo">
                 Pasión, compromiso y trabajo en equipo
@@ -801,7 +801,7 @@
             <footer class="pie-login">
                 <strong></strong>
     <script type="module">
-import { iniciarSesionBANCO SANTA FE } from "./BANCO SANTA FE-auth.js?v=20261127-acceso-banco-santa-fe2";
+import { iniciarSesionbanco_santa_fe } from "./BANCO_SANTA_FE-auth.js?v=20261127-acceso-banco_santa_fe2";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -823,7 +823,7 @@ botonVerContrasena?.addEventListener("click", () => {
   botonVerContrasena.setAttribute("aria-pressed", String(mostrar));
 });
 
-function mostrarErrorBANCO SANTA FE(mensaje, campo = null) {
+function mostrarErrorbanco_santa_fe(mensaje, campo = null) {
   if (mensajeError) {
     mensajeError.textContent = mensaje;
     mensajeError.classList.add("visible");
@@ -833,40 +833,40 @@ function mostrarErrorBANCO SANTA FE(mensaje, campo = null) {
     campo.focus();
   }
 }
-function ocultarErrorBANCO SANTA FE() {
+function ocultarErrorbanco_santa_fe() {
   mensajeError?.classList.remove("visible");
   campoUsuario?.removeAttribute("aria-invalid");
   campoContrasena?.removeAttribute("aria-invalid");
 }
-campoUsuario?.addEventListener("input", ocultarErrorBANCO SANTA FE);
-campoContrasena?.addEventListener("input", ocultarErrorBANCO SANTA FE);
+campoUsuario?.addEventListener("input", ocultarErrorbanco_santa_fe);
+campoContrasena?.addEventListener("input", ocultarErrorbanco_santa_fe);
 
 if (loginForm && campoUsuario && campoContrasena && botonLogin) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    ocultarErrorBANCO SANTA FE();
+    ocultarErrorbanco_santa_fe();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorBANCO SANTA FE("Ingresá tu nombre de usuario.", campoUsuario);
-    if (!contrasena) return mostrarErrorBANCO SANTA FE("Ingresá tu contraseña para continuar.", campoContrasena);
+    if (!usuario) return mostrarErrorbanco_santa_fe("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!contrasena) return mostrarErrorbanco_santa_fe("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
-      await iniciarSesionBANCO SANTA FE(usuario, contrasena);
+      await iniciarSesionbanco_santa_fe(usuario, contrasena);
       window.location.replace("BANCO SANTA FE - Página principal.html");
     } catch (error) {
-      console.error("BANCO SANTA FE: error al iniciar sesión.", error);
+      console.error("banco_santa_fe: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");
       const mensaje = error?.message || "";
       if (codigo.includes("auth/invalid-credential") || codigo.includes("auth/wrong-password") || codigo.includes("auth/user-not-found")) {
-        mostrarErrorBANCO SANTA FE("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
+        mostrarErrorbanco_santa_fe("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
       } else if (codigo.includes("auth/too-many-requests")) {
-        mostrarErrorBANCO SANTA FE("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
+        mostrarErrorbanco_santa_fe("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
       } else if (codigo.includes("auth/network-request-failed")) {
-        mostrarErrorBANCO SANTA FE("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
+        mostrarErrorbanco_santa_fe("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
       } else {
-        mostrarErrorBANCO SANTA FE(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
+        mostrarErrorbanco_santa_fe(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
       }
       campoContrasena.value = "";
     } finally {

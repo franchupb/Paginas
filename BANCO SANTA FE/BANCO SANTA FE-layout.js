@@ -1,13 +1,13 @@
 /* =========================================================
-   bancosantafe · NAVEGACIÓN COMPARTIDA
+   BANCO_SANTA_FE · NAVEGACIÓN COMPARTIDA
    Barra superior y lateral unificadas desde la página principal.
    No modifica los módulos ni sus datos.
 ========================================================= */
 (function () {
   "use strict";
 
-  if (window.banco_santa_fe_LAYOUT_INICIALIZADO) return;
-  window.banco_santa_fe_LAYOUT_INICIALIZADO = true;
+  if (window.BANCO_SANTA_FE_LAYOUT_INICIALIZADO) return;
+  window.BANCO_SANTA_FE_LAYOUT_INICIALIZADO = true;
 
   // pathname conserva los espacios como %20 en muchos navegadores.
   // Decodificar antes de comparar evita que fallen el banner y el selector global.
@@ -62,13 +62,15 @@
     }
   ];
 
-  const equivalencias = {};
+  const equivalencias = {
+    "banco santa fe - pruebas.html": "banco santa fe - testeos.html"
+  };
 
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
 
   const estilo = document.createElement("style");
-  estilo.id = "bancosantafe-layout-compartido";
+  estilo.id = "banco_santa_fe-layout-compartido";
   estilo.textContent = `
     .barra-superior {
       position: sticky !important;
@@ -277,7 +279,7 @@
     #sidebar .menu-inicio:hover { background: #f8f8f8 !important; }
     #sidebar .menu-inicio.activo {
       background: var(--naranja-claro, #e4f3fb) !important;
-      color: var(--naranja-oscuro, #1d266f) !important;
+      color: var(--naranja-oscuro, #1d276d) !important;
     }
     #sidebar .icono-inicio {
       width: 15px !important;
@@ -338,7 +340,7 @@
     #sidebar .submenu a:hover { background: #f6f6f6 !important; color: #181818 !important; }
     #sidebar .submenu a.activo {
       background: var(--naranja-claro, #e4f3fb) !important;
-      color: var(--naranja-oscuro, #1d266f) !important;
+      color: var(--naranja-oscuro, #1d276d) !important;
       font-weight: 800 !important;
     }
     #sidebar .nav-punto {
@@ -444,15 +446,15 @@
   // la selección de categoría. La página principal queda expresamente excluida.
   if (ARCHIVO_ACTUAL !== PRINCIPAL.toLowerCase()) {
     const paginas = {
-      "bancosantafe - jugadoras.html": {
+      "banco santa fe - jugadoras.html": {
         controlesCategoria: ["categoriaPrincipal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".encabezado-pagina",
         eyebrow: "PLANTEL · EQUIPO",
         titulo: "Plantel de jugadoras",
-        descripcion: "Administrá la información personal y deportiva de bancosantafe."
+        descripcion: "Administrá la información personal y deportiva de BANCO_SANTA_FE."
       },
-      "bancosantafe - asistencias.html": {
+      "banco santa fe - asistencias.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: [".selector-categoria-panel"],
         selector: ".cabecera-pagina",
@@ -460,7 +462,7 @@
         titulo: "Asistencia mensual",
         descripcion: "Registrá la asistencia por categoría y consultá el seguimiento individual de cada jugadora al final de la página."
       },
-      "bancosantafe - calendario.html": {
+      "banco santa fe - calendario.html": {
         controlesCategoria: ["categoria"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".encabezado-calendario",
@@ -468,7 +470,7 @@
         titulo: "Calendario de actividades",
         descripcion: "Organizá y consultá las actividades de cada categoría en un solo lugar."
       },
-      "bancosantafe - planificación.html": {
+      "banco santa fe - planificación.html": {
         controlesCategoria: ["selectCategoria"],
         ocultarSelectores: [".panel-semanal"],
         selector: ".cabecera-pagina",
@@ -476,7 +478,7 @@
         titulo: "Planificación de microciclos",
         descripcion: "Organizá las sesiones semanales y consultá los contenidos técnicos y físicos de cada categoría."
       },
-      "bancosantafe - gimnasio.html": {
+      "banco santa fe - gimnasio.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".selector-categoria-superior"],
         selector: ".cabecera-pagina",
@@ -484,7 +486,7 @@
         titulo: "Gimnasio",
         descripcion: "Creá, organizá y consultá las rutinas de fuerza del plantel."
       },
-      "bancosantafe - calculadora.html": {
+      "banco santa fe - calculadora.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".field.campo-categoria"],
         selector: ".cabecera-pagina",
@@ -492,7 +494,7 @@
         titulo: "Calculadora de cargas y volúmenes",
         descripcion: "Calculadora atemporal para registrar distancias, pasadas y tiempos de trabajo."
       },
-      "bancosantafe - partidos.html": {
+      "banco santa fe - partidos.html": {
         controlesCategoria: ["filtroDivision"],
         ocultarSelectores: [".filters .field:nth-child(2)"],
         selector: ".page-heading",
@@ -500,7 +502,7 @@
         titulo: "Fixture de competencia",
         descripcion: "Organizá los partidos por división, competición y fecha del torneo."
       },
-      "bancosantafe - informes.html": {
+      "banco santa fe - informes.html": {
         controlesCategoria: ["division","filtroDivisionPartidos","filtroDivisionEstadisticas"],
         ocultarSelectores: [".selector-categoria-general, #filtroDivisionPartidos, #filtroDivisionEstadisticas"],
         selector: ".page-heading",
@@ -508,7 +510,7 @@
         titulo: "Informes de partidos",
         descripcion: "Una planilla más simple para registrar cada encuentro, organizar la formación y mantener el seguimiento de minutos, goles y tarjetas de cada jugadora."
       },
-      "bancosantafe - estadísticas.html": {
+      "banco santa fe - estadísticas.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: ["#selectorCategoria"],
         selector: ".encabezado-seccion",
@@ -516,7 +518,7 @@
         titulo: "Estadísticas del club",
         descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
-      "bancosantafe - vídeo análisis.html": {
+      "banco santa fe - vídeo análisis.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: ["#selectorCategoria"],
         selector: ".page-heading",
@@ -524,7 +526,7 @@
         titulo: "Vídeo análisis",
         descripcion: "Analizá partidos, organizá clips y compartí observaciones técnicas para acompañar la evolución del equipo."
       },
-      "bancosantafe - testeos.html": {
+      "banco santa fe - testeos.html": {
         controlesCategoria: ["selectDivision"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".encabezado",
@@ -532,7 +534,7 @@
         titulo: "Testeos y evaluaciones físicas",
         descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
       },
-      "bancosantafe - tiempos.html": {
+      "banco santa fe - tiempos.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -540,7 +542,7 @@
         titulo: "Tiempos y rendimiento físico",
         descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar."
       },
-      "bancosantafe - encuestas.html": {
+      "banco santa fe - encuestas.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: ["#bloqueCategoria"],
         selector: ".cabecera-pagina",
@@ -548,7 +550,7 @@
         titulo: "Encuestas del plantel",
         descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento."
       },
-      "bancosantafe - biblioteca.html": {
+      "banco santa fe - biblioteca.html": {
         controlesCategoria: ["categoria"],
         ocultarSelectores: [],
         selector: ".page-heading",
@@ -556,7 +558,7 @@
         titulo: "Biblioteca de ejercicios",
         descripcion: "Creá, clasificá y conservá ejercicios para la preparación física y el trabajo técnico del plantel."
       },
-      "bancosantafe - psicología.html": {
+      "banco santa fe - psicología.html": {
         controlesCategoria: ["categoria"],
         ocultarSelectores: [],
         selector: ".page-heading",
@@ -564,7 +566,7 @@
         titulo: "Psicología deportiva",
         descripcion: "Registrá seguimientos individuales, informes grupales y actividades para acompañar el bienestar del plantel."
       },
-      "bancosantafe - lesiones.html": {
+      "banco santa fe - lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -575,35 +577,35 @@
     };
     const configPagina = paginas[normalizarArchivo(ARCHIVO_ACTUAL)];
     const panelEstilo = document.createElement("style");
-    panelEstilo.id = "bancosantafe-panel-compartido-estilos";
+    panelEstilo.id = "banco_santa_fe-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .bancosantafe-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#1d266f 0%,#29358c 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
-      .bancosantafe-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
-      .bancosantafe-panel-texto{min-width:0;flex:1 1 auto}.bancosantafe-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.bancosantafe-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.bancosantafe-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.bancosantafe-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
-      .bancosantafe-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.bancosantafe-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.bancosantafe-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.bancosantafe-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.bancosantafe-categoria-integrada{display:none!important}
-      .bancosantafe-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
-      @media(max-width:760px){.bancosantafe-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.bancosantafe-panel-titulo{font-size:23px}.bancosantafe-panel-descripcion{font-size:11px}.bancosantafe-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.bancosantafe-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
+      .banco_santa_fe-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#1d276d 0%,#29358c 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .banco_santa_fe-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
+      .banco_santa_fe-panel-texto{min-width:0;flex:1 1 auto}.banco_santa_fe-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.banco_santa_fe-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.banco_santa_fe-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.banco_santa_fe-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
+      .banco_santa_fe-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.banco_santa_fe-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.banco_santa_fe-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.banco_santa_fe-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.banco_santa_fe-categoria-integrada{display:none!important}
+      .banco_santa_fe-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+      @media(max-width:760px){.banco_santa_fe-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.banco_santa_fe-panel-titulo{font-size:23px}.banco_santa_fe-panel-descripcion{font-size:11px}.banco_santa_fe-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.banco_santa_fe-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
     `;
     document.head.appendChild(panelEstilo);
     const zonaPrincipal = document.querySelector("main.contenido, main.main, main, .contenido, .contenido-principal");
     if (zonaPrincipal && configPagina) {
       const panel = document.createElement("section");
-      panel.className = "bancosantafe-panel-compartido";
-      panel.id = "bancosantafePanelCompartido";
+      panel.className = "banco_santa_fe-panel-compartido";
+      panel.id = "banco_santa_fePanelCompartido";
       panel.innerHTML = `
-        <div class="bancosantafe-panel-texto">
-          <div class="bancosantafe-panel-eyebrow">${configPagina.eyebrow}</div>
-          <h2 class="bancosantafe-panel-titulo">${configPagina.titulo}</h2>
-          <p class="bancosantafe-panel-descripcion">${configPagina.descripcion}</p>
+        <div class="banco_santa_fe-panel-texto">
+          <div class="banco_santa_fe-panel-eyebrow">${configPagina.eyebrow}</div>
+          <h2 class="banco_santa_fe-panel-titulo">${configPagina.titulo}</h2>
+          <p class="banco_santa_fe-panel-descripcion">${configPagina.descripcion}</p>
         </div>
-        <div class="bancosantafe-panel-control">
-          <label for="bancosantafeCategoriaGlobal">CATEGORÍA DEL PLANTEL</label>
-          <select id="bancosantafeCategoriaGlobal" aria-label="Seleccionar categoría"></select>
+        <div class="banco_santa_fe-panel-control">
+          <label for="banco_santa_feCategoriaGlobal">CATEGORÍA DEL PLANTEL</label>
+          <select id="banco_santa_feCategoriaGlobal" aria-label="Seleccionar categoría"></select>
         </div>`;
       const controlesOriginales = (configPagina.controlesCategoria || []).map(id => document.getElementById(id)).filter(Boolean);
       const depositoControles = document.createElement("div");
       depositoControles.hidden = true;
-      depositoControles.className = "bancosantafe-controles-categoria-ocultos";
+      depositoControles.className = "banco_santa_fe-controles-categoria-ocultos";
       zonaPrincipal.appendChild(depositoControles);
       controlesOriginales.forEach(select => depositoControles.appendChild(select));
       const encabezadoOriginal = zonaPrincipal.querySelector(configPagina.selector);
@@ -611,25 +613,25 @@
         const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
         if (bloquesConAcciones.length) {
           const acciones = document.createElement("div");
-          acciones.className = "bancosantafe-panel-acciones";
+          acciones.className = "banco_santa_fe-panel-acciones";
           bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
           panel.appendChild(acciones);
         }
         encabezadoOriginal.remove();
       }
       zonaPrincipal.insertBefore(panel, zonaPrincipal.firstChild);
-      const categorias = ["Primera Masc","Primera Fem","Reserva Masc","Reserva Fem"];
+      const categorias = ["Sub 10","Sub 12","Sub 14","Sub 16"];
       const idsCategoria = new Set(["categoriaPrincipal","filtroCategoria","categoria","selectCategoria","division","filtroDivision","filtroDivisionPartidos","filtroDivisionEstadisticas","selectDivision","selectorCategoriaGlobal","selectorCategoria","filtroCategoriaEstadisticas"]);
       const normalizarCategoriaGlobal = valor => String(valor || "").normalize("NFD").split("").filter(caracter => { const codigo = caracter.charCodeAt(0); return codigo < 0x0300 || codigo > 0x036f; }).join("").toLowerCase().replace(/[^a-z0-9]/g,"");
       const categoriaEnOpciones = select => Array.from(select.options || []).some(option => categorias.some(cat => normalizarCategoriaGlobal(option.value || option.textContent) === normalizarCategoriaGlobal(cat)));
-      const selectorGlobal = panel.querySelector("#bancosantafeCategoriaGlobal");
+      const selectorGlobal = panel.querySelector("#banco_santa_feCategoriaGlobal");
       (configPagina.ocultarSelectores || []).forEach(selector => {
         document.querySelectorAll(selector).forEach(nodo => {
-          if (nodo !== panel && !nodo.contains(panel)) nodo.classList.add("bancosantafe-categoria-integrada");
+          if (nodo !== panel && !nodo.contains(panel)) nodo.classList.add("banco_santa_fe-categoria-integrada");
         });
       });
       function categoriasAutorizadas() {
-        const p = window.banco_santa_fe_PERMISOS;
+        const p = window.BANCO_SANTA_FE_PERMISOS;
         if (p && ["jugadora","cuerpo_tecnico"].includes(p.rol)) {
           const permitidas = new Set((p.categorias || []).map(normalizarCategoriaGlobal));
           return categorias.filter(c => permitidas.has(normalizarCategoriaGlobal(c)));
@@ -640,13 +642,13 @@
         return controlesOriginales.filter(select => select.isConnected && select !== selectorGlobal);
       }
       function ocultarControlOriginal(select) {
-        select.classList.add("bancosantafe-categoria-integrada");
+        select.classList.add("banco_santa_fe-categoria-integrada");
         const etiqueta = select.id ? document.querySelector('label[for="' + CSS.escape(select.id) + '"]') : null;
         if (etiqueta) {
           const campo = etiqueta.closest(".campo,.field,.selector-campo,.filtro-item");
           const otrosControles = campo ? campo.querySelectorAll("input,select,textarea,button") : [];
-          if (campo && otrosControles.length === 0) campo.classList.add("bancosantafe-categoria-integrada");
-          etiqueta.classList.add("bancosantafe-categoria-integrada");
+          if (campo && otrosControles.length === 0) campo.classList.add("banco_santa_fe-categoria-integrada");
+          etiqueta.classList.add("banco_santa_fe-categoria-integrada");
         }
       }
       function sincronizarControlesCategoria() {
@@ -661,7 +663,7 @@
       }
       function configurarSelectorGlobal() {
         const disponibles = categoriasAutorizadas();
-        const anterior = selectorGlobal.value || localStorage.getItem("bancosantafeCategoriaGlobal") || "";
+        const anterior = selectorGlobal.value || localStorage.getItem("banco_santa_feCategoriaGlobal") || "";
         selectorGlobal.replaceChildren(...disponibles.map(c => new Option(c,c)));
         const elegida = disponibles.find(c => normalizarCategoriaGlobal(c) === normalizarCategoriaGlobal(anterior));
         selectorGlobal.value = elegida || disponibles[0] || "";
@@ -670,12 +672,12 @@
         sincronizarControlesCategoria();
       }
       selectorGlobal.addEventListener("change", () => {
-        try { localStorage.setItem("bancosantafeCategoriaGlobal", selectorGlobal.value); } catch (_) {}
+        try { localStorage.setItem("banco_santa_feCategoriaGlobal", selectorGlobal.value); } catch (_) {}
         sincronizarControlesCategoria();
       });
       const observerCategorias = new MutationObserver(() => sincronizarControlesCategoria());
       observerCategorias.observe(zonaPrincipal, { childList: true, subtree: true });
-      window.addEventListener("bancosantafe-permisos-listos", configurarSelectorGlobal);
+      window.addEventListener("banco_santa_fe-permisos-listos", configurarSelectorGlobal);
       configurarSelectorGlobal();
     }
   }
@@ -683,7 +685,7 @@
   const barra = document.querySelector(".barra-superior");
   const sidebar = document.getElementById("sidebar");
   if (!barra || !sidebar) {
-    console.error("bancosantafe: no se encontró la barra superior o el contenedor lateral.");
+    console.error("BANCO_SANTA_FE: no se encontró la barra superior o el contenedor lateral.");
     return;
   }
 
@@ -723,8 +725,8 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "BANCO SANTA FE - Logo.jpg";
-    logo.alt = "Escudo oficial de bancosantafe";
+    logo.src = "BANCO SANTA FE - Logo2.png";
+    logo.alt = "Escudo oficial de BANCO_SANTA_FE";
     logo.classList.add("logo-superior");
   }
 
@@ -793,10 +795,10 @@
   cierreCompatibilidad.setAttribute("aria-hidden", "true");
   sidebar.appendChild(cierreCompatibilidad);
 
-  async function importarCerrarSesionbancosantafe() {
+  async function importarCerrarSesionBANCO_SANTA_FE() {
     try {
-      const modulo = await import("./BANCO SANTA FE-auth.js?v=20261128-sesion-unificada2");
-      await modulo.cerrarSesionbancosantafe();
+      const modulo = await import("./BANCO_SANTA_FE-auth.js?v=20261128-sesion-unificada2");
+      await modulo.cerrarSesionBANCO_SANTA_FE();
       window.location.href = "BANCO SANTA FE - Login.html";
     } catch (error) {
       console.error("No se pudo cerrar la sesión:", error);
@@ -849,7 +851,7 @@
     menuPerfil.addEventListener("click", event => event.stopPropagation());
     menuPerfil.querySelector("#cerrarSesionPerfil")?.addEventListener("click", event => {
       event.preventDefault();
-      if (window.confirm("¿Querés cerrar la sesión de bancosantafe?")) importarCerrarSesionbancosantafe();
+      if (window.confirm("¿Querés cerrar la sesión de BANCO_SANTA_FE?")) importarCerrarSesionBANCO_SANTA_FE();
     });
     document.addEventListener("click", event => {
       if (!perfil.contains(event.target) && !menuPerfil.contains(event.target)) cerrarMenuPerfil();
@@ -927,6 +929,6 @@
   window.addEventListener("resize", ajustarPantalla);
 
   // Señala que la barra lateral común ya está construida.
-  window.banco_santa_fe_LAYOUT_LISTO = true;
-  window.dispatchEvent(new Event("bancosantafe-layout-listo"));
+  window.BANCO_SANTA_FE_LAYOUT_LISTO = true;
+  window.dispatchEvent(new Event("banco_santa_fe-layout-listo"));
 })();

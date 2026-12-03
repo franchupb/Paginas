@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planilla de Testeos - Banco Santa Fe</title>
+<title>Planilla de Testeos - BANCO SANTA FE</title>
 
 <style>
 :root {
   --naranja: #173e70;
   --naranja-oscuro: #102b4e;
-  --naranja-claro: #eef0ff;
+  --naranja-claro: #eef0fb;
   --negro: #171717;
   --gris: #f4f5f7;
   --gris-texto: #747474;
@@ -454,7 +454,7 @@ a {
 }
 
 /* =====================================================
-   TABLA ESTILO PLANILLA BANCO SANTA FE (COMO EN LA IMAGEN)
+   TABLA ESTILO PLANILLA banco_santa_fe (COMO EN LA IMAGEN)
 ===================================================== */
 
 .titulo-hoja-planilla {
@@ -728,7 +728,7 @@ thead .col-fija-nombre {
   }
 }
 </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -736,9 +736,9 @@ thead .col-fija-nombre {
 <!-- BARRA SUPERIOR -->
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" onclick="alternarSidebar()">☰</button>
-  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo Banco Santa Fe" onerror="this.style.display='none'">
+  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo BANCO SANTA FE" onerror="this.style.display='none'">
   <div class="titulo-superior">
-    <h1>Banco Santa Fe</h1>
+    <h1>BANCO SANTA FE</h1>
     <p>Planilla de Testeos y Evaluaciones Físicas</p>
   </div>
   <div id="badgeNube" class="estado-nube">☁️ Conectando...</div>
@@ -746,7 +746,7 @@ thead .col-fija-nombre {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club Banco Santa Fe</div>
+      <div class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</div>
     </div>
   </div>
 </header>
@@ -857,7 +857,7 @@ thead .col-fija-nombre {
 
       <!-- ENCABEZADO VISUAL DE LA PLANILLA -->
       <div class="titulo-hoja-planilla">
-        <h3 id="tituloPlanillaDivision">Banco Santa Fe SUB 14</h3>
+        <h3 id="tituloPlanillaDivision">BANCO SANTA FE SUB 14</h3>
         <span>Test - Pruebas</span>
       </div>
 
@@ -954,13 +954,13 @@ try {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-let usuarioGuardado = (localStorage.getItem("usuariobancosantafe") || "").trim();
+let usuarioGuardado = (localStorage.getItem("usuariobanco_santa_fe") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
-let rolbancosantafe = localStorage.getItem("rolbancosantafe") || "";
-let esFran = rolbancosantafe === "admin";
-let esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
-let esBianca = rolbancosantafe === "jugadora";
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
+let rolbanco_santa_fe = localStorage.getItem("rolbanco_santa_fe") || "";
+let esFran = rolbanco_santa_fe === "admin";
+let esToto = ["editor", "cuerpo_tecnico"].includes(rolbanco_santa_fe);
+let esBianca = rolbanco_santa_fe === "jugadora";
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolbanco_santa_fe);
 
 function normalizarCategoriaPruebas(valor) {
   const clave = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -970,16 +970,16 @@ function normalizarCategoriaPruebas(valor) {
 
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
-  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuariobancosantafe") || "").trim();
+  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuariobanco_santa_fe") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
-  rolbancosantafe = String(perfil.rol || "").toLowerCase();
-  esFran = rolbancosantafe === "admin";
-  esToto = rolbancosantafe === "cuerpo_tecnico";
-  esBianca = rolbancosantafe === "jugadora";
-  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
+  rolbanco_santa_fe = String(perfil.rol || "").toLowerCase();
+  esFran = rolbanco_santa_fe === "admin";
+  esToto = rolbanco_santa_fe === "cuerpo_tecnico";
+  esBianca = rolbanco_santa_fe === "jugadora";
+  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolbanco_santa_fe);
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolbancosantafe === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club bancosantafe";
+  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolbanco_santa_fe === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club BANCO_SANTA_FE";
   const acciones = document.getElementById("accionesTecnico");
   if (acciones) acciones.style.display = puedeEditar ? "" : "none";
   if (esBianca && Array.isArray(perfil.categorias) && perfil.categorias.length) {
@@ -992,11 +992,11 @@ function aplicarPerfilCentralPruebas(perfil) {
   if (typeof renderizarTablaPlanilla === "function") renderizarTablaPlanilla();
 }
 if (window.banco_santa_fe_PERMISOS) aplicarPerfilCentralPruebas(window.banco_santa_fe_PERMISOS);
-else window.addEventListener("bancosantafe-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.banco_santa_fe_PERMISOS), { once: true });
+else window.addEventListener("banco_santa_fe-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.banco_santa_fe_PERMISOS), { once: true });
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuariobancosantafe");
+  localStorage.removeItem("usuariobanco_santa_fe");
   window.location.href = "BANCO SANTA FE - Login.html";
 };
 
@@ -1075,7 +1075,7 @@ async function cargarJugadorasPorDivision(division) {
 
   // 2. Respaldo / fusión con localStorage de BANCO SANTA FE - Jugadoras.html
   if (listaTotal.length === 0) {
-    const rawLocal = localStorage.getItem("jugadorasbancosantafe") || localStorage.getItem("plantelbancosantafe");
+    const rawLocal = localStorage.getItem("jugadorasbanco_santa_fe") || localStorage.getItem("plantelbanco_santa_fe");
     if (rawLocal) {
       try { listaTotal = JSON.parse(rawLocal); } catch (e) {}
     }
@@ -1112,7 +1112,7 @@ async function cargarDatosPlanilla(division, mes) {
   let cargadoDeNube = false;
   if (nubeActiva && db) {
     try {
-      const refDoc = doc(db, "banco_santa_fe_testeos", clave);
+      const refDoc = doc(db, "banco_santa_fe_testeos_banco_santa_fe", clave);
       const snap = await getDoc(refDoc);
       if (snap.exists()) {
         const data = snap.data();
@@ -1168,7 +1168,7 @@ function programarGuardadoNube() {
   timeoutGuardado = setTimeout(async () => {
     if (nubeActiva && db) {
       try {
-        await setDoc(doc(db, "banco_santa_fe_testeos", clave), payload);
+        await setDoc(doc(db, "banco_santa_fe_testeos_banco_santa_fe", clave), payload);
         actualizarEstadoNube("", "☁️ Guardado en la nube");
       } catch (err) {
         console.error("Error guardando en Firestore:", err);
@@ -1226,7 +1226,7 @@ function renderizarTablaPlanilla() {
   const division = document.getElementById("selectDivision").value;
   const mes = document.getElementById("selectMes").value;
 
-  document.getElementById("tituloPlanillaDivision").textContent = `bancosantafe ${division.toUpperCase()}`;
+  document.getElementById("tituloPlanillaDivision").textContent = `BANCO_SANTA_FE ${division.toUpperCase()}`;
 
   const thead = document.getElementById("theadTesteos");
   const tbody = document.getElementById("tbodyTesteos");
@@ -1452,7 +1452,7 @@ window.eliminarColumna = function(indice) {
 window.addEventListener("DOMContentLoaded", () => {
   if (esBianca) {
     let categorias = [];
-    try { categorias = JSON.parse(localStorage.getItem("categoriasbancosantafe") || "[]"); } catch (_) {}
+    try { categorias = JSON.parse(localStorage.getItem("categoriasbanco_santa_fe") || "[]"); } catch (_) {}
     if (categorias.length) document.getElementById("selectDivision").value = categorias[0];
   }
   cambiarFiltroPlanilla();
@@ -1461,6 +1461,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Testeos | Banco Santa Fe</title>
+<title>Testeos | BANCO SANTA FE</title>
 
 <style>
 :root{
   --naranja:#173e70;
   --naranja-oscuro:#102b4e;
-  --naranja-claro:#eef0ff;
+  --naranja-claro:#eef0fb;
   --negro:#171717;
   --gris:#f4f5f7;
   --gris-texto:#747474;
@@ -923,7 +923,7 @@ a{text-decoration:none;color:inherit}
   font-weight:900;
 }
 
-.prueba-configurar:hover{background:#eef0ff;color:var(--naranja-oscuro)}
+.prueba-configurar:hover{background:#eef0fb;color:var(--naranja-oscuro)}
 
 .fila-jugadora{
   display:grid;
@@ -1901,7 +1901,7 @@ a{text-decoration:none;color:inherit}
   }
 }
 </style>
-<script src="BANCO SANTA FE-permisos.js?v=20261127-permisos4"></script>
+<script src="BANCO_SANTA_FE-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -1909,10 +1909,10 @@ a{text-decoration:none;color:inherit}
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" onclick="alternarSidebar()" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
 
-  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo Banco Santa Fe">
+  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo BANCO SANTA FE">
 
   <div class="titulo-superior">
-    <h1>Banco Santa Fe</h1>
+    <h1>BANCO SANTA FE</h1>
     <p>Rendimientos · Testeos y evaluaciones físicas</p>
   </div>
 
@@ -1922,7 +1922,7 @@ a{text-decoration:none;color:inherit}
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club Banco Santa Fe</div>
+      <div class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</div>
     </div>
   </div>
 </header>
@@ -2422,13 +2422,13 @@ try{
    USUARIO Y PERMISOS
 ===================================================== */
 
-let usuarioGuardado=(localStorage.getItem("usuariobancosantafe")||"").trim();
+let usuarioGuardado=(localStorage.getItem("usuariobanco_santa_fe")||"").trim();
 let usuarioNormalizado=usuarioGuardado.toLowerCase();
-let rolBANCO_SANTA_FE=localStorage.getItem("rolbancosantafe")||"";
-let esFran=rolBANCO_SANTA_FE==="admin";
-let esToto=["editor","cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
-let esBianca=rolBANCO_SANTA_FE==="jugadora";
-let puedeEditar=localStorage.getItem("puedeEditarbancosantafe")==="true";
+let rolbanco_santa_fe=localStorage.getItem("rolbanco_santa_fe")||"";
+let esFran=rolbanco_santa_fe==="admin";
+let esToto=["editor","cuerpo_tecnico"].includes(rolbanco_santa_fe);
+let esBianca=rolbanco_santa_fe==="jugadora";
+let puedeEditar=localStorage.getItem("puedeEditarbanco_santa_fe")==="true";
 let puedeGestionarPruebas=false;
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
@@ -2436,18 +2436,18 @@ let puedeGestionarPruebas=false;
 
 function aplicarPerfilCentralTesteos(perfil){
   if(!perfil)return;
-  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuariobancosantafe")||"").trim();
+  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuariobanco_santa_fe")||"").trim();
   usuarioNormalizado=usuarioGuardado.toLowerCase();
-  rolBANCO_SANTA_FE=String(perfil.rol||"").toLowerCase();
-  esFran=rolBANCO_SANTA_FE==="admin";
-  esToto=["editor","cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
-  esBianca=rolBANCO_SANTA_FE==="jugadora";
+  rolbanco_santa_fe=String(perfil.rol||"").toLowerCase();
+  esFran=rolbanco_santa_fe==="admin";
+  esToto=["editor","cuerpo_tecnico"].includes(rolbanco_santa_fe);
+  esBianca=rolbanco_santa_fe==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
   document.getElementById("avatarUsuario").textContent=(perfil.nombre||usuarioGuardado||"U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolBANCO_SANTA_FE==="editor"?"Editor":rolBANCO_SANTA_FE==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club bancosantafe";
+  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolbanco_santa_fe==="editor"?"Editor":rolbanco_santa_fe==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club BANCO_SANTA_FE";
 
   ["accionesTecnico","accionesGestion"].forEach(id=>{
     const el=document.getElementById(id);
@@ -2467,9 +2467,9 @@ function aplicarPerfilCentralTesteos(perfil){
 }
 
 if(window.banco_santa_fe_PERMISOS)aplicarPerfilCentralTesteos(window.banco_santa_fe_PERMISOS);
-else window.addEventListener("bancosantafe-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.banco_santa_fe_PERMISOS),{once:true});
+else window.addEventListener("banco_santa_fe-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.banco_santa_fe_PERMISOS),{once:true});
 
-/* Los permisos de menú, categoría y solo lectura se aplican en BANCO SANTA FE-permisos.js. */
+/* Los permisos de menú, categoría y solo lectura se aplican en BANCO_SANTA_FE-permisos.js. */
 /* =====================================================
    PERMISOS DE VISUALIZACIÓN DEL MENÚ
 ===================================================== */
@@ -2489,7 +2489,7 @@ document.getElementById("rolUsuario").textContent=
   esFran?"Administrador":
   esToto?"Cuerpo técnico":
   esBianca?"Jugadora":
-  "Club bancosantafe";
+  "Club BANCO_SANTA_FE";
 
 if(!puedeEditar){
   const accionesTecnico=document.getElementById("accionesTecnico");
@@ -2630,7 +2630,7 @@ function actualizarEstadoNube(tipo,texto){
 
 window.cerrarSesion=function(event){
   event.preventDefault();
-  localStorage.removeItem("usuariobancosantafe");
+  localStorage.removeItem("usuariobanco_santa_fe");
   window.location.href="BANCO SANTA FE - Login.html";
 };
 
@@ -2829,7 +2829,7 @@ async function cargarJugadorasPorDivision(division){
   }
 
   if(listaTotal.length===0){
-    const raw=localStorage.getItem("jugadorasbancosantafe")||localStorage.getItem("plantelbancosantafe");
+    const raw=localStorage.getItem("jugadorasbanco_santa_fe")||localStorage.getItem("plantelbanco_santa_fe");
 
     if(raw){
       try{listaTotal=JSON.parse(raw)}catch(e){}
@@ -2918,7 +2918,7 @@ async function cargarDatosPlanilla(division,mes){
   let dataNube={};
   if(nubeActiva&&db){
     try{
-      const snap=await getDoc(doc(db,"banco_santa_fe_testeos",clave));
+      const snap=await getDoc(doc(db,"banco_santa_fe_testeos_banco_santa_fe",clave));
       if(version!==versionCarga)return;
       if(snap.exists())dataNube=snap.data()||{};
     }catch(error){
@@ -2963,7 +2963,7 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
   if(window.banco_santa_fe_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
-    try{await setDoc(doc(db,"banco_santa_fe_testeos",clave),payloadCombinado);}
+    try{await setDoc(doc(db,"banco_santa_fe_testeos_banco_santa_fe",clave),payloadCombinado);}
     catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
   }
 
@@ -3023,7 +3023,7 @@ function programarGuardadoNube(){
   timeoutGuardado=setTimeout(async()=>{
     if(nubeActiva&&db){
       try{
-        await setDoc(doc(db,"banco_santa_fe_testeos",clave),payload);
+        await setDoc(doc(db,"banco_santa_fe_testeos_banco_santa_fe",clave),payload);
         actualizarEstadoNube("","☁️ Guardado en la nube");
       }catch(error){
         console.error("Error guardando en Firestore:",error);
@@ -3711,7 +3711,7 @@ window.eliminarColumna=function(indice){
 
 function leerBibliotecaLocal(){
   try{
-    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosbancosantafe")||"[]");
+    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosbanco_santa_fe")||"[]");
     return Array.isArray(datos)?datos:[];
   }catch(e){
     return [];
@@ -3719,7 +3719,7 @@ function leerBibliotecaLocal(){
 }
 
 function escribirBibliotecaLocal(datos){
-  localStorage.setItem("bibliotecaTesteosbancosantafe",JSON.stringify(datos));
+  localStorage.setItem("bibliotecaTesteosbanco_santa_fe",JSON.stringify(datos));
 }
 
 async function cargarBiblioteca(){
@@ -3765,7 +3765,7 @@ async function cargarBiblioteca(){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"banco_santa_fe_testeos"));
+      const snap=await getDocs(collection(db,"banco_santa_fe_testeos_banco_santa_fe"));
 
       snap.forEach(d=>{
         const data=d.data();
@@ -3856,7 +3856,7 @@ function renderizarBiblioteca(){
         </div>
 
         <h4>${escapeHTML(item.mes||"Período sin nombre")}</h4>
-        <p>Evaluación física · bancosantafe</p>
+        <p>Evaluación física · BANCO_SANTA_FE</p>
 
         <div class="biblioteca-datos">
           <span>${resumen.jugadoras} jugadoras</span>
@@ -3910,8 +3910,8 @@ window.eliminarPlanillaBiblioteca=async function(indice){
     // El borrado en nube se realiza antes de quitar las copias locales.
     if(nubeActiva&&db){
       const batch=writeBatch(db);
-      batch.delete(doc(db,"banco_santa_fe_testeos",clave));
-      batch.delete(doc(db,"banco_santa_fe_testeos","__biblioteca__"+clave));
+      batch.delete(doc(db,"banco_santa_fe_testeos_banco_santa_fe",clave));
+      batch.delete(doc(db,"banco_santa_fe_testeos_banco_santa_fe","__biblioteca__"+clave));
       await batch.commit();
     }
 
@@ -4023,12 +4023,12 @@ window.guardarPlanillaEnBiblioteca=async function(){
     if(nubeActiva&&db){
 
       await setDoc(
-        doc(db,"banco_santa_fe_testeos",clave),
+        doc(db,"banco_santa_fe_testeos_banco_santa_fe",clave),
         payload
       );
 
       await setDoc(
-        doc(db,"banco_santa_fe_testeos","__biblioteca__"+clave),
+        doc(db,"banco_santa_fe_testeos_banco_santa_fe","__biblioteca__"+clave),
         snapshot
       );
 
@@ -4114,9 +4114,9 @@ function construirDocumentoPlanilla(item){
 
   return`
     <div class="planilla-cabecera">
-      <img src="BANCO SANTA FE - Logo.jpg" alt="bancosantafe">
+      <img src="BANCO SANTA FE - Logo.jpg" alt="BANCO_SANTA_FE">
       <div class="planilla-cabecera-texto">
-        <strong>bancosantafe · ${escapeHTML(item.division)}</strong>
+        <strong>BANCO_SANTA_FE · ${escapeHTML(item.division)}</strong>
         <span>TESTEOS Y EVALUACIONES FÍSICAS</span>
         <small>${escapeHTML(item.mes)} · ${fecha}</small>
       </div>
@@ -4137,7 +4137,7 @@ function construirDocumentoPlanilla(item){
     </div>
 
     <div class="planilla-pie">
-      <span>bancosantafe · RENDIMIENTOS</span>
+      <span>BANCO_SANTA_FE · RENDIMIENTOS</span>
       <span>${escapeHTML(item.division)} · ${escapeHTML(item.mes)}</span>
     </div>
   `;
@@ -4198,7 +4198,7 @@ window.imprimirPlanillaBiblioteca=function(){
 
   destino.innerHTML=construirDocumentoPlanilla(planillaActiva);
 
-  document.title=`BANCO SANTA FE - ${planillaActiva.division} - ${planillaActiva.mes}`;
+  document.title=`banco_santa_fe - ${planillaActiva.division} - ${planillaActiva.mes}`;
 
   document.body.classList.add("imprimir-solo-testeos");
 
@@ -4739,7 +4739,7 @@ window.addEventListener("DOMContentLoaded",()=>{
 
   if(esBianca){
     let categorias=[];
-    try{categorias=JSON.parse(localStorage.getItem("categoriasbancosantafe")||"[]");}catch(_){}
+    try{categorias=JSON.parse(localStorage.getItem("categoriasbanco_santa_fe")||"[]");}catch(_){}
     if(categorias.length)document.getElementById("selectDivision").value=categorias[0];
   }
 
@@ -4770,6 +4770,6 @@ window.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261128-cabecera2"></script>
+<script type="module" src="BANCO_SANTA_FE-layout.js?v=20261128-cabecera2"></script>
 </body>
 </html>
