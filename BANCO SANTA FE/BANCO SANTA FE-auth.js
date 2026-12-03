@@ -29,14 +29,8 @@ export function correoTecnicobancosantafe(usuario) {
   const limpio = normalizarUsuariobancosantafe(usuario);
   if (!limpio) throw new Error("Ingresá un nombre de usuario válido.");
 
-  // Se conserva la distinción entre las dos cuentas llamadas Kevin.
-  // Los alias pertenecen exclusivamente al proyecto de bancosantafe.
-  const correosEspeciales = {
-    "kevin": "kevin@bancosantafe-21aa1.firebaseapp.com",
-    "kevin_": "kevin_@bancosantafe-21aa1.firebaseapp.com"
-  };
-
-  return correosEspeciales[limpio] || (limpio + "@bancosantafe-21aa1.firebaseapp.com");
+  // Cada usuario se autentica con su alias dentro del proyecto independiente del club.
+  return limpio + "@banco-santa-fe-futsal.firebaseapp.com";
 }
 
 export async function obtenerPerfilbancosantafe(user) {
