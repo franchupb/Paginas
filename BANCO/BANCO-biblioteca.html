@@ -420,14 +420,13 @@ async function cargarPlanificacionParaSubir(){
 function semanasDisponiblesParaSubir(categoria){
  const semanas=planificacionParaSubir?.[categoria]||{};
  const existentes=Object.keys(semanas).map(Number).filter(n=>Number.isInteger(n)&&n>0);
- const maximo=Math.max(semanaActualParaSubir,...existentes,semanaActualParaSubir+12);
- return Array.from({length:maximo},(_,i)=>i+1);
+ return [...new Set([semanaActualParaSubir,...existentes])].sort((a,b)=>a-b);
 }
 function sesionesSemanaParaSubir(categoria,numero){
  const registro=planificacionParaSubir?.[categoria]?.[String(numero)];
- if(Array.isArray(registro))return registro;
- if(Array.isArray(registro?.sesiones))return registro.sesiones;
- return [];
+ // La Planificación guarda cada microciclo como { fechaInicio, sesiones, guardada }.
+ // Se devuelve exactamente la lista de sesiones que Planificación muestra para esa semana.
+ return Array.isArray(registro?.sesiones)?registro.sesiones:[];
 }
 function actualizarSemanasYDiasParaSubir(seleccionarActual=false){
  const categoria=$("subirCategoria").value;
@@ -438,14 +437,10 @@ function actualizarSemanasYDiasParaSubir(seleccionarActual=false){
  const elegida=seleccionarActual||!semanas.includes(anterior)?semanaActualParaSubir:anterior;
  semanaSel.value=String(semanas.includes(elegida)?elegida:semanaActualParaSubir);
  const sesiones=sesionesSemanaParaSubir(categoria,Number(semanaSel.value));
- const dias=[...new Set(sesiones.map((sesion,indice)=>{
-  let dia=Number(sesion?.diaSemana);
-  if(!Number.isInteger(dia)||dia<0||dia>6){
-   const texto=String(sesion?.dia||"").toLocaleLowerCase("es");
-   dia=NOMBRES_DIAS.findIndex(nombre=>nombre.toLocaleLowerCase("es")===texto);
-  }
-  return dia>=0&&dia<=6?dia:null;
- }).filter(dia=>dia!==null))].sort((a,b)=>a-b);
+ const dias=[...new Set(sesiones
+  .map(sesion=>Number(sesion?.diaSemana))
+  .filter(dia=>Number.isInteger(dia)&&dia>=0&&dia<=6)
+ )].sort((a,b)=>a-b);
  diaSel.innerHTML=dias.length?dias.map(d=>'<option value="'+d+'">'+NOMBRES_DIAS[d]+'</option>').join(""):'<option value="">No hay días configurados en este microciclo</option>';
  diaSel.disabled=!dias.length;
  $("confirmarSubirPlan").disabled=!dias.length;
