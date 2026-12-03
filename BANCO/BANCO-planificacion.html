@@ -6261,6 +6261,7 @@ function aplicarImportacionBibliotecaPendiente(almacen) {
   const indice = Number(pendiente.indice);
   if (!CATEGORIAS.includes(categoria) || !Number.isInteger(semanaNumero) || semanaNumero < 1 || !Number.isInteger(dia) || dia < 0 || dia > 6 || !Number.isInteger(indice) || indice < 0 || indice > 2) return null;
   if (!almacen[categoria] || typeof almacen[categoria] !== "object") almacen[categoria] = {};
+  categoriaActual = categoria;
   localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(almacen));
   let semana = obtenerSemana(semanaNumero, categoria);
   if (semana.guardada) { localStorage.removeItem("bancoBibliotecaImportPendiente_v1"); mostrarNotificacion("No se pudo importar: el microciclo está guardado y bloqueado. Activá Editar y volvé a enviarlo."); return null; }
