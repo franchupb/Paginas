@@ -681,6 +681,10 @@
         }
 
         .boton-escudo {
+            position: relative;
+            z-index: 21;
+            pointer-events: auto;
+            touch-action: manipulation;
             width: clamp(170px, 22vw, 230px);
             aspect-ratio: 1;
             display: flex;
@@ -1065,6 +1069,27 @@
 
     </main>
 
+    <script>
+    // El acceso inicial del escudo no depende de Firebase ni del módulo de autenticación.
+    (() => {
+      const enlazarBotonEscudo = () => {
+        const boton = document.getElementById("botonAcceso");
+        if (!boton || boton.dataset.accesoPreparado === "true") return;
+        boton.dataset.accesoPreparado = "true";
+        boton.addEventListener("click", () => {
+          document.body.classList.add("login-activo");
+          window.setTimeout(() => {
+            document.getElementById("usuario")?.focus({ preventScroll: true });
+          }, 500);
+        });
+      };
+      enlazarBotonEscudo();
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", enlazarBotonEscudo, { once: true });
+      }
+    })();
+    </script>
+
     <script type="module">
 import { iniciarSesionBANCO_SANTA_FE } from "./BANCO%20SANTA%20FE-auth.js?v=20261203-login-path-fix";
 
@@ -1075,11 +1100,6 @@ const mensajeError = document.getElementById("mensajeError");
 const botonLogin = document.getElementById("botonLogin");
 const textoBoton = document.getElementById("textoBoton") || botonLogin;
 const botonVerContrasena = document.getElementById("botonVerContrasena");
-const botonAcceso = document.getElementById("botonAcceso");
-botonAcceso?.addEventListener("click", () => {
-  document.body.classList.add("login-activo");
-  window.setTimeout(() => campoUsuario?.focus({ preventScroll: true }), 500);
-});
 botonVerContrasena?.addEventListener("click", () => {
   const mostrar = campoContrasena.type === "password";
   campoContrasena.type = mostrar ? "text" : "password";
