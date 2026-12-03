@@ -2749,34 +2749,36 @@ button:disabled {
 
 window.firebasePlanificacionReady = (async () => {
 
-  const { initializeApp, getApps } = await import(
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
-  );
-
+  const { db, auth } = await import("./BANCO-auth.js");
   const {
-    getFirestore,
     doc,
     getDoc,
     setDoc,
     serverTimestamp,
     collection,
     getDocs
-  } = await import(
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-  );
+  } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+  const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
 
-  const firebaseConfig = {
-  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
-  authDomain: "banco-e0.firebaseapp.com",
-  projectId: "banco-e0",
-  storageBucket: "banco-e0.firebasestorage.app",
-  messagingSenderId: "185122576443",
-  appId: "1:185122576443:web:581371934aeb3bbedd241e",
-  measurementId: "G-EYYCX59RE8"
-};
-
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  if (!auth.currentUser) {
+    await new Promise((resolve, reject) => {
+      let unsubscribe = () => {};
+      const timeout = setTimeout(() => {
+        unsubscribe();
+        reject(new Error("No se pudo confirmar la sesión autenticada de BANCO."));
+      }, 12000);
+      unsubscribe = onAuthStateChanged(auth, user => {
+        clearTimeout(timeout);
+        unsubscribe();
+        if (user) resolve(user);
+        else reject(new Error("No hay una sesión autenticada de BANCO."));
+      }, error => {
+        clearTimeout(timeout);
+        unsubscribe();
+        reject(error);
+      });
+    });
+  }
 
   const referencia = doc(
     db,
@@ -2806,7 +2808,8 @@ window.firebasePlanificacionReady = (async () => {
     colaGuardado = colaGuardado.catch(() => {}).then(() =>
       setDoc(referencia, {
         datos: copia,
-        actualizado: serverTimestamp()
+        actualizado: serverTimestamp(),
+        actualizadoPor: auth.currentUser.uid
       })
     );
 
