@@ -424,9 +424,13 @@ function semanasDisponiblesParaSubir(categoria){
 }
 function sesionesSemanaParaSubir(categoria,numero){
  const registro=planificacionParaSubir?.[categoria]?.[String(numero)];
- // La Planificación guarda cada microciclo como { fechaInicio, sesiones, guardada }.
- // Se devuelve exactamente la lista de sesiones que Planificación muestra para esa semana.
- return Array.isArray(registro?.sesiones)?registro.sesiones:[];
+ // Solo se ofrecen días de un microciclo confirmado/guardado.
+ // Cada opción corresponde a una tarjeta de día que existe en esa semana de Planificación.
+ if(!registro || registro.guardada!==true || !Array.isArray(registro.sesiones))return [];
+ return registro.sesiones.filter(sesion=>{
+  const dia=Number(sesion?.diaSemana);
+  return Number.isInteger(dia)&&dia>=0&&dia<=6;
+ });
 }
 function actualizarSemanasYDiasParaSubir(seleccionarActual=false){
  const categoria=$("subirCategoria").value;
