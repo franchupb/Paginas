@@ -3641,7 +3641,7 @@ function normalizarSesion(registro, indicePredeterminado) {
   );
 
   const ttt = tttBloques
-    .map(bloque => String(bloque.contenido || "").trim())
+    .map(bloque => String(bloque.bibliotecaDescripcion || bloque.contenido || "").trim())
     .filter(Boolean)
     .join("\n\n");
 
@@ -3654,7 +3654,8 @@ function normalizarSesion(registro, indicePredeterminado) {
     fisicoBloques.some(bloque =>
       Boolean(bloque.tipo) ||
       Boolean(bloque.duracion) ||
-      Boolean(bloque.notaAnterior)
+      Boolean(bloque.notaAnterior) ||
+      bloque.bibliotecaImportado === true
     ) ||
     Boolean(original.rival) ||
     Boolean(original.competicion || original.torneo) ||
