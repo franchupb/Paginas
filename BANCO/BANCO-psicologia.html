@@ -279,11 +279,9 @@ resetForm();render();
 if(window.BANCO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
 </script>
 <script type="module">
-import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",authDomain:"banco-e0.firebaseapp.com",projectId:"banco-e0",storageBucket:"banco-e0.firebasestorage.app",messagingSenderId:"185122576443",appId:"1:185122576443:web:581371934aeb3bbedd241e",measurementId:"G-EYYCX59RE8"};
-const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"banco-psicologia");
-const db=getFirestore(app),path="banco_psicologia",col=collection(db,path);
+import { db } from "./BANCO-auth.js";
+import {collection,onSnapshot,doc,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const path="banco_psicologia",col=collection(db,path);
 window.__clubModuleCloud={save:async r=>setDoc(doc(db,path,String(r.id)),r),remove:async id=>deleteDoc(doc(db,path,String(id)))};
 onSnapshot(col,snap=>{
  const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));
