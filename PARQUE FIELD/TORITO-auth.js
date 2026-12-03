@@ -5,7 +5,7 @@
 */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDq91GOSNziIwGhrzcz6tZ4urSzPRV8ENE",
@@ -19,7 +19,19 @@ const firebaseConfig = {
 
 const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "torito-auth");
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+if (app.options?.projectId !== "parque-field") {
+  throw new Error("Configuración Firebase incorrecta: PARQUE FIELD debe conectarse exclusivamente al proyecto parque-field.");
+}
+export const auth = getAuth(app);
+// Long polling como alternativa para redes donde WebChannel deja a Firestore
+// en estado offline aunque Authentication haya iniciado sesión correctamente.
+let firestore;
+try {
+  firestore = initializeFirestore(app, { experimentalForceLongPolling: true });
+} catch (error) {
+  firestore = getFirestore(app);
+}
+export const db = firestore;
 
 export function normalizarUsuarioTORITO(usuario) {
   return String(usuario || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
@@ -39,6 +51,24 @@ export async function obtenerPerfilTORITO(user) {
   return perfil?.activo === true ? perfil : null;
 }
 
+async function diagnosticarFirestoreRESTTORITO(user) {
+  try {
+    const token = await user.getIdToken();
+    const endpoint = "https://firestore.googleapis.com/v1/projects/parque-field/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const respuesta = await fetch(endpoint, {
+      method: "GET",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store"
+    });
+    const cuerpo = await respuesta.text();
+    return "Prueba REST Firestore: HTTP " + respuesta.status + " " + respuesta.statusText +
+      (cuerpo ? " · " + cuerpo.slice(0, 450) : "");
+  } catch (error) {
+    return "Prueba REST Firestore: también falla la conexión del navegador (" +
+      String(error?.message || error) + "). navigator.onLine=" + String(navigator.onLine);
+  }
+}
+
 export async function iniciarSesionTORITO(usuario, contrasena) {
   try {
     await setPersistence(auth, browserLocalPersistence);
@@ -50,8 +80,15 @@ export async function iniciarSesionTORITO(usuario, contrasena) {
   try {
     perfil = await obtenerPerfilTORITO(credencial.user);
   } catch (error) {
+    console.error("PARQUE FIELD: error real al consultar usuarios/{uid} en Firestore:", error);
+    const pruebaREST = await diagnosticarFirestoreRESTTORITO(credencial.user);
+    console.error("PARQUE FIELD: diagnóstico alternativo de Firestore:", pruebaREST);
     await signOut(auth);
-    throw new Error("La cuenta inició sesión, pero no se pudo consultar su perfil en Firestore. Revisá los permisos de la colección usuarios.");
+    const codigo = error?.code ? String(error.code) : "sin-codigo";
+    const detalle = error?.message ? String(error.message) : "Sin detalle adicional.";
+    const diagnostico = new Error("La cuenta inició sesión, pero falló la lectura del perfil. SDK: " + codigo + " · " + detalle + " · " + pruebaREST);
+    diagnostico.code = codigo;
+    throw diagnostico;
   }
   if (!perfil) {
     await signOut(auth);
@@ -87,7 +124,7 @@ export function guardarPerfilLocalTORITO(perfil, usuarioAlternativo = "") {
 
 export function limpiarSesionTORITO() {
   try {
-    ["usuarioTORITO","nombreTORITO","rolTORITO","categoriasTORITO","jugadoraTORITO","puedeEditarTORITO","puedeEliminarTORITO","puedeGestionarUsuariosTORITO","paginasPermitidasTORITO"].forEach(key => localStorage.removeItem(key));
+    ["usuarioPARQUEFIELD","nombrePARQUEFIELD","rolPARQUEFIELD","categoriasPARQUEFIELD","jugadoraPARQUEFIELD","puedeEditarPARQUEFIELD","puedeEliminarPARQUEFIELD","puedeGestionarUsuariosPARQUEFIELD","paginasPermitidasPARQUEFIELD","usuarioTORITO","nombreTORITO","rolTORITO","categoriasTORITO","jugadoraTORITO","puedeEditarTORITO","puedeEliminarTORITO","puedeGestionarUsuariosTORITO","paginasPermitidasTORITO"].forEach(key => localStorage.removeItem(key));
   } catch (_) {}
 }
 
