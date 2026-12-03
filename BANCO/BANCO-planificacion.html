@@ -3291,11 +3291,13 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
   if (Array.isArray(bloquesGuardados)) {
     const hayDatosEnBloques = bloquesGuardados.some(bloque =>
       Boolean(String(bloque?.contenido ?? bloque?.texto ?? "").trim()) ||
-      Boolean(String(bloque?.duracion ?? "").trim())
+      Boolean(String(bloque?.duracion ?? "").trim()) ||
+      bloque?.bibliotecaImportado === true
     );
 
     if (hayDatosEnBloques || !textoAntiguo.trim()) {
       const bloques = bloquesGuardados.slice(0, 3).map(bloque => ({
+        ...bloque,
         contenido: String(bloque?.contenido ?? bloque?.texto ?? ""),
         duracion: normalizarDuracion(bloque?.duracion)
       }));
@@ -3341,6 +3343,10 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
 
         return {
           ...crearBloqueFisicoVacio(),
+          bibliotecaImportado: bloque?.bibliotecaImportado === true,
+          bibliotecaImagen: String(bloque?.bibliotecaImagen || ""),
+          bibliotecaNombre: String(bloque?.bibliotecaNombre || ""),
+          bibliotecaDescripcion: String(bloque?.bibliotecaDescripcion || ""),
           tipo: ["Gimnasio", "Pasadas", "Pliometría", "Testeos"].includes(bloque?.tipo)
             ? bloque.tipo
             : "",
@@ -3378,7 +3384,8 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
           ultimo.cantidadPasadas ||
           ultimo.metrosPasada ||
           ultimo.cantidadSaltos ||
-          String(ultimo.notaAnterior || "").trim()
+          String(ultimo.notaAnterior || "").trim() ||
+          ultimo.bibliotecaImportado === true
         );
         if (ultimoTieneDatos) break;
         bloques.pop();
@@ -3609,6 +3616,10 @@ function normalizarSesion(registro, indicePredeterminado) {
 
   const ec = String(original.ec || "");
   const ecDuracion = normalizarDuracion(original.ecDuracion ?? original.duracionEC);
+  const ecBibliotecaImportado = original.ecBibliotecaImportado === true;
+  const ecBibliotecaImagen = String(original.ecBibliotecaImagen || "");
+  const ecBibliotecaNombre = String(original.ecBibliotecaNombre || "");
+  const ecBibliotecaDescripcion = String(original.ecBibliotecaDescripcion || "");
 
   const tttBloques = normalizarBloquesEntrenamiento(
     original.tttBloques,
@@ -3628,6 +3639,7 @@ function normalizarSesion(registro, indicePredeterminado) {
   const tieneDatos =
     Boolean(ec.trim()) ||
     Boolean(ecDuracion.trim()) ||
+    ecBibliotecaImportado ||
     Boolean(ttt.trim()) ||
     original.pruebasTTT === true ||
     fisicoBloques.some(bloque =>
@@ -3654,6 +3666,10 @@ function normalizarSesion(registro, indicePredeterminado) {
     ...crearSesionVacia(diaSemana, intensidad),
     ec,
     ecDuracion,
+    ecBibliotecaImportado,
+    ecBibliotecaImagen,
+    ecBibliotecaNombre,
+    ecBibliotecaDescripcion,
     ttt,
     tttBloques,
     fisicoBloques,
@@ -4786,6 +4802,11 @@ function campoTexto({
    BLOQUES TTT
 ===================================================== */
 
+function renderizarEjercicioBiblioteca(datos) {
+  if (!datos || datos.bibliotecaImportado !== true) return "";
+  const imagen = datos.bibliotecaImagen ? '<img src="' + escaparHTML(datos.bibliotecaImagen) + '" alt="Dibujo del ejercicio" style="display:block;width:100%;max-height:340px;object-fit:contain;background:#fff;border:1px solid #e7eaf0;border-radius:8px">' : "";
+  return '<div class="lectura-bloque" style="border:1px solid #dce7f3;background:#f8fbff"><div class="lectura-bloque-cabecera"><strong>✓ BLOQUE COMPLETO · BIBLIOTECA</strong></div>' + imagen + '<p class="lectura-contenido" style="white-space:pre-wrap">' + escaparHTML(datos.bibliotecaDescripcion || datos.bibliotecaNombre || "") + '</p></div>';
+}
 function renderizarBloquesTTT(sesion, indice) {
   sesion.tttBloques = normalizarBloquesEntrenamiento(
     sesion.tttBloques,
@@ -4799,39 +4820,18 @@ function renderizarBloquesTTT(sesion, indice) {
         <span class="etiqueta-bloque">${indiceBloque + 1} DE ${sesion.tttBloques.length}</span>
       </div>
 
+      ${bloque.bibliotecaImportado ? renderizarEjercicioBiblioteca(bloque) : `
       <div class="campo-con-duracion">
         <div class="campo contenido-entrenamiento">
           <label for="campo-${indice}-tttBloques-${indiceBloque}-contenido">TAREA TÉCNICO-TÁCTICA</label>
-          <textarea
-            id="campo-${indice}-tttBloques-${indiceBloque}-contenido"
-            data-index="${indice}"
-            data-block-group="tttBloques"
-            data-block-index="${indiceBloque}"
-            data-block-field="contenido"
-            rows="5"
-            placeholder="Ejercicios, consignas tácticas, organización, espacios, series, pausas y objetivos..."
-          >${escaparHTML(bloque.contenido)}</textarea>
+          <textarea id="campo-${indice}-tttBloques-${indiceBloque}-contenido" data-index="${indice}" data-block-group="tttBloques" data-block-index="${indiceBloque}" data-block-field="contenido" rows="5">${escaparHTML(bloque.contenido)}</textarea>
         </div>
-
         <div class="campo campo-duracion">
           <label for="campo-${indice}-tttBloques-${indiceBloque}-duracion">DURACIÓN</label>
-          <input
-            id="campo-${indice}-tttBloques-${indiceBloque}-duracion"
-            type="number"
-            min="0"
-            step="1"
-            inputmode="numeric"
-            data-index="${indice}"
-            data-block-group="tttBloques"
-            data-block-index="${indiceBloque}"
-            data-block-field="duracion"
-            value="${escaparHTML(bloque.duracion)}"
-            placeholder="Min"
-            aria-label="Duración en minutos de TTT bloque ${indiceBloque + 1}"
-          >
+          <input id="campo-${indice}-tttBloques-${indiceBloque}-duracion" type="number" min="0" step="1" data-index="${indice}" data-block-group="tttBloques" data-block-index="${indiceBloque}" data-block-field="duracion" value="${escaparHTML(bloque.duracion)}">
           <span class="unidad-duracion">min</span>
         </div>
-      </div>
+      </div>`}
     </div>
   `).join("");
 
@@ -4991,6 +4991,7 @@ function renderizarBloquesFisicos(sesion, indice) {
 
   const bloquesHTML = sesion.fisicoBloques.map((bloque, indiceBloque) => {
     const notaAnterior = String(bloque.notaAnterior || "").trim();
+    if (bloque.bibliotecaImportado) return `<div class="bloque-subentrenamiento"><div class="cabecera-subbloque"><strong>FÍSICO · BLOQUE ${indiceBloque + 1}</strong><span class="etiqueta-bloque">COMPLETO</span></div>${renderizarEjercicioBiblioteca(bloque)}</div>`;
 
     return `
       <div class="bloque-subentrenamiento">
@@ -5124,7 +5125,7 @@ function renderizarContenidoSesion(sesion, indice) {
         ENTRADA EN CALOR
       </h5>
 
-      ${campoTexto({
+      ${sesion.ecBibliotecaImportado ? renderizarEjercicioBiblioteca({bibliotecaImportado:true,bibliotecaImagen:sesion.ecBibliotecaImagen,bibliotecaNombre:sesion.ecBibliotecaNombre,bibliotecaDescripcion:sesion.ecBibliotecaDescripcion}) : campoTexto({
         indice,
         campo: "ec",
         etiqueta: "CONTENIDO DE LA ENTRADA EN CALOR",
