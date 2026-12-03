@@ -420,17 +420,26 @@ async function cargarPlanificacionParaSubir(){
 function semanasDisponiblesParaSubir(categoria){
  const semanas=planificacionParaSubir?.[categoria]||{};
  const existentes=Object.keys(semanas).map(Number).filter(n=>Number.isInteger(n)&&n>0);
- return [...new Set([semanaActualParaSubir,...existentes])].sort((a,b)=>a-b);
+ // Igual que el selector de Planificación: permite recorrer todos los microciclos
+ // del calendario de trabajo, además de cualquier semana ya creada.
+ const minimo=Math.min(32,semanaActualParaSubir,...existentes);
+ const maximo=Math.max(43,semanaActualParaSubir,...existentes);
+ return Array.from({length:maximo-minimo+1},(_,i)=>minimo+i);
 }
 function sesionesSemanaParaSubir(categoria,numero){
  const registro=planificacionParaSubir?.[categoria]?.[String(numero)];
- // Solo se ofrecen días de un microciclo confirmado/guardado.
- // Cada opción corresponde a una tarjeta de día que existe en esa semana de Planificación.
- if(!registro || registro.guardada!==true || !Array.isArray(registro.sesiones))return [];
- return registro.sesiones.filter(sesion=>{
-  const dia=Number(sesion?.diaSemana);
-  return Number.isInteger(dia)&&dia>=0&&dia<=6;
- });
+ if(!registro || !Array.isArray(registro.sesiones))return [];
+ // Las tarjetas que aparecen en Planificación son sesiones activas.
+ // No exigir guardada=true: ese indicador bloqueaba los días aunque la semana
+ // ya tuviera tarjetas visibles. Admitir diaSemana (formato actual) y dia (legado).
+ return registro.sesiones.filter(sesion=>sesion && sesion.activa!==false).map(sesion=>{
+  let dia=Number(sesion.diaSemana);
+  if(!Number.isInteger(dia)||dia<0||dia>6){
+   const texto=String(sesion.dia||"").trim().toLocaleLowerCase("es");
+   dia=NOMBRES_DIAS.findIndex(nombre=>nombre.toLocaleLowerCase("es")===texto);
+  }
+  return {...sesion,_diaBiblioteca:dia};
+ }).filter(sesion=>Number.isInteger(sesion._diaBiblioteca)&&sesion._diaBiblioteca>=0&&sesion._diaBiblioteca<=6);
 }
 function actualizarSemanasYDiasParaSubir(seleccionarActual=false){
  const categoria=$("subirCategoria").value;
@@ -441,10 +450,7 @@ function actualizarSemanasYDiasParaSubir(seleccionarActual=false){
  const elegida=seleccionarActual||!semanas.includes(anterior)?semanaActualParaSubir:anterior;
  semanaSel.value=String(semanas.includes(elegida)?elegida:semanaActualParaSubir);
  const sesiones=sesionesSemanaParaSubir(categoria,Number(semanaSel.value));
- const dias=[...new Set(sesiones
-  .map(sesion=>Number(sesion?.diaSemana))
-  .filter(dia=>Number.isInteger(dia)&&dia>=0&&dia<=6)
- )].sort((a,b)=>a-b);
+ const dias=[...new Set(sesiones.map(sesion=>sesion._diaBiblioteca))].sort((a,b)=>a-b);
  diaSel.innerHTML=dias.length?dias.map(d=>'<option value="'+d+'">'+NOMBRES_DIAS[d]+'</option>').join(""):'<option value="">No hay días configurados en este microciclo</option>';
  diaSel.disabled=!dias.length;
  $("confirmarSubirPlan").disabled=!dias.length;
