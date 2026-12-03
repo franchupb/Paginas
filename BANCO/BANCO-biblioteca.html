@@ -414,5 +414,66 @@ $("confirmarSubirPlan").addEventListener("click",async()=>{
 </script>
 
 <script src="BANCO-biblioteca-fisica-editor.js?v=20261130-replica1"></script>
-<!-- Biblioteca BANCO: conexión Firestore desactivada temporalmente; guardado local -->
+<script type="module">
+import { db, auth } from "./BANCO-auth.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const coleccion = collection(db, "banco_biblioteca_ejercicios");
+let usuarioActivo = null;
+let primerSnapshot = true;
+let unsubscribe = null;
+const claveLocal = "banco_biblioteca_ejercicios_v1";
+
+window.__clubModuleCloud = {
+  save: async registro => {
+    if (!usuarioActivo) throw new Error("No hay una sesión autenticada para guardar en Firebase.");
+    const copia = { ...registro, actualizadoEn: serverTimestamp(), actualizadoPor: usuarioActivo.uid };
+    await setDoc(doc(coleccion, String(registro.id)), copia, { merge: true });
+  },
+  remove: async id => {
+    if (!usuarioActivo) throw new Error("No hay una sesión autenticada para eliminar en Firebase.");
+    await deleteDoc(doc(coleccion, String(id)));
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  usuarioActivo = user || null;
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  if (!user) {
+    window.__setClubRecords?.([]);
+    return;
+  }
+  unsubscribe = onSnapshot(coleccion, async snapshot => {
+    const nube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem(claveLocal) || "[]"); } catch (_) {}
+    if (!Array.isArray(local)) local = [];
+
+    const idsNube = new Set(nube.map(r => String(r.id)));
+    const combinados = new Map(nube.map(r => [String(r.id), r]));
+    local.forEach(r => { if (r && r.id != null && !combinados.has(String(r.id))) combinados.set(String(r.id), r); });
+
+    const registros = [...combinados.values()].map(r => ({
+      ...r,
+      areaKey: r.areaKey || (String(r.area || "").toLowerCase().includes("preparación") ? "fisica" : "tactico")
+    }));
+    window.__setClubRecords?.(registros);
+
+    if (primerSnapshot) {
+      primerSnapshot = false;
+      for (const registro of local) {
+        if (registro && registro.id != null && !idsNube.has(String(registro.id))) {
+          try { await window.__clubModuleCloud.save(registro); }
+          catch (error) { console.error("BANCO: no se pudo migrar un ejercicio local a Firestore:", error); }
+        }
+      }
+    }
+  }, error => {
+    console.error("BANCO Biblioteca: error escuchando Firestore:", error);
+    const estado = document.getElementById("syncState");
+    if (estado) { estado.dataset.state = "error"; estado.textContent = "Error de sincronización"; }
+  });
+});
+</script>
 <script type="module" src="BANCO-layout.js?v=20261127-biblioteca-guardados2"></script></body></html>
