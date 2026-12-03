@@ -62,9 +62,7 @@
     }
   ];
 
-  const equivalencias = {
-    "bancosantafe-pruebas.html": "bancosantafe - testeos.html"
-  };
+  const equivalencias = {};
 
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
@@ -910,7 +908,7 @@
   // La única excepción es Página Principal: allí el menú inicia abierto.
   // En todas las demás páginas inicia cerrado, siguiendo el estándar TORITO.
   const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
-  const esPaginaPrincipal = archivoActual === "bancosantafe-pagina principal.html";
+  const esPaginaPrincipal = archivoActual === "banco santa fe - página principal.html";
 
   function ajustarPantalla() {
     if (esPaginaPrincipal) sidebar.classList.remove("oculto");
