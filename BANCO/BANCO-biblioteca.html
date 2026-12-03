@@ -238,8 +238,9 @@ function comprimirImagenFondo(file){return new Promise((resolve,reject)=>{if(!fi
 document.querySelectorAll("[data-load-background]").forEach(btn=>btn.addEventListener("click",()=>$("background-file-"+btn.dataset.loadBackground)?.click()));
 document.querySelectorAll("[data-clear-background]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("¿Quitar la imagen de fondo? Los dibujos se van a conservar."))return;await cargarImagenFondo(btn.dataset.clearBackground,"");aviso("Se quitó la imagen de fondo. Los dibujos se conservaron.")}));
 ["tactico","fisica"].forEach(kind=>$("background-file-"+kind)?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=await comprimirImagenFondo(file);await cargarImagenFondo(kind,data);aviso("Imagen cargada. Se guardará junto con el ejercicio cuando pulses Guardar.")}catch(error){aviso(error.message||"No se pudo cargar la imagen.")}finally{e.target.value=""}}));
-const canEdit=()=>window.BANCO_PERMISOS?.puedeEditar===true;
-const canDelete=()=>window.BANCO_PERMISOS?.puedeEliminar===true;
+const permisoLocal = clave => { try { return localStorage.getItem(clave) === "true"; } catch (_) { return false; } };
+const canEdit=()=>window.BANCO_PERMISOS?.puedeEditar===true || permisoLocal("puedeEditarBANCO");
+const canDelete=()=>window.BANCO_PERMISOS?.puedeEliminar===true || permisoLocal("puedeEliminarBANCO");
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
 function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
@@ -378,16 +379,17 @@ try{registros=JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,areaKey:
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){const k=$("view-fisica").hidden?"tactico":"fisica";e.preventDefault();e.shiftKey?redo(k):undo(k)}if(e.key==="Escape")$("detalle").innerHTML=""});
 function applyPermissions(){
  const perfil=window.BANCO_PERMISOS;
- const editable=perfil?.puedeEditar===true;
+ const editable=canEdit();
+ const verificado=!!perfil||permisoLocal("puedeEditarBANCO")||permisoLocal("puedeEliminarBANCO");
  const controles=document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.phys-editor button,.phys-properties input,.phys-properties select,[data-load-background],[data-clear-background],input[type=file][id^=background-file],.board-tools .tool,.board-actions button");
  controles.forEach(el=>{el.disabled=!editable;});
- ["estado-guardado-tactico","estado-guardado-fisica"].forEach(id=>{const estado=$(id);if(estado){estado.hidden=false;estado.textContent=!perfil?"Verificando usuario y permisos…":editable?"Conectando con Firebase…":"Modo consulta · No tenés permiso para editar.";}});
+ ["estado-guardado-tactico","estado-guardado-fisica"].forEach(id=>{const estado=$(id);if(estado){estado.hidden=false;estado.textContent=!verificado?"Esperando la validación de BANCO…":editable?"Permisos confirmados · Conectando con Firebase…":"Modo consulta · No tenés permiso para editar.";}});
  render();
 }
 document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.phys-editor button,.phys-properties input,.phys-properties select,[data-load-background],[data-clear-background],input[type=file][id^=background-file],.board-tools .tool,.board-actions button").forEach(el=>{el.disabled=true;});
-window.addEventListener("banco-permisos-listos",applyPermissions);
-// El script de permisos puede publicar el perfil antes de que este modulo registre el listener.
-if (window.BANCO_PERMISOS) applyPermissions();
+window.addEventListener("banco-permisos-listos",event=>{if(event.detail&&!window.BANCO_PERMISOS)window.BANCO_PERMISOS=event.detail;applyPermissions();});
+// Comprobar tambien los permisos ya publicados por el modulo central.
+applyPermissions();
 
 
 $("detalle").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;if(b.dataset.action==="print")printRecord(r);if(b.dataset.action==="png")exportRecordPNG(r);if(b.dataset.action==="plan")abrirSubirPlan(r);if(b.dataset.action==="edit")editRecord(r)});
