@@ -18,11 +18,9 @@ const firebaseConfig = {
 };
 
 const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "torito-auth");
-export const auth = getAuth(app);
 if (app.options?.projectId !== "parque-field") {
   throw new Error("Configuración Firebase incorrecta: PARQUE FIELD debe conectarse exclusivamente al proyecto parque-field.");
 }
-export const auth = getAuth(app);
 // Long polling como alternativa para redes donde WebChannel deja a Firestore
 // en estado offline aunque Authentication haya iniciado sesión correctamente.
 let firestore;
