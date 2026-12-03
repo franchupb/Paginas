@@ -67,7 +67,7 @@ button:disabled{opacity:.55;cursor:wait}.volver{background:#eaf1f8;color:var(--a
 <script src="BANCO-layout.js?v=20261203-multimedia"></script>
 <script type="module">
 import {app,db,auth} from "./BANCO-auth.js";
-import {collection,addDoc,onSnapshot,deleteDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {collection,setDoc,onSnapshot,deleteDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 const storage=getStorage(app),coleccion=collection(db,"banco_multimedia");
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -120,7 +120,7 @@ $("formMultimedia").addEventListener("submit",async e=>{
   const tarea=uploadBytesResumable(storageRef,archivo,{contentType:archivo.type});
   await new Promise((resolve,reject)=>tarea.on("state_changed",s=>{$("progreso").textContent="Subiendo… "+Math.round(s.bytesTransferred/s.totalBytes*100)+"%"},reject,resolve));
   const url=await getDownloadURL(storageRef);
-  await addDoc(coleccion,{nombre:archivo.name,descripcion:$("descripcion").value.trim(),categoria:$("categoria").value,tipo:archivo.type,url,storagePath:path,tamano:archivo.size,creadoEn:serverTimestamp(),creadoPor:auth.currentUser.uid,creadoPorNombre:perfil.nombre||perfil.usuario||""});
+  await setDoc(doc(db,"banco_multimedia",idDoc),{nombre:archivo.name,descripcion:$("descripcion").value.trim(),categoria:$("categoria").value,tipo:archivo.type,url,storagePath:path,tamano:archivo.size,creadoEn:serverTimestamp(),creadoPor:auth.currentUser.uid,creadoPorNombre:perfil.nombre||perfil.usuario||""});
   $("formMultimedia").reset();$("progreso").textContent="Archivo subido y guardado en Firebase.";estado("Conectado · biblioteca actualizada");
  }catch(error){console.error("No se pudo subir multimedia:",error);$("progreso").textContent="No se pudo completar la carga. El archivo no se publicó.";estado("Error al guardar en Firebase",true);alert("No se pudo subir el archivo. Revisá tu conexión o los permisos de Firebase Storage.");}
  finally{boton.disabled=false}
