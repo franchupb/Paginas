@@ -80,8 +80,7 @@ const categoriaJ=j=>texto(j.categoria||j.division||j.categoriaDeportiva||j.divis
 const posicionJ=j=>texto(j.posicion||j.puesto||j.demarcacion||"—");
 const activoJ=j=>j.activa!==false&&j.activo!==false&&!/^(inactiva|inactivo|baja)$/i.test(texto(j.estado));
 const esc=v=>texto(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ordenCategorias=["Sub 10","Sub 12","Sub 14","Sub 16"
-  "Primera"
+const ordenCategorias=["Sub 10","Sub 12","Sub 14","Sub 16", "Primera"
 ];
 function normalizarCategoria(v){const n=normalizar(v).replace(/[^a-z]/g,"");return ({primeramasc:"Sub 10",primeromasculino:"Sub 10",primerafem:"Sub 12",primerafemenina:"Sub 12",reservamasc:"Sub 14",reservamasculino:"Sub 14",reservafem:"Sub 16",reservafemenina:"Sub 16"})[n]||texto(v)}
 function categoriasPermitidas(){
