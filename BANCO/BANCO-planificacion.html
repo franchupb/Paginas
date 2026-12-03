@@ -3529,6 +3529,11 @@ function obtenerLineasDeBloquesFisicos(bloques) {
   const lineas = [];
 
   (Array.isArray(bloques) ? bloques : []).forEach((bloque, indice) => {
+    if (bloque?.bibliotecaImportado) {
+      const descripcionImportada = String(bloque.bibliotecaDescripcion || bloque.bibliotecaNombre || "").trim();
+      if (descripcionImportada) lineas.push("Físico · Bloque " + (indice + 1) + ": " + descripcionImportada);
+      return;
+    }
     const descripcion = describirBloqueFisico(bloque);
     const duracion = String(bloque?.duracion ?? "").trim();
     const notaAnterior = String(bloque?.notaAnterior ?? "").trim();
