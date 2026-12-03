@@ -134,14 +134,11 @@
 <script src="BANCO-permisos.js?v=20261127-permisos4"></script>
 <script src="BANCO-layout.js?v=20261127-modelobase7"></script>
 <script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, where, orderBy, serverTimestamp, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { app, db, auth } from "./BANCO-auth.js";
+import { collection, addDoc, onSnapshot, query, where, orderBy, serverTimestamp, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
-const firebaseConfig={apiKey:"AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",authDomain:"banco-e0.firebaseapp.com",projectId:"banco-e0",storageBucket:"banco-e0.firebasestorage.app",messagingSenderId:"185122576443",appId:"1:185122576443:web:581371934aeb3bbedd241e",measurementId:"G-EYYCX59RE8"};
-const app=getApps().find(a=>a.options?.projectId===firebaseConfig.projectId)||initializeApp(firebaseConfig,"banco-video");
-const db=getFirestore(app),storage=getStorage(app),auth=getAuth(app);
+const storage=getStorage(app);
 const $=id=>document.getElementById(id);
 const COLECCION="banco_video_analisis";
 let permisos=null, videos=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, urlTemporal=null;
