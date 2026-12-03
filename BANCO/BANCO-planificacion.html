@@ -3478,13 +3478,17 @@ function describirBloqueFisico(bloque) {
 
 function actualizarCamposLegado(sesion) {
   sesion.ttt = (sesion.tttBloques || [])
-    .map(bloque => String(bloque.contenido || "").trim())
+    .map(bloque => String(bloque.bibliotecaDescripcion || bloque.contenido || "").trim())
     .filter(Boolean)
     .join("\n\n");
 
   const lineasFisicas = [];
 
   (sesion.fisicoBloques || []).forEach(bloque => {
+    if (bloque.bibliotecaImportado && bloque.bibliotecaDescripcion) {
+      lineasFisicas.push(String(bloque.bibliotecaDescripcion).trim());
+      return;
+    }
     if (bloque.tipo) {
       lineasFisicas.push(describirBloqueFisico(bloque));
     }
@@ -3506,7 +3510,7 @@ function obtenerLineasDeBloquesTTT(bloques) {
   const lineas = [];
 
   (Array.isArray(bloques) ? bloques : []).forEach((bloque, indice) => {
-    const contenido = String(bloque?.contenido ?? "").trim();
+    const contenido = String(bloque?.bibliotecaDescripcion || bloque?.contenido || "").trim();
     const duracion = String(bloque?.duracion ?? "").trim();
 
     if (!contenido && !duracion) return;
