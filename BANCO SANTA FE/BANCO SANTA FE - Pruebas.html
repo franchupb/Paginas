@@ -954,9 +954,9 @@ try {
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-let usuarioGuardado = (localStorage.getItem("usuarioBANCO_SANTA_FE") || "").trim();
+let usuarioGuardado = (localStorage.getItem("usuariobancosantafe") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
-let rolbancosantafe = localStorage.getItem("rolBANCO_SANTA_FE") || "";
+let rolbancosantafe = localStorage.getItem("rolbancosantafe") || "";
 let esFran = rolbancosantafe === "admin";
 let esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO_SANTA_FE);
 let esBianca = rolbancosantafe === "jugadora";
@@ -970,7 +970,7 @@ function normalizarCategoriaPruebas(valor) {
 
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
-  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioBANCO_SANTA_FE") || "").trim();
+  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuariobancosantafe") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
   rolbancosantafe = String(perfil.rol || "").toLowerCase();
   esFran = rolbancosantafe === "admin";
@@ -996,7 +996,7 @@ else window.addEventListener("bancosantafe-permisos-listos", event => aplicarPer
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioBANCO_SANTA_FE");
+  localStorage.removeItem("usuariobancosantafe");
   window.location.href = "BANCO SANTA FE - Login.html";
 };
 
@@ -1075,7 +1075,7 @@ async function cargarJugadorasPorDivision(division) {
 
   // 2. Respaldo / fusión con localStorage de BANCO SANTA FE - Jugadoras.html
   if (listaTotal.length === 0) {
-    const rawLocal = localStorage.getItem("jugadorasBANCO_SANTA_FE") || localStorage.getItem("plantelBANCO_SANTA_FE");
+    const rawLocal = localStorage.getItem("jugadorasbancosantafe") || localStorage.getItem("plantelbancosantafe");
     if (rawLocal) {
       try { listaTotal = JSON.parse(rawLocal); } catch (e) {}
     }
@@ -1452,7 +1452,7 @@ window.eliminarColumna = function(indice) {
 window.addEventListener("DOMContentLoaded", () => {
   if (esBianca) {
     let categorias = [];
-    try { categorias = JSON.parse(localStorage.getItem("categoriasBANCO_SANTA_FE") || "[]"); } catch (_) {}
+    try { categorias = JSON.parse(localStorage.getItem("categoriasbancosantafe") || "[]"); } catch (_) {}
     if (categorias.length) document.getElementById("selectDivision").value = categorias[0];
   }
   cambiarFiltroPlanilla();

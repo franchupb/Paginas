@@ -1316,11 +1316,11 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
-var savedUser=localStorage.getItem("usuarioBANCO_SANTA_FE")||"Usuario";
-var role=(localStorage.getItem("rolBANCO_SANTA_FE")||"").toLowerCase();
+var savedUser=localStorage.getItem("usuariobancosantafe")||"Usuario";
+var role=(localStorage.getItem("rolbancosantafe")||"").toLowerCase();
 // El acceso real lo valida BANCO SANTA FE-permisos.js; esta página no debe expulsar
 // una sesión válida por faltar los datos locales de compatibilidad.
-var userName=localStorage.getItem("nombreUsuariobancosantafe")||savedUser;
+var userName=localStorage.getItem("nombrebancosantafe")||savedUser;
 $("nombreUsuario").textContent=userName;
 $("avatarUsuario").textContent=(userName.trim().charAt(0)||"U").toUpperCase();
 $("rolUsuario").textContent=role==="admin"?"Administración":["coordinadora","coordinador","editor"].includes(role)?"Coordinación":role==="cuerpo_tecnico"?"Cuerpo técnico":role==="jugadora"?"Jugadora":"Club bancosantafe";

@@ -545,7 +545,7 @@ window.aplicarJugadorasTiemposNube = function(lista){
     
 /* Obtiene las jugadoras guardadas por Jugadoras.html sin inventar nombres ni registros. */
 function leerBaseJugadoras(){
-    const claves=["jugadorasBANCO_SANTA_FE","jugadoras","jugadorasbanco_santa_fe_v1","plantelBANCO_SANTA_FE","baseJugadorasBANCO_SANTA_FE","bancosantafeJugadoras"];
+    const claves=["jugadorasbancosantafe","jugadoras","jugadorasbanco_santa_fe_v1","plantelbancosantafe","baseJugadorasBANCO_SANTA_FE","bancosantafeJugadoras"];
     const encontrados=[];
     const visitar=(v,catHeredada="")=>{
         if(Array.isArray(v)){
@@ -1042,7 +1042,7 @@ $("tbodyRendimientos").addEventListener("click",e=>{
 });
 
 /* Perfil, navegación, sesión y sincronización */
-function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioBANCO_SANTA_FE");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
+function obtenerUsuario(){try{const raw=localStorage.getItem("usuariobancosantafe");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
 function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club bancosantafe";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club bancosantafe";}
 function abrirPerfil(){$("modalPerfil").classList.add("visible");}
 function cerrarPerfil(){$("modalPerfil").classList.remove("visible");}
@@ -1068,7 +1068,7 @@ window.addEventListener("storage",e=>{
         datasetRendimiento=cargarRegistros();
         actualizarTodo();
     }
-    if(e.key==="usuarioBANCO_SANTA_FE")actualizarPerfil();
+    if(e.key==="usuariobancosantafe")actualizarPerfil();
     if(e.key&&/jugadora|plantel/i.test(e.key)){
         baseJugadoras=leerBaseJugadoras();
         cargarCategorias();

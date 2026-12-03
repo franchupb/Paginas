@@ -2857,7 +2857,7 @@ async function cargarCatalogoTesteos(categoria) {
   catalogoTesteosError = false;
   const mapa = new Map();
   try {
-    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosBANCO_SANTA_FE") || "[]");
+    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosbancosantafe") || "[]");
     if (Array.isArray(biblioteca)) biblioteca.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
   } catch (error) { console.warn("No se pudo leer la biblioteca local de testeos.", error); }
   try {
@@ -3220,7 +3220,7 @@ function obtenerClavePreferenciaCategoria() {
   let usuario = "";
 
   try {
-    usuario = localStorage.getItem("bibliotecaTesteosBANCO_SANTA_FE") || "";
+    usuario = localStorage.getItem("bibliotecaTesteosbancosantafe") || "";
   } catch (error) {
     usuario = "";
   }
@@ -6162,7 +6162,7 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("bibliotecaTesteosBANCO_SANTA_FE");
+    localStorage.removeItem("bibliotecaTesteosbancosantafe");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -6178,7 +6178,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("bibliotecaTesteosBANCO_SANTA_FE");
+    const guardado = localStorage.getItem("bibliotecaTesteosbancosantafe");
 
     if (guardado) {
       try {
