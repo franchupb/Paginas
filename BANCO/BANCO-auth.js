@@ -19,7 +19,7 @@ const firebaseConfig = {
 
 // Usar SIEMPRE la instancia nombrada de BANCO. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
-const app = getApps().find(item => item.name === "banco-auth") || initializeApp(firebaseConfig, "banco-auth");
+export const app = getApps().find(item => item.name === "banco-auth") || initializeApp(firebaseConfig, "banco-auth");
 if (app.options?.projectId !== "banco-e0") {
   throw new Error("Configuración Firebase incorrecta: BANCO debe conectarse exclusivamente al proyecto banco-e0.");
 }
