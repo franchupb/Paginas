@@ -412,7 +412,7 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./BANCO-auth.js?v=20261201-app-aislada");
+      const modulo = await import("./BANCO-auth.js?v=20261203-authstate1");
       await modulo.observarSesionBANCO(async user => {
         // Firebase puede entregar un estado inicial vacío en algunos entornos.
         // Antes de considerar la sesión cerrada, consultamos la instancia ya restaurada.
