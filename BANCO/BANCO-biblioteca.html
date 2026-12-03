@@ -426,21 +426,20 @@ function semanasDisponiblesParaSubir(categoria){
  return Array.from({length:maximo},(_,i)=>i+1);
 }
 function sesionesSemanaParaSubir(categoria,numero){
- const registro=planificacionParaSubir?.[categoria]?.[String(numero)];
- // Planificación dibuja una tarjeta por cada elemento de sesiones, incluso
- // cuando activa=false (ese campo indica publicación, no existencia del día).
+ const semanas=planificacionParaSubir?.[categoria]||{};
+ const registro=semanas[String(numero)];
  const sesiones=Array.isArray(registro)?registro:(Array.isArray(registro?.sesiones)?registro.sesiones:[]);
- if(!sesiones.length)return [];
  const diasBase={"Sub 10":[1,3,5],"Sub 12":[1,3,5],"Sub 14":[0,1,4,5],"Sub 16":[0,1,4,5],"Primera":[0,1,4,5]};
  const predeterminados=diasBase[categoria]||diasBase["Sub 16"];
+ // Igual que Planificación: si el microciclo todavía no tiene un registro
+ // guardado, muestra las tarjetas predeterminadas de esa categoría.
+ if(!sesiones.length)return predeterminados.slice();
  return sesiones.map((sesion,indice)=>{
   let dia=Number(sesion?.diaSemana);
   if(!Number.isInteger(dia)||dia<0||dia>6){
    const texto=String(sesion?.dia||"").trim().toLocaleLowerCase("es");
-   dia=NOMBRES_DIAS_PLAN.findIndex(nombre=>nombre.toLocaleLowerCase("es")===texto);
+   dia=NOMBRES_DIAS_PLAN.findIndex(nombre=>nombre.toLocaleLowerCase("es")===texto.split(/\s+\d/)[0]);
   }
-  // Replica el criterio de normalizarSesion() de Planificación:
-  // si falta un día válido, usa el día base correspondiente a esa tarjeta.
   if(!Number.isInteger(dia)||dia<0||dia>6)dia=predeterminados[indice]??0;
   return dia;
  }).filter(dia=>Number.isInteger(dia)&&dia>=0&&dia<=6);
@@ -496,11 +495,33 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/fi
 import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const referenciaPlanificacion = doc(db, "banco_planificacionBANCO", "principal");
+const sesionListaParaPlanificacion = new Promise(resolve => {
+  const cancelar = onAuthStateChanged(auth, user => {
+    cancelar();
+    resolve(user || null);
+  }, error => {
+    cancelar();
+    console.error("BANCO Biblioteca: no se pudo verificar la sesión para leer Planificación.", error);
+    resolve(null);
+  });
+});
 window.__bancoObtenerPlanificacion = async () => {
-  const snapshot = await getDoc(referenciaPlanificacion);
-  if (snapshot.exists()) return snapshot.data().datos || {};
-  try { return JSON.parse(localStorage.getItem("microciclosPlanificacionBANCO_Sub16_v1") || "{}"); }
-  catch (_) { return {}; }
+  // Esperar a que Firebase restaure la sesión antes de consultar el documento.
+  await sesionListaParaPlanificacion;
+  try {
+    const snapshot = await getDoc(referenciaPlanificacion);
+    if (snapshot.exists()) {
+      const datos = snapshot.data()?.datos;
+      if (datos && typeof datos === "object") return datos;
+    }
+  } catch (error) {
+    console.error("BANCO Biblioteca: no se pudo leer la planificación de Firebase.", error);
+  }
+  // Respaldo del mismo almacén que utiliza Planificación.
+  try {
+    const local = JSON.parse(localStorage.getItem("microciclosPlanificacionBANCO_Sub16_v1") || "{}");
+    return local && typeof local === "object" ? local : {};
+  } catch (_) { return {}; }
 };
 const coleccion = collection(db, "banco_biblioteca_ejercicios");
 const claveLocal = "banco_biblioteca_ejercicios_v1";
