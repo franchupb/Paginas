@@ -1371,9 +1371,10 @@ window.BANCO_SANTA_FE_PIZARRA={leer:function(){return {players:clone(players),dr
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const config={apiKey:"AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",authDomain:"banco-santa-fe-futsal.firebaseapp.com",projectId:"banco-santa-fe-futsal",storageBucket:"banco-santa-fe-futsal.firebasestorage.app",messagingSenderId:"907708170696",appId:"1:907708170696:web:f1040c471985eb9b7f80fd"};
-const app=getApps().length?getApps()[0]:initializeApp(config);const db=getFirestore(app);const ref=doc(db,"banco_santa_fe_pizarra","principal");
+const app=authClub.app;const db=getFirestore(app);const ref=doc(db,"banco_santa_fe_pizarra","principal");
 let pausa=false,cola=Promise.resolve(),timer=null;
 function guardar(){if(pausa||!window.BANCO_SANTA_FE_PIZARRA)return;const data=window.BANCO_SANTA_FE_PIZARRA.leer();cola=cola.catch(()=>{}).then(()=>setDoc(ref,{...data,actualizadoEn:serverTimestamp()}));cola.catch(e=>console.error("BANCO SANTA FE: no se pudo guardar la pizarra en Firestore",e));}
 window.addEventListener("banco-santa-fe-pizarra-change",()=>{clearTimeout(timer);timer=setTimeout(guardar,350)});
