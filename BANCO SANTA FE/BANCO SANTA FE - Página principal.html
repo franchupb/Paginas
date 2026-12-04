@@ -1199,7 +1199,7 @@ a {
               onchange="renderizarFixture()"
             >
               <option value="Todas">Todas las divisiones</option>
-              <option value="Sub 10">Sub 10</option><option value="Sub 12">Sub 12</option><option value="Sub 14">Sub 14</option><option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+              <option value="Primera">PRIMERA</option><option value="C17">C17</option><option value="Sub 16">C15</option><option value="Sub 14">C13</option><option value="Sub 12">C11</option><option value="Sub 10">C9</option>
             </select>
           </div>
 
@@ -1227,7 +1227,7 @@ a {
               onchange="renderizarCumpleanos()"
             >
               <option value="Todas">Todas las divisiones</option>
-              <option value="Sub 10">Sub 10</option><option value="Sub 12">Sub 12</option><option value="Sub 14">Sub 14</option><option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+              <option value="Primera">PRIMERA</option><option value="C17">C17</option><option value="Sub 16">C15</option><option value="Sub 14">C13</option><option value="Sub 12">C11</option><option value="Sub 10">C9</option>
             </select>
           </div>
 
@@ -1256,7 +1256,7 @@ a {
             aria-label="Elegir división del calendario"
             onchange="cambiarDivisionCalendario()"
           >
-            <option value="Sub 10">Sub 10</option><option value="Sub 12">Sub 12</option><option value="Sub 14">Sub 14</option><option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+            <option value="Primera">PRIMERA</option><option value="C17">C17</option><option value="Sub 16">C15</option><option value="Sub 14">C13</option><option value="Sub 12">C11</option><option value="Sub 10">C9</option>
           </select>
         </div>
 
@@ -1431,17 +1431,11 @@ const clavePreferencia =
 
 function divisionPredeterminada() {
   const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasBANCO_SANTA_FE") || "[]"); } catch (_) { return []; } })();
-  if (categoriasPerfil.length) return categoriasPerfil[0];
+  const valoresInternos = { PRIMERA: "Primera", C17: "C17", C15: "Sub 16", C13: "Sub 14", C11: "Sub 12", C9: "Sub 10" };
+  if (categoriasPerfil.length) return valoresInternos[String(categoriasPerfil[0]).toUpperCase()] || categoriasPerfil[0];
 
   const guardada = localStorage.getItem(clavePreferencia);
-
-  const permitidas = [
-    "Sub 10",
-            "Sub 12",
-            "Sub 14",
-            "Sub 16"
-  ];
-
+  const permitidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "C17"];
   return permitidas.includes(guardada) ? guardada : "Sub 12";
 }
 
@@ -1451,12 +1445,7 @@ function guardarPreferenciaDesdeSelector(id) {
 
   const division = selector.value;
 
-  if ([
-    "Sub 10",
-            "Sub 12",
-            "Sub 14",
-            "Sub 16"
-  ].includes(division)) {
+  if (["Sub 10", "Sub 12", "Sub 14", "Sub 16", "C17"].includes(division)) {
     localStorage.setItem(clavePreferencia, division);
   }
 }
