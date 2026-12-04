@@ -677,7 +677,7 @@
           if (!opcion) {
             opcion = new Option(categoria, valoresInternosCategoria[categoria]);
             select.add(opcion);
-          } else {
+          } else if (opcion.textContent !== categoria) {
             opcion.textContent = categoria;
           }
         });
