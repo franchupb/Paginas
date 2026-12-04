@@ -47,15 +47,36 @@ main.main{flex:1;min-width:0;padding:28px}
 <div class="contenedor">
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
-    <section class="tarjeta-multimedia">
-      <img class="logo-multimedia" src="BANCO SANTA FE - Logo.jpg" alt="Escudo de BANCO SANTA FE">
-      <div class="etiqueta">BANCO SANTA FE · GESTIÓN DEPORTIVA</div>
-      <h2>Multimedia</h2>
-      <p>Este espacio está reservado para reunir fotografías y videos de entrenamientos, partidos y actividades del plantel.</p>
-      <div class="estado">Sección en preparación</div>
+    <section class="tarjeta-multimedia" style="text-align:left">
+      <div style="text-align:center"><img class="logo-multimedia" src="BANCO SANTA FE - Logo.jpg" alt="Escudo de BANCO SANTA FE"><div class="etiqueta">BANCO SANTA FE · GESTIÓN DEPORTIVA</div><h2>Multimedia</h2><p>Fotografías y videos compartidos del club, disponibles desde cualquier dispositivo.</p></div>
+      <div id="mediaAdmin" style="margin:28px auto 18px;max-width:680px;padding:20px;border:1px solid var(--borde);border-radius:14px;background:#fafbff">
+        <h3 style="margin:0 0 14px;color:var(--azul)">Subir contenido a la nube</h3>
+        <label for="mediaTitulo" style="display:block;font-size:12px;font-weight:800;margin:10px 0 6px">Título</label><input id="mediaTitulo" maxlength="100" placeholder="Ej. Entrenamiento de Primera" style="width:100%;padding:12px;border:1px solid var(--borde);border-radius:9px">
+        <label for="mediaCategoria" style="display:block;font-size:12px;font-weight:800;margin:10px 0 6px">Categoría</label><select id="mediaCategoria" style="width:100%;padding:12px;border:1px solid var(--borde);border-radius:9px"><option>Todas</option><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select>
+        <label for="mediaArchivo" style="display:block;font-size:12px;font-weight:800;margin:10px 0 6px">Fotografía o video (máximo 100 MB)</label><input id="mediaArchivo" type="file" accept="image/*,video/*" style="width:100%;padding:10px;border:1px solid var(--borde);border-radius:9px;background:#fff">
+        <button id="mediaSubir" type="button" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:var(--azul);color:#fff;font-weight:800;cursor:pointer">Subir a la nube</button><div id="mediaEstado" role="status" style="margin-top:10px;font-size:12px;color:var(--suave)">Los archivos se almacenan en Firebase Storage.</div>
+        <progress id="mediaProgreso" value="0" max="100" style="display:none;width:100%;margin-top:10px"></progress>
+      </div>
+      <div style="max-width:900px;margin:0 auto"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h3 style="margin:8px 0;color:var(--azul)">Galería del club</h3><select id="mediaFiltro" style="padding:10px;border:1px solid var(--borde);border-radius:9px"><option value="">Todas las categorías</option><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div><div id="mediaGaleria" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px"><p style="color:var(--suave)">Conectando con la nube…</p></div></div>
     </section>
   </main>
 </div>
+
+<script type="module">
+import {auth,db} from "./BANCO%20SANTA%20FE-auth.js";
+import {collection,addDoc,onSnapshot,doc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+const storage=getStorage(auth.app),coleccion=collection(db,"banco_santa_fe_multimedia");
+const $=id=>document.getElementById(id);let items=[];let uid="";
+const estado=(t,error=false)=>{$("mediaEstado").textContent=t;$("mediaEstado").style.color=error?"#b42318":"var(--suave)"};
+function render(){const filtro=$("mediaFiltro").value;const lista=items.filter(x=>!filtro||x.categoria===filtro).sort((a,b)=>(b.creadoEn?.seconds||0)-(a.creadoEn?.seconds||0));$("mediaGaleria").innerHTML=lista.length?lista.map(x=>{const esVideo=String(x.contentType||"").startsWith("video/");return '<article style="overflow:hidden;border:1px solid var(--borde);border-radius:12px;background:#fff"><div style="aspect-ratio:16/10;background:#111;display:grid;place-items:center">'+(esVideo?'<video src="'+x.url+'" controls preload="metadata" style="width:100%;height:100%;object-fit:contain"></video>':'<a href="'+x.url+'" target="_blank" rel="noopener" style="display:block;width:100%;height:100%"><img src="'+x.url+'" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></a>')+'</div><div style="padding:12px"><strong style="display:block;overflow-wrap:anywhere">'+escapeHtml(x.titulo||"Sin título")+'</strong><small style="color:var(--suave)">'+escapeHtml(x.categoria||"Todas")+' · '+(esVideo?"Video":"Fotografía")+'</small>'+(x.creadoPor===uid?'<button data-media-delete="'+escapeHtml(x.id)+'" style="display:block;margin-top:10px;border:0;background:#fff0f0;color:#b42318;padding:7px 10px;border-radius:7px;cursor:pointer">Eliminar mi archivo</button>':'')+'</div></article>'}).join(""):'<p style="color:var(--suave)">Todavía no hay fotografías ni videos cargados.</p>';}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+onSnapshot(coleccion,s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{console.error(e);estado("No se pudo leer la galería desde Firebase. Revisá la conexión y los permisos.",true)});
+$("mediaFiltro").addEventListener("change",render);
+$("mediaSubir").addEventListener("click",async()=>{const file=$("mediaArchivo").files?.[0];if(!file){estado("Seleccioná una fotografía o un video.",true);return}if(!/^image\//.test(file.type)&&!/^video\//.test(file.type)){estado("El archivo debe ser una imagen o un video.",true);return}if(file.size>100*1024*1024){estado("El archivo supera el límite de 100 MB.",true);return}try{await auth.authStateReady();if(!auth.currentUser)throw new Error("Tu sesión no está validada. Volvé a iniciar sesión.");uid=auth.currentUser.uid;const boton=$("mediaSubir");boton.disabled=true;const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);const ruta="banco_santa_fe/multimedia/"+uid+"/"+Date.now()+"_"+safe;const tarea=uploadBytesResumable(ref(storage,ruta),file,{contentType:file.type});$("mediaProgreso").style.display="block";await new Promise((resolve,reject)=>tarea.on("state_changed",s=>$("mediaProgreso").value=s.totalBytes?100*s.bytesTransferred/s.totalBytes:0,reject,resolve));const url=await getDownloadURL(tarea.snapshot.ref);await addDoc(coleccion,{titulo:$("mediaTitulo").value.trim()||file.name,categoria:$("mediaCategoria").value,url,ruta,contentType:file.type,nombreArchivo:file.name,tamano:file.size,creadoPor:uid,creadoEn:serverTimestamp()});$("mediaArchivo").value="";$("mediaTitulo").value="";$("mediaProgreso").style.display="none";estado("Contenido subido y guardado en la nube.");}catch(e){console.error(e);estado(e.message||"No se pudo subir el archivo.",true)}finally{$("mediaSubir").disabled=false}});
+$("mediaGaleria").addEventListener("click",async e=>{const b=e.target.closest("[data-media-delete]");if(!b)return;const x=items.find(v=>v.id===b.dataset.mediaDelete);if(!x||x.creadoPor!==uid||!confirm("¿Eliminar este archivo de la galería?"))return;try{await deleteDoc(doc(db,"banco_santa_fe_multimedia",x.id));if(x.ruta)await deleteObject(ref(storage,x.ruta));estado("Archivo eliminado de la nube.");}catch(e){console.error(e);estado("No se pudo eliminar el archivo.",true)}});
+</script>
+
 <script type="module" src="BANCO SANTA FE-layout.js?v=20261203-categorias-final2"></script>
 </body>
 </html>
