@@ -2775,7 +2775,8 @@ window.firebasePlanificacionReady = (async () => {
   measurementId: "G-Q8G7N1C4HL"
 };
 
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const { auth: authClub } = await import("./BANCO%20SANTA%20FE-auth.js");
+  const app = authClub.app;
   const db = getFirestore(app);
 
   const referencia = doc(
