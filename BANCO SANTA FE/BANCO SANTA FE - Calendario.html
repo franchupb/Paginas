@@ -2153,35 +2153,6 @@ main {
 
             <select id="imagenActividad">
                 <option value="">Sin escudo</option>
-                <option value="BANCO SANTA FE - Logo.jpg">BANCO SANTA FE</option>
-                <option value="CLUBES/14 JUNIO.jpg">14 de Junio</option>
-                <option value="CLUBES/ALIANZA.png">Alianza</option>
-                <option value="CLUBES/ARGENTINO.png">Argentino</option>
-                <option value="BANCO SANTA FE - Logo.jpg">Horizonte</option>
-                <option value="CLUBES/BOTAFOGO.jpg">Botafogo</option>
-                <option value="CLUBES/CENTRAL.png">Central</option>
-                <option value="CLUBES/CGR.png">CGR</option>
-                <option value="CLUBES/CORONEL AGUIRRE.png">Coronel Aguirre</option>
-                <option value="CLUBES/GRAL PAZ.jpg">General Paz</option>
-                <option value="CLUBES/LAMADRID.jpg">Lamadrid</option>
-                <option value="CLUBES/LEONES.jpg">Leones</option>
-                <option value="CLUBES/MITRE.png">Mitre</option>
-                <option value="CLUBES/MORNING.jpg">Morning</option>
-                <option value="CLUBES/NEWELLS.png">Newell's Old Boys</option>
-                <option value="CLUBES/ORIENTAL.jpg">Oriental</option>
-                <option value="CLUBES/PABLO VI.jpg">Pablo VI</option>
-                <option value="CLUBES/PROVINCIAL.png">Provincial</option>
-                <option value="CLUBES/RENATO.jpg">Renato</option>
-                <option value="CLUBES/SAN JOSE.jpg">San José</option>
-                <option value="CLUBES/SAN ROQUE.jpg">San Roque</option>
-                <option value="BANCO SANTA FE - Logo.jpg">BANCO SANTA FE</option>
-                <option value="CLUBES/SOCIAL LUX.jpg">Social Lux</option>
-                <option value="CLUBES/SPARTA.jpg">Sparta</option>
-                <option value="CLUBES/TIRO FEDERAL.jpg">Tiro Federal</option>
-                <option value="CLUBES/TIRO SUIZO.jpg">Tiro Suizo</option>
-                <option value="../TORITO/TORITO - Logo.png">Torito</option>
-                <option value="CLUBES/UNION AMERICANA.png">Unión Americana</option>
-                <option value="CLUBES/VG GALVEZ.png">Villa Gobernador Gálvez</option>
             </select>
 
             <p class="nota-imagenes">
@@ -2623,6 +2594,24 @@ categoria.addEventListener("change", () => {
 ===================================================== */
 
 const CATALOGO_CLUBES = window.cargarCatalogoClubes();
+
+// El selector de escudos se alimenta del catálogo compartido y conserva los clubes
+// externos que no pertenecen a la carpeta CLUBES.
+const selectorImagenActividad = document.getElementById("imagenActividad");
+if (selectorImagenActividad) {
+    const valorSeleccionado = selectorImagenActividad.value;
+    selectorImagenActividad.replaceChildren(new Option("Sin escudo", ""));
+    const clubesParaCalendario = [
+        { nombre: "BANCO SANTA FE", ruta: "BANCO SANTA FE - Logo.jpg" },
+        ...CATALOGO_CLUBES,
+        { nombre: "Torito", ruta: "../TORITO/TORITO - Logo.png" }
+    ];
+    clubesParaCalendario.forEach(club => {
+        const opcion = new Option(club.nombre, club.ruta);
+        selectorImagenActividad.appendChild(opcion);
+    });
+    if (valorSeleccionado) selectorImagenActividad.value = valorSeleccionado;
+}
 const ESCUDOS_CLUBES = Object.fromEntries(
     CATALOGO_CLUBES.map(club => [club.nombre, club.ruta])
 );
