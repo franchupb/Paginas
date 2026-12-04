@@ -451,7 +451,7 @@
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".encabezado-pagina",
         eyebrow: "PLANTEL · EQUIPO",
-        titulo: "Plantel de jugadoras",
+        titulo: "Plantel de jugadores",
         descripcion: "Administrá la información personal y deportiva de BANCO_SANTA_FE."
       },
       "banco santa fe - asistencias.html": {
@@ -460,7 +460,7 @@
         selector: ".cabecera-pagina",
         eyebrow: "PLANTEL · ASISTENCIA",
         titulo: "Asistencia mensual",
-        descripcion: "Registrá la asistencia por categoría y consultá el seguimiento individual de cada jugadora al final de la página."
+        descripcion: "Registrá la asistencia por categoría y consultá el seguimiento individual de cada jugador al final de la página."
       },
       "banco santa fe - calendario.html": {
         controlesCategoria: ["categoria"],
@@ -508,7 +508,7 @@
         selector: ".encabezado-seccion",
         eyebrow: "COMPETENCIA · ANÁLISIS",
         titulo: "Estadísticas del club",
-        descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
+        descripcion: "Consultá el rendimiento general y la evolución de cada jugador a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
       "banco santa fe - vídeo análisis.html": {
         controlesCategoria: ["selectorCategoria"],
@@ -524,7 +524,7 @@
         selector: ".encabezado",
         eyebrow: "RENDIMIENTOS · TESTEOS",
         titulo: "Testeos y evaluaciones físicas",
-        descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
+        descripcion: "Registrá los resultados y consultá la evolución física de cada jugador."
       },
       "banco santa fe - tiempos.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
