@@ -2168,11 +2168,10 @@ main {
 
             <select id="imagenActividad">
                 <option value="">Sin escudo</option>
-                <option value="CLUBES/BANCO.jpg">BANCO</option>
                 <option value="CLUBES/14 JUNIO.jpg">14 de Junio</option>
+                <option value="CLUBES/ADIUR.jpeg">ADIUR</option>
                 <option value="CLUBES/ALIANZA.png">Alianza</option>
                 <option value="CLUBES/ARGENTINO.png">Argentino</option>
-                <option value="CLUBES/BANCO.jpg">Banco</option>
                 <option value="CLUBES/BOTAFOGO.jpg">Botafogo</option>
                 <option value="CLUBES/CENTRAL.png">Central</option>
                 <option value="CLUBES/CGR.png">CGR</option>
@@ -2189,7 +2188,7 @@ main {
                 <option value="CLUBES/RENATO.jpg">Renato</option>
                 <option value="CLUBES/SAN JOSE.jpg">San José</option>
                 <option value="CLUBES/SAN ROQUE.jpg">San Roque</option>
-                <option value="CLUBES/BANCO.jpg">BANCO</option>
+                <option value="../ADIUR/CLUBES/SAN TELMO.png">San Telmo</option>
                 <option value="CLUBES/SOCIAL LUX.jpg">Social Lux</option>
                 <option value="CLUBES/SPARTA.jpg">Sparta</option>
                 <option value="CLUBES/TIRO FEDERAL.jpg">Tiro Federal</option>
@@ -2637,9 +2636,9 @@ categoria.addEventListener("change", () => {
 
 const ESCUDOS_CLUBES = {
     "14 de Junio": "CLUBES/14 JUNIO.jpg",
+    "ADIUR": "CLUBES/ADIUR.jpeg",
     "Alianza": "CLUBES/ALIANZA.png",
     "Argentino": "CLUBES/ARGENTINO.png",
-    "Banco": "CLUBES/BANCO.jpg",
     "Botafogo": "CLUBES/BOTAFOGO.jpg",
     "Central": "CLUBES/CENTRAL.png",
     "CGR": "CLUBES/CGR.png",
@@ -2656,7 +2655,7 @@ const ESCUDOS_CLUBES = {
     "Renato": "CLUBES/RENATO.jpg",
     "San José": "CLUBES/SAN JOSE.jpg",
     "San Roque": "CLUBES/SAN ROQUE.jpg",
-    "BANCO": "CLUBES/BANCO.jpg",
+    "San Telmo": "../ADIUR/CLUBES/SAN TELMO.png",
     "Social Lux": "CLUBES/SOCIAL LUX.jpg",
     "Sparta": "CLUBES/SPARTA.jpg",
     "Tiro Federal": "CLUBES/TIRO FEDERAL.jpg",
@@ -2668,9 +2667,9 @@ const ESCUDOS_CLUBES = {
 
 const NOMBRES_POR_ARCHIVO = {
     "14 JUNIO.jpg": "14 de Junio",
+    "ADIUR.jpeg": "ADIUR",
     "ALIANZA.png": "Alianza",
     "ARGENTINO.png": "Argentino",
-    "BANCO.jpg": "Banco",
     "BOTAFOGO.jpg": "Botafogo",
     "CENTRAL.png": "Central",
     "CGR.png": "CGR",
@@ -2687,7 +2686,7 @@ const NOMBRES_POR_ARCHIVO = {
     "RENATO.jpg": "Renato",
     "SAN JOSE.jpg": "San José",
     "SAN ROQUE.jpg": "San Roque",
-    "CLUBES/BANCO.jpg": "BANCO",
+    "SAN TELMO.png": "San Telmo",
     "SOCIAL LUX.jpg": "Social Lux",
     "SPARTA.jpg": "Sparta",
     "TIRO FEDERAL.jpg": "Tiro Federal",
@@ -3797,9 +3796,99 @@ actualizarVistaPreviaCalendario();
 
     const referencia = doc(db, "banco_planificacionBANCO", "principal");
     const snapshot = await getDoc(referencia);
-    const nube = snapshot.exists() ? snapshot.data().calendario : null;
+    const documentoNube = snapshot.exists() ? snapshot.data() : {};
+    const nube = documentoNube.calendario && typeof documentoNube.calendario === "object"
+      ? documentoNube.calendario
+      : {};
+    const planNube = documentoNube.datos && typeof documentoNube.datos === "object"
+      ? documentoNube.datos
+      : {};
 
-    if (nube && typeof nube === "object" && !Array.isArray(nube)) {
+    // Reconstruir las actividades directamente desde los microciclos guardados.
+    // Así Calendario no depende de que el snapshot secundario haya quedado actualizado.
+    const actividadesDesdePlan = {};
+    const rutasClubes = {
+      "adiur": "CLUBES/ADIUR.jpeg",
+      "san telmo": "../ADIUR/CLUBES/SAN TELMO.png",
+      "14 de junio": "CLUBES/14 JUNIO.jpg",
+      "alianza": "CLUBES/ALIANZA.png",
+      "argentino": "CLUBES/ARGENTINO.png",
+      "botafogo": "CLUBES/BOTAFOGO.jpg",
+      "central": "CLUBES/CENTRAL.png",
+      "cgr": "CLUBES/CGR.png",
+      "coronel aguirre": "CLUBES/CORONEL AGUIRRE.png",
+      "general paz": "CLUBES/GRAL PAZ.jpg",
+      "lamadrid": "CLUBES/LAMADRID.jpg",
+      "leones": "CLUBES/LEONES.jpg",
+      "mitre": "CLUBES/MITRE.png",
+      "morning": "CLUBES/MORNING.jpg",
+      "newell's old boys": "CLUBES/NEWELLS.png",
+      "oriental": "CLUBES/ORIENTAL.jpg",
+      "pablo vi": "CLUBES/PABLO VI.jpg",
+      "provincial": "CLUBES/PROVINCIAL.png",
+      "renato": "CLUBES/RENATO.jpg",
+      "san josé": "CLUBES/SAN JOSE.jpg",
+      "san roque": "CLUBES/SAN ROQUE.jpg",
+      "social lux": "CLUBES/SOCIAL LUX.jpg",
+      "sparta": "CLUBES/SPARTA.jpg",
+      "tiro federal": "CLUBES/TIRO FEDERAL.jpg",
+      "tiro suizo": "CLUBES/TIRO SUIZO.jpg",
+      "torito": "../TORITO/TORITO - Logo.png",
+      "unión americana": "CLUBES/UNION AMERICANA.png",
+      "villa gobernador gálvez": "CLUBES/VG GALVEZ.png"
+    };
+    const intensidadNormalizada = valor => {
+      const clave = String(valor || "").trim().toLowerCase();
+      return ({
+        baja: "regenerativo", bajo: "regenerativo", verde: "regenerativo",
+        media: "amistoso", medio: "amistoso", amarillo: "amistoso",
+        alta: "entrenamiento", alto: "entrenamiento", rojo: "entrenamiento",
+        libre: "suspendido"
+      })[clave] || clave;
+    };
+    const fechaSumada = (fecha, dias) => {
+      const partes = String(fecha || "").split("-").map(Number);
+      if (partes.length !== 3 || partes.some(n => !Number.isFinite(n))) return "";
+      const d = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2] + dias));
+      return [d.getUTCFullYear(), String(d.getUTCMonth() + 1).padStart(2, "0"), String(d.getUTCDate()).padStart(2, "0")].join("-");
+    };
+
+    Object.entries(planNube).forEach(([categoria, semanas]) => {
+      if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
+      Object.entries(semanas).forEach(([numeroSemana, registro]) => {
+        if (!registro || typeof registro !== "object" || !Array.isArray(registro.sesiones)) return;
+        const fechaInicio = registro.fechaInicio || "";
+        registro.sesiones.forEach((sesion, indice) => {
+          if (!sesion || sesion.activa !== true) return;
+          const dia = Number(sesion.diaSemana);
+          if (!Number.isInteger(dia) || dia < 0 || dia > 6) return;
+          const fecha = fechaSumada(fechaInicio, dia);
+          if (!fecha) return;
+          const intensidad = intensidadNormalizada(sesion.intensidad);
+          const esPartido = intensidad === "partido";
+          const esSuspendido = intensidad === "suspendido";
+          const rival = String(sesion.rival || "").trim();
+          const rutaRival = esPartido ? (rutasClubes[rival.toLowerCase()] || "") : "";
+          const estado = esPartido ? "Partido" : esSuspendido ? "Suspendido" :
+            intensidad === "regenerativo" ? "Regenerativo" :
+            intensidad === "amistoso" ? "Amistoso" : "Entrenamiento";
+          if (!actividadesDesdePlan[categoria]) actividadesDesdePlan[categoria] = {};
+          actividadesDesdePlan[categoria][fecha] = {
+            id: "planificacionMicrocicloBANCO:" + categoria + ":S" + numeroSemana + ":sesion:" + indice,
+            origen: "planificacionMicrocicloBANCO",
+            microcicloId: "planificacionMicrocicloBANCO:" + categoria + ":S" + numeroSemana,
+            categoria, division: categoria, fecha,
+            tipo: esPartido ? "partido" : esSuspendido ? "suspendido" : "entrenamiento",
+            intensidad, estado, nivel: estado,
+            texto: esPartido ? ("Partido · " + categoria + "\n" + rival) : (esSuspendido ? "Sesión suspendida" : "Entrenamiento · " + categoria),
+            rival, equipoRival: rival,
+            escudoRival: rutaRival, imagen: rutaRival, img: rutaRival
+          };
+        });
+      });
+    });
+
+    if (Object.keys(nube).length || Object.keys(actividadesDesdePlan).length) {
       let local = {};
       try {
         const guardado = JSON.parse(localStorage.getItem("actividadesBANCO") || "{}");
@@ -3819,14 +3908,16 @@ actualizarVistaPreviaCalendario();
       });
 
       // Incorporar la versión centralizada de Planificación para todas las categorías.
-      Object.keys(nube).forEach(categoria => {
-        const actividades = nube[categoria];
-        if (!actividades || typeof actividades !== "object" || Array.isArray(actividades)) return;
-        if (!local[categoria] || typeof local[categoria] !== "object") local[categoria] = {};
-        Object.entries(actividades).forEach(([fecha, actividad]) => {
-          if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
-            local[categoria][fecha] = actividad;
-          }
+      [nube, actividadesDesdePlan].forEach(origen => {
+        Object.keys(origen).forEach(categoria => {
+          const actividades = origen[categoria];
+          if (!actividades || typeof actividades !== "object" || Array.isArray(actividades)) return;
+          if (!local[categoria] || typeof local[categoria] !== "object") local[categoria] = {};
+          Object.entries(actividades).forEach(([fecha, actividad]) => {
+            if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
+              local[categoria][fecha] = actividad;
+            }
+          });
         });
       });
 
