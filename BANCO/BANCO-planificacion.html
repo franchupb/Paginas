@@ -4842,6 +4842,82 @@ function actualizarReferenciaMD() {
 
 function textoSeguroEjercicio(valor) { return escaparHTML(String(valor ?? "")); }
 
+async function crearImagenPreviaBiblioteca(registro) {
+  const objetos = Array.isArray(registro?.boardData) ? registro.boardData : [];
+  const fondo = String(registro?.boardBackground || "");
+  if (!objetos.length && !fondo) return "";
+  const tipo = registro.areaKey === "fisica" ? "fisica" : "tactico";
+  const canvas = document.createElement("canvas");
+  canvas.width = 900; canvas.height = 520;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 900, 520);
+  if (fondo) {
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const imagen = new Image(); imagen.onload = () => resolve(imagen);
+        imagen.onerror = reject; imagen.src = fondo;
+      });
+      const escala = Math.min(900 / img.width, 520 / img.height);
+      const w = img.width * escala, h = img.height * escala;
+      ctx.drawImage(img, (900 - w) / 2, (520 - h) / 2, w, h);
+    } catch (error) { console.warn("No se pudo cargar el fondo de la vista previa.", error); }
+  } else if (tipo === "tactico") {
+    ctx.fillStyle = "#4c9b61"; ctx.fillRect(0, 0, 900, 520);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(18, 18, 864, 484);
+    ctx.beginPath(); ctx.moveTo(450, 18); ctx.lineTo(450, 502); ctx.stroke();
+    ctx.beginPath(); ctx.arc(450, 260, 75, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeRect(18, 155, 125, 210); ctx.strokeRect(757, 155, 125, 210);
+    ctx.strokeRect(18, 205, 48, 110); ctx.strokeRect(834, 205, 48, 110);
+  }
+  objetos.forEach(o => {
+    if (!o || typeof o !== "object") return;
+    ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (o.type === "arrow" || o.type === "line") {
+      ctx.strokeStyle = o.color || "#ffdf42"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x2, o.y2); ctx.stroke();
+      if (o.type === "arrow") {
+        const a = Math.atan2(o.y2 - o.y, o.x2 - o.x);
+        ctx.beginPath(); ctx.moveTo(o.x2, o.y2);
+        ctx.lineTo(o.x2 - 18 * Math.cos(a - .48), o.y2 - 18 * Math.sin(a - .48));
+        ctx.lineTo(o.x2 - 18 * Math.cos(a + .48), o.y2 - 18 * Math.sin(a + .48));
+        ctx.closePath(); ctx.fillStyle = o.color || "#ffdf42"; ctx.fill();
+      }
+    } else if (o.type === "zone") {
+      const x = Math.min(o.x, o.x2), y = Math.min(o.y, o.y2);
+      const w = Math.abs(o.x2 - o.x), h = Math.abs(o.y2 - o.y);
+      ctx.fillStyle = (o.color || "#ffe36a") + "33"; ctx.strokeStyle = o.color || "#ffe36a"; ctx.lineWidth = 3;
+      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+    } else if (o.type === "text") {
+      ctx.fillStyle = o.color || "#fff"; ctx.font = "bold 20px Arial"; ctx.fillText(o.label || "Texto", o.x, o.y);
+    } else if (o.type === "player") {
+      ctx.beginPath(); ctx.arc(o.x, o.y, 15, 0, Math.PI * 2);
+      ctx.fillStyle = o.color || "#f7fbff"; ctx.fill(); ctx.strokeStyle = "#155b9a"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#17324d"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(o.label || "", o.x, o.y);
+    } else if (o.type === "cone") {
+      ctx.beginPath(); ctx.moveTo(o.x, o.y - 10); ctx.lineTo(o.x - 9, o.y + 8); ctx.lineTo(o.x + 9, o.y + 8); ctx.closePath();
+      ctx.fillStyle = "#ff8a24"; ctx.fill(); ctx.strokeStyle = "#9b4a08"; ctx.lineWidth = 1.5; ctx.stroke();
+    } else if (o.type === "turtle") {
+      ctx.fillStyle = "#16a085"; ctx.strokeStyle = "#08745f"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, 15, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#d8fff2"; ctx.beginPath(); ctx.arc(o.x + 12, o.y - 2, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#08745f";
+      [[-8,-7],[-8,7],[5,-8],[5,8]].forEach(([dx,dy]) => { ctx.beginPath(); ctx.arc(o.x + dx, o.y + dy, 3, 0, Math.PI * 2); ctx.fill(); });
+    } else if (o.type === "hurdle") {
+      ctx.strokeStyle = "#e07b16"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(o.x - 15, o.y - 10); ctx.lineTo(o.x - 15, o.y + 12); ctx.moveTo(o.x + 15, o.y - 10); ctx.lineTo(o.x + 15, o.y + 12); ctx.stroke();
+      ctx.strokeStyle = "#f0a12b"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(o.x - 17, o.y - 10); ctx.lineTo(o.x + 17, o.y - 10); ctx.stroke();
+    } else if (o.type === "ball") {
+      ctx.beginPath(); ctx.arc(o.x, o.y, 11, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#222"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#222"; ctx.beginPath(); ctx.moveTo(o.x, o.y - 4); ctx.lineTo(o.x + 4, o.y - 1); ctx.lineTo(o.x + 2, o.y + 4); ctx.lineTo(o.x - 3, o.y + 4); ctx.lineTo(o.x - 4, o.y - 1); ctx.closePath(); ctx.fill();
+      for (let a = 0; a < 5; a++) { const ang = a * 2 * Math.PI / 5; ctx.beginPath(); ctx.arc(o.x + 7 * Math.cos(ang), o.y + 7 * Math.sin(ang), 1.7, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  });
+  try { return canvas.toDataURL("image/png"); }
+  catch (error) { console.warn("No se pudo generar la vista previa.", error); return ""; }
+}
+
+
 async function cargarEjerciciosBiblioteca() {
   const clave = "banco_biblioteca_ejercicios_v1";
   let locales = [];
@@ -4876,23 +4952,30 @@ async function cargarEjerciciosBiblioteca() {
 
 function renderizarEjercicioBibliotecaSeleccionado(ejercicio, token, indice, grupo, indiceBloque) {
   const bloque = Number(indiceBloque) || 0;
-  const boton = '<button type="button" class="boton boton-secundario" onclick="abrirSelectorEjercicioBiblioteca(' + indice + ', \''
-    + grupo + '\', ' + bloque + ')">' + (ejercicio ? "Cambiar ejercicio" : "＋ Agregar de biblioteca") + '</button>';
+  const boton = '<button type="button" class="boton boton-secundario" onclick="abrirSelectorEjercicioBiblioteca(' + indice + ', &quot;' + grupo + '&quot;, ' + bloque + ')">' + (ejercicio ? "Cambiar ejercicio" : "＋ Agregar de biblioteca") + '</button>';
   if (!ejercicio || !ejercicio.id) return '<div class="selector-ejercicio-biblioteca">' + boton + '</div>';
-  return '<div class="ejercicio-biblioteca-seleccionado"><div><strong>📚 ' + textoSeguroEjercicio(ejercicio.nombre || "Ejercicio") +
-    '</strong><small>' + textoSeguroEjercicio(ejercicio.area || ejercicio.subcategoria || "Biblioteca de ejercicios") +
-    (ejercicio.duracion ? " · " + textoSeguroEjercicio(ejercicio.duracion) + " min" : "") +
-    '</small></div><div class="acciones-ejercicio-biblioteca">' + boton +
-    '<button type="button" onclick="quitarEjercicioBiblioteca(' + indice + ', \''
-    + grupo + '\', ' + bloque + ')">Quitar</button></div></div>';
+  const imagen = ejercicio.bibliotecaImagen
+    ? '<img src="' + textoSeguroEjercicio(ejercicio.bibliotecaImagen) + '" alt="Vista previa de ' + textoSeguroEjercicio(ejercicio.nombre || "Ejercicio") + '" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#fff;border:1px solid #e7eaf0;border-radius:9px;margin:10px 0">'
+    : '<div class="aviso-contenido-antiguo">Este ejercicio no tiene una pizarra o imagen guardada.</div>';
+  const descripcion = ejercicio.objetivo || ejercicio.desarrollo || "";
+  return '<div class="ejercicio-biblioteca-seleccionado" style="display:block;padding:12px;border:1px solid #dce7f3;border-radius:11px;background:#f8fbff">' +
+    '<div><strong>📚 ' + textoSeguroEjercicio(ejercicio.nombre || "Ejercicio") + '</strong><small style="display:block;margin-top:4px">' +
+    textoSeguroEjercicio(ejercicio.area || ejercicio.subcategoria || "Biblioteca de ejercicios") +
+    (ejercicio.duracion ? " · " + textoSeguroEjercicio(ejercicio.duracion) + " min" : "") + '</small></div>' +
+    imagen + (descripcion ? '<p style="margin:8px 0;white-space:pre-wrap">' + textoSeguroEjercicio(descripcion) + '</p>' : '') +
+    '<div class="acciones-ejercicio-biblioteca">' + boton +
+    '<button type="button" onclick="quitarEjercicioBiblioteca(' + indice + ', &quot;' + grupo + '&quot;, ' + bloque + ')">Quitar</button></div></div>';
 }
 
 function crearHTMLLecturaEjercicioBiblioteca(ejercicio) {
   if (!ejercicio || !ejercicio.id) return "";
   const objetivo = String(ejercicio.objetivo || ejercicio.desarrollo || "").trim();
+  const imagen = ejercicio.bibliotecaImagen
+    ? '<img src="' + textoSeguroEjercicio(ejercicio.bibliotecaImagen) + '" alt="Vista previa del ejercicio" style="display:block;width:100%;max-height:340px;object-fit:contain;background:#fff;border:1px solid #e7eaf0;border-radius:8px;margin:10px 0">'
+    : "";
   return '<div class="lectura-ejercicio-biblioteca"><strong>📚 ' +
     textoSeguroEjercicio(ejercicio.nombre || "Ejercicio de biblioteca") + '</strong>' +
-    (objetivo ? '<p>' + textoSeguroEjercicio(objetivo) + '</p>' : "") + '</div>';
+    imagen + (objetivo ? '<p>' + textoSeguroEjercicio(objetivo) + '</p>' : "") + '</div>';
 }
 
 async function abrirSelectorEjercicioBiblioteca(indice, grupo, indiceBloque) {
@@ -4942,22 +5025,25 @@ function renderizarOpcionesEjercicioBiblioteca() {
   }).join("");
 }
 
-function seleccionarEjercicioBiblioteca(id) {
+async function seleccionarEjercicioBiblioteca(id) {
   const destino = destinoEjercicioBiblioteca;
   if (!destino || !sesionesActuales[destino.indice]) return;
   const original = (window.bancoEjerciciosBiblioteca || []).find(item => String(item.id) === String(id));
   if (!original) { mostrarNotificacion("No se encontró ese ejercicio en la Biblioteca."); return; }
+  const imagen = await crearImagenPreviaBiblioteca(original);
   const ejercicio = {
     id:String(original.id), nombre:String(original.nombre || "Ejercicio"),
     area:String(original.area || ""), areaKey:String(original.areaKey || ""),
     subcategoria:String(original.subcategoria || ""),
     objetivo:String(original.objetivo || original.desarrollo || ""),
-    duracion:String(original.duracion || "")
+    desarrollo:String(original.desarrollo || original.objetivo || ""),
+    duracion:String(original.duracion || ""),
+    bibliotecaImagen:imagen
   };
   const sesion = sesionesActuales[destino.indice];
   if (destino.grupo === "ec") {
     sesion.ecEjercicio = ejercicio;
-    sesion.ec = ejercicio.objetivo || ejercicio.nombre;
+    sesion.ec = "";
   } else {
     const bloques = sesion[destino.grupo];
     if (!Array.isArray(bloques) || !bloques[destino.indiceBloque]) return;
@@ -4965,13 +5051,14 @@ function seleccionarEjercicioBiblioteca(id) {
     bloque.ejercicioBiblioteca = ejercicio;
     bloque.bibliotecaDescripcion = ejercicio.objetivo || ejercicio.nombre;
     bloque.bibliotecaImportado = false;
+    if (ejercicio.duracion) bloque.duracion = ejercicio.duracion;
   }
   sesion.activa = true;
   actualizarCamposLegado(sesion);
   cerrarSelectorEjercicioBiblioteca();
   renderizarSemana();
   guardarDatosAutomaticamente(false);
-  mostrarNotificacion("Ejercicio agregado a la planificación.");
+  mostrarNotificacion("Ejercicio agregado con su vista previa.");
 }
 
 function quitarEjercicioBiblioteca(indice, grupo, indiceBloque) {
@@ -4985,6 +5072,7 @@ function quitarEjercicioBiblioteca(indice, grupo, indiceBloque) {
     const bloque = sesion[grupo][Number(indiceBloque)];
     bloque.ejercicioBiblioteca = null;
     bloque.bibliotecaDescripcion = "";
+    bloque.bibliotecaImportado = false;
   }
   sesion.activa = true;
   actualizarCamposLegado(sesion);
@@ -5058,7 +5146,11 @@ function renderizarBloquesTTT(sesion, indice) {
         <span class="etiqueta-bloque">${indiceBloque + 1} DE ${sesion.tttBloques.length}</span>
       </div>
 
-      ${bloque.bibliotecaImportado ? renderizarEjercicioBiblioteca(bloque) : `
+      ${bloque.ejercicioBiblioteca?.id
+        ? renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "ttt-" + indice + "-" + indiceBloque, indice, "tttBloques", indiceBloque)
+        : bloque.bibliotecaImportado
+          ? renderizarEjercicioBiblioteca(bloque)
+          : `
       <div class="campo-con-duracion">
         <div class="campo contenido-entrenamiento">
           <label for="campo-${indice}-tttBloques-${indiceBloque}-contenido">TAREA TÉCNICO-TÁCTICA</label>
@@ -5070,7 +5162,6 @@ function renderizarBloquesTTT(sesion, indice) {
           <span class="unidad-duracion">min</span>
         </div>
       </div>`}
-      ${!bloque.bibliotecaImportado ? renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "ttt-" + indice + "-" + indiceBloque, indice, "tttBloques", indiceBloque) : ""}
     </div>
   `).join("");
 
@@ -5226,6 +5317,7 @@ function renderizarBloquesFisicos(sesion, indice) {
 
   const bloquesHTML = sesion.fisicoBloques.map((bloque, indiceBloque) => {
     const notaAnterior = String(bloque.notaAnterior || "").trim();
+    if (bloque.ejercicioBiblioteca?.id) return `<div class="bloque-subentrenamiento"><div class="cabecera-subbloque"><strong>FÍSICO · BLOQUE ${indiceBloque + 1}</strong><span class="etiqueta-bloque">BIBLIOTECA</span></div>${renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "fisico-" + indice + "-" + indiceBloque, indice, "fisicoBloques", indiceBloque)}</div>`;
     if (bloque.bibliotecaImportado) return `<div class="bloque-subentrenamiento"><div class="cabecera-subbloque"><strong>FÍSICO · BLOQUE ${indiceBloque + 1}</strong><span class="etiqueta-bloque">COMPLETO</span></div>${renderizarEjercicioBiblioteca(bloque)}</div>`;
 
     return `
@@ -5361,16 +5453,20 @@ function renderizarContenidoSesion(sesion, indice) {
         ENTRADA EN CALOR
       </h5>
 
-      ${sesion.ecBibliotecaImportado ? renderizarEjercicioBiblioteca({bibliotecaImportado:true,bibliotecaImagen:sesion.ecBibliotecaImagen,bibliotecaNombre:sesion.ecBibliotecaNombre,bibliotecaDescripcion:sesion.ecBibliotecaDescripcion}) : campoTexto({
-        indice,
-        campo: "ec",
-        etiqueta: "CONTENIDO DE LA ENTRADA EN CALOR",
-        valor: sesion.ec,
-        duracion: sesion.ecDuracion,
-        placeholder: "Movilidad, activación, coordinación, velocidad, juegos...",
-        filas: 5
-      })}
-      ${!sesion.ecBibliotecaImportado ? renderizarEjercicioBibliotecaSeleccionado(sesion.ecEjercicio, "ec-" + indice, indice, "ec", 0) : ""}
+      ${sesion.ecEjercicio?.id
+        ? renderizarEjercicioBibliotecaSeleccionado(sesion.ecEjercicio, "ec-" + indice, indice, "ec", 0)
+        : sesion.ecBibliotecaImportado
+          ? renderizarEjercicioBiblioteca({bibliotecaImportado:true,bibliotecaImagen:sesion.ecBibliotecaImagen,bibliotecaNombre:sesion.ecBibliotecaNombre,bibliotecaDescripcion:sesion.ecBibliotecaDescripcion})
+          : campoTexto({
+              indice,
+              campo: "ec",
+              etiqueta: "CONTENIDO DE LA ENTRADA EN CALOR",
+              valor: sesion.ec,
+              duracion: sesion.ecDuracion,
+              placeholder: "Movilidad, activación, coordinación, velocidad, juegos...",
+              filas: 5
+            })}
+      ${!sesion.ecEjercicio?.id && !sesion.ecBibliotecaImportado ? renderizarEjercicioBibliotecaSeleccionado(null, "ec-" + indice, indice, "ec", 0) : ""}
     </div>
 
     <div class="bloque-entrenamiento">
