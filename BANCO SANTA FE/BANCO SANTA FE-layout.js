@@ -557,6 +557,14 @@
         titulo: "Psicología deportiva",
         descripcion: "Registrá seguimientos individuales, informes grupales y actividades para acompañar el bienestar del plantel."
       },
+      "banco santa fe - pruebas.html": {
+        controlesCategoria: ["selectDivision"],
+        ocultarSelectores: [],
+        selector: ".encabezado-seccion",
+        eyebrow: "RENDIMIENTOS · TESTEOS",
+        titulo: "Planilla de testeos físicos",
+        descripcion: "Seleccioná la categoría para cargar y consultar los resultados de evaluación física."
+      },
       "banco santa fe - lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
