@@ -5146,10 +5146,10 @@ function renderizarBloquesTTT(sesion, indice) {
         <span class="etiqueta-bloque">${indiceBloque + 1} DE ${sesion.tttBloques.length}</span>
       </div>
 
-      ${bloque.ejercicioBiblioteca?.id
-        ? renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "ttt-" + indice + "-" + indiceBloque, indice, "tttBloques", indiceBloque)
-        : bloque.bibliotecaImportado
-          ? renderizarEjercicioBiblioteca(bloque)
+      ${bloque.bibliotecaImportado
+        ? renderizarEjercicioBiblioteca(bloque)
+        : bloque.ejercicioBiblioteca?.id
+          ? ""
           : `
       <div class="campo-con-duracion">
         <div class="campo contenido-entrenamiento">
@@ -5162,6 +5162,7 @@ function renderizarBloquesTTT(sesion, indice) {
           <span class="unidad-duracion">min</span>
         </div>
       </div>`}
+      ${!bloque.bibliotecaImportado ? renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "ttt-" + indice + "-" + indiceBloque, indice, "tttBloques", indiceBloque) : ""}
     </div>
   `).join("");
 
@@ -5173,7 +5174,7 @@ function renderizarBloquesTTT(sesion, indice) {
         onclick="agregarBloqueEntrenamiento(${indice}, 'tttBloques')"
       >
         <span class="mas">+</span>
-        AGREGAR TERCER BLOQUE
+        AGREGAR BLOQUE
       </button>
     `
     : "";
@@ -5389,7 +5390,7 @@ function renderizarBloquesFisicos(sesion, indice) {
         onclick="agregarBloqueEntrenamiento(${indice}, 'fisicoBloques')"
       >
         <span class="mas">+</span>
-        AGREGAR TERCER BLOQUE
+        AGREGAR BLOQUE
       </button>
     `
     : "";
