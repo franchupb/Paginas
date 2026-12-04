@@ -54,7 +54,6 @@
       paginas: [
         ["BANCO SANTA FE - Encuestas.html", "Encuestas", false],
         ["BANCO SANTA FE - Tiempos.html", "Tiempos", false],
-        ["BANCO SANTA FE - Multimedia.html", "Multimedia", false],
         ["BANCO SANTA FE - Testeos.html", "Planilla de testeos", false],
         ["BANCO SANTA FE - Lesiones.html", "Lesiones", false],
         ["BANCO SANTA FE - Psicología.html", "Psicología", true]
