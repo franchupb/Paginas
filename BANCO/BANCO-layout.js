@@ -442,6 +442,9 @@
   `;
   document.head.appendChild(estilo);
 
+  // Multimedia ya no forma parte de la navegación de BANCO.
+  document.querySelectorAll('#sidebar a[href="BANCO-multimedia.html"]').forEach(enlace => enlace.remove());
+
   // Cabecera compartida por página: reemplaza el título original y unifica
   // la selección de categoría. La página principal queda expresamente excluida.
   if (ARCHIVO_ACTUAL !== PRINCIPAL.toLowerCase()) {
