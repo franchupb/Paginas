@@ -676,19 +676,19 @@ main {
     background: currentColor;
 }
 
-.tipo-entrenamiento.estado-bajo {
+.tipo-entrenamiento.estado-regenerativo {
     background: #effaf0;
     border-color: #d2efd6;
     color: #21823b;
 }
 
-.tipo-entrenamiento.estado-medio {
+.tipo-entrenamiento.estado-amistoso {
     background: #fff8dd;
     border-color: #f5e9b7;
     color: #896400;
 }
 
-.tipo-entrenamiento.estado-alto {
+.tipo-entrenamiento.estado-entrenamiento {
     background: #fff0f0;
     border-color: #f5d0d0;
     color: #b42323;
@@ -2834,9 +2834,15 @@ function analizarActividad(textoOriginal, estadoGuardado = "libre") {
     const equivalenciasEstado = {
         blanco: "libre",
         gris: "suspendido",
-        verde: "bajo",
-        amarillo: "medio",
-        rojo: "alto"
+        verde: "regenerativo",
+        amarillo: "amistoso",
+        rojo: "entrenamiento",
+        bajo: "regenerativo",
+        medio: "amistoso",
+        alto: "entrenamiento",
+        baja: "regenerativo",
+        media: "amistoso",
+        alta: "entrenamiento"
     };
 
     let estado = String(estadoGuardado || "libre").toLowerCase();
@@ -2849,9 +2855,9 @@ function analizarActividad(textoOriginal, estadoGuardado = "libre") {
     if (![
         "libre",
         "suspendido",
-        "bajo",
-        "medio",
-        "alto"
+        "regenerativo",
+        "amistoso",
+        "entrenamiento"
     ].includes(estado)) {
         estado = "libre";
     }
@@ -2983,11 +2989,11 @@ function fechaCortaPartido(fecha) {
 
 function nombreEstado(estado) {
     const nombres = {
-        libre: "Carga no definida",
+        libre: "Jornada sin definir",
         suspendido: "Suspendido",
-        bajo: "Carga baja",
-        medio: "Carga media",
-        alto: "Carga alta"
+        regenerativo: "Regenerativo",
+        amistoso: "Amistoso",
+        entrenamiento: "Entrenamiento"
     };
 
     return nombres[estado] || "Carga no definida";
@@ -3331,9 +3337,15 @@ function obtenerActividad(cat, fecha) {
     const equivalenciasEstado = {
         blanco: "libre",
         gris: "suspendido",
-        verde: "bajo",
-        amarillo: "medio",
-        rojo: "alto"
+        verde: "regenerativo",
+        amarillo: "amistoso",
+        rojo: "entrenamiento",
+        bajo: "regenerativo",
+        medio: "amistoso",
+        alto: "entrenamiento",
+        baja: "regenerativo",
+        media: "amistoso",
+        alta: "entrenamiento"
     };
 
     let estado = String(
@@ -3348,9 +3360,9 @@ function obtenerActividad(cat, fecha) {
     if (![
         "libre",
         "suspendido",
-        "bajo",
-        "medio",
-        "alto"
+        "regenerativo",
+        "amistoso",
+        "entrenamiento"
     ].includes(estado)) {
         estado = "libre";
     }
