@@ -33,7 +33,7 @@
 <div class="contenedor">
 <aside id="sidebar"></aside>
 <main class="contenido">
-<section class="encabezado-seccion"><div><div class="eyebrow">BANCO SANTA FE · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugadora.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
+<section class="encabezado-seccion"><div><div class="eyebrow">BANCO SANTA FE · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugador.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
 <section class="selector-panel">
 <div class="selector-campo"><label for="selectorCategoria">FILTRAR POR CATEGORÍA</label><select id="selectorCategoria"><option value="">Todas las categorías</option></select></div>
 <div class="selector-campo" id="campoJugadora"><label for="selectorJugadora">CONSULTAR JUGADOR</label><select id="selectorJugadora"><option value="">Todos los jugadores · visión general del club</option></select></div>
@@ -49,8 +49,8 @@
 </div>
 <section class="chart-grid"><article class="chart-card"><div class="chart-heading"><div><h3>Distribución del plantel</h3><p>Jugadores activos por categoría seleccionada.</p></div><span class="chart-chip">PLANTEL</span></div><div class="category-bars" id="graficoCategorias"><div class="vacio">Preparando gráfico…</div></div></article><article class="chart-card"><div class="chart-heading"><div><h3>Actividad registrada</h3><p>Participación de las cinco fuentes de información.</p></div><span class="chart-chip">FUENTES</span></div><div class="source-donut-wrap"><div class="donut" id="graficoFuentes"><div class="donut-center"><strong id="totalFuentes">0</strong><span>REGISTROS</span></div></div><div class="legend" id="leyendaFuentes"></div></div></article></section>
 <section class="panel">
-<div class="panel-titulo"><div><h3>Resumen del plantel</h3><p>Compará los registros y abrí cualquier jugador para consultar su ficha integral.</p></div><div style="width:min(100%,240px)"><input class="buscador" id="busquedaJugadora" type="search" placeholder="Buscar jugadora…" aria-label="Buscar jugadora"></div></div>
-<div class="tabla-wrap"><table><thead><tr><th>JUGADOR</th><th>CATEGORÍA</th><th>POSICIÓN</th><th>INFORMES</th><th>GOLES</th><th>ASISTENCIAS</th><th>TESTEOS</th><th>TIEMPOS</th><th>LESIONES</th></tr></thead><tbody id="tablaJugadoras"><tr><td colspan="9" class="vacio">Cargando jugadoras…</td></tr></tbody></table></div>
+<div class="panel-titulo"><div><h3>Resumen del plantel</h3><p>Compará los registros y abrí cualquier jugador para consultar su ficha integral.</p></div><div style="width:min(100%,240px)"><input class="buscador" id="busquedaJugadora" type="search" placeholder="Buscar jugador…" aria-label="Buscar jugador"></div></div>
+<div class="tabla-wrap"><table><thead><tr><th>JUGADOR</th><th>CATEGORÍA</th><th>POSICIÓN</th><th>INFORMES</th><th>GOLES</th><th>ASISTENCIAS</th><th>TESTEOS</th><th>TIEMPOS</th><th>LESIONES</th></tr></thead><tbody id="tablaJugadoras"><tr><td colspan="9" class="vacio">Cargando jugadores…</td></tr></tbody></table></div>
 </section>
 </section>
 <section class="panel ficha" id="fichaJugadora">
@@ -302,7 +302,7 @@ function aplicarPerfil(p){
  if(!p)return;permisos=p;
  const nombre=p.nombre||p.usuario||"Usuario";
  $("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=nombre.charAt(0).toUpperCase();
- $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[p.rol]||"Club BANCO_SANTA_FE";
+ $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[p.rol]||"Club BANCO_SANTA_FE";
  if(datos.jugadoras.length){renderSelectorCategorias();renderGeneral();}
 }
 window.addEventListener("banco_santa_fe-permisos-listos",e=>aplicarPerfil(e.detail||window.banco_santa_fe_PERMISOS));
