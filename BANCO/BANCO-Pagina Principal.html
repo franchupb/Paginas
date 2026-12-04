@@ -1769,14 +1769,26 @@ function fechaFixture(partido) {
   return fechaISOValida(valor);
 }
 
+function obtenerGolesBanco(partido) {
+  return partido.golesbanco ?? partido.golesBanco ??
+    partido.golesAdiur ?? partido.marcadorBanco ??
+    partido.marcadorAdiur ?? partido.golesLocal ?? "";
+}
+
+function obtenerGolesRival(partido) {
+  return partido.golesRival ?? partido.marcadorRival ??
+    partido.golesVisitante ?? "";
+}
+
 function partidoTieneMarcador(partido) {
+  const golesBanco = obtenerGolesBanco(partido);
+  const golesRival = obtenerGolesRival(partido);
+
   const tieneGolesSeparados =
-    partido.golesbanco !== undefined &&
-    partido.golesbanco !== null &&
-    String(partido.golesbanco).trim() !== "" &&
-    partido.golesRival !== undefined &&
-    partido.golesRival !== null &&
-    String(partido.golesRival).trim() !== "";
+    golesBanco !== undefined && golesBanco !== null &&
+    String(golesBanco).trim() !== "" &&
+    golesRival !== undefined && golesRival !== null &&
+    String(golesRival).trim() !== "";
 
   const tieneResultadoTexto =
     partido.resultado !== undefined &&
@@ -1860,16 +1872,18 @@ function crearPartidoJugadoCard(partido) {
   const marcador = document.createElement("div");
   marcador.className = "marcador";
 
+  const golesBanco = obtenerGolesBanco(partido);
+  const golesRival = obtenerGolesRival(partido);
   const tieneGoles =
-    partido.golesbanco !== undefined &&
-    partido.golesbanco !== null &&
-    String(partido.golesbanco).trim() !== "" &&
-    partido.golesRival !== undefined &&
-    partido.golesRival !== null &&
-    String(partido.golesRival).trim() !== "";
+    golesBanco !== undefined &&
+    golesBanco !== null &&
+    String(golesBanco).trim() !== "" &&
+    golesRival !== undefined &&
+    golesRival !== null &&
+    String(golesRival).trim() !== "";
 
   if (tieneGoles) {
-    marcador.textContent = `${partido.golesbanco} - ${partido.golesRival}`;
+    marcador.textContent = `${golesBanco} - ${golesRival}`;
   } else if (partido.resultado) {
     marcador.textContent = String(partido.resultado).trim();
   } else {
