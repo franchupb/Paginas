@@ -5358,7 +5358,7 @@ function crearHTMLLecturaFisica(bloque, indiceBloque) {
   const duracion = String(bloque?.duracion ?? "").trim();
   const notaAnterior = String(bloque?.notaAnterior ?? "").trim();
 
-  if (!descripcion && !duracion && !notaAnterior) {
+  if (!descripcion && !duracion && !notaAnterior && !bloque?.ejercicioBiblioteca?.id) {
     return "";
   }
 
