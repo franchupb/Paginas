@@ -3751,9 +3751,10 @@ actualizarVistaPreviaCalendario();
 
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {auth as authClub} from "./BANCO%20SANTA%20FE-auth.js";
 import {getFirestore,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",authDomain:"banco-santa-fe-futsal.firebaseapp.com",projectId:"banco-santa-fe-futsal",storageBucket:"banco-santa-fe-futsal.firebasestorage.app",messagingSenderId:"907708170696",appId:"1:907708170696:web:f1040c471985eb9b7f80fd"};
-const app=getApps().length?getApps()[0]:initializeApp(cfg),db=getFirestore(app),ref=doc(db,"banco_santa_fe_calendario","principal");
+const app=authClub.app,db=getFirestore(app),ref=doc(db,"banco_santa_fe_calendario","principal");
 let pausa=false,cola=Promise.resolve();
 window.guardarCalendarioBANCO_SANTA_FE=datos=>{if(pausa)return Promise.resolve();const copia=JSON.parse(JSON.stringify(datos||{}));cola=cola.catch(()=>{}).then(()=>setDoc(ref,{datos:copia,actualizadoEn:serverTimestamp()}));cola.catch(e=>console.error("BANCO SANTA FE: error guardando calendario en Firestore",e));return cola;};
 try{const snap=await getDoc(ref);if(snap.exists()){pausa=true;datosNubeCalendarioBANCO_SANTA_FE=snap.data().datos||{};pausa=false;}if(cambiosPendientesCalendarioBANCO_SANTA_FE){datosNubeCalendarioBANCO_SANTA_FE=cambiosPendientesCalendarioBANCO_SANTA_FE;cambiosPendientesCalendarioBANCO_SANTA_FE=null;await window.guardarCalendarioBANCO_SANTA_FE(datosNubeCalendarioBANCO_SANTA_FE);}renderizarCalendario();actualizarVistaPreviaCalendario();onSnapshot(ref,s=>{if(!s.exists())return;pausa=true;datosNubeCalendarioBANCO_SANTA_FE=s.data().datos||{};pausa=false;renderizarCalendario();actualizarVistaPreviaCalendario();},e=>console.error("BANCO SANTA FE: error escuchando calendario",e));console.info("BANCO SANTA FE: calendario conectado a Firestore.");}catch(e){console.error("BANCO SANTA FE: no se pudo conectar el calendario a Firestore",e);}
