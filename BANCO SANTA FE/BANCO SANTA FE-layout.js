@@ -650,10 +650,29 @@
         encabezadoOriginal.remove();
       }
       zonaPrincipal.insertBefore(panel, zonaPrincipal.firstChild);
-      const categorias = ["Sub 10","Sub 12","Sub 14","Sub 16"];
+      const categorias = ["PRIMERA","C17","C15","C13","C11","C9"];
+      const valoresInternosCategoria = { PRIMERA:"Primera", C17:"C17", C15:"Sub 16", C13:"Sub 14", C11:"Sub 12", C9:"Sub 10" };
+      const equivalenciasCategoria = { primera:"PRIMERA", primerafemenina:"PRIMERA", c17:"C17", c15:"C15", c13:"C13", c11:"C11", c9:"C9", sub16:"C15", sub14:"C13", sub12:"C11", sub10:"C9" };
       const idsCategoria = new Set(["categoriaPrincipal","filtroCategoria","categoria","selectCategoria","division","filtroDivision","filtroDivisionPartidos","filtroDivisionEstadisticas","selectDivision","selectorCategoriaGlobal","selectorCategoria","filtroCategoriaEstadisticas"]);
-      const normalizarCategoriaGlobal = valor => String(valor || "").normalize("NFD").split("").filter(caracter => { const codigo = caracter.charCodeAt(0); return codigo < 0x0300 || codigo > 0x036f; }).join("").toLowerCase().replace(/[^a-z0-9]/g,"");
-      const categoriaEnOpciones = select => Array.from(select.options || []).some(option => categorias.some(cat => normalizarCategoriaGlobal(option.value || option.textContent) === normalizarCategoriaGlobal(cat)));
+      const normalizarCategoriaGlobal = valor => {
+        const clave = String(valor || "").normalize("NFD").split("").filter(caracter => { const codigo = caracter.charCodeAt(0); return codigo < 0x0300 || codigo > 0x036f; }).join("").toLowerCase().replace(/[^a-z0-9]/g,"");
+        return equivalenciasCategoria[clave] || clave.toUpperCase();
+      };
+      const categoriaEnOpciones = select => Array.from(select.options || []).some(option => categorias.includes(normalizarCategoriaGlobal(option.value) || normalizarCategoriaGlobal(option.textContent)));
+      function asegurarOpcionesCategoria(select) {
+        categorias.forEach(categoria => {
+          const clave = normalizarCategoriaGlobal(categoria);
+          let opcion = Array.from(select.options || []).find(option =>
+            normalizarCategoriaGlobal(option.value) === clave || normalizarCategoriaGlobal(option.textContent) === clave
+          );
+          if (!opcion) {
+            opcion = new Option(categoria, valoresInternosCategoria[categoria]);
+            select.add(opcion);
+          } else {
+            opcion.textContent = categoria;
+          }
+        });
+      }
       const selectorGlobal = panel.querySelector("#banco_santa_feCategoriaGlobal");
       (configPagina.ocultarSelectores || []).forEach(selector => {
         document.querySelectorAll(selector).forEach(nodo => {
@@ -685,7 +704,11 @@
         const categoria = selectorGlobal.value;
         controlesCategoria().forEach(select => {
           ocultarControlOriginal(select);
-          const opcion = Array.from(select.options || []).find(option => normalizarCategoriaGlobal(option.value || option.textContent) === normalizarCategoriaGlobal(categoria));
+          asegurarOpcionesCategoria(select);
+          const opcion = Array.from(select.options || []).find(option =>
+            normalizarCategoriaGlobal(option.value) === normalizarCategoriaGlobal(categoria) ||
+            normalizarCategoriaGlobal(option.textContent) === normalizarCategoriaGlobal(categoria)
+          );
           if (!opcion || select.value === opcion.value) return;
           select.value = opcion.value;
           select.dispatchEvent(new Event("change", { bubbles: true }));
