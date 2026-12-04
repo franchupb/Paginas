@@ -152,7 +152,7 @@ button,input,select,textarea{font-family:inherit}
   <button class="ct-tab" data-ct-tab="resultados" type="button"><span>▤</span><b>Resultados</b><small>Respuestas por período</small></button>
  </div>
  <div id="ctPublicaciones" class="ct-vista">
-  <div class="ct-titulo-seccion"><div><span class="etiqueta">GESTIÓN DE ENCUESTAS</span><h3>Crear una publicación</h3><p>Elegí categoría, tipo y fecha. La encuesta aparecerá para las jugadoras al habilitarla.</p></div></div>
+  <div class="ct-titulo-seccion"><div><span class="etiqueta">GESTIÓN DE ENCUESTAS</span><h3>Crear una publicación</h3><p>Elegí categoría, tipo y fecha. La encuesta aparecerá para los jugadores al habilitarla.</p></div></div>
   <form id="formPublicacion" class="panel publicacion-form">
    <div class="form-grid">
     <div class="campo"><label for="nuevaCategoria">CATEGORÍA</label><select id="nuevaCategoria" required></select></div>
@@ -172,7 +172,7 @@ button,input,select,textarea{font-family:inherit}
 </section>
 </main>
 </div>
-<div class="modal" id="modalDetalle"><div class="modal-contenido"><div class="modal-cabecera"><h3 id="tituloDetalle">Detalle de jugadora</h3><button class="cerrar-modal" id="cerrarDetalle" type="button" aria-label="Cerrar">×</button></div><div id="contenidoDetalle"></div></div></div>
+<div class="modal" id="modalDetalle"><div class="modal-contenido"><div class="modal-cabecera"><h3 id="tituloDetalle">Detalle de jugador</h3><button class="cerrar-modal" id="cerrarDetalle" type="button" aria-label="Cerrar">×</button></div><div id="contenidoDetalle"></div></div></div>
 <script>
 (function(){
 "use strict";
@@ -191,7 +191,7 @@ function fechaCorta(p){return fmtFecha(p.fecha)}
 function tipoNombre(t){return TIPOS[t]?.nombre||String(t||"Encuesta")}
 function tipoConfig(t){return TIPOS[t]||{nombre:tipoNombre(t),icono:"📋",descripcion:"Esta encuesta fue creada con un formato anterior y no tiene una descripción disponible."}}
 function categoriaPermitida(){return Array.isArray(perfil?.categorias)?perfil.categorias:[]}
-function mostrarPerfil(){const nombreEl=$("nombreUsuario"),avatarEl=$("avatarUsuario"),rolEl=$("rolUsuario");if(nombreEl)nombreEl.textContent=nombre;if(avatarEl)avatarEl.textContent=(nombre.trim()[0]||"U").toUpperCase();if(rolEl)rolEl.textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rol]||rol}
+function mostrarPerfil(){const nombreEl=$("nombreUsuario"),avatarEl=$("avatarUsuario"),rolEl=$("rolUsuario");if(nombreEl)nombreEl.textContent=nombre;if(avatarEl)avatarEl.textContent=(nombre.trim()[0]||"U").toUpperCase();if(rolEl)rolEl.textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rol]||rol}
  function actualizarDescripcionPagina(texto){const el=$("descripcionPagina")||document.querySelector(".banco_santa_fe-panel-descripcion");if(el)el.textContent=texto}
 function poblarCategorias(){
  categorias=categoriaPermitida();const selects=[$("filtroCategoria"),$("nuevaCategoria")];
@@ -293,7 +293,7 @@ async function publicarPeriodo(e){
 async function cambiarEstadoPeriodo(id,nuevo){
  if(!puedePublicar())return;
  const p=periodos.find(x=>x.id===id);if(!p)return;
- if(nuevo==="cerrada"&&!confirm("¿Cerrar esta encuesta? Las jugadoras ya no podrán responder. Los resultados quedarán guardados."))return;
+ if(nuevo==="cerrada"&&!confirm("¿Cerrar esta encuesta? Los jugadores ya no podrán responder. Los resultados quedarán guardados."))return;
  if(nuevo==="abierta"&&!confirm("¿Volver a habilitar las respuestas de este período?"))return;
  try{await fb.updateDoc(fb.doc(db,"banco_santa_fe_encuestas_periodos",id),{estado:nuevo,actualizadoEn:fb.serverTimestamp()});estado(nuevo==="abierta"?"Encuesta habilitada nuevamente.":"Encuesta cerrada. Los resultados se conservaron.","ok")}
  catch(err){console.error(err);estado("No se pudo cambiar el estado de la publicación.","error")}
@@ -337,18 +337,18 @@ function renderResultadoSeleccionado(){
  if(p.tipo==="post_partido"){
   const ks=[["sueno","Sueño"],["estres","Estrés"],["fatiga","Fatiga"],["dolormuscular","Dolor muscular"]],sumas=rs.map(x=>Number(x.respuestas?.rpeWellness)).filter(Number.isFinite),prom=sumas.length?sumas.reduce((a,b)=>a+b,0)/sumas.length:null;
   stats='<div class="estadisticas-respuesta">'+ks.map(([k,l])=>{const v=rs.map(x=>Number(x.respuestas?.[k])).filter(Number.isFinite),a=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;return '<div class="mini-stat"><span>'+l+'</span><strong>'+(a===null?"—":a.toFixed(1)+'/5')+'</strong><small>Promedio del período</small></div>'}).join("")+'<div class="mini-stat"><span>RPE Wellness promedio</span><strong>'+(prom===null?"—":prom.toFixed(1)+'/20')+'</strong><small>Suma de las cuatro escalas</small></div></div>';
-  rows=rs.map(x=>{const r=x.respuestas||{};return '<tr><td><b>'+esc(x.jugadora||"Jugadora")+'</b></td>'+ks.map(([k])=>'<td>'+esc(r[k]??"—")+'/5</td>').join("")+'<td><b>'+esc(r.rpeWellness??"—")+'/20</b></td><td>'+esc(r.dolorZona||"—")+'</td><td>'+esc(r.comidaAntes||"—")+'</td><td>'+esc(r.comidaDespues||"—")+'</td><td>'+esc(r.animo||"—")+'</td></tr>'}).join("");
-  encabezado="<th>Jugadora</th><th>Sueño</th><th>Estrés</th><th>Fatiga</th><th>Dolor muscular</th><th>RPE Wellness</th><th>Zona del dolor</th><th>Comida antes</th><th>Comida después</th><th>Ánimo</th>";
+  rows=rs.map(x=>{const r=x.respuestas||{};return '<tr><td><b>'+esc(x.jugadora||"Jugador")+'</b></td>'+ks.map(([k])=>'<td>'+esc(r[k]??"—")+'/5</td>').join("")+'<td><b>'+esc(r.rpeWellness??"—")+'/20</b></td><td>'+esc(r.dolorZona||"—")+'</td><td>'+esc(r.comidaAntes||"—")+'</td><td>'+esc(r.comidaDespues||"—")+'</td><td>'+esc(r.animo||"—")+'</td></tr>'}).join("");
+  encabezado="<th>Jugador</th><th>Sueño</th><th>Estrés</th><th>Fatiga</th><th>Dolor muscular</th><th>RPE Wellness</th><th>Zona del dolor</th><th>Comida antes</th><th>Comida después</th><th>Ánimo</th>";
  }else{
   const v=rs.map(x=>Number(x.respuestas?.esfuerzo)).filter(Number.isFinite),avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:null,c=rs.map(x=>Number(x.respuestas?.calificacion)).filter(Number.isFinite),ca=c.length?c.reduce((a,b)=>a+b,0)/c.length:null;
   stats='<div class="estadisticas-respuesta"><div class="mini-stat"><span>Esfuerzo promedio</span><strong>'+(avg===null?"—":avg.toFixed(1)+'/10')+'</strong></div><div class="mini-stat"><span>Calificación promedio</span><strong>'+(ca===null?"—":ca.toFixed(1)+'/5')+'</strong></div><div class="mini-stat"><span>Respuestas recibidas</span><strong>'+rs.length+'</strong></div></div>';
-  rows=rs.map(x=>{const r=x.respuestas||{};return '<tr><td><b>'+esc(x.jugadora||"Jugadora")+'</b></td><td>'+esc(r.esfuerzo??"—")+'/10</td><td>'+esc((r.actividades||[]).join(", ")||"—")+'</td><td><b>'+esc(r.calificacion??"—")+'/5</b></td><td>'+esc(r.justificacion||"—")+'</td></tr>'}).join("");encabezado="<th>Jugadora</th><th>Esfuerzo</th><th>Actividades</th><th>Calificación</th><th>Justificación</th>";
+  rows=rs.map(x=>{const r=x.respuestas||{};return '<tr><td><b>'+esc(x.jugadora||"Jugador")+'</b></td><td>'+esc(r.esfuerzo??"—")+'/10</td><td>'+esc((r.actividades||[]).join(", ")||"—")+'</td><td><b>'+esc(r.calificacion??"—")+'/5</b></td><td>'+esc(r.justificacion||"—")+'</td></tr>'}).join("");encabezado="<th>Jugador</th><th>Esfuerzo</th><th>Actividades</th><th>Calificación</th><th>Justificación</th>";
  }
  $("resultadoPeriodo").innerHTML=cards+stats+'<div class="panel"><div class="panel-cabecera"><div><h3>Respuestas individuales</h3><p>'+tipoNombre(p.tipo)+' · '+fmtFecha(p.fecha)+' · '+esc(p.categoria)+'</p></div><button class="btn btn-secundario" id="exportarPeriodo" type="button">Exportar período</button></div><div class="tabla-scroll"><table><thead><tr>'+encabezado+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rs.length?"":'<div class="vacio">Todavía no hay respuestas para este período.</div>')+'</div><div class="panel"><h3>Participación</h3><p class="ayuda">Jugadoras que todavía no respondieron este período.</p><div class="faltantes-lista">'+(faltan.length?faltan.map(x=>'<span class="faltante-chip">'+esc(x.nombre)+'</span>').join(""):'<span class="pill pill-abierta">¡Respondieron todas!</span>')+'</div></div>';
  $("exportarPeriodo").addEventListener("click",()=>exportarPeriodo(p,rs));
 }
 function exportarPeriodo(p,rs){
- const rows=[["Jugadora","Categoria","Fecha","Encuesta","Respuestas"]];
+ const rows=[["Jugador","Categoria","Fecha","Encuesta","Respuestas"]];
  rs.forEach(x=>rows.push([x.jugadora,p.categoria,p.fecha,tipoNombre(p.tipo),JSON.stringify(x.respuestas||{})]));
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="SAN_TELMO_"+norm(p.categoria)+"_"+p.tipo+"_"+p.fecha+".csv";a.click();URL.revokeObjectURL(url)
