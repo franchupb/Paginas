@@ -684,6 +684,7 @@
       function actualizarSelectoresCategoria(root = document) {
         const selects = [
           ...(root.matches?.("select") ? [root] : []),
+          ...(root.closest?.("select") ? [root.closest("select")] : []),
           ...(root.querySelectorAll ? Array.from(root.querySelectorAll("select")) : [])
         ];
         selects.forEach(select => {
