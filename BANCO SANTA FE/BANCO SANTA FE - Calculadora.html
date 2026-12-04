@@ -1775,10 +1775,6 @@ hr {
           aria-selected="true" aria-controls="panelVolumen" data-tab-target="panelVolumen">
           Calculadora de volúmenes
         </button>
-        <button class="tab-calculadora" id="tabAreas" type="button" role="tab"
-          aria-selected="false" aria-controls="panelAreas" data-tab-target="panelAreas" tabindex="-1">
-          Áreas funcionales
-        </button>
       </div>
 
       <div class="tab-panel" id="panelVolumen" role="tabpanel" aria-labelledby="tabVolumen">
@@ -1847,33 +1843,6 @@ hr {
         </div>
       </div>
 
-      <div class="tab-panel" id="panelAreas" role="tabpanel" aria-labelledby="tabAreas" hidden>
-        <div class="preview-pdf-card">
-          <div class="preview-pdf-info">
-            <h3>Referencia de áreas funcionales</h3>
-            <p>
-              Consultá la tabla de áreas funcionales, sus características y referencias de trabajo.
-              Tocá la miniatura para abrir el documento completo sin salir de la calculadora.
-            </p>
-            <span class="badge training">Documento de referencia · PDF</span>
-            <p class="hint" style="margin:12px 0 0;">
-              El archivo debe estar guardado en la misma carpeta que BANCO SANTA FE - Calculadora.html con el nombre <strong>bancosantafe-Areas.pdf</strong>.
-            </p>
-          </div>
-          <div class="preview-pdf-column">
-            <div class="preview-pdf-trigger" id="previewAreasBtn" role="button" tabindex="0"
-              aria-label="Ampliar vista previa del documento de áreas funcionales">
-              <iframe id="areasPreviewFrame" title="Vista previa del PDF bancosantafe-Areas.pdf"
-                src="bancosantafe-Areas.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0&amp;view=FitH"
-                loading="lazy"></iframe>
-              <span>VER VISTA GENERAL ↗</span>
-            </div>
-            <a class="pdf-open-link" href="bancosantafe-Areas.pdf" target="_blank" rel="noopener">
-              Abrir PDF en otra pestaña ↗
-            </a>
-          </div>
-        </div>
-      </div>
     </section>
 
     <div id="daysGrid" class="days-grid"></div>
@@ -2030,22 +1999,6 @@ hr {
   </div>
 </div>
 
-<!-- MODAL: VISTA GENERAL DE ÁREAS FUNCIONALES -->
-<div class="modal" id="areasModal" role="dialog" aria-modal="true" aria-labelledby="areasModalTitle">
-  <div class="modal-content modal-pdf-content">
-    <div class="modal-head">
-      <h3 id="areasModalTitle">Áreas funcionales · vista general</h3>
-      <button class="close" id="closeAreasModal" type="button" aria-label="Cerrar">×</button>
-    </div>
-    <iframe class="vista-pdf-documento" id="areasModalFrame"
-      title="Documento completo de referencia de áreas funcionales"
-      src="bancosantafe-Areas.pdf#page=1&amp;toolbar=1&amp;navpanes=0&amp;view=Fit"></iframe>
-    <p class="hint" style="margin:10px 0 0;">
-      Estás viendo el archivo bancosantafe-Areas.pdf. También podés <a href="bancosantafe-Areas.pdf" target="_blank" rel="noopener" style="color:var(--naranja-oscuro);font-weight:800;">abrirlo en otra pestaña</a>.
-    </p>
-  </div>
-</div>
-
 <div
   id="mensajeFlotante"
   class="mensaje-flotante"
@@ -2077,10 +2030,12 @@ const DAYS = [
 const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera", "C17"];
 
 const DEFAULT_TRAINING_DAYS = {
-  "Sub 10": ["Lunes", "Miércoles", "Viernes"],
-  "Sub 12": ["Martes", "Jueves", "Sábado"],
-  "Sub 14": ["Lunes", "Miércoles", "Viernes"],
-  "Sub 16": ["Martes", "Jueves", "Sábado"]
+  "Sub 10": ["Lunes", "Jueves"],
+  "Sub 12": ["Lunes", "Jueves"],
+  "Sub 14": ["Lunes", "Jueves"],
+  "Sub 16": ["Lunes", "Jueves"],
+  "Primera": ["Lunes", "Jueves"],
+  "C17": ["Lunes", "Jueves"]
 };
 
 const SUBTYPES = {
@@ -3228,33 +3183,9 @@ function actualizarCalculadoraVolumen() {
    PESTAÑAS Y VISTA AMPLIADA DEL PDF
 ===================================================== */
 
-function activarPestanaCalculadora(panelId) {
-  document.querySelectorAll(".tab-calculadora").forEach(tab => {
-    const activa = tab.dataset.tabTarget === panelId;
-    tab.classList.toggle("activa", activa);
-    tab.setAttribute("aria-selected", String(activa));
-    tab.tabIndex = activa ? 0 : -1;
-  });
-
-  document.querySelectorAll(".tab-panel").forEach(panel => {
-    panel.hidden = panel.id !== panelId;
-  });
-}
-
-function abrirVistaAreas() {
-  $("areasModal").classList.add("open");
-  $("closeAreasModal").focus();
-}
-
-function cerrarVistaAreas() {
-  $("areasModal").classList.remove("open");
-  $("previewAreasBtn").focus();
-}
-
 function inicializarHerramientasVolumen() {
   $("volumeDesired").value = cargarVolumenDeseado();
   actualizarCalculadoraVolumen();
-  activarPestanaCalculadora("panelVolumen");
 }
 
 /* =====================================================
@@ -3268,19 +3199,6 @@ document.querySelectorAll(".tab-calculadora").forEach(tab => {
 });
 
 $("volumeDesired").addEventListener("input", actualizarCalculadoraVolumen);
-$("previewAreasBtn").addEventListener("click", abrirVistaAreas);
-$("previewAreasBtn").addEventListener("keydown", event => {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    abrirVistaAreas();
-  }
-});
-$("closeAreasModal").addEventListener("click", cerrarVistaAreas);
-
-$("areasModal").addEventListener("click", event => {
-  if (event.target === $("areasModal")) cerrarVistaAreas();
-});
-
 $("division").addEventListener("change", renderDays);
 
 $("daysGrid").addEventListener("click", event => {
@@ -3361,7 +3279,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeEntryModal();
     closeDaysModal();
-    if ($("areasModal").classList.contains("open")) cerrarVistaAreas();
 
     if (window.matchMedia("(max-width: 760px)").matches) {
       $("sidebar").classList.remove("visible");
