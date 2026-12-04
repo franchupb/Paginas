@@ -1661,7 +1661,7 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
   for (const [clave, valor] of Object.entries(datos)) {
     if (!valor || typeof valor !== "object") continue;
 
-    const pareceDivision = /^(sub\s*\d+|primera)$/i.test(clave.trim());
+    const pareceDivision = /^(sub\s*\d+|primera|c17|c15|c13|c11|c9)$/i.test(clave.trim());
 
     const division = pareceDivision
       ? clave.replace(/sub\s*(\d+)/i, "Sub $1")
