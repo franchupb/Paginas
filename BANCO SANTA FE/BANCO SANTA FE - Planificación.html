@@ -3336,7 +3336,8 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
   if (Array.isArray(bloquesGuardados)) {
     const hayDatosEnBloques = bloquesGuardados.some(bloque =>
       Boolean(String(bloque?.contenido ?? bloque?.texto ?? "").trim()) ||
-      Boolean(String(bloque?.duracion ?? "").trim())
+      Boolean(String(bloque?.duracion ?? "").trim()) ||
+      Boolean(bloque?.ejercicioBiblioteca?.id)
     );
 
     if (hayDatosEnBloques || !textoAntiguo.trim()) {
@@ -3348,7 +3349,7 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
 
       while (bloques.length > 1) {
         const ultimo = bloques[bloques.length - 1];
-        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim()) break;
+        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim() || ultimo.ejercicioBiblioteca?.id) break;
         bloques.pop();
       }
 
