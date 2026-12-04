@@ -1761,10 +1761,10 @@
     }
 
     if (window.BANCO_SANTA_FE_PERMISOS) {
-      iniciarConPerfilCentral(window.banco_santa_fe_PERMISOS);
+      iniciarConPerfilCentral(window.BANCO_SANTA_FE_PERMISOS);
     } else {
       window.addEventListener("banco_santa_fe-permisos-listos", event => {
-        iniciarConPerfilCentral(event.detail || window.banco_santa_fe_PERMISOS);
+        iniciarConPerfilCentral(event.detail || window.BANCO_SANTA_FE_PERMISOS);
       }, { once: true });
     }
 
@@ -1850,7 +1850,7 @@
       }
 
       function puedeAccederCategoria(categoria) {
-        const permisos = window.banco_santa_fe_PERMISOS;
+        const permisos = window.BANCO_SANTA_FE_PERMISOS;
         // Sin perfil validado no se habilita ninguna categoría.
         if (!permisos) return false;
         if (permisos.rol === "admin") return categoriasPermitidas.some(permitida =>
