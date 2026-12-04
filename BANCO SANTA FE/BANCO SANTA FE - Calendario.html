@@ -2621,67 +2621,12 @@ categoria.addEventListener("change", () => {
    ESCUDOS DE LOS CLUBES
 ===================================================== */
 
-const ESCUDOS_CLUBES = {
-    "14 de Junio": "CLUBES/14 JUNIO.jpg",
-    "Alianza": "CLUBES/ALIANZA.png",
-    "Argentino": "CLUBES/ARGENTINO.png",
-    "Horizonte": "BANCO SANTA FE - Logo.jpg",
-    "Botafogo": "CLUBES/BOTAFOGO.jpg",
-    "Central": "CLUBES/CENTRAL.png",
-    "CGR": "CLUBES/CGR.png",
-    "Coronel Aguirre": "CLUBES/CORONEL AGUIRRE.png",
-    "General Paz": "CLUBES/GRAL PAZ.jpg",
-    "Lamadrid": "CLUBES/LAMADRID.jpg",
-    "Leones": "CLUBES/LEONES.jpg",
-    "Mitre": "CLUBES/MITRE.png",
-    "Morning": "CLUBES/MORNING.jpg",
-    "Newell's Old Boys": "CLUBES/NEWELLS.png",
-    "Oriental": "CLUBES/ORIENTAL.jpg",
-    "Pablo VI": "CLUBES/PABLO VI.jpg",
-    "Provincial": "CLUBES/PROVINCIAL.png",
-    "Renato": "CLUBES/RENATO.jpg",
-    "San José": "CLUBES/SAN JOSE.jpg",
-    "San Roque": "CLUBES/SAN ROQUE.jpg",
-    "BANCO_SANTA_FE": "BANCO SANTA FE - Logo.jpg",
-    "Social Lux": "CLUBES/SOCIAL LUX.jpg",
-    "Sparta": "CLUBES/SPARTA.jpg",
-    "Tiro Federal": "CLUBES/TIRO FEDERAL.jpg",
-    "Tiro Suizo": "CLUBES/TIRO SUIZO.jpg",
-    "Torito": "../TORITO/TORITO - Logo.png",
-    "Unión Americana": "CLUBES/UNION AMERICANA.png",
-    "Villa Gobernador Gálvez": "CLUBES/VG GALVEZ.png"
-};
-
-const NOMBRES_POR_ARCHIVO = {
-    "14 JUNIO.jpg": "14 de Junio",
-    "ALIANZA.png": "Alianza",
-    "ARGENTINO.png": "Argentino",
-    "BANCO SANTA FE - Logo.jpg": "Horizonte",
-    "BOTAFOGO.jpg": "Botafogo",
-    "CENTRAL.png": "Central",
-    "CGR.png": "CGR",
-    "CORONEL AGUIRRE.png": "Coronel Aguirre",
-    "GRAL PAZ.jpg": "General Paz",
-    "LAMADRID.jpg": "Lamadrid",
-    "LEONES.jpg": "Leones",
-    "MITRE.png": "Mitre",
-    "MORNING.jpg": "Morning",
-    "NEWELLS.png": "Newell's Old Boys",
-    "ORIENTAL.jpg": "Oriental",
-    "PABLO VI.jpg": "Pablo VI",
-    "PROVINCIAL.png": "Provincial",
-    "RENATO.jpg": "Renato",
-    "SAN JOSE.jpg": "San José",
-    "SAN ROQUE.jpg": "San Roque",
-    "BANCO SANTA FE - Logo.jpg": "BANCO_SANTA_FE",
-    "SOCIAL LUX.jpg": "Social Lux",
-    "SPARTA.jpg": "Sparta",
-    "TIRO FEDERAL.jpg": "Tiro Federal",
-    "TIRO SUIZO.jpg": "Tiro Suizo",
-    "../TORITO/TORITO - Logo.png": "Torito",
-    "UNION AMERICANA.png": "Unión Americana",
-    "VG GALVEZ.png": "Villa Gobernador Gálvez"
-};
+const ESCUDOS_CLUBES = Object.fromEntries(
+    (await window.cargarCatalogoClubes()).map(club => [club.nombre, club.ruta])
+);
+const NOMBRES_POR_ARCHIVO = Object.fromEntries(
+    (await window.cargarCatalogoClubes()).map(club => [club.ruta.split("/").pop().toUpperCase(), club.nombre])
+);
 
 function rutaImagen(nombre) {
     if (!nombre) return "";
@@ -3749,6 +3694,7 @@ actualizarVistaPreviaCalendario();
 
 
 
+<script src="BANCO SANTA FE-clubes.js?v=20261204"></script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {auth as authClub} from "./BANCO%20SANTA%20FE-auth.js?v=20261204-estabilidad2";
