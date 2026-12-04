@@ -2608,17 +2608,55 @@ function cargarJugadorasLocales() {
 
 jugadoras = cargarJugadorasLocales();
 
-onSnapshot(collection(db, "banco_santa_fe_jugadoras"), (snapshot) => {
-  let listaNube = [];
-  snapshot.forEach((docSnap) => {
-    listaNube.push({ id: docSnap.id, ...docSnap.data() });
+// Plantel sincronizado con la colección histórica y con la colección masculina
+// utilizada por las versiones nuevas del módulo Jugadores.
+const coleccionesPlantel = {
+  banco_santa_fe_jugadoras: [],
+  banco_santa_fe_jugadores: []
+};
+
+function actualizarPlantelDesdeNube() {
+  const porId = new Map();
+
+  // La colección nueva tiene prioridad si un jugador aparece en ambas.
+  coleccionesPlantel.banco_santa_fe_jugadoras.forEach(j => {
+    porId.set(String(j.id), j);
   });
-  if (listaNube.length > 0) {
-    jugadoras = procesarListaJugadoras(listaNube);
-  } else {
-    jugadoras = cargarJugadorasLocales();
+  coleccionesPlantel.banco_santa_fe_jugadores.forEach(j => {
+    porId.set(String(j.id), j);
+  });
+
+  const listaNube = [...porId.values()];
+  const listaLocal = cargarJugadorasLocales();
+  const listaFinal = listaNube.length ? listaNube : listaLocal;
+
+  // No reemplazar un plantel ya visible por una respuesta vacía transitoria.
+  if (listaFinal.length || !jugadoras.length) {
+    jugadoras = procesarListaJugadoras(listaFinal);
   }
+
   actualizarCategoriasYReRenderizar();
+}
+
+Object.keys(coleccionesPlantel).forEach(nombreColeccion => {
+  onSnapshot(
+    collection(db, nombreColeccion),
+    snapshot => {
+      coleccionesPlantel[nombreColeccion] = snapshot.docs.map(docSnap => ({
+        ...docSnap.data(),
+        id: docSnap.id
+      }));
+      actualizarPlantelDesdeNube();
+    },
+    error => {
+      console.error(
+        "No se pudo leer el plantel de BANCO SANTA FE desde " + nombreColeccion + ":",
+        error
+      );
+      // Mantener visible el respaldo local o los datos de la otra colección.
+      actualizarPlantelDesdeNube();
+    }
+  );
 });
 
 function claveJugadora(jugadora) {
