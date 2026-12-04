@@ -917,15 +917,15 @@ button:disabled {
   transform: translateY(-1px);
 }
 
-.tarjeta-dia[data-intensidad="baja"] {
+.tarjeta-dia[data-intensidad="regenerativo"] {
   border-top-color: var(--verde);
 }
 
-.tarjeta-dia[data-intensidad="media"] {
+.tarjeta-dia[data-intensidad="amistoso"] {
   border-top-color: #e2b21d;
 }
 
-.tarjeta-dia[data-intensidad="alta"] {
+.tarjeta-dia[data-intensidad="entrenamiento"] {
   border-top-color: var(--rojo);
 }
 
@@ -2971,9 +2971,9 @@ const COMPETICIONES_POR_DIVISION = {
 };
 
 const CONFIGURACION_INTENSIDAD = {
-  baja: { etiqueta: "REGENERATIVO", color: "verde", hex: "#2eaa62", estado: "Regenerativo" },
-  media: { etiqueta: "AMISTOSO", color: "amarillo", hex: "#f3c928", estado: "Amistoso" },
-  alta: { etiqueta: "ENTRENAMIENTO", color: "rojo", hex: "#e74c3c", estado: "Entrenamiento" },
+  regenerativo: { etiqueta: "REGENERATIVO", color: "verde", hex: "#2eaa62", estado: "Regenerativo" },
+  amistoso: { etiqueta: "AMISTOSO", color: "amarillo", hex: "#f3c928", estado: "Amistoso" },
+  entrenamiento: { etiqueta: "ENTRENAMIENTO", color: "rojo", hex: "#e74c3c", estado: "Entrenamiento" },
   partido: { etiqueta: "PARTIDO", color: "azul", hex: "#2464c5", estado: "Partido" },
   suspendido: { etiqueta: "SUSPENDIDO", color: "gris", hex: "#888888", estado: "Suspendido" }
 };
@@ -3601,7 +3601,7 @@ function obtenerLineasDeBloquesFisicos(bloques) {
    SESIONES
 ===================================================== */
 
-function crearSesionVacia(diaSemana = 0, intensidad = "media") {
+function crearSesionVacia(diaSemana = 0, intensidad = "amistoso") {
   return {
     diaSemana, intensidad, ec: "", ecDuracion: "", ecEjercicio: null,
     ecBibliotecaImportado: false, ecBibliotecaImagen: "", ecBibliotecaNombre: "", ecBibliotecaDescripcion: "",
@@ -3622,19 +3622,15 @@ function obtenerIntensidadNormalizada(valor, textoAdicional = "") {
     return "suspendido";
   }
 
-  if (intensidad === "partido") return "partido";
-  if (intensidad === "alta" || intensidad === "rojo") return "alta";
+  if (["partido", "regenerativo", "amistoso", "entrenamiento"].includes(intensidad)) return intensidad;
 
-  if (intensidad === "media" || intensidad === "medio" || intensidad === "amarillo") {
-    return "media";
-  }
-
-  if (intensidad === "baja" || intensidad === "bajo" || intensidad === "verde") {
-    return "baja";
-  }
+  // Compatibilidad: convierte los valores antiguos al tipo de jornada actual.
+  if (intensidad === "alta" || intensidad === "rojo") return "entrenamiento";
+  if (intensidad === "media" || intensidad === "medio" || intensidad === "amarillo") return "amistoso";
+  if (intensidad === "baja" || intensidad === "bajo" || intensidad === "verde") return "regenerativo";
 
   if (intensidad === "libre") return "suspendido";
-  return "media";
+  return "amistoso";
 }
 
 function normalizarSesion(registro, indicePredeterminado) {
