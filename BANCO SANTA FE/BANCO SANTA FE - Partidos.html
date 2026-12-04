@@ -1817,9 +1817,9 @@ body.eliminando .partido {
 
             <div class="submenu">
 
-                <a href="BANCO SANTA FE - Jugadoras.html" data-ocultar-bianca>
+                <a href="BANCO SANTA FE - Jugadores.html" data-ocultar-bianca>
                     <span class="nav-punto" aria-hidden="true"></span>
-                    Jugadoras
+                    Jugadores
                 </a>
 
                 <a href="BANCO SANTA FE - Asistencias.html">
@@ -2330,7 +2330,7 @@ function sincronizarPerfilPartidos(evento) {
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
-    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolBANCO_SANTA_FE] || "Club BANCO_SANTA_FE";
+    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rolBANCO_SANTA_FE] || "Club BANCO_SANTA_FE";
     ["nombreUsuario","nombrePerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre; });
     ["avatarUsuario","avatarPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre.charAt(0).toUpperCase(); });
     ["rolUsuario","rolPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=rolTexto; });
@@ -2383,7 +2383,7 @@ document.getElementById("avatarUsuario").textContent =
 document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
-    esBianca() ? "Jugadora" :
+    esBianca() ? "Jugador" :
     "Club BANCO_SANTA_FE";
 
 document.getElementById("nombrePerfil").textContent =
