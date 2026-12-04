@@ -146,16 +146,40 @@
       Array.from(select.options || []).some(o => categoriaDeTexto(o.value) || categoriaDeTexto(o.textContent));
   }
   function aplicarCategorias(root = document) {
-    if (!configActiva || configActiva.rol === "admin") return;
+    if (!configActiva) return;
     const categoriasPermitidas = new Set(
-      (configActiva.categorias || []).map(normalizarDivision).filter(Boolean)
+      (configActiva.rol === "admin"
+        ? ["PRIMERA", "C17", "C15", "C13", "C11", "C9"]
+        : (configActiva.categorias || [])
+      ).map(normalizarDivision).filter(Boolean)
     );
+    const definiciones = [
+      ["PRIMERA", "Primera"],
+      ["C17", "C17"],
+      ["C15", "Sub 16"],
+      ["C13", "Sub 14"],
+      ["C11", "Sub 12"],
+      ["C9", "Sub 10"]
+    ];
     const selectores = root.querySelectorAll
       ? [...(root.matches?.("select") ? [root] : []), ...root.querySelectorAll("select")]
       : [];
 
     selectores.forEach(select => {
       if (!esSelectorCategoria(select)) return;
+      definiciones.forEach(([etiqueta, valorInterno]) => {
+        let opcion = Array.from(select.options || []).find(option =>
+          categoriaDeTexto(option.value) === etiqueta || categoriaDeTexto(option.textContent) === etiqueta
+        );
+        if (!opcion) {
+          opcion = new Option(etiqueta, valorInterno);
+          select.add(opcion);
+        } else {
+          opcion.textContent = etiqueta;
+        }
+      });
+      if (configActiva.rol === "admin") return;
+
       Array.from(select.options || []).forEach(option => {
         const categoria = categoriaDeTexto(option.value) || categoriaDeTexto(option.textContent);
         const texto = String(option.textContent || "").trim();
