@@ -365,7 +365,7 @@
     const pagina = paginaActual();
     if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => normalizarNombreArchivo(x) === pagina)) {
       accesoPaginaDenegado = true;
-      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO_SANTA_FE no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
+      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO SANTA FE no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
       return false;
     }
     if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas)) {
