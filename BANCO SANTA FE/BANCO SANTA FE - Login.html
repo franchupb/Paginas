@@ -929,6 +929,158 @@
         .boton-escudo:hover { box-shadow:0 25px 75px rgba(0,0,0,.38),0 0 0 16px rgba(8,116,185,.22); }
         .error { border-color:#F3CCCC; background:#FFF0F0; color:#C62828; }
 
+
+        /* AJUSTES FINALES DE IDENTIDAD Y ALINEACIÓN - BANCO SANTA FE */
+        :root {
+            --naranja: #29358c;
+            --naranja-oscuro: #1d276d;
+            --naranja-claro: #eef0fb;
+            --rojo: #c62d3b;
+            --rojo-fondo: #fff0f0;
+        }
+
+        body.login-activo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 24px;
+        }
+
+        body.login-activo .login-container {
+            display: block;
+            flex: 0 1 430px;
+            width: min(100%, 430px);
+            max-width: 430px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid rgba(41, 53, 140, 0.22);
+            box-shadow: 0 24px 65px rgba(0, 35, 75, 0.34), 0 0 0 5px rgba(198, 45, 59, 0.10);
+            animation: mostrarFormulario 0.55s ease forwards;
+        }
+
+        .franja-superior {
+            background: linear-gradient(90deg, #1d276d 0%, #29358c 48%, #c62d3b 100%);
+        }
+
+        .logo {
+            width: 148px;
+            height: 158px;
+            object-fit: contain;
+        }
+
+        .etiqueta-club,
+        h1,
+        .campo label {
+            color: #1d276d;
+        }
+
+        .etiqueta-punto {
+            background: #c62d3b;
+        }
+
+        .separador::before {
+            background: linear-gradient(90deg, #29358c 0 55%, #c62d3b 55% 100%);
+        }
+
+        .campo input:focus {
+            border-color: #29358c;
+            box-shadow: 0 0 0 3px rgba(41, 53, 140, 0.14);
+        }
+
+        .boton-ver-contrasena:hover {
+            background: #fff0f0;
+            color: #c62d3b;
+        }
+
+        .boton-login {
+            background: #29358c;
+            border-color: #29358c;
+            color: #ffffff;
+            box-shadow: 0 5px 14px rgba(41, 53, 140, 0.24);
+        }
+
+        .boton-login:hover {
+            background: #1d276d;
+            border-color: #c62d3b;
+            color: #ffffff;
+            box-shadow: 0 7px 18px rgba(8, 65, 105, 0.25);
+        }
+
+        .icono-ingreso {
+            color: #ffffff;
+        }
+
+        .pie-login span {
+            color: #c62d3b;
+        }
+
+        .boton-escudo {
+            background: #ffffff !important;
+            border-color: #ffffff;
+            box-shadow: 0 20px 65px rgba(0, 0, 0, 0.32), 0 0 0 12px rgba(198, 45, 59, 0.20);
+        }
+
+        .boton-escudo img {
+            width: 88%;
+            height: 88%;
+            max-width: 88%;
+            max-height: 88%;
+            object-fit: contain;
+        }
+
+        .boton-escudo:hover {
+            box-shadow: 0 25px 75px rgba(0, 0, 0, 0.38), 0 0 0 16px rgba(41, 53, 140, 0.22);
+        }
+
+        .error {
+            border-color: #f3cccc;
+            background: #fff0f0;
+            color: #c62828;
+        }
+
+        @media (max-width: 500px) {
+            body.login-activo {
+                padding: 16px;
+            }
+
+            body.login-activo .login-container {
+                width: 100%;
+                max-width: 420px;
+            }
+
+            .logo {
+                width: 128px;
+                height: 140px;
+            }
+
+            .boton-escudo {
+                width: min(72vw, 260px);
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .logo {
+                width: 116px;
+                height: 128px;
+            }
+        }
+
+        @media (max-height: 650px) and (min-width: 501px) {
+            body.login-activo {
+                align-items: flex-start;
+                padding-top: 18px;
+                padding-bottom: 18px;
+            }
+
+            .logo {
+                width: 104px;
+                height: 114px;
+            }
+        }
+
 </style>
 </head>
 
