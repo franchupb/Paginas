@@ -1050,7 +1050,7 @@ let modoEliminar = false;
 let timeoutGuardado = null;
 
 /* =====================================================
-   OBTENER JUGADORAS DESDE LA NUBE O LOCALSTORAGE
+   OBTENER JUGADORES DESDE LA NUBE O LOCALSTORAGE
 ===================================================== */
 async function cargarJugadorasPorDivision(division) {
   let listaTotal = [];
@@ -1252,7 +1252,7 @@ function renderizarTablaPlanilla() {
     </tr>
     <tr>
       <th class="col-fija-num" rowspan="2">#</th>
-      <th class="col-fija-nombre">JUGADORAS</th>
+      <th class="col-fija-nombre">JUGADORES</th>
       ${grupos.map(g => `<th colspan="${g.span}" class="${g.clase}">${g.nombre}</th>`).join("")}
     </tr>
     <tr>
@@ -1267,12 +1267,12 @@ function renderizarTablaPlanilla() {
   `;
   thead.innerHTML = htmlHead;
 
-  // 2. FILAS DE JUGADORAS
+  // 2. FILAS DE JUGADORES
   if (jugadorasDivision.length === 0) {
     tbody.innerHTML = `
       <tr>
         <td colspan="${totalColumnas}" style="padding: 30px; color: #666; font-weight: bold;">
-          No hay jugadoras cargadas en la división <strong>${division}</strong> dentro de "Jugadoras".
+          No hay jugadores cargados en la división <strong>${division}</strong> dentro de "Jugadores".
         </td>
       </tr>
     `;
