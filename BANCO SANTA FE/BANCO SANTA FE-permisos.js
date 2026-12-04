@@ -472,7 +472,7 @@
           let categorias = perfil.categorias ?? perfil.categoria ?? [];
           if (!Array.isArray(categorias)) categorias = categorias ? [categorias] : [];
           categorias = categorias.map(normalizarDivision).filter(Boolean);
-          const todasLasCategorias = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+          const todasLasCategorias = ["PRIMERA", "C17", "C15", "C13", "C11", "C9"];
           const permisosAnidados = perfil.permisos && typeof perfil.permisos === "object" ? perfil.permisos : {};
           const permiso = (clave, valorPredeterminado) => {
             if (typeof perfil[clave] === "boolean") return perfil[clave];
