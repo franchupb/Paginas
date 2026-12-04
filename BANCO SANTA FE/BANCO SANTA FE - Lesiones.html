@@ -1848,7 +1848,7 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 <div class="submenu">
 <a href="BANCO SANTA FE - Jugadoras.html">
 <span class="nav-punto">
-</span>Jugadoras</a>
+</span>Jugadores</a>
 <a href="BANCO SANTA FE - Asistencias.html">
 <span class="nav-punto">
 </span>Asistencia</a>
@@ -1930,7 +1930,7 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 <div>
 <span class="eyebrow">SALUD DEPORTIVA · SEGUIMIENTO Y DISPONIBILIDAD</span>
 <h2>Salud y disponibilidad deportiva</h2>
-<p>Centralizá los incidentes, el estado de recuperación, los controles pendientes y la disponibilidad deportiva de cada jugadora.</p>
+<p>Centralizá los incidentes, el estado de recuperación, los controles pendientes y la disponibilidad deportiva de cada jugador.</p>
 </div>
 <button class="btn btn-primary" id="btnNuevaLesion" type="button" disabled>＋ Registrar lesión</button>
 </header>
@@ -1999,11 +1999,11 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
             <form id="formLesion" novalidate>
                 <div class="form-grid">
                     <div class="campo span-6">
-<label for="jugadora">JUGADORA *</label>
+<label for="jugadora">JUGADOR *</label>
 <select id="jugadora" required>
-<option value="">Seleccioná una jugadora</option>
+<option value="">Seleccioná un jugador</option>
 </select>
-<small id="ayudaJugadoras">La lista se obtiene de Jugadoras.html.</small>
+<small id="ayudaJugadoras">La lista se obtiene de Jugadores.</small>
 </div>
                     <div class="campo span-6">
 <label for="fechaLesion">FECHA DEL INCIDENTE *</label>
@@ -2095,7 +2095,7 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 
                     <div class="campo span-6">
 <label for="descripcion">INCIDENTE Y SÍNTOMAS REFERIDOS *</label>
-<textarea id="descripcion" maxlength="2500" required placeholder="Qué ocurrió, cuándo aparecieron las molestias y qué refiere la jugadora. Evitá conclusiones diagnósticas no confirmadas.">
+<textarea id="descripcion" maxlength="2500" required placeholder="Qué ocurrió, cuándo aparecieron las molestias y qué refiere el jugador. Evitá conclusiones diagnósticas no confirmadas.">
 </textarea>
 </div>
                     <div class="campo span-6">
@@ -2134,7 +2134,7 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 </div>
             <div class="filtros-registros">
                 <div class="filtro-item">
-<label for="buscar">BUSCAR JUGADORA O TÉRMINO</label>
+<label for="buscar">BUSCAR JUGADOR O TÉRMINO</label>
 <input id="buscar" type="search" placeholder="Nombre, zona o descripción">
 </div>
                 <div class="filtro-item">
@@ -2340,7 +2340,7 @@ function poblarCategorias(){
     if(categorias.includes(anterior))select.value=anterior;else select.value="";
     const aviso=$("avisoCategoria");
     if(!categorias.length){
-        aviso.textContent="No pude recuperar el plantel. Revisá la conexión con la base de Jugadoras o cargá el plantel en la misma sesión.";
+        aviso.textContent="No pude recuperar el plantel. Revisá la conexión con la base de Jugadores o cargá el plantel en la misma sesión.";
         aviso.classList.remove("oculto");
     }else{
         aviso.textContent="Seleccioná una categoría para consultar o cargar casos.";
@@ -2365,7 +2365,7 @@ window.aplicarJugadorasNube=function(lista){
     actualizarTodo();
 };
 function actualizarAccesoCategoria(){const elegida=!!categoriaActual();$("contenidoCategoria").classList.toggle("oculto",!elegida);$("btnNuevaLesion").disabled=!elegida;$("avisoCategoria").classList.toggle("oculto",elegida&&jugadorasBase.length>0);if(!elegida){$("panelFormulario").classList.add("oculto");idEditando=null;}}
-function poblarJugadoras(preferida=""){const cat=categoriaActual();const select=$("jugadora");const lista=jugadorasBase.filter(j=>j.categoria===cat);select.replaceChildren(new Option(lista.length?"Seleccioná una jugadora":"No hay jugadoras en esta categoría",""));lista.forEach(j=>{const o=new Option(j.nombre,j.id);o.dataset.nombre=j.nombre;o.dataset.categoria=j.categoria;select.add(o);});if(preferida){const encontrada=lista.find(j=>j.nombre===preferida||j.id===preferida);if(encontrada)select.value=encontrada.id;}$("ayudaJugadoras").textContent=lista.length?`${lista.length} jugadoras disponibles en ${cat}.`:`No se encontraron jugadoras con categoría ${cat} en Jugadoras.html.`;}
+function poblarJugadoras(preferida=""){const cat=categoriaActual();const select=$("jugadora");const lista=jugadorasBase.filter(j=>j.categoria===cat);select.replaceChildren(new Option(lista.length?"Seleccioná un jugador":"No hay jugadores en esta categoría",""));lista.forEach(j=>{const o=new Option(j.nombre,j.id);o.dataset.nombre=j.nombre;o.dataset.categoria=j.categoria;select.add(o);});if(preferida){const encontrada=lista.find(j=>j.nombre===preferida||j.id===preferida);if(encontrada)select.value=encontrada.id;}$("ayudaJugadoras").textContent=lista.length?`${lista.length} jugadoras disponibles en ${cat}.`:`No se encontraron jugadoras con categoría ${cat} en Jugadoras.html.`;}
 function jugadoraSeleccionada(){const opt=$("jugadora").selectedOptions[0];if(!opt||!opt.value)return null;return jugadorasBase.find(j=>j.id===opt.value)||null;}
 function estadoAbierto(r){return !CERRADOS.has(r.estado);}
 function estadoBadge(estado){if(estado==="Alta deportiva confirmada")return"badge-verde";if(estado==="Caso cerrado")return"badge-gris";if(estado==="Reintegro progresivo")return"badge-azul";if(estado==="Entrenamiento adaptado")return"badge-naranja";if(estado==="Pendiente de evaluación")return"badge-amarillo";return"badge-rojo";}
@@ -2528,7 +2528,7 @@ function editarRegistro(id){
 $('formLesion').addEventListener('submit',e=>{
     e.preventDefault();limpiarAviso();
     if(!categoriaActual()){mostrarAviso("Seleccioná una categoría antes de guardar.");return;}
-    const jug=jugadoraSeleccionada();if(!jug||jug.categoria!==categoriaActual()){mostrarAviso("Seleccioná una jugadora de la categoría elegida.");$('jugadora').focus();return;}
+    const jug=jugadoraSeleccionada();if(!jug||jug.categoria!==categoriaActual()){mostrarAviso("Seleccioná un jugador de la categoría elegida.");$('jugadora').focus();return;}
     const fecha=$('fechaLesion').value;
     if(!fecha){mostrarAviso("Ingresá la fecha del incidente.");return;}
     if(fecha>fechaHoy()){mostrarAviso("La fecha del incidente no puede estar en el futuro.");return;}
