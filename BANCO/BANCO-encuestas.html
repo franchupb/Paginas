@@ -211,7 +211,7 @@ function iniciarMenu(){
 function iniciarPestanasCT(){document.querySelectorAll("[data-ct-tab]").forEach(b=>b.addEventListener("click",()=>{ctTab=b.dataset.ctTab;document.querySelectorAll("[data-ct-tab]").forEach(x=>x.classList.toggle("activa",x===b));["publicaciones","resultados"].forEach(v=>$("ct"+v[0].toUpperCase()+v.slice(1)).classList.toggle("oculto",v!==ctTab));if(ctTab==="resultados")poblarSelectorResultados()}));if(location.hash==="#ctResultados")document.querySelector('[data-ct-tab="resultados"]')?.click()}
 function activo(p){return !/inactivo|baja|desvinculada/i.test(p.estado||"Activo")}
 function jugadorasDe(cat){return plantel.filter(p=>p.nombre&&categoriaKey(p.categoria)===categoriaKey(cat)&&activo(p)).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),"es"))}
-function periodoCat(){return periodos.filter(p=>categoriaKey(p.categoria)===categoriaKey(categoriaActiva)).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""))}
+function periodoCat(){const permitidas=categorias.length?categorias:[categoriaActiva];return periodos.filter(p=>permitidas.some(c=>categoriaKey(c)===categoriaKey(p.categoria))).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""))}
 function respuestasDe(id){return respuestas.filter(r=>r.periodoId===id)}
 function yaRespondio(id){return respuestas.some(r=>r.periodoId===id&&r.uid===uid)}
 function cargarPlantel(){
