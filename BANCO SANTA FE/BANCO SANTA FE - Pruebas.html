@@ -992,8 +992,8 @@ function aplicarPerfilCentralPruebas(perfil) {
   }
   if (typeof renderizarTablaPlanilla === "function") renderizarTablaPlanilla();
 }
-if (window.banco_santa_fe_PERMISOS) aplicarPerfilCentralPruebas(window.banco_santa_fe_PERMISOS);
-else window.addEventListener("banco_santa_fe-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.banco_santa_fe_PERMISOS), { once: true });
+if (window.BANCO_SANTA_FE_PERMISOS) aplicarPerfilCentralPruebas(window.BANCO_SANTA_FE_PERMISOS);
+else window.addEventListener("banco_santa_fe-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.BANCO_SANTA_FE_PERMISOS), { once: true });
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
