@@ -532,7 +532,7 @@
         selector: ".page-heading",
         eyebrow: "RENDIMIENTOS · TIEMPOS",
         titulo: "Tiempos y rendimiento físico",
-        descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar."
+        descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugador en un solo lugar."
       },
       "banco santa fe - encuestas.html": {
         controlesCategoria: ["filtroCategoria"],
@@ -572,7 +572,7 @@
         selector: ".page-heading",
         eyebrow: "SALUD DEPORTIVA · SEGUIMIENTO",
         titulo: "Salud y disponibilidad deportiva",
-        descripcion: "Centralizá los incidentes, el estado de recuperación, los controles pendientes y la disponibilidad deportiva de cada jugadora."
+        descripcion: "Centralizá los incidentes, el estado de recuperación, los controles pendientes y la disponibilidad deportiva de cada jugador."
       }
     };
     const configPagina = paginas[normalizarArchivo(ARCHIVO_ACTUAL)];
