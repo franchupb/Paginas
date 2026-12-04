@@ -3350,7 +3350,7 @@ function poblarJugadoras() {
 
   const opcionTodas = document.createElement("option");
   opcionTodas.value = "__TODAS__";
-  opcionTodas.textContent = "Seleccionar jugadora";
+  opcionTodas.textContent = "Seleccionar jugador";
   jugadoraSelect.appendChild(opcionTodas);
 
   jugadoras.forEach(jugadora => {
@@ -3376,11 +3376,11 @@ function renderizarEditor() {
   contenedor.innerHTML = "";
   const todasSeleccionadas = modoSelect.value === "individual" && !esJugadora && jugadoraSelect.value === "__TODAS__";
   if (todasSeleccionadas) {
-    titulo.textContent = "Seleccioná una jugadora";
-    descripcion.textContent = "Elegí una jugadora para consultar su rutina individual.";
-    $("nombreSeleccionado").textContent = "División: " + divisionSelect.value + " · Sin jugadora seleccionada";
+    titulo.textContent = "Seleccioná un jugador";
+    descripcion.textContent = "Elegí un jugador para consultar su rutina individual.";
+    $("nombreSeleccionado").textContent = "División: " + divisionSelect.value + " · Sin jugador seleccionado";
     $("estadoRutina").textContent = "Vista de consulta";
-    contenedor.innerHTML = '<div class="sin-ejercicios">Seleccioná una jugadora en este apartado para abrir su rutina individual.</div>';
+    contenedor.innerHTML = '<div class="sin-ejercicios">Seleccioná un jugador en este apartado para abrir su rutina individual.</div>';
     return;
   }
   rutinaActual = obtenerRutinaActual();
@@ -3653,7 +3653,7 @@ function aplicarRutinaAJugadoras() {
 
   if (!confirm(
     "¿Aplicar la estructura de “" + rutina.nombre +
-    "” a las jugadoras de " + division + "?"
+    "” a los jugadores de " + division + "?"
   )) return;
 
   sincronizarRutinaGeneral(division, indiceActual);
@@ -3661,7 +3661,7 @@ function aplicarRutinaAJugadoras() {
   renderizarEditor();
   renderizarBiblioteca();
 
-  mostrarEstado("Rutina sincronizada con las jugadoras.");
+  mostrarEstado("Rutina sincronizada con los jugadores.");
 }
 
 /* =====================================================
