@@ -45,7 +45,7 @@
         ["BANCO SANTA FE - Partidos.html", "Partidos", false],
         ["BANCO SANTA FE - Estadísticas.html", "Estadísticas", true],
         ["BANCO SANTA FE - Vídeo análisis.html", "Video Análisis", true],
-        
+        ["BANCO SANTA FE - Pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
@@ -884,7 +884,7 @@
 
   async function importarCerrarSesionBANCO_SANTA_FE() {
     try {
-      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-estabilidad2");
+      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-estabilidad3");
       await modulo.cerrarSesionBANCO_SANTA_FE();
       window.location.href = "BANCO SANTA FE - Login.html";
     } catch (error) {
