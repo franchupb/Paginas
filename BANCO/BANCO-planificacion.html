@@ -2458,6 +2458,32 @@ button:disabled {
 @media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}.reinicio-pie{align-items:stretch}.boton-reinicio-iniciar{width:100%}}
 
 
+/* Selector de ejercicios de la biblioteca */
+.modal-ejercicio-biblioteca{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:16px;background:#11182788;backdrop-filter:blur(5px)}
+.modal-ejercicio-biblioteca[hidden]{display:none!important}
+.modal-ejercicio-contenido{width:min(100%,650px);max-height:min(88vh,760px);display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid #e7eaf0;border-radius:17px;background:#fff;box-shadow:0 22px 70px #0003}
+.modal-ejercicio-cabecera{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-ejercicio-cabecera small{color:var(--naranja);font-size:10px;font-weight:900;letter-spacing:1px}
+.modal-ejercicio-cabecera h3{margin:5px 0 0;font-size:20px}
+.modal-ejercicio-cabecera>button{width:34px;height:34px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;font-size:22px}
+#buscarEjercicioBiblioteca{width:100%;min-height:43px;padding:10px 12px;border:1px solid #dfe3e9;border-radius:9px}
+.lista-ejercicios-biblioteca{display:flex;flex-direction:column;gap:9px;min-height:90px;overflow:auto}
+.opcion-ejercicio-biblioteca{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e7eaf0;border-radius:11px;background:#fff;text-align:left}
+.opcion-ejercicio-biblioteca:hover{border-color:var(--naranja);background:var(--naranja-claro)}
+.opcion-ejercicio-biblioteca strong{display:block;font-size:13px}
+.opcion-ejercicio-biblioteca small{display:block;margin-top:4px;color:#737986;font-size:11px;line-height:1.45}
+.lista-ejercicios-vacia{padding:16px;color:#737986;font-size:12px}
+.ejercicio-biblioteca-seleccionado{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid #d9e5f7;border-radius:9px;background:#f7f9ff}
+.ejercicio-biblioteca-seleccionado strong{display:block;color:#263b59;font-size:12px}
+.ejercicio-biblioteca-seleccionado small{display:block;margin-top:3px;color:#687386;font-size:10px}
+.acciones-ejercicio-biblioteca{display:flex;gap:6px;flex-wrap:wrap}
+.acciones-ejercicio-biblioteca button{padding:7px 9px;border:1px solid #dce2eb;border-radius:7px;background:#fff;color:var(--naranja);font-size:10px;font-weight:800}
+.lectura-ejercicio-biblioteca{margin:7px 0 0;padding:10px 12px;border-left:3px solid var(--naranja);border-radius:7px;background:var(--naranja-claro)}
+.lectura-ejercicio-biblioteca strong{display:block;font-size:11px}
+.lectura-ejercicio-biblioteca p{margin:4px 0 0;color:#646b78;font-size:11px;line-height:1.5}
+@media(max-width:600px){.modal-ejercicio-contenido{padding:16px}.ejercicio-biblioteca-seleccionado{align-items:flex-start;flex-direction:column}}
+
+
 </style>
 <script src="BANCO-permisos.js?v=20261127-permisos4"></script>
 </head>
@@ -2690,6 +2716,9 @@ button:disabled {
   </main>
 </div>
 
+<div id="modalSelectorEjercicioBiblioteca" class="modal-ejercicio-biblioteca" role="dialog" aria-modal="true" aria-labelledby="tituloSelectorEjercicioBiblioteca" hidden>
+  <section class="modal-ejercicio-contenido">
+    <header class="modal-ejercicio-cabecera"><div><small>BANCO · BIBLIOTECA</small><h3 id="tituloSelectorEjercicioBiblioteca">Agregar ejercicio</h3></div>
 <div id="mensajeFlotante" class="mensaje-flotante" role="status" aria-live="polite"></div>
 
 <div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos" onclick="if(event.target===this)cerrarModalReinicioMicrociclos()">
@@ -2788,14 +2817,18 @@ window.firebasePlanificacionReady = (async () => {
 
   // Cargar planificación desde la nube
   window.cargarPlanificacionNube = async () => {
-
     const resultado = await getDoc(referencia);
+    return resultado.exists() ? (resultado.data().datos || {}) : null;
+  };
 
-    if (resultado.exists()) {
-      return resultado.data().datos || {};
-    }
+  window.cargarConfiguracionMicrocicloNube = async () => {
+    const resultado = await getDoc(referencia);
+    return resultado.exists() ? (resultado.data().configuracionMicrociclo || null) : null;
+  };
 
-    return null;
+  window.cargarEjerciciosBibliotecaNube = async () => {
+    const snapshot = await getDocs(collection(db, "banco_biblioteca_ejercicios"));
+    return snapshot.docs.map(documento => ({ ...documento.data(), id: documento.id }));
   };
 
   // Guardar planificación en la nube
@@ -2808,9 +2841,13 @@ window.firebasePlanificacionReady = (async () => {
     colaGuardado = colaGuardado.catch(() => {}).then(() =>
       setDoc(referencia, {
         datos: copia,
+        configuracionMicrociclo: (() => {
+          try { return JSON.parse(localStorage.getItem("configuracionMicrociclosBANCO_v1") || "null"); }
+          catch (_) { return null; }
+        })(),
         actualizado: serverTimestamp(),
         actualizadoPor: auth.currentUser.uid
-      })
+      }, { merge: true })
     );
 
     return colaGuardado;
@@ -2915,6 +2952,8 @@ let microcicloGuardado = false;
 let catalogoTesteos = [];
 let catalogoTesteosError = false;
 let versionCargaCatalogoTesteos = 0;
+let destinoEjercicioBiblioteca = null;
+window.bancoEjerciciosBiblioteca = window.bancoEjerciciosBiblioteca || [];
 
 const COMPETICIONES_POR_DIVISION = {
   "Sub 10": ["Rosarina", "Copa Oro - ARF", "Copa Plata - ARF"],
@@ -3271,6 +3310,7 @@ function crearBloqueFisicoVacio() {
   return {
     tipo: "",
     duracion: "",
+    ejercicioBiblioteca: null,
     testeosSeleccionados: [],
     diaRutina: "",
     semanaRutina: "",
@@ -3295,7 +3335,7 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
     const hayDatosEnBloques = bloquesGuardados.some(bloque =>
       Boolean(String(bloque?.contenido ?? bloque?.texto ?? "").trim()) ||
       Boolean(String(bloque?.duracion ?? "").trim()) ||
-      bloque?.bibliotecaImportado === true
+      bloque?.bibliotecaImportado === true || Boolean(bloque?.ejercicioBiblioteca?.id)
     );
 
     if (hayDatosEnBloques || !textoAntiguo.trim()) {
@@ -3307,7 +3347,7 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
 
       while (bloques.length > 1) {
         const ultimo = bloques[bloques.length - 1];
-        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim() || ultimo.bibliotecaImportado === true) break;
+        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim() || ultimo.bibliotecaImportado === true || ultimo.ejercicioBiblioteca?.id) break;
         bloques.pop();
       }
 
@@ -3347,6 +3387,7 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         return {
           ...crearBloqueFisicoVacio(),
           bibliotecaImportado: bloque?.bibliotecaImportado === true,
+          ejercicioBiblioteca: bloque?.ejercicioBiblioteca && typeof bloque.ejercicioBiblioteca === "object" ? { ...bloque.ejercicioBiblioteca } : null,
           bibliotecaImagen: String(bloque?.bibliotecaImagen || ""),
           bibliotecaNombre: String(bloque?.bibliotecaNombre || ""),
           bibliotecaDescripcion: String(bloque?.bibliotecaDescripcion || ""),
@@ -3388,7 +3429,8 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
           ultimo.metrosPasada ||
           ultimo.cantidadSaltos ||
           String(ultimo.notaAnterior || "").trim() ||
-          ultimo.bibliotecaImportado === true
+          ultimo.bibliotecaImportado === true ||
+          Boolean(ultimo.ejercicioBiblioteca?.id)
         );
         if (ultimoTieneDatos) break;
         bloques.pop();
@@ -3481,13 +3523,17 @@ function describirBloqueFisico(bloque) {
 
 function actualizarCamposLegado(sesion) {
   sesion.ttt = (sesion.tttBloques || [])
-    .map(bloque => String(bloque.bibliotecaDescripcion || bloque.contenido || "").trim())
+    .map(bloque => String(bloque.bibliotecaDescripcion || bloque.ejercicioBiblioteca?.objetivo || bloque.ejercicioBiblioteca?.nombre || bloque.contenido || "").trim())
     .filter(Boolean)
     .join("\n\n");
 
   const lineasFisicas = [];
 
   (sesion.fisicoBloques || []).forEach(bloque => {
+    if (bloque.ejercicioBiblioteca?.id) {
+      lineasFisicas.push(String(bloque.ejercicioBiblioteca.objetivo || bloque.ejercicioBiblioteca.nombre || "").trim());
+      return;
+    }
     if (bloque.bibliotecaImportado && bloque.bibliotecaDescripcion) {
       lineasFisicas.push(String(bloque.bibliotecaDescripcion).trim());
       return;
@@ -3564,19 +3610,10 @@ function obtenerLineasDeBloquesFisicos(bloques) {
 
 function crearSesionVacia(diaSemana = 0, intensidad = "media") {
   return {
-    diaSemana,
-    intensidad,
-    ec: "",
-    ecDuracion: "",
-    ttt: "",
-    tttBloques: crearBloquesTTTVacios(),
-    fisico: "",
-    fisicoBloques: crearBloquesFisicosVacios(),
-    pruebasTTT: false,
-    rival: "",
-    competicion: "",
-    activa: false,
-    extra: false
+    diaSemana, intensidad, ec: "", ecDuracion: "", ecEjercicio: null,
+    ecBibliotecaImportado: false, ecBibliotecaImagen: "", ecBibliotecaNombre: "", ecBibliotecaDescripcion: "",
+    ttt: "", tttBloques: crearBloquesTTTVacios(), fisico: "", fisicoBloques: crearBloquesFisicosVacios(),
+    pruebasTTT: false, rival: "", competicion: "", activa: false, extra: false
   };
 }
 
@@ -3627,6 +3664,7 @@ function normalizarSesion(registro, indicePredeterminado) {
   );
 
   const ec = String(original.ec || "");
+  const ecEjercicio = original.ecEjercicio && typeof original.ecEjercicio === "object" ? { ...original.ecEjercicio } : null;
   const ecDuracion = normalizarDuracion(original.ecDuracion ?? original.duracionEC);
   const ecBibliotecaImportado = original.ecBibliotecaImportado === true;
   const ecBibliotecaImagen = String(original.ecBibliotecaImagen || "");
@@ -3650,6 +3688,7 @@ function normalizarSesion(registro, indicePredeterminado) {
 
   const tieneDatos =
     Boolean(ec.trim()) ||
+    Boolean(ecEjercicio?.id) ||
     Boolean(ecDuracion.trim()) ||
     ecBibliotecaImportado ||
     Boolean(ttt.trim()) ||
@@ -3679,6 +3718,7 @@ function normalizarSesion(registro, indicePredeterminado) {
     ...crearSesionVacia(diaSemana, intensidad),
     ec,
     ecDuracion,
+    ecEjercicio,
     ecBibliotecaImportado,
     ecBibliotecaImagen,
     ecBibliotecaNombre,
@@ -4127,8 +4167,9 @@ function sincronizarFechasConfiguracionMicrociclo() {
 }
 
 function tieneAccesoConfiguracionMicrociclo() {
-  const rol = window.BANCO_PERMISOS?.rol;
-  return rol === "admin" || rol === "coordinadora";
+  const perfil = window.BANCO_PERMISOS;
+  const rol = String(perfil?.rol || "").toLowerCase();
+  return rol === "admin" || rol === "coordinador" || rol === "coordinadora" || perfil?.puedeEditar === true;
 }
 
 function actualizarAccesoBotonConfiguracionMicrociclo() {
@@ -4183,6 +4224,12 @@ function guardarConfiguracionMicrociclo(evento) {
   const completos=periodos.filter(([,desde,hasta])=>desde&&hasta);
   for(let i=1;i<completos.length;i++) if(completos[i][1]<=completos[i-1][2]) { mostrarNotificacion("Los períodos no pueden superponerse y deben respetar el orden cronológico."); return; }
   localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO,JSON.stringify(config));
+  if (window.guardarPlanificacionEnNube) {
+    window.guardarPlanificacionEnNube(cargarAlmacen()).catch(error => {
+      console.error("No se pudo sincronizar la configuración de temporada:", error);
+      mostrarNotificacion("La configuración quedó guardada localmente, pero no se pudo sincronizar con la nube.");
+    });
+  }
   FECHA_REFERENCIA=config.fechaInicio; SEMANA_REFERENCIA=1;
   cerrarModalReinicioMicrociclos(); actualizarSelectorSemana();
   mostrarNotificacion("Configuración de temporada guardada.");
@@ -4769,6 +4816,160 @@ function actualizarReferenciaMD() {
    CAMPO CON DURACIÓN: ENTRADA EN CALOR
 ===================================================== */
 
+
+function textoSeguroEjercicio(valor) { return escaparHTML(String(valor ?? "")); }
+
+async function cargarEjerciciosBiblioteca() {
+  const clave = "banco_biblioteca_ejercicios_v1";
+  let locales = [];
+  try {
+    const datos = JSON.parse(localStorage.getItem(clave) || "[]");
+    if (Array.isArray(datos)) locales = datos;
+  } catch (error) { console.warn("No se pudo leer la Biblioteca local de BANCO.", error); }
+
+  let nube = [];
+  try {
+    await window.firebasePlanificacionReady;
+    if (typeof window.cargarEjerciciosBibliotecaNube === "function") {
+      nube = await window.cargarEjerciciosBibliotecaNube();
+    }
+  } catch (error) {
+    console.warn("No se pudo consultar la Biblioteca de BANCO en Firebase; se usarán los ejercicios locales.", error);
+  }
+
+  const combinados = new Map();
+  (Array.isArray(nube) ? nube : []).forEach(item => {
+    if (item && item.id != null) combinados.set(String(item.id), item);
+  });
+  locales.forEach(item => {
+    if (item && item.id != null && !combinados.has(String(item.id))) combinados.set(String(item.id), item);
+  });
+  window.bancoEjerciciosBiblioteca = [...combinados.values()].map(item => ({
+    ...item,
+    areaKey: item.areaKey || (String(item.area || "").toLowerCase().includes("preparación") ? "fisica" : "tactico")
+  }));
+  return window.bancoEjerciciosBiblioteca;
+}
+
+function renderizarEjercicioBibliotecaSeleccionado(ejercicio, token, indice, grupo, indiceBloque) {
+  const bloque = Number(indiceBloque) || 0;
+  const boton = '<button type="button" class="boton boton-secundario" onclick="abrirSelectorEjercicioBiblioteca(' + indice + ', \''
+    + grupo + '\', ' + bloque + ')">' + (ejercicio ? "Cambiar ejercicio" : "＋ Agregar de biblioteca") + '</button>';
+  if (!ejercicio || !ejercicio.id) return '<div class="selector-ejercicio-biblioteca">' + boton + '</div>';
+  return '<div class="ejercicio-biblioteca-seleccionado"><div><strong>📚 ' + textoSeguroEjercicio(ejercicio.nombre || "Ejercicio") +
+    '</strong><small>' + textoSeguroEjercicio(ejercicio.area || ejercicio.subcategoria || "Biblioteca de ejercicios") +
+    (ejercicio.duracion ? " · " + textoSeguroEjercicio(ejercicio.duracion) + " min" : "") +
+    '</small></div><div class="acciones-ejercicio-biblioteca">' + boton +
+    '<button type="button" onclick="quitarEjercicioBiblioteca(' + indice + ', \''
+    + grupo + '\', ' + bloque + ')">Quitar</button></div></div>';
+}
+
+function crearHTMLLecturaEjercicioBiblioteca(ejercicio) {
+  if (!ejercicio || !ejercicio.id) return "";
+  const objetivo = String(ejercicio.objetivo || ejercicio.desarrollo || "").trim();
+  return '<div class="lectura-ejercicio-biblioteca"><strong>📚 ' +
+    textoSeguroEjercicio(ejercicio.nombre || "Ejercicio de biblioteca") + '</strong>' +
+    (objetivo ? '<p>' + textoSeguroEjercicio(objetivo) + '</p>' : "") + '</div>';
+}
+
+async function abrirSelectorEjercicioBiblioteca(indice, grupo, indiceBloque) {
+  if (!modoEdicion) { mostrarNotificacion("Primero elegí Editar microciclo para agregar ejercicios."); return; }
+  destinoEjercicioBiblioteca = { indice:Number(indice), grupo:String(grupo), indiceBloque:Number(indiceBloque) || 0 };
+  const buscar = document.getElementById("buscarEjercicioBiblioteca");
+  const modal = document.getElementById("modalSelectorEjercicioBiblioteca");
+  const lista = document.getElementById("listaEjerciciosBiblioteca");
+  if (buscar) buscar.value = "";
+  document.getElementById("tituloSelectorEjercicioBiblioteca").textContent =
+    grupo === "ec" ? "Ejercicio para entrada en calor" : grupo === "tttBloques" ? "Ejercicio técnico-táctico" : "Ejercicio de preparación física";
+  modal.hidden = false;
+  if (lista) lista.innerHTML = '<p class="lista-ejercicios-vacia">Cargando ejercicios guardados…</p>';
+  await cargarEjerciciosBiblioteca();
+  renderizarOpcionesEjercicioBiblioteca();
+  setTimeout(() => buscar?.focus(), 30);
+}
+
+function cerrarSelectorEjercicioBiblioteca() {
+  document.getElementById("modalSelectorEjercicioBiblioteca").hidden = true;
+  destinoEjercicioBiblioteca = null;
+}
+
+function renderizarOpcionesEjercicioBiblioteca() {
+  const contenedor = document.getElementById("listaEjerciciosBiblioteca");
+  if (!contenedor || !destinoEjercicioBiblioteca) return;
+  const destino = destinoEjercicioBiblioteca;
+  const busqueda = String(document.getElementById("buscarEjercicioBiblioteca").value || "").trim().toLocaleLowerCase("es");
+  const areaEsperada = destino.grupo === "tttBloques" ? "tactico" : "fisica";
+  const registros = (window.bancoEjerciciosBiblioteca || []).filter(registro => {
+    const area = String(registro.areaKey || (String(registro.area || "").toLowerCase().includes("preparación") ? "fisica" : "tactico")).toLowerCase();
+    const categoria = String(registro.categoria || "Todas");
+    const texto = [registro.nombre, registro.objetivo, registro.subcategoria, registro.area].join(" ").toLocaleLowerCase("es");
+    return area === areaEsperada && (categoria === "Todas" || categoria === categoriaActual) && (!busqueda || texto.includes(busqueda));
+  }).sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
+  if (!registros.length) {
+    contenedor.innerHTML = '<p class="lista-ejercicios-vacia">No hay ejercicios disponibles para este bloque en esta categoría. Revisá la Biblioteca de BANCO.</p>';
+    return;
+  }
+  contenedor.innerHTML = registros.map(registro => {
+    const id = textoSeguroEjercicio(registro.id);
+    const nombre = textoSeguroEjercicio(registro.nombre || "Ejercicio sin nombre");
+    const detalle = textoSeguroEjercicio(registro.subcategoria || registro.area || "Ejercicio");
+    const objetivo = textoSeguroEjercicio(registro.objetivo || registro.desarrollo || "").slice(0,150);
+    return '<button type="button" class="opcion-ejercicio-biblioteca" onclick="seleccionarEjercicioBiblioteca(\'' + id + '\')"><span><strong>' +
+      nombre + '</strong><small>' + detalle + (objetivo ? " · " + objetivo : "") + '</small></span><span aria-hidden="true">＋</span></button>';
+  }).join("");
+}
+
+function seleccionarEjercicioBiblioteca(id) {
+  const destino = destinoEjercicioBiblioteca;
+  if (!destino || !sesionesActuales[destino.indice]) return;
+  const original = (window.bancoEjerciciosBiblioteca || []).find(item => String(item.id) === String(id));
+  if (!original) { mostrarNotificacion("No se encontró ese ejercicio en la Biblioteca."); return; }
+  const ejercicio = {
+    id:String(original.id), nombre:String(original.nombre || "Ejercicio"),
+    area:String(original.area || ""), areaKey:String(original.areaKey || ""),
+    subcategoria:String(original.subcategoria || ""),
+    objetivo:String(original.objetivo || original.desarrollo || ""),
+    duracion:String(original.duracion || "")
+  };
+  const sesion = sesionesActuales[destino.indice];
+  if (destino.grupo === "ec") {
+    sesion.ecEjercicio = ejercicio;
+    sesion.ec = ejercicio.objetivo || ejercicio.nombre;
+  } else {
+    const bloques = sesion[destino.grupo];
+    if (!Array.isArray(bloques) || !bloques[destino.indiceBloque]) return;
+    const bloque = bloques[destino.indiceBloque];
+    bloque.ejercicioBiblioteca = ejercicio;
+    bloque.bibliotecaDescripcion = ejercicio.objetivo || ejercicio.nombre;
+    bloque.bibliotecaImportado = false;
+  }
+  sesion.activa = true;
+  actualizarCamposLegado(sesion);
+  cerrarSelectorEjercicioBiblioteca();
+  renderizarSemana();
+  guardarDatosAutomaticamente(false);
+  mostrarNotificacion("Ejercicio agregado a la planificación.");
+}
+
+function quitarEjercicioBiblioteca(indice, grupo, indiceBloque) {
+  const sesion = sesionesActuales[Number(indice)];
+  if (!sesion) return;
+  if (grupo === "ec") {
+    sesion.ecEjercicio = null;
+    sesion.ec = "";
+    sesion.ecDuracion = "";
+  } else if (Array.isArray(sesion[grupo]) && sesion[grupo][Number(indiceBloque)]) {
+    const bloque = sesion[grupo][Number(indiceBloque)];
+    bloque.ejercicioBiblioteca = null;
+    bloque.bibliotecaDescripcion = "";
+  }
+  sesion.activa = true;
+  actualizarCamposLegado(sesion);
+  renderizarSemana();
+  guardarDatosAutomaticamente(false);
+  mostrarNotificacion("Se quitó el ejercicio de este bloque. Sigue disponible en la Biblioteca.");
+}
+
 function campoTexto({
   indice,
   campo,
@@ -4846,6 +5047,7 @@ function renderizarBloquesTTT(sesion, indice) {
           <span class="unidad-duracion">min</span>
         </div>
       </div>`}
+      ${!bloque.bibliotecaImportado ? renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "ttt-" + indice + "-" + indiceBloque, indice, "tttBloques", indiceBloque) : ""}
     </div>
   `).join("");
 
@@ -5064,6 +5266,7 @@ function renderizarBloquesFisicos(sesion, indice) {
           </div>
         </div>
       </div>
+      ${renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "fisico-" + indice + "-" + indiceBloque, indice, "fisicoBloques", indiceBloque)}
     `;
   }).join("");
 
@@ -5148,6 +5351,7 @@ function renderizarContenidoSesion(sesion, indice) {
         placeholder: "Movilidad, activación, coordinación, velocidad, juegos...",
         filas: 5
       })}
+      ${!sesion.ecBibliotecaImportado ? renderizarEjercicioBibliotecaSeleccionado(sesion.ecEjercicio, "ec-" + indice, indice, "ec", 0) : ""}
     </div>
 
     <div class="bloque-entrenamiento">
@@ -5331,7 +5535,7 @@ function renderizarContenidoSesionLectura(sesion, indice) {
     .map((bloque, indiceBloque) =>
       bloque.bibliotecaImportado
         ? `<div class="lectura-bloque"><div class="lectura-bloque-cabecera"><strong>TTT · BLOQUE ${indiceBloque + 1} · COMPLETO</strong></div>${renderizarEjercicioBiblioteca(bloque)}</div>`
-        : crearHTMLContenidoLectura("TTT · Tarea técnico-táctica", bloque.contenido, bloque.duracion, indiceBloque + 1)
+        : crearHTMLContenidoLectura("TTT · Tarea técnico-táctica", bloque.contenido, bloque.duracion, indiceBloque + 1) + crearHTMLLecturaEjercicioBiblioteca(bloque.ejercicioBiblioteca)
     )
     .filter(Boolean)
     .join("");
@@ -5340,13 +5544,14 @@ function renderizarContenidoSesionLectura(sesion, indice) {
     .map((bloque, indiceBloque) =>
       bloque.bibliotecaImportado
         ? `<div class="lectura-bloque"><div class="lectura-bloque-cabecera"><strong>FÍSICO · BLOQUE ${indiceBloque + 1} · COMPLETO</strong></div>${renderizarEjercicioBiblioteca(bloque)}</div>`
-        : crearHTMLLecturaFisica(bloque, indiceBloque)
+        : crearHTMLLecturaFisica(bloque, indiceBloque) + crearHTMLLecturaEjercicioBiblioteca(bloque.ejercicioBiblioteca)
     )
     .filter(Boolean)
     .join("");
 
   const contenidoEC = String(sesion.ec || "").trim();
   const duracionEC = String(sesion.ecDuracion || "").trim();
+  const entradaCalorBiblioteca = crearHTMLLecturaEjercicioBiblioteca(sesion.ecEjercicio);
   const entradaCalorImportada = sesion.ecBibliotecaImportado
     ? renderizarEjercicioBiblioteca({bibliotecaImportado:true,bibliotecaImagen:sesion.ecBibliotecaImagen,bibliotecaNombre:sesion.ecBibliotecaNombre,bibliotecaDescripcion:sesion.ecBibliotecaDescripcion})
     : "";
@@ -5358,7 +5563,7 @@ function renderizarContenidoSesionLectura(sesion, indice) {
         ENTRADA EN CALOR
       </h5>
 
-      ${entradaCalorImportada || (contenidoEC || duracionEC
+      ${entradaCalorImportada || entradaCalorBiblioteca || (contenidoEC || duracionEC
         ? crearHTMLContenidoLectura("Entrada en calor", contenidoEC, duracionEC)
         : `<p class="lectura-vacio">Sin contenido registrado.</p>`)}
     </section>
@@ -6350,6 +6555,20 @@ async function inicializarPlanificacion() {
 
     await window.firebasePlanificacionReady;
 
+    // La configuración de temporada se sincroniza en el documento propio de BANCO.
+    const configuracionNube = await window.cargarConfiguracionMicrocicloNube();
+    if (configuracionNube && typeof configuracionNube === "object") {
+      localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO, JSON.stringify(configuracionNube));
+      const configAplicada = cargarConfiguracionMicrociclo();
+      FECHA_REFERENCIA = configAplicada.fechaInicio;
+      fechaInicioActual = FECHA_REFERENCIA;
+      semanaActual = Math.max(1, SEMANA_REFERENCIA);
+    } else {
+      // Migración inicial: conserva la configuración local y la publica en la nube.
+      cargarConfiguracionMicrociclo();
+      await window.guardarPlanificacionEnNube(cargarAlmacen());
+    }
+
     const datosNube = await window.cargarPlanificacionNube();
     const datosLocales = cargarAlmacen();
 
@@ -6415,6 +6634,7 @@ async function inicializarPlanificacion() {
 
   categoriaActual = importacionBibliotecaAplicada?.categoria || obtenerCategoriaPredeterminada();
   await cargarCatalogoTesteos(categoriaActual);
+  await cargarEjerciciosBiblioteca();
 
 // Calcular automáticamente el microciclo según la fecha actual
 const hoy = new Date();
@@ -6466,6 +6686,6 @@ document.addEventListener("DOMContentLoaded", inicializarPlanificacion);
 
 
 
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="BANCO-layout.js?v=20261204-planificacion-funciones"></script>
 </body>
 </html>
