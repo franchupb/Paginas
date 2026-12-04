@@ -3740,6 +3740,10 @@ document.getElementById("mesSiguiente").addEventListener("click", () => {
    SINCRONIZACIÓN ENTRE PESTAÑAS
 ===================================================== */
 
+window.addEventListener("banco-calendario-nube-cargado", () => {
+    renderizarCalendario();
+});
+
 window.addEventListener("storage", event => {
     if (event.key === "actividadesBANCO") {
         renderizarCalendario();
@@ -3763,7 +3767,76 @@ actualizarVistaPreviaCalendario();
 
 </script>
 
+<script type="module">
+  // El Calendario recupera desde el mismo documento de BANCO las actividades
+  // que Planificación sincroniza, incluso al entrar desde otro dispositivo.
+  try {
+    const { db, auth } = await import("./BANCO-auth.js");
+    const { doc, getDoc } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+    const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
 
+    if (!auth.currentUser) {
+      await new Promise((resolve, reject) => {
+        let unsubscribe = () => {};
+        const timeout = setTimeout(() => {
+          unsubscribe();
+          reject(new Error("Tiempo de espera al validar la sesión de BANCO."));
+        }, 12000);
+        unsubscribe = onAuthStateChanged(auth, user => {
+          clearTimeout(timeout);
+          unsubscribe();
+          if (user) resolve(user);
+          else reject(new Error("No hay una sesión autenticada de BANCO."));
+        }, error => {
+          clearTimeout(timeout);
+          unsubscribe();
+          reject(error);
+        });
+      });
+    }
+
+    const referencia = doc(db, "banco_planificacionBANCO", "principal");
+    const snapshot = await getDoc(referencia);
+    const nube = snapshot.exists() ? snapshot.data().calendario : null;
+
+    if (nube && typeof nube === "object" && !Array.isArray(nube)) {
+      let local = {};
+      try {
+        const guardado = JSON.parse(localStorage.getItem("actividadesBANCO") || "{}");
+        if (guardado && typeof guardado === "object" && !Array.isArray(guardado)) local = guardado;
+      } catch (_) {}
+
+      // Quitar únicamente las entradas anteriores originadas en Planificación.
+      // Los eventos manuales del Calendario permanecen intactos.
+      Object.keys(local).forEach(categoria => {
+        if (!local[categoria] || typeof local[categoria] !== "object") return;
+        Object.keys(local[categoria]).forEach(fecha => {
+          const actividad = local[categoria][fecha];
+          if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
+            delete local[categoria][fecha];
+          }
+        });
+      });
+
+      // Incorporar la versión centralizada de Planificación para todas las categorías.
+      Object.keys(nube).forEach(categoria => {
+        const actividades = nube[categoria];
+        if (!actividades || typeof actividades !== "object" || Array.isArray(actividades)) return;
+        if (!local[categoria] || typeof local[categoria] !== "object") local[categoria] = {};
+        Object.entries(actividades).forEach(([fecha, actividad]) => {
+          if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
+            local[categoria][fecha] = actividad;
+          }
+        });
+      });
+
+      localStorage.setItem("actividadesBANCO", JSON.stringify(local));
+      window.dispatchEvent(new CustomEvent("banco-calendario-nube-cargado"));
+    }
+  } catch (error) {
+    console.warn("No se pudo recuperar el calendario de BANCO desde Firebase:", error);
+  }
+</script>
 
 <script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
 </body>
