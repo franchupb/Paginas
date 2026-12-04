@@ -2575,7 +2575,7 @@ function obtenerCategoriaJugadora(jugadora) {
   ).trim().replace(/\s+/g, " ");
 }
 
-let jugadoras = [];
+let jugadores = [];
 
 function procesarListaJugadoras(listaCruda) {
   return listaCruda
@@ -2606,7 +2606,7 @@ function cargarJugadorasLocales() {
   return procesarListaJugadoras(lista);
 }
 
-jugadoras = cargarJugadorasLocales();
+jugadores = cargarJugadorasLocales();
 
 // Plantel sincronizado con la colección histórica y con la colección masculina
 // utilizada por las versiones nuevas del módulo Jugadores.
@@ -2631,8 +2631,8 @@ function actualizarPlantelDesdeNube() {
   const listaFinal = listaNube.length ? listaNube : listaLocal;
 
   // No reemplazar un plantel ya visible por una respuesta vacía transitoria.
-  if (listaFinal.length || !jugadoras.length) {
-    jugadoras = procesarListaJugadoras(listaFinal);
+  if (listaFinal.length || !jugadores.length) {
+    jugadores = procesarListaJugadoras(listaFinal);
   }
 
   actualizarCategoriasYReRenderizar();
