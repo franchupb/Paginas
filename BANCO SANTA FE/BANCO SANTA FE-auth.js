@@ -46,10 +46,14 @@ export async function obtenerPerfilBANCO_SANTA_FE(user) {
   const perfil = snapshot.data();
   if (perfil?.activo !== true) return null;
 
-  // Firestore utiliza exclusivamente el campo "categorias".
-  const categorias = Array.isArray(perfil.categorias)
+  // Los administradores no necesitan divisiones asignadas en Firestore.
+  const rolNormalizado = String(perfil.rol || perfil.tipo || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[\s._-]+/g, "");
+  const esAdmin = ["admin", "administrador", "superadmin"].includes(rolNormalizado);
+  const categorias = esAdmin ? [] : (Array.isArray(perfil.categorias)
     ? perfil.categorias
-    : (perfil.categoria ? [perfil.categoria] : []);
+    : (perfil.categoria ? [perfil.categoria] : []));
 
   return { ...perfil, categorias };
 }
@@ -78,10 +82,13 @@ export async function iniciarSesionBANCO_SANTA_FE(usuario, contrasena) {
 }
 
 export function guardarPerfilLocalBANCO_SANTA_FE(perfil, usuarioAlternativo = "") {
-  const categorias = Array.isArray(perfil?.categorias)
+  const rol = String(perfil?.rol || perfil?.tipo || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[\s._-]+/g, "");
+  const esAdmin = ["admin", "administrador", "superadmin"].includes(rol);
+  const categorias = esAdmin ? [] : (Array.isArray(perfil?.categorias)
     ? perfil.categorias
-    : (perfil?.categoria ? [perfil.categoria] : []);
-  const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
+    : (perfil?.categoria ? [perfil.categoria] : []));
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
     localStorage.setItem("usuarioBANCO_SANTA_FE", usuario);
@@ -89,10 +96,10 @@ export function guardarPerfilLocalBANCO_SANTA_FE(perfil, usuarioAlternativo = ""
     localStorage.setItem("rolBANCO_SANTA_FE", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
     localStorage.setItem("categoriasBANCO_SANTA_FE", JSON.stringify(categorias));
     localStorage.setItem("jugadoraBANCO_SANTA_FE", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarBANCO_SANTA_FE", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarBANCO_SANTA_FE", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosBANCO_SANTA_FE", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO_SANTA_FE", JSON.stringify(perfil.paginasPermitidas));
+    localStorage.setItem("puedeEditarBANCO_SANTA_FE", String(esAdmin || perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarBANCO_SANTA_FE", String(esAdmin || perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosBANCO_SANTA_FE", String(esAdmin || perfil?.puedeGestionarUsuarios === true));
+    if (!esAdmin && Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO_SANTA_FE", JSON.stringify(perfil.paginasPermitidas));
     else localStorage.removeItem("paginasPermitidasBANCO_SANTA_FE");
   } catch (error) {
     console.warn("BANCO_SANTA_FE: no se pudo guardar el perfil de compatibilidad.", error);
