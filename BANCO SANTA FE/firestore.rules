@@ -42,7 +42,47 @@ service cloud.firestore {
     }
 
     function clubCollection(name) {
-      return name.matches('^banco_santa_fe_.*$');
+      return name.matches('^banco_santa_fe_.*
+
+    match /usuarios/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /{coleccion}/{documento} {
+      allow read: if activeUser() && clubCollection(coleccion);
+      // Los enlaces públicos solo pueden consultar una encuesta que siga abierta.
+      allow get: if coleccion == 'banco_santa_fe_encuestas_periodos'
+        && resource.data.estado == 'abierta';
+      allow create, update: if isStaff() && clubCollection(coleccion);
+      allow create: if activeUser()
+        && role() in ['jugadora', 'Jugadora']
+        && coleccion == 'banco_santa_fe_encuestas_respuestas';
+      // Las respuestas públicas se limitan a una encuesta abierta y a campos controlados.
+      allow create: if coleccion == 'banco_santa_fe_encuestas_respuestas'
+        && encuestaPublicaAbierta(request.resource.data.periodoId)
+        && request.resource.data.uid == null
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 80
+        && request.resource.data.apellido is string
+        && request.resource.data.apellido.size() > 0
+        && request.resource.data.apellido.size() <= 80
+        && request.resource.data.jugadora is string
+        && request.resource.data.jugadora.size() <= 160
+        && request.resource.data.respuestas is map
+        && request.resource.data.keys().hasOnly(['periodoId','tipo','categoria','fecha','uid','jugadora','nombre','apellido','respuestas','creadoEn']);
+      allow delete: if (isAdmin() || isCoordinator()) && clubCollection(coleccion);
+    }
+  }
+});
+    }
+
+    function encuestaPublicaAbierta(periodoId) {
+      return periodoId is string
+        && exists(/databases/$(database)/documents/banco_santa_fe_encuestas_periodos/$(periodoId))
+        && get(/databases/$(database)/documents/banco_santa_fe_encuestas_periodos/$(periodoId)).data.estado == 'abierta';
     }
 
     match /usuarios/{uid} {
