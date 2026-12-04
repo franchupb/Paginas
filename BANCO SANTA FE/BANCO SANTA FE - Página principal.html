@@ -1035,8 +1035,8 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="BANCO SANTA FE - Jugadoras.html">
-          <span class="nav-punto"></span>Jugadoras
+        <a href="BANCO SANTA FE - Jugadores.html">
+          <span class="nav-punto"></span>Jugadores
         </a>
         <a href="BANCO SANTA FE - Asistencias.html">
           <span class="nav-punto"></span>Asistencia
@@ -1211,7 +1211,7 @@ a {
 
         </article>
 
-<!-- PRÓXIMOS CUMPLEAÑOS DE LAS JUGADORAS -->
+<!-- PRÓXIMOS CUMPLEAÑOS DE LAS JUGADORES -->
         <article class="panel">
 
           <div class="panel-cabecera">
@@ -1233,7 +1233,7 @@ a {
 
           <div class="lista-cumpleanos" id="listaCumpleanos"></div>
 
-          <a class="boton-secundario" href="BANCO SANTA FE - Jugadoras.html">
+          <a class="boton-secundario" href="BANCO SANTA FE - Jugadores.html">
             Ver plantel completo →
           </a>
 
@@ -1385,7 +1385,7 @@ try {
 }
 
 let cachePartidosNube = [];
-let cacheJugadorasNube = [];
+let cacheJugadoresNube = [];
 
 /* =====================================================
    USUARIO Y PERMISOS
@@ -2034,10 +2034,10 @@ window.renderizarFixture = function() {
 };
 
 /* =====================================================
-   PRÓXIMOS CUMPLEAÑOS DE LAS JUGADORAS
+   PRÓXIMOS CUMPLEAÑOS DE LAS JUGADORES
 ===================================================== */
 
-async function sincronizarJugadorasDesdeNube() {
+async function sincronizarJugadoresDesdeNube() {
   let lista = [];
   if (nubeActiva && db) {
     try {
@@ -2062,11 +2062,11 @@ async function sincronizarJugadorasDesdeNube() {
     }
   }
 
-  cacheJugadorasNube = lista;
+  cacheJugadoresNube = lista;
 }
 
-function obtenerTodasJugadoras() {
-  if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
+function obtenerTodasJugadores() {
+  if (cacheJugadoresNube.length > 0) return cacheJugadoresNube;
   const raw = localStorage.getItem("jugadorasBANCO_SANTA_FE") || localStorage.getItem("plantelBANCO_SANTA_FE");
   if (raw) {
     try { return JSON.parse(raw); } catch (e) {}
@@ -2142,7 +2142,7 @@ window.renderizarCumpleanos = function() {
   const ahora = new Date();
   const hoySinHora = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
 
-  const jugadorasConCumple = obtenerTodasJugadoras()
+  const jugadorasConCumple = obtenerTodasJugadores()
     .map((j, idx) => {
       const nombreCompleto = (j.nombre && j.apellido)
         ? `${j.nombre.trim()} ${j.apellido.trim()}`
@@ -2183,7 +2183,7 @@ window.renderizarCumpleanos = function() {
 
     const mensaje = document.createElement("p");
     mensaje.textContent =
-      "Cargá la fecha de nacimiento de las jugadoras en BANCO SANTA FE - Jugadoras.html para ver los próximos cumpleaños.";
+      "Cargá la fecha de nacimiento de los jugadores en BANCO SANTA FE - Jugadores.html para ver los próximos cumpleaños.";
 
     vacio.append(simbolo, titulo, mensaje);
     contenedor.append(vacio);
@@ -2562,7 +2562,7 @@ window.cambiarDivisionCalendario = function() {
 ===================================================== */
 
 window.addEventListener("focus", async () => {
-  await Promise.all([sincronizarPartidosDesdeNube(), sincronizarJugadorasDesdeNube()]);
+  await Promise.all([sincronizarPartidosDesdeNube(), sincronizarJugadoresDesdeNube()]);
   renderizarFixture();
   renderizarCumpleanos();
   renderizarCalendario();
@@ -2647,7 +2647,7 @@ function obtenerClubPorNombre(nombre) {
 
   await Promise.all([
     sincronizarPartidosDesdeNube(),
-    sincronizarJugadorasDesdeNube()
+    sincronizarJugadoresDesdeNube()
   ]);
 
   renderizarFixture();
