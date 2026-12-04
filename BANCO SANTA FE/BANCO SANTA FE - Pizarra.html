@@ -1357,6 +1357,18 @@ html,body,
 #players .player.rival:after{background:transparent!important}
 #players .player.rival:before{border-color:#ffffffb3!important}
 #players .player.rival .player-number{color:#fff!important;text-shadow:0 1px 2px #7f171f!important}
+
+/* BANCO SANTA FE · piso de parquet y demarcación blanca */
+.pitch{
+  border:2px solid #fff!important;
+  background-color:#bd8958!important;
+  background-image:
+    repeating-linear-gradient(0deg,transparent 0,transparent 57px,#79502f55 58px,#79502f55 60px),
+    repeating-linear-gradient(90deg,#d4a16d 0,#d4a16d 118px,#9e6b40 119px,#9e6b40 122px,#c58d56 123px,#c58d56 240px),
+    repeating-linear-gradient(0deg,#ffffff0a 0,#ffffff0a 2px,transparent 2px,transparent 7px)!important;
+  background-size:100% 60px,240px 120px,100% 7px!important;
+}
+
 </style>
 </head>
 <body>
@@ -1386,7 +1398,7 @@ html,body,
 <button class="tool" data-tool="free" type="button" title="Dibujar a mano alzada"><span>✎</span><small>Lápiz</small></button>
 <button class="tool" data-tool="zone" type="button" title="Dibujar una zona"><span>◯</span><small>Zona</small></button>
 
-<div class="palette" aria-label="Colores institucionales de dibujo"><button class="swatch active" data-color="#29358c" style="background:#29358c" aria-label="Azul BANCO SANTA FE" title="Azul BANCO SANTA FE" type="button"></button><button class="swatch" data-color="#58B9D6" style="background:#58B9D6" aria-label="Celeste" title="Celeste" type="button"></button><button class="swatch" data-color="#29358c" style="background:#29358c" aria-label="Naranja BANCO SANTA FE" title="Naranja BANCO SANTA FE" type="button"></button><button class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Blanco" title="Blanco" type="button"></button><button class="swatch" data-color="#171717" style="background:#171717" aria-label="Negro" title="Negro" type="button"></button></div>
+<div class="palette" aria-label="Colores de dibujo"><button class="swatch active" data-color="#173E70" style="background:#173E70" aria-label="Azul" title="Azul" type="button"></button><button class="swatch" data-color="#58B9D6" style="background:#58B9D6" aria-label="Celeste" title="Celeste" type="button"></button><button class="swatch" data-color="#C62828" style="background:#C62828" aria-label="Rojo" title="Rojo" type="button"></button><button class="swatch" data-color="#171717" style="background:#171717" aria-label="Negro" title="Negro" type="button"></button></div>
 
 <div class="quick-history" aria-label="Historial de edición"><button class="quick-history-btn" id="undo" type="button" title="Deshacer" aria-label="Deshacer">↶</button><button class="quick-history-btn" id="redo" type="button" title="Rehacer" aria-label="Rehacer">↷</button></div>
 </div>
@@ -1423,13 +1435,13 @@ var formations={
 "4-0":[[.08,.50],[.34,.22],[.49,.72],[.65,.28],[.80,.68]]
 };
 var players=formations["2-2"].map(function(p,i){return{id:"own-"+(i+1),team:"own",number:String(i+1),x:p[0],y:p[1]};});
-var drawings=[],tool="select",color="#29358c",lineWidth=4,selected=null,drawing=false,start=null,points=[],history=[],future=[];
+var drawings=[],tool="select",color="#173E70",lineWidth=4,selected=null,drawing=false,start=null,points=[],history=[],future=[];
 var clone=function(v){return JSON.parse(JSON.stringify(v));};
 function status(t){$("status").textContent=t;}
 function syncHistory(){$("undo").disabled=!history.length;$("redo").disabled=!future.length;}
 function snapshot(){history.push({players:clone(players),drawings:clone(drawings)});if(history.length>80)history.shift();future=[];syncHistory();}
 function syncCount(){}
-function setField(){$("fieldSvg").innerHTML='<g fill="none" stroke="#1d276d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="876" height="576"/><line x1="450" y1="12" x2="450" y2="588"/><circle cx="450" cy="300" r="72"/><circle cx="450" cy="300" r="4" fill="#1d276d" stroke="none"/><path d="M12 150 A150 150 0 0 1 12 450 M888 150 A150 150 0 0 0 888 450"/><circle cx="112" cy="300" r="4" fill="#171717" stroke="none"/><circle cx="788" cy="300" r="4" fill="#171717" stroke="none"/><circle cx="232" cy="300" r="3" fill="#171717" stroke="none"/><circle cx="668" cy="300" r="3" fill="#171717" stroke="none"/><path d="M12 28 A16 16 0 0 0 28 12 M872 12 A16 16 0 0 0 888 28 M12 572 A16 16 0 0 1 28 588 M872 588 A16 16 0 0 1 888 572"/><rect x="-8" y="252" width="20" height="96"/><rect x="888" y="252" width="20" height="96"/></g>';}
+function setField(){$("fieldSvg").innerHTML='<g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="876" height="576"/><line x1="450" y1="12" x2="450" y2="588"/><circle cx="450" cy="300" r="72"/><circle cx="450" cy="300" r="4" fill="#FFFFFF" stroke="none"/><path d="M12 150 A150 150 0 0 1 12 450 M888 150 A150 150 0 0 0 888 450"/><circle cx="112" cy="300" r="4" fill="#FFFFFF" stroke="none"/><circle cx="788" cy="300" r="4" fill="#FFFFFF" stroke="none"/><circle cx="232" cy="300" r="3" fill="#FFFFFF" stroke="none"/><circle cx="668" cy="300" r="3" fill="#FFFFFF" stroke="none"/><path d="M12 28 A16 16 0 0 0 28 12 M872 12 A16 16 0 0 1 888 28 M12 572 A16 16 0 0 1 28 588 M872 588 A16 16 0 0 1 888 572"/><rect x="-8" y="252" width="20" height="96"/><rect x="888" y="252" width="20" height="96"/></g>';}
 function coords(e){var r=pitch.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};}
 function drawOne(d,g,w,h){var x=d.x*w,y=d.y*h,X=d.X*w,Y=d.Y*h;g.save();g.strokeStyle=d.color;g.fillStyle=d.color;g.lineWidth=4;g.lineCap="round";g.lineJoin="round";g.setLineDash(d.type==="dash"?[10,8]:[]);g.beginPath();if(d.type==="free"){(d.points||[]).forEach(function(p,i){if(i)g.lineTo(p.x*w,p.y*h);else g.moveTo(p.x*w,p.y*h);});}else if(d.type==="zone"){g.ellipse((x+X)/2,(y+Y)/2,Math.max(2,Math.abs(X-x)/2),Math.max(2,Math.abs(Y-y)/2),0,0,Math.PI*2);}else{g.moveTo(x,y);g.lineTo(X,Y);if(d.type==="arrow"){var a=Math.atan2(Y-y,X-x),len=20;g.moveTo(X,Y);g.lineTo(X-len*Math.cos(a-.5),Y-len*Math.sin(a-.5));g.moveTo(X,Y);g.lineTo(X-len*Math.cos(a+.5),Y-len*Math.sin(a+.5));}}g.stroke();g.restore();}
 function paint(){var r=pitch.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width||!r.height)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr,0,0,dpr,0,0);drawings.forEach(function(d){drawOne(d,ctx,r.width,r.height);});if(drawing&&start&&points.length)drawOne({type:tool,x:start.x,y:start.y,X:points[points.length-1].x,Y:points[points.length-1].y,points:points,color:color},ctx,r.width,r.height);}
