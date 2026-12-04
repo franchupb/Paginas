@@ -926,6 +926,7 @@ thead .col-fija-nombre {
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
 
 /* =====================================================
    CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (banco-santa-fe-futsal)
@@ -944,7 +945,7 @@ let db = null;
 let nubeActiva = false;
 
 try {
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app = authClub.app;
   db = getFirestore(app);
   nubeActiva = true;
 } catch (e) {
