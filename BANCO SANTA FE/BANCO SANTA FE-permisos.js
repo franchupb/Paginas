@@ -154,12 +154,12 @@
       ).map(normalizarDivision).filter(Boolean)
     );
     const definiciones = [
-      ["PRIMERA", "Primera"],
+      ["PRIMERA", "PRIMERA"],
       ["C17", "C17"],
-      ["C15", "Sub 16"],
-      ["C13", "Sub 14"],
-      ["C11", "Sub 12"],
-      ["C9", "Sub 10"]
+      ["C15", "C15"],
+      ["C13", "C13"],
+      ["C11", "C11"],
+      ["C9", "C9"]
     ];
     const selectores = root.querySelectorAll
       ? [...(root.matches?.("select") ? [root] : []), ...root.querySelectorAll("select")]
