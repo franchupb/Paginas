@@ -792,7 +792,7 @@ a{text-decoration:none;color:inherit}
 }
 
 /* =====================================================
-   LISTA DE JUGADORAS
+   LISTA DE JUGADORES
 ===================================================== */
 
 .editor-prueba-info{
@@ -2074,7 +2074,7 @@ a{text-decoration:none;color:inherit}
     <div class="encabezado">
       <div class="sobretitulo">RENDIMIENTOS · TESTEOS</div>
       <h2>Testeos y evaluaciones físicas</h2>
-      <p>Registrá los resultados y consultá la evolución física de cada jugadora.</p>
+      <p>Registrá los resultados y consultá la evolución física de cada jugador.</p>
     </div>
 
     <!-- CATEGORÍA -->
@@ -2194,7 +2194,7 @@ a{text-decoration:none;color:inherit}
           <div class="editor-vacio">
             <div class="editor-vacio-icono">◎</div>
             <strong>Seleccioná un grupo de testeos</strong>
-            <p>Las pruebas de esa área aparecerán acá. Elegí una para cargar los resultados de las jugadoras.</p>
+            <p>Las pruebas de esa área aparecerán acá. Elegí una para cargar los resultados de los jugadores.</p>
           </div>
 
         </section>
@@ -2214,7 +2214,7 @@ a{text-decoration:none;color:inherit}
           <div>
             <span class="kicker">ANÁLISIS DEL RENDIMIENTO</span>
             <h3>Seguimiento individual</h3>
-            <p>Compará los resultados de cada jugadora entre planillas guardadas en Biblioteca Test y registros operativos ya guardados o sincronizados.</p>
+            <p>Compará los resultados de cada jugador entre planillas guardadas en Biblioteca Test y registros operativos ya guardados o sincronizados.</p>
           </div>
           <span class="stats-fuente">BIBLIOTECA TEST + PLANILLAS GUARDADAS</span>
         </div>
@@ -2223,7 +2223,7 @@ a{text-decoration:none;color:inherit}
           <div class="filtro-stats">
             <label for="selectJugadoraStats">Jugadora</label>
             <select id="selectJugadoraStats" onchange="renderizarEstadisticas()">
-              <option value="">Seleccioná una jugadora activa</option>
+              <option value="">Seleccioná un jugador activo</option>
             </select>
           </div>
 
@@ -2248,7 +2248,7 @@ a{text-decoration:none;color:inherit}
           <div class="stats-seccion-cabecera">
             <div>
               <h4>Comparación entre planillas</h4>
-              <p>La evolución se representa período por período, usando los resultados guardados de la jugadora.</p>
+              <p>La evolución se representa período por período, usando los resultados guardados de el jugador.</p>
             </div>
             <span class="stats-contador-periodos" id="contadorPlanillasGrafico">0 planillas</span>
           </div>
@@ -4330,7 +4330,7 @@ function actualizarSelectoresStats(){
     : jugadorasDivision;
 
   selectJugadora.innerHTML=`
-    <option value="">Seleccioná una jugadora activa</option>
+    <option value="">Seleccioná un jugador activo</option>
     ${jugadorasPermitidas.map(nombre=>`
       <option value="${escapeHTML(nombre)}">${escapeHTML(nombre)}</option>
     `).join("")}
@@ -4516,7 +4516,7 @@ function crearGraficoComparacionPlanillas(nombre,prueba,intento){
   }).filter(Boolean);
 
   if(!puntos.length){
-    return `<div class="grafico-sin-datos">No hay resultados numéricos de esta prueba en las planillas guardadas de la jugadora.</div>`;
+    return `<div class="grafico-sin-datos">No hay resultados numéricos de esta prueba en las planillas guardadas de el jugador.</div>`;
   }
 
   const ancho=900;
