@@ -2330,7 +2330,7 @@ function sincronizarPerfilPartidos(evento) {
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
-    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rolBANCO_SANTA_FE] || "Club BANCO_SANTA_FE";
+    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[rolBANCO_SANTA_FE] || "Club BANCO SANTA FE";
     ["nombreUsuario","nombrePerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre; });
     ["avatarUsuario","avatarPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre.charAt(0).toUpperCase(); });
     ["rolUsuario","rolPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=rolTexto; });
@@ -2384,7 +2384,7 @@ document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
     esBianca() ? "Jugador" :
-    "Club BANCO_SANTA_FE";
+    "Club BANCO SANTA FE";
 
 document.getElementById("nombrePerfil").textContent =
     usuarioGuardado || "Usuario";
@@ -3242,7 +3242,7 @@ async function guardarPartido(event) {
             Number(golesAdiurIngresados) > 99
         )
     ) {
-        alert("Ingresá una cantidad válida de goles para BANCO_SANTA_FE (0 a 99).");
+        alert("Ingresá una cantidad válida de goles para BANCO SANTA FE (0 a 99).");
         return;
     }
 
@@ -3564,14 +3564,14 @@ function renderizarFixture() {
 
                         const escudoAdiur = construirEscudo(
                             LOGO_banco_santa_fe_FIJO,
-                            "BANCO_SANTA_FE",
+                            "BANCO SANTA FE",
                             true
                         );
 
                         html += `
                             <article class="partido">
                                 ${escudoAdiur}
-                                <span class="equipo-nombre">BANCO_SANTA_FE</span>
+                                <span class="equipo-nombre">BANCO SANTA FE</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesAdiur)}</span>
                                 <span class="vs">VS</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesRival)}</span>
