@@ -2683,7 +2683,7 @@ function obtenerCategoriasDisponibles() {
 let categoriasDisponibles = obtenerCategoriasDisponibles();
 
 function obtenerCategoriaInicial() {
-  const permisos = window.banco_santa_fe_PERMISOS;
+  const permisos = window.BANCO_SANTA_FE_PERMISOS;
   if (permisos?.rol === "jugadora" || permisos?.rol === "cuerpo_tecnico" || permisos?.rol === "editor") {
     const permitida = (permisos.categorias || [])[0];
     const coincidePermitida = categoriasDisponibles.find(c =>
@@ -2775,7 +2775,7 @@ function jugadorasCategoriaActual() {
     normalizarCategoria(categoriaSeleccionada)
   );
 
-  const permisos = window.banco_santa_fe_PERMISOS;
+  const permisos = window.BANCO_SANTA_FE_PERMISOS;
   if (permisos?.rol === "jugadora" && permisos.jugadora) {
     const normalizarIdentidad = valor => normalizarTexto(valor).replace(/[^a-z0-9]/g, "");
     const nombrePropio = normalizarIdentidad(permisos.jugadora);
@@ -2819,7 +2819,7 @@ function guardarCategoriaSeleccionada() {
 
 function renderizarSelectorCategorias() {
   const selector = document.getElementById("filtroCategoria");
-  const permisos = window.banco_santa_fe_PERMISOS;
+  const permisos = window.BANCO_SANTA_FE_PERMISOS;
   const categoriasVisibles = permisos && permisos.rol !== "admin"
     ? (() => {
         const permitidas = (permisos.categorias || []).map(normalizarCategoria);
@@ -3916,7 +3916,7 @@ function renderizarSelectorJugadoras() {
     return;
   }
 
-  select.disabled = window.banco_santa_fe_PERMISOS?.rol === "jugadora";
+  select.disabled = window.BANCO_SANTA_FE_PERMISOS?.rol === "jugadora";
 
   select.innerHTML = jugadorasVisibles.map(jugadora => `
     <option value="${escaparHTML(claveJugadora(jugadora))}">
@@ -3928,7 +3928,7 @@ function renderizarSelectorJugadoras() {
     jugadora => claveJugadora(jugadora) === claveGuardada
   );
 
-  const esJugadora = window.banco_santa_fe_PERMISOS?.rol === "jugadora";
+  const esJugadora = window.BANCO_SANTA_FE_PERMISOS?.rol === "jugadora";
   const clavePropia = esJugadora ? claveJugadora(jugadorasVisibles[0]) : null;
   const claveSeleccionada = esJugadora
     ? clavePropia
@@ -4087,7 +4087,7 @@ function renderizarSeguimientoIndividual() {
 
     </div>
 
-${window.banco_santa_fe_PERMISOS?.rol === "jugadora" ? "" : `
+${window.BANCO_SANTA_FE_PERMISOS?.rol === "jugadora" ? "" : `
     <!-- PROMEDIO DE TODA LA DIVISIÓN -->
 
     <div class="metrica-periodo-titulo">
@@ -4206,7 +4206,7 @@ function renderizarMatriz() {
 function actualizarCategoriasYReRenderizar() {
   categoriasDisponibles = obtenerCategoriasDisponibles();
 
-  const permisos = window.banco_santa_fe_PERMISOS;
+  const permisos = window.BANCO_SANTA_FE_PERMISOS;
   const perfilRestringido = permisos && permisos.rol !== "admin";
 
   if (perfilRestringido) {
@@ -4329,7 +4329,7 @@ window.addEventListener("banco_santa_fe-permisos-listos", () => {
   window.renderizarMatriz?.();
   window.renderizarSeguimientoIndividual?.();
 });
-if (window.banco_santa_fe_PERMISOS) {
+if (window.BANCO_SANTA_FE_PERMISOS) {
   actualizarCategoriasYReRenderizar();
 }
 
