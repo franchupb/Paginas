@@ -248,7 +248,7 @@
   }
 
   function aplicarSoloLectura(root = document) {
-    if (!configActiva || (configActiva.rol !== "jugadora" && configActiva.puedeEditar !== false)) return;
+    if (!configActiva || configActiva.rol === "admin" || (configActiva.rol !== "jugadora" && configActiva.puedeEditar !== false)) return;
     const pagina = paginaActual();
     if (configActiva.rol !== "jugadora") {
       const controles = [...(root.matches?.("button, input, select, textarea, [contenteditable=true]") ? [root] : []), ...root.querySelectorAll("button, input, select, textarea, [contenteditable=true]")];
@@ -363,12 +363,12 @@
   function aplicarAccesosPagina() {
     if (!configActiva) return;
     const pagina = paginaActual();
-    if (Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => normalizarNombreArchivo(x) === pagina)) {
+    if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => normalizarNombreArchivo(x) === pagina)) {
       accesoPaginaDenegado = true;
       mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO_SANTA_FE no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
       return false;
     }
-    if (Array.isArray(configActiva.paginasPermitidas)) {
+    if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas)) {
       const permitidas = new Set(configActiva.paginasPermitidas.map(normalizarNombreArchivo));
       document.querySelectorAll('a[href]').forEach(a => {
         const file = normalizarNombreArchivo(a.getAttribute("href") || "");
@@ -523,10 +523,10 @@
               rol,
               categorias: rol === "admin" ? todasLasCategorias : categorias,
               jugadora: String(perfil.jugadora || (rol === "jugadora" ? nombre : "")).trim() || null,
-              puedeGestionarUsuarios: permiso("puedeGestionarUsuarios", rol === "admin"),
-              puedeEditar: permiso("puedeEditar", ["admin", "editor", "cuerpo_tecnico"].includes(rol)),
-              puedeEliminar: permiso("puedeEliminar", rol === "admin"),
-              paginasPermitidas: paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null
+              puedeGestionarUsuarios: rol === "admin" ? true : permiso("puedeGestionarUsuarios", false),
+              puedeEditar: rol === "admin" ? true : permiso("puedeEditar", ["editor", "cuerpo_tecnico"].includes(rol)),
+              puedeEliminar: rol === "admin" ? true : permiso("puedeEliminar", false),
+              paginasPermitidas: rol === "admin" ? null : (paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null)
             };
           }
 
