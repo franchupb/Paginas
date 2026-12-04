@@ -383,7 +383,7 @@ async function iniciar(){
   const authMod=await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-revision3");fb=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
   auth=authMod.auth;db=authMod.db;
   if(modoPublico){document.body.classList.add("modo-publico");await cargarEncuestaPublica();return}
-  const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.banco_santa_fe_PERMISOS){resolve(window.banco_santa_fe_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("banco_santa_fe-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.banco_santa_fe_PERMISOS)},{once:true})});
+  const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.BANCO_SANTA_FE_PERMISOS){resolve(window.BANCO_SANTA_FE_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("banco_santa_fe-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.BANCO_SANTA_FE_PERMISOS)},{once:true})});
   perfil=await esperarPerfil();validarPerfil();if(!esJugadora())cargarPlantel();escucharDatos();
   estado("Conectado con BANCO_SANTA_FE · Publicaciones y respuestas sincronizadas.","ok");
   window.addEventListener("beforeunload",()=>unsubs.forEach(fn=>fn()));
