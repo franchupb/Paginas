@@ -112,8 +112,10 @@ export function limpiarSesionBANCO_SANTA_FE() {
   } catch (_) {}
 }
 
-export async function observarSesionBANCO_SANTA_FE(callback) {
-  if (typeof auth.authStateReady === "function") await auth.authStateReady();
+export function observarSesionBANCO_SANTA_FE(callback) {
+  // onAuthStateChanged espera internamente a que Firebase restaure la sesión.
+  // No bloquear el registro del observador con authStateReady(): si esa promesa
+  // queda pendiente, las páginas protegidas permanecen ocultas indefinidamente.
   return onAuthStateChanged(auth, callback);
 }
 
