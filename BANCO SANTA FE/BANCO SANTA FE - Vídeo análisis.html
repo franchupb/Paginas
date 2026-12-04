@@ -137,11 +137,11 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, onSnapshot, query, where, orderBy, serverTimestamp, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
 
 const firebaseConfig={apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",authDomain: "banco-santa-fe-futsal.firebaseapp.com",projectId: "banco-santa-fe-futsal",storageBucket: "banco-santa-fe-futsal.firebasestorage.app",messagingSenderId: "907708170696",appId: "1:907708170696:web:f1040c471985eb9b7f80fd",measurementId: "G-Q8G7N1C4HL"};
-const app=getApps().find(a=>a.options?.projectId===firebaseConfig.projectId)||initializeApp(firebaseConfig,"banco_santa_fe-video");
-const db=getFirestore(app),storage=getStorage(app),auth=getAuth(app);
+const app=authClub.app;
+const db=getFirestore(app),storage=getStorage(app),auth=authClub;
 const $=id=>document.getElementById(id);
 const COLECCION="banco_santa_fe_video_analisis";
 let permisos=null, videos=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, urlTemporal=null;
