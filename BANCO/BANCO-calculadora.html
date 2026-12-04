@@ -1745,9 +1745,6 @@ hr {
           aria-selected="true" aria-controls="panelVolumen" data-tab-target="panelVolumen">
           Calculadora de volúmenes
         </button>
-        <button class="tab-calculadora" id="tabAreas" type="button" role="tab"
-          aria-selected="false" aria-controls="panelAreas" data-tab-target="panelAreas" tabindex="-1">
-          Áreas funcionales
         </button>
       </div>
 
@@ -1785,31 +1782,7 @@ hr {
         <div id="daysGrid" class="days-grid"></div>
       </div>
 
-            <div class="tab-panel" id="panelAreas" role="tabpanel" aria-labelledby="tabAreas" hidden>
-              <div class="preview-pdf-card">
-                <div class="preview-pdf-info">
-                  <h3>Referencia de áreas funcionales</h3>
-                  <p>
-                    Consultá la tabla de áreas funcionales, sus características y referencias de trabajo.
-                    Tocá la miniatura para abrir el documento completo sin salir de la calculadora.
-                  </p>
-                  <span class="badge training">Documento de referencia · PDF</span>
-      </div>
-                <div class="preview-pdf-column">
-                  <div class="preview-pdf-trigger" id="previewAreasBtn" role="button" tabindex="0"
-                    aria-label="Ampliar vista previa del documento de áreas funcionales">
-                    <iframe id="areasPreviewFrame" title="Vista previa del PDF BANCO-Areas.pdf"
-                      src="BANCO-Areas.pdf#page=1&amp;toolbar=0&amp;navpanes=0&amp;scrollbar=0&amp;view=FitH"
-                      loading="lazy"></iframe>
-                    <span>VER VISTA GENERAL ↗</span>
-                  </div>
-                  <a class="pdf-open-link" href="BANCO-Areas.pdf" target="_blank" rel="noopener">
-                    Abrir PDF en otra pestaña ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-    </section>
+          </section>
 
   </main>
 </div>
@@ -1960,22 +1933,6 @@ hr {
       <button class="btn btn-primary" id="saveDays" type="button">Guardar días</button>
     </div>
 
-  </div>
-</div>
-
-<!-- MODAL: VISTA GENERAL DE ÁREAS FUNCIONALES -->
-<div class="modal" id="areasModal" role="dialog" aria-modal="true" aria-labelledby="areasModalTitle">
-  <div class="modal-content modal-pdf-content">
-    <div class="modal-head">
-      <h3 id="areasModalTitle">Áreas funcionales · vista general</h3>
-      <button class="close" id="closeAreasModal" type="button" aria-label="Cerrar">×</button>
-    </div>
-    <iframe class="vista-pdf-documento" id="areasModalFrame"
-      title="Documento completo de referencia de áreas funcionales"
-      src="BANCO-Areas.pdf#page=1&amp;toolbar=1&amp;navpanes=0&amp;view=Fit"></iframe>
-    <p class="hint" style="margin:10px 0 0;">
-      Estás viendo el archivo BANCO-Areas.pdf. También podés <a href="BANCO-Areas.pdf" target="_blank" rel="noopener" style="color:var(--naranja-oscuro);font-weight:800;">abrirlo en otra pestaña</a>.
-    </p>
   </div>
 </div>
 
@@ -3184,16 +3141,6 @@ function activarPestanaCalculadora(panelId) {
   });
 }
 
-function abrirVistaAreas() {
-  $("areasModal").classList.add("open");
-  $("closeAreasModal").focus();
-}
-
-function cerrarVistaAreas() {
-  $("areasModal").classList.remove("open");
-  $("previewAreasBtn").focus();
-}
-
 function inicializarHerramientasVolumen() {
   $("volumeDesired").value = cargarVolumenDeseado();
   actualizarCalculadoraVolumen();
@@ -3208,19 +3155,6 @@ document.querySelectorAll(".tab-calculadora").forEach(tab => {
   tab.addEventListener("click", () => {
     activarPestanaCalculadora(tab.dataset.tabTarget);
   });
-});
-
-$("previewAreasBtn").addEventListener("click", abrirVistaAreas);
-$("previewAreasBtn").addEventListener("keydown", event => {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    abrirVistaAreas();
-  }
-});
-$("closeAreasModal").addEventListener("click", cerrarVistaAreas);
-
-$("areasModal").addEventListener("click", event => {
-  if (event.target === $("areasModal")) cerrarVistaAreas();
 });
 
 $("division").addEventListener("change", renderDays);
@@ -3303,7 +3237,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeEntryModal();
     closeDaysModal();
-    if ($("areasModal").classList.contains("open")) cerrarVistaAreas();
 
     if (window.matchMedia("(max-width: 760px)").matches) {
       $("sidebar").classList.remove("visible");
