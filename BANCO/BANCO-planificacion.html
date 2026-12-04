@@ -5417,12 +5417,6 @@ function renderizarContenidoSesion(sesion, indice) {
           ${crearHTMLPreviewRival(sesion.rival)}
         </div>
 
-        <div class="campo" style="margin-top:12px">
-          <label for="campo-${indice}-competicion">TIPO DE TORNEO</label>
-          <select id="campo-${indice}-competicion" data-index="${indice}" data-field="competicion">
-            ${crearOpcionesCompeticiones(sesion.competicion)}
-          </select>
-        </div>
       </div>
     `;
   }
@@ -5617,11 +5611,6 @@ function renderizarContenidoSesionLectura(sesion, indice) {
             <span class="nombre-preview-rival">${escaparHTML(rival)}</span>
           </div>
 
-          <div class="lectura-etiquetas">
-            <span class="lectura-etiqueta">
-              <strong>Torneo:</strong> ${escaparHTML(competicion)}
-            </span>
-          </div>
         </div>
       </section>
     `;
@@ -6410,14 +6399,6 @@ function procesarCambio(evento) {
   if (campo === "intensidad") {
     sesionesActuales[indice].intensidad = elemento.value;
     sesionesActuales[indice].activa = true;
-
-    if (
-      elemento.value === "partido" &&
-      !sesionesActuales[indice].competicion
-    ) {
-      sesionesActuales[indice].competicion =
-        COMPETICIONES_POR_DIVISION[categoriaActual][0];
-    }
 
     renderizarSemana();
     guardarDatosAutomaticamente(false);
