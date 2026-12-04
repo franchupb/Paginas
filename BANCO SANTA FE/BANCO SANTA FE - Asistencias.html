@@ -2397,8 +2397,12 @@ function normalizarTexto(valor) {
 }
 
 function normalizarCategoria(valor) {
-  return normalizarTexto(valor)
-    .replace(/\bsub\s*(\d+)/g, "sub $1");
+  const clave = normalizarTexto(valor).replace(/[^a-z0-9]/g, "");
+  const equivalencias = {
+    primera: "PRIMERA", c17: "C17", c15: "C15", c13: "C13", c11: "C11", c9: "C9",
+    sub16: "C15", sub14: "C13", sub12: "C11", sub10: "C9"
+  };
+  return equivalencias[clave] || normalizarTexto(valor).replace(/\bsub\s*(\d+)/g, "sub $1");
 }
 
 const usuarioNormalizado = normalizarTexto(usuarioGuardado)
@@ -3169,7 +3173,7 @@ window.guardarTodoManual = async function() {
       if (indicador) indicador.textContent = "Modificá y tocá \"Guardar asistencia\"";
     }, 3500);
 
-    alert("¡Asistencia guardada correctamente en la nube para todas las categorías (Sub 10, Sub 12, Sub 14 y Sub 16)!");
+    alert("¡Asistencia guardada correctamente en la nube para todas las categorías (PRIMERA, C17, C15, C13, C11 y C9)!");
   } catch (error) {
     console.error("Error al guardar manualmente:", error);
     alert("Hubo un error al guardar. Verificá tu conexión a internet.");
