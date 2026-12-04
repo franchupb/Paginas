@@ -2796,6 +2796,11 @@ window.firebasePlanificacionReady = (async () => {
     return null;
   };
 
+  window.cargarConfiguracionMicrocicloNube = async () => {
+    const resultado = await getDoc(referencia);
+    return resultado.exists() ? (resultado.data().configuracionMicrociclo || null) : null;
+  };
+
   // Guardar planificación en la nube
   let colaGuardado = Promise.resolve();
 
@@ -2806,8 +2811,12 @@ window.firebasePlanificacionReady = (async () => {
     colaGuardado = colaGuardado.catch(() => {}).then(() =>
       setDoc(referencia, {
         datos: copia,
+        configuracionMicrociclo: (() => {
+          try { return JSON.parse(localStorage.getItem("configuracionMicrociclosBANCO_SANTA_FE_v1") || "null"); }
+          catch (_) { return null; }
+        })(),
         actualizado: serverTimestamp()
-      })
+      }, { merge: true })
     );
 
     return colaGuardado;
@@ -4154,6 +4163,12 @@ function guardarConfiguracionMicrociclo(evento) {
   const completos=periodos.filter(([,desde,hasta])=>desde&&hasta);
   for(let i=1;i<completos.length;i++) if(completos[i][1]<=completos[i-1][2]) { mostrarNotificacion("Los períodos no pueden superponerse y deben respetar el orden cronológico."); return; }
   localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO,JSON.stringify(config));
+  if (window.guardarPlanificacionEnNube) {
+    window.guardarPlanificacionEnNube(cargarAlmacen()).catch(error => {
+      console.error("No se pudo sincronizar la configuración de temporada:", error);
+      mostrarNotificacion("La configuración quedó guardada localmente, pero no se pudo sincronizar con la nube.");
+    });
+  }
   FECHA_REFERENCIA=config.fechaInicio; SEMANA_REFERENCIA=1;
   cerrarModalReinicioMicrociclos(); actualizarSelectorSemana();
   mostrarNotificacion("Configuración de temporada guardada.");
@@ -6291,6 +6306,21 @@ async function inicializarPlanificacion() {
   try {
 
     await window.firebasePlanificacionReady;
+
+    // La configuración de temporada también pertenece a Firestore.
+    const configuracionNube = await window.cargarConfiguracionMicrocicloNube();
+    if (configuracionNube && typeof configuracionNube === "object") {
+      localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO, JSON.stringify(configuracionNube));
+      const configAplicada = cargarConfiguracionMicrociclo();
+      FECHA_REFERENCIA = configAplicada.fechaInicio;
+      fechaInicioActual = FECHA_REFERENCIA;
+      semanaActual = Math.max(1, SEMANA_REFERENCIA);
+    } else {
+      // Migración inicial: publicar la configuración que ya estaba guardada
+      // en el navegador, sin reemplazar semanas existentes en Firestore.
+      const configuracionLocal = cargarConfiguracionMicrociclo();
+      await window.guardarPlanificacionEnNube(cargarAlmacen());
+    }
 
     const datosNube = await window.cargarPlanificacionNube();
     const datosLocales = cargarAlmacen();
