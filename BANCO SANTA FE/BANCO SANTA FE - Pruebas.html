@@ -980,7 +980,7 @@ function aplicarPerfilCentralPruebas(perfil) {
   puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolbanco_santa_fe);
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolbanco_santa_fe === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club BANCO_SANTA_FE";
+  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolbanco_santa_fe === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugador" : "Club BANCO_SANTA_FE";
   const acciones = document.getElementById("accionesTecnico");
   if (acciones) acciones.style.display = puedeEditar ? "" : "none";
   if (esBianca && Array.isArray(perfil.categorias) && perfil.categorias.length) {
