@@ -306,7 +306,7 @@ main{padding:20px 10px 28px}
 <main>
     <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS · TIEMPOS</span><h2>Tiempos y rendimiento físico</h2><p>Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugador en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>＋ Registrar evaluación</button></div></header>
     <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria"><div class="selector-categoria-icono">◎</div><div class="selector-categoria-texto"><span class="selector-kicker">SELECCIÓN PRINCIPAL</span><label id="tituloSelectorCategoria" for="selectorCategoriaGlobal">Categoría del plantel</label><p>Antes de cargar o consultar datos, seleccioná la categoría del plantel con la que vas a trabajar.</p></div><select id="selectorCategoriaGlobal" aria-label="Seleccionar categoría del plantel" required><option value="" selected disabled>Seleccioná una categoría para continuar</option></select></section>
-    <div id="avisoCategoria" class="aviso-categoria oculto" role="status">Primero seleccioná una categoría del plantel. Si no aparece ninguna opción, revisá que Jugadores.html tenga categorías cargadas y que ambas páginas se abran desde el mismo sitio.</div>
+    <div id="avisoCategoria" class="aviso-categoria oculto" role="status">Primero seleccioná una categoría del plantel. Si no aparece ninguna opción, revisá que la sección Jugadores tenga categorías cargadas y que ambas páginas se abran desde el mismo sitio.</div>
     <div id="contenidoCategoria" class="oculto">
     <section class="metricas" aria-label="Resumen de rendimiento">
         <article class="metrica"><div class="metrica-icono">👟</div><div class="metrica-texto"><div class="metrica-etiqueta">Jugadores evaluados</div><div class="metrica-valor" id="lblTotalJugadoras">0</div><div class="metrica-detalle">Jugadoras con registros</div></div></article>
@@ -543,7 +543,7 @@ window.aplicarJugadorasTiemposNube = function(lista){
     actualizarTodo();
 };
     
-/* Obtiene las jugadoras guardadas por Jugadores.html sin inventar nombres ni registros. */
+/* Obtiene las jugadoras guardadas en la sección Jugadores sin inventar nombres ni registros. */
 function leerBaseJugadoras(){
     const claves=["jugadorasbanco_santa_fe","jugadoras","jugadorasbanco_santa_fe_v1","plantelbanco_santa_fe","baseJugadorasbanco_santa_fe","banco_santa_feJugadoras"];
     const encontrados=[];
@@ -577,7 +577,7 @@ function leerBaseJugadoras(){
             try{visitar(JSON.parse(localStorage.getItem(k)));}catch(_){}
         }
     }catch(e){
-        console.warn("No se pudo leer Jugadores.html.",e);
+        console.warn("No se pudo leer la sección Jugadores.",e);
     }
     const map=new Map();
     encontrados.forEach(j=>{
