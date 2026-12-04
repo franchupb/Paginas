@@ -802,15 +802,15 @@ main {
     border-left: 3px solid #cbd0d8;
 }
 
-.actividad-preview.tipo-otro.estado-bajo {
+.actividad-preview.tipo-otro.estado-regenerativo {
     border-left-color: #36a35b;
 }
 
-.actividad-preview.tipo-otro.estado-medio {
+.actividad-preview.tipo-otro.estado-amistoso {
     border-left-color: #d7a600;
 }
 
-.actividad-preview.tipo-otro.estado-alto {
+.actividad-preview.tipo-otro.estado-entrenamiento {
     border-left-color: #df5757;
 }
 
@@ -2816,18 +2816,18 @@ function analizarActividad(textoOriginal, estadoGuardado = "libre") {
     if (intensidadEncontrada) {
         const valor = intensidadEncontrada[1].toLowerCase();
 
-        if (valor.startsWith("baj")) estadoPorTexto = "bajo";
-        if (valor.startsWith("med")) estadoPorTexto = "medio";
-        if (valor.startsWith("alt")) estadoPorTexto = "alto";
+        if (valor.startsWith("baj")) estadoPorTexto = "regenerativo";
+        if (valor.startsWith("med")) estadoPorTexto = "amistoso";
+        if (valor.startsWith("alt")) estadoPorTexto = "entrenamiento";
     }
 
     if (!estadoPorTexto) {
         if (/\bCarga\s+baja\b/i.test(textoCompleto)) {
-            estadoPorTexto = "bajo";
+            estadoPorTexto = "regenerativo";
         } else if (/\bCarga\s+media\b/i.test(textoCompleto)) {
-            estadoPorTexto = "medio";
+            estadoPorTexto = "amistoso";
         } else if (/\bCarga\s+alta\b/i.test(textoCompleto)) {
-            estadoPorTexto = "alto";
+            estadoPorTexto = "entrenamiento";
         }
     }
 
