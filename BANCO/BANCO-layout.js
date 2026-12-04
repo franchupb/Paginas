@@ -54,7 +54,7 @@
       paginas: [
         ["BANCO-encuestas.html", "Encuestas", false],
         ["BANCO-tiempos.html", "Tiempos", false],
-        ["BANCO-multimedia.html", "Multimedia", true],
+
         ["BANCO-testeos.html", "Planilla de testeos", false],
         ["BANCO-lesiones.html", "Lesiones", false],
         ["BANCO-psicologia.html", "Psicología", true]
