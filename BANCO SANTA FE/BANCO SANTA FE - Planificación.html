@@ -2458,6 +2458,32 @@ button:disabled {
 @media(max-width:600px){.modal-reinicio-contenido{padding:18px}.configuracion-periodo{grid-template-columns:1fr;gap:7px}.configuracion-fechas{gap:8px}.reinicio-pie{align-items:stretch}.boton-reinicio-iniciar{width:100%}}
 
 
+
+/* Selector de ejercicios de la biblioteca */
+.modal-ejercicio-biblioteca{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:16px;background:#11182788;backdrop-filter:blur(5px)}
+.modal-ejercicio-biblioteca[hidden]{display:none!important}
+.modal-ejercicio-contenido{width:min(100%,650px);max-height:min(88vh,760px);display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid #e7eaf0;border-radius:17px;background:#fff;box-shadow:0 22px 70px #0003}
+.modal-ejercicio-cabecera{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-ejercicio-cabecera small{color:#29358c;font-size:10px;font-weight:900;letter-spacing:1px}
+.modal-ejercicio-cabecera h3{margin:5px 0 0;font-size:20px}
+.modal-ejercicio-cabecera>button{width:34px;height:34px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;font-size:22px}
+#buscarEjercicioBiblioteca{width:100%;min-height:43px;padding:10px 12px;border:1px solid #dfe3e9;border-radius:9px}
+.lista-ejercicios-biblioteca{display:flex;flex-direction:column;gap:9px;min-height:90px;overflow:auto}
+.opcion-ejercicio-biblioteca{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e7eaf0;border-radius:11px;background:#fff;text-align:left}
+.opcion-ejercicio-biblioteca:hover{border-color:#29358c;background:#f7f8ff}
+.opcion-ejercicio-biblioteca strong{display:block;font-size:13px}
+.opcion-ejercicio-biblioteca small{display:block;margin-top:4px;color:#737986;font-size:11px;line-height:1.45}
+.lista-ejercicios-vacia{padding:16px;color:#737986;font-size:12px}
+.ejercicio-biblioteca-seleccionado{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid #d9e5f7;border-radius:9px;background:#f7f9ff}
+.ejercicio-biblioteca-seleccionado strong{display:block;color:#263b59;font-size:12px}
+.ejercicio-biblioteca-seleccionado small{display:block;margin-top:3px;color:#687386;font-size:10px}
+.acciones-ejercicio-biblioteca{display:flex;gap:6px;flex-wrap:wrap}
+.acciones-ejercicio-biblioteca button{padding:7px 9px;border:1px solid #dce2eb;border-radius:7px;background:#fff;color:#29358c;font-size:10px;font-weight:800}
+.lectura-ejercicio-biblioteca{margin:7px 0 0;padding:10px 12px;border-left:3px solid #29358c;border-radius:7px;background:#f5f7fc}
+.lectura-ejercicio-biblioteca strong{display:block;font-size:11px}
+.lectura-ejercicio-biblioteca p{margin:4px 0 0;color:#646b78;font-size:11px;line-height:1.5}
+@media(max-width:600px){.modal-ejercicio-contenido{padding:16px}.ejercicio-biblioteca-seleccionado{align-items:flex-start;flex-direction:column}}
+
 </style>
 <script src="BANCO SANTA FE-permisos.js?v=20261203-categorias-final2"></script>
 </head>
@@ -2689,6 +2715,14 @@ button:disabled {
   </main>
 </div>
 
+<div id="modalSelectorEjercicioBiblioteca" class="modal-ejercicio-biblioteca" role="dialog" aria-modal="true" aria-labelledby="tituloSelectorEjercicioBiblioteca" hidden>
+  <section class="modal-ejercicio-contenido">
+    <header class="modal-ejercicio-cabecera"><div><small>BANCO SANTA FE · BIBLIOTECA</small><h3 id="tituloSelectorEjercicioBiblioteca">Agregar ejercicio</h3></div><button type="button" onclick="cerrarSelectorEjercicioBiblioteca()" aria-label="Cerrar">×</button></header>
+    <input id="buscarEjercicioBiblioteca" type="search" placeholder="Buscar ejercicio por nombre..." oninput="renderizarOpcionesEjercicioBiblioteca()">
+    <div id="listaEjerciciosBiblioteca" class="lista-ejercicios-biblioteca"><p class="lista-ejercicios-vacia">Cargando ejercicios de la biblioteca…</p></div>
+    <footer><button type="button" class="boton boton-secundario" onclick="cerrarSelectorEjercicioBiblioteca()">Cancelar</button></footer>
+  </section>
+</div>
 <div id="mensajeFlotante" class="mensaje-flotante" role="status" aria-live="polite"></div>
 
 <div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos" onclick="if(event.target===this)cerrarModalReinicioMicrociclos()">
@@ -2932,9 +2966,9 @@ const COMPETICIONES_POR_DIVISION = {
 };
 
 const CONFIGURACION_INTENSIDAD = {
-  baja: { etiqueta: "BAJA · VERDE", color: "verde", hex: "#2eaa62", estado: "Bajo" },
-  media: { etiqueta: "MEDIA · AMARILLO", color: "amarillo", hex: "#f3c928", estado: "Medio" },
-  alta: { etiqueta: "ALTA · ROJO", color: "rojo", hex: "#e74c3c", estado: "Alto" },
+  baja: { etiqueta: "REGENERATIVO · VERDE", color: "verde", hex: "#2eaa62", estado: "Regenerativo" },
+  media: { etiqueta: "AMISTOSO · AMARILLO", color: "amarillo", hex: "#f3c928", estado: "Amistoso" },
+  alta: { etiqueta: "ENTRENAMIENTO · ROJO", color: "rojo", hex: "#e74c3c", estado: "Entrenamiento" },
   partido: { etiqueta: "PARTIDO · AZUL", color: "azul", hex: "#2464c5", estado: "Partido" },
   suspendido: { etiqueta: "SUSPENDIDO · GRIS", color: "gris", hex: "#888888", estado: "Suspendido" }
 };
@@ -3278,6 +3312,7 @@ function crearBloqueFisicoVacio() {
   return {
     tipo: "",
     duracion: "",
+    ejercicioBiblioteca: null,
     testeosSeleccionados: [],
     diaRutina: "",
     semanaRutina: "",
@@ -3307,7 +3342,8 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
     if (hayDatosEnBloques || !textoAntiguo.trim()) {
       const bloques = bloquesGuardados.slice(0, 3).map(bloque => ({
         contenido: String(bloque?.contenido ?? bloque?.texto ?? ""),
-        duracion: normalizarDuracion(bloque?.duracion)
+        duracion: normalizarDuracion(bloque?.duracion),
+        ejercicioBiblioteca: bloque?.ejercicioBiblioteca && typeof bloque.ejercicioBiblioteca === "object" ? { ...bloque.ejercicioBiblioteca } : null
       }));
 
       while (bloques.length > 1) {
@@ -3355,6 +3391,7 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
             ? bloque.tipo
             : "",
           duracion: normalizarDuracion(bloque?.duracion),
+          ejercicioBiblioteca: bloque?.ejercicioBiblioteca && typeof bloque.ejercicioBiblioteca === "object" ? { ...bloque.ejercicioBiblioteca } : null,
           testeosSeleccionados: Array.isArray(bloque?.testeosSeleccionados)
             ? bloque.testeosSeleccionados.filter(prueba => prueba && typeof prueba === "object" && String(prueba.id || "").trim() && String(prueba.label || "").trim()).map(prueba => ({ id: String(prueba.id), grupo: String(prueba.grupo || "General"), label: String(prueba.label) }))
             : [],
@@ -3559,6 +3596,7 @@ function crearSesionVacia(diaSemana = 0, intensidad = "media") {
     intensidad,
     ec: "",
     ecDuracion: "",
+    ecEjercicio: null,
     ttt: "",
     tttBloques: crearBloquesTTTVacios(),
     fisico: "",
@@ -3664,6 +3702,7 @@ function normalizarSesion(registro, indicePredeterminado) {
     ...crearSesionVacia(diaSemana, intensidad),
     ec,
     ecDuracion,
+    ecEjercicio: original.ecEjercicio && typeof original.ecEjercicio === "object" ? { ...original.ecEjercicio } : null,
     ttt,
     tttBloques,
     fisicoBloques,
@@ -4109,7 +4148,7 @@ function sincronizarFechasConfiguracionMicrociclo() {
 
 function tieneAccesoConfiguracionMicrociclo() {
   const rol = window.BANCO_SANTA_FE_PERMISOS?.rol;
-  return rol === "admin" || rol === "coordinadora";
+  return rol === "admin" || rol === "coordinador" || rol === "coordinadora" || window.BANCO_SANTA_FE_PERMISOS?.puedeEditar === true;
 }
 
 function actualizarAccesoBotonConfiguracionMicrociclo() {
@@ -4117,7 +4156,7 @@ function actualizarAccesoBotonConfiguracionMicrociclo() {
   if (boton) boton.hidden = !tieneAccesoConfiguracionMicrociclo();
 }
 
-window.addEventListener("adiur-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
+window.addEventListener("banco_santa_fe-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
 actualizarAccesoBotonConfiguracionMicrociclo();
 
 function abrirConfiguracionMicrociclo() {
@@ -4396,6 +4435,7 @@ function crearActividadCalendario(sesion, indice, fecha) {
     imagenUrl: imagenRival,
     entradaCalor: (!esPartido && !esSuspendido) ? sesion.ec : "",
     ec: (!esPartido && !esSuspendido) ? sesion.ec : "",
+    ecEjercicio: (!esPartido && !esSuspendido) ? clonarObjeto(sesion.ecEjercicio) : null,
     duracionEntradaCalor: (!esPartido && !esSuspendido) ? sesion.ecDuracion : "",
     ttt: (!esPartido && !esSuspendido) ? sesion.ttt : "",
     pruebasTTT: (!esPartido && !esSuspendido) && sesion.pruebasTTT === true,
@@ -4755,6 +4795,99 @@ function actualizarReferenciaMD() {
    CAMPO CON DURACIÓN: ENTRADA EN CALOR
 ===================================================== */
 
+
+/* INTEGRACIÓN DE LA BIBLIOTECA DE EJERCICIOS */
+let destinoEjercicioBiblioteca = null;
+window.bancoSantaFeEjerciciosBiblioteca = window.bancoSantaFeEjerciciosBiblioteca || [];
+function textoSeguroEjercicio(valor) { return escaparHTML(String(valor ?? "")); }
+function renderizarEjercicioBibliotecaSeleccionado(ejercicio, token, indice, grupo, indiceBloque) {
+  const destino = grupo === "ec" ? "ec" : grupo;
+  const bloque = Number(indiceBloque) || 0;
+  const boton = '<button type="button" class="boton boton-secundario" onclick="abrirSelectorEjercicioBiblioteca(' + indice + ', \''
+    + destino + '\', ' + bloque + ')">' + (ejercicio ? "Cambiar ejercicio" : "＋ Agregar de biblioteca") + '</button>';
+  if (!ejercicio || !ejercicio.id) return '<div class="selector-ejercicio-biblioteca">' + boton + '</div>';
+  return '<div class="ejercicio-biblioteca-seleccionado"><div><strong>📚 ' + textoSeguroEjercicio(ejercicio.nombre || "Ejercicio") +
+    '</strong><small>' + textoSeguroEjercicio(ejercicio.area || ejercicio.subcategoria || "Biblioteca de ejercicios") +
+    (ejercicio.duracion ? " · " + textoSeguroEjercicio(ejercicio.duracion) + " min" : "") +
+    '</small></div><div class="acciones-ejercicio-biblioteca">' + boton +
+    '<button type="button" onclick="quitarEjercicioBiblioteca(' + indice + ', \''
+    + destino + '\', ' + bloque + ')">Quitar</button></div></div>';
+}
+function crearHTMLLecturaEjercicioBiblioteca(ejercicio) {
+  if (!ejercicio || !ejercicio.id) return "";
+  const objetivo = String(ejercicio.objetivo || ejercicio.desarrollo || "").trim();
+  return '<div class="lectura-ejercicio-biblioteca"><strong>📚 ' +
+    textoSeguroEjercicio(ejercicio.nombre || "Ejercicio de biblioteca") + '</strong>' +
+    (objetivo ? '<p>' + textoSeguroEjercicio(objetivo) + '</p>' : "") + '</div>';
+}
+function abrirSelectorEjercicioBiblioteca(indice, grupo, indiceBloque) {
+  if (!modoEdicion) { mostrarNotificacion("Primero elegí Editar microciclo para agregar ejercicios."); return; }
+  destinoEjercicioBiblioteca = { indice:Number(indice), grupo:String(grupo), indiceBloque:Number(indiceBloque) || 0 };
+  document.getElementById("buscarEjercicioBiblioteca").value = "";
+  document.getElementById("tituloSelectorEjercicioBiblioteca").textContent =
+    grupo === "ec" ? "Ejercicio para entrada en calor" : grupo === "tttBloques" ? "Ejercicio técnico-táctico" : "Ejercicio de preparación física";
+  document.getElementById("modalSelectorEjercicioBiblioteca").hidden = false;
+  renderizarOpcionesEjercicioBiblioteca();
+  setTimeout(() => document.getElementById("buscarEjercicioBiblioteca").focus(), 30);
+}
+function cerrarSelectorEjercicioBiblioteca() {
+  document.getElementById("modalSelectorEjercicioBiblioteca").hidden = true;
+  destinoEjercicioBiblioteca = null;
+}
+function renderizarOpcionesEjercicioBiblioteca() {
+  const contenedor = document.getElementById("listaEjerciciosBiblioteca");
+  if (!contenedor || !destinoEjercicioBiblioteca) return;
+  const destino = destinoEjercicioBiblioteca;
+  const busqueda = String(document.getElementById("buscarEjercicioBiblioteca").value || "").trim().toLocaleLowerCase("es");
+  const areaEsperada = destino.grupo === "tttBloques" ? "tactico" : "fisica";
+  const registros = (window.bancoSantaFeEjerciciosBiblioteca || []).filter(registro => {
+    const area = String(registro.areaKey || (String(registro.area || "").toLowerCase().includes("preparación") ? "fisica" : "tactico")).toLowerCase();
+    const categoria = String(registro.categoria || "Todas");
+    const texto = [registro.nombre, registro.objetivo, registro.subcategoria, registro.area].join(" ").toLocaleLowerCase("es");
+    return area === areaEsperada && (categoria === "Todas" || categoria === categoriaActual) && (!busqueda || texto.includes(busqueda));
+  }).sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
+  if (!registros.length) { contenedor.innerHTML = '<p class="lista-ejercicios-vacia">No hay ejercicios disponibles para este bloque. Revisá la categoría o cargá ejercicios en la Biblioteca.</p>'; return; }
+  contenedor.innerHTML = registros.map(registro => {
+    const id = textoSeguroEjercicio(registro.id);
+    const nombre = textoSeguroEjercicio(registro.nombre || "Ejercicio sin nombre");
+    const detalle = textoSeguroEjercicio(registro.subcategoria || registro.area || "Ejercicio");
+    const objetivo = textoSeguroEjercicio(registro.objetivo || registro.desarrollo || "").slice(0,150);
+    return '<button type="button" class="opcion-ejercicio-biblioteca" onclick="seleccionarEjercicioBiblioteca(\'' + id + '\')"><span><strong>' +
+      nombre + '</strong><small>' + detalle + (objetivo ? " · " + objetivo : "") + '</small></span><span aria-hidden="true">＋</span></button>';
+  }).join("");
+}
+function seleccionarEjercicioBiblioteca(id) {
+  const destino = destinoEjercicioBiblioteca;
+  if (!destino || !sesionesActuales[destino.indice]) return;
+  const original = (window.bancoSantaFeEjerciciosBiblioteca || []).find(item => String(item.id) === String(id));
+  if (!original) { mostrarNotificacion("No se encontró ese ejercicio en la biblioteca."); return; }
+  const ejercicio = { id:String(original.id), nombre:String(original.nombre || "Ejercicio"), area:String(original.area || ""),
+    areaKey:String(original.areaKey || ""), subcategoria:String(original.subcategoria || ""),
+    objetivo:String(original.objetivo || original.desarrollo || ""), duracion:String(original.duracion || "") };
+  const sesion = sesionesActuales[destino.indice];
+  if (destino.grupo === "ec") sesion.ecEjercicio = ejercicio;
+  else {
+    const bloques = sesion[destino.grupo];
+    if (!Array.isArray(bloques) || !bloques[destino.indiceBloque]) return;
+    bloques[destino.indiceBloque].ejercicioBiblioteca = ejercicio;
+  }
+  sesion.activa = true;
+  cerrarSelectorEjercicioBiblioteca();
+  renderizarSemana();
+  guardarDatosAutomaticamente(false);
+  mostrarNotificacion("Ejercicio agregado a la planificación.");
+}
+function quitarEjercicioBiblioteca(indice, grupo, indiceBloque) {
+  const sesion = sesionesActuales[Number(indice)];
+  if (!sesion) return;
+  if (grupo === "ec") sesion.ecEjercicio = null;
+  else if (Array.isArray(sesion[grupo]) && sesion[grupo][Number(indiceBloque)]) sesion[grupo][Number(indiceBloque)].ejercicioBiblioteca = null;
+  sesion.activa = true;
+  renderizarSemana();
+  guardarDatosAutomaticamente(false);
+  mostrarNotificacion("Se quitó el ejercicio de este bloque. Sigue disponible en la biblioteca.");
+}
+
 function campoTexto({
   indice,
   campo,
@@ -4848,6 +4981,7 @@ function renderizarBloquesTTT(sesion, indice) {
           <span class="unidad-duracion">min</span>
         </div>
       </div>
+      ${renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "ttt-" + indice + "-" + indiceBloque, indice, "tttBloques", indiceBloque)}
     </div>
   `).join("");
 
@@ -4868,10 +5002,6 @@ function renderizarBloquesTTT(sesion, indice) {
     <div class="subbloques-entrenamiento">
       ${bloquesHTML}
       ${botonAgregar}
-      <label class="opcion-pruebas-ttt">
-        <input type="checkbox" data-index="${indice}" data-ttt-pruebas="true" ${sesion.pruebasTTT === true ? "checked" : ""}>
-        <span>Se realizarán pruebas técnico-tácticas este día</span>
-      </label>
     </div>
   `;
 }
@@ -5064,6 +5194,7 @@ function renderizarBloquesFisicos(sesion, indice) {
             <span class="unidad-duracion">min</span>
           </div>
         </div>
+        ${renderizarEjercicioBibliotecaSeleccionado(bloque.ejercicioBiblioteca, "fisico-" + indice + "-" + indiceBloque, indice, "fisicoBloques", indiceBloque)}
       </div>
     `;
   }).join("");
@@ -5149,6 +5280,7 @@ function renderizarContenidoSesion(sesion, indice) {
         placeholder: "Movilidad, activación, coordinación, velocidad, juegos...",
         filas: 5
       })}
+      ${renderizarEjercicioBibliotecaSeleccionado(sesion.ecEjercicio, "ec-" + indice, indice, "ec", 0)}
     </div>
 
     <div class="bloque-entrenamiento">
@@ -5265,6 +5397,8 @@ function crearHTMLLecturaFisica(bloque, indiceBloque) {
     `;
   }
 
+  html += crearHTMLLecturaEjercicioBiblioteca(bloque.ejercicioBiblioteca);
+
   if (notaAnterior) {
     html += `
       <div class="lectura-bloque">
@@ -5335,7 +5469,7 @@ function renderizarContenidoSesionLectura(sesion, indice) {
         bloque.contenido,
         bloque.duracion,
         indiceBloque + 1
-      )
+      ) + crearHTMLLecturaEjercicioBiblioteca(bloque.ejercicioBiblioteca)
     )
     .filter(Boolean)
     .join("");
@@ -5365,6 +5499,7 @@ function renderizarContenidoSesionLectura(sesion, indice) {
           )
         : `<p class="lectura-vacio">Sin contenido registrado.</p>`
       }
+      ${crearHTMLLecturaEjercicioBiblioteca(sesion.ecEjercicio)}
     </section>
 
     <section class="lectura-seccion">
@@ -5374,7 +5509,6 @@ function renderizarContenidoSesionLectura(sesion, indice) {
       </h5>
 
       ${bloquesTTT || `<p class="lectura-vacio">Sin bloques técnico-tácticos registrados.</p>`}
-      ${sesion.pruebasTTT === true ? '<div class="lectura-bloque"><strong>✓ Se realizarán pruebas técnico-tácticas</strong></div>' : ""}
     </section>
 
     <section class="lectura-seccion">
@@ -5410,7 +5544,6 @@ function crearTarjetaSesion(sesion, indice) {
           </div>
 
           <div class="acciones-cabecera-dia">
-            <span class="etiqueta-md ${md.clase}">${escaparHTML(md.texto)}</span>
 
             <button
               type="button"
@@ -5443,7 +5576,7 @@ function crearTarjetaSesion(sesion, indice) {
         </div>
 
         <div class="campo">
-          <label for="campo-${indice}-intensidad">INTENSIDAD</label>
+          <label for="campo-${indice}-intensidad">TIPO DE JORNADA</label>
           <select id="campo-${indice}-intensidad" data-index="${indice}" data-field="intensidad">
             ${crearOpcionesIntensidad(sesion.intensidad)}
           </select>
@@ -5494,7 +5627,6 @@ function crearTarjetaSesionSoloLectura(sesion, indice) {
           </div>
 
           <div class="acciones-cabecera-dia">
-            <span class="etiqueta-md ${md.clase}">${escaparHTML(md.texto)}</span>
             <button
               type="button"
               class="boton-eliminar-sesion"
@@ -6436,6 +6568,31 @@ document.addEventListener("DOMContentLoaded", inicializarPlanificacion);
 </script>
 
 
+
+
+<script type="module">
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+try {
+  await window.firebasePlanificacionReady;
+  const db = getFirestore(authClub.app);
+  onSnapshot(collection(db, "banco_santa_fe_biblioteca_ejercicios"), snapshot => {
+    const nube = snapshot.docs.map(doc => ({ id:doc.id, ...doc.data() }));
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem("banco_santa_fe_biblioteca_ejercicios_v1") || "[]"); } catch (_) {}
+    const unicos = new Map(nube.map(item => [String(item.id), item]));
+    local.forEach(item => { if (item?.id && !unicos.has(String(item.id))) unicos.set(String(item.id), item); });
+    window.bancoSantaFeEjerciciosBiblioteca = [...unicos.values()].map(item => ({
+      ...item, areaKey:item.areaKey || (String(item.area || "").toLowerCase().includes("preparación") ? "fisica" : "tactico")
+    }));
+    if (destinoEjercicioBiblioteca) renderizarOpcionesEjercicioBiblioteca();
+  }, error => {
+    console.error("No se pudo cargar la biblioteca para Planificación:", error);
+    const lista = document.getElementById("listaEjerciciosBiblioteca");
+    if (lista) lista.innerHTML = '<p class="lista-ejercicios-vacia">No se pudo conectar con la biblioteca. Revisá los permisos de Firestore.</p>';
+  });
+} catch (error) { console.error("No se pudo iniciar la biblioteca en Planificación:", error); }
+</script>
 
 <script type="module" src="BANCO SANTA FE-layout.js?v=20261203-categorias-final2"></script>
 </body>
