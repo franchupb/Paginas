@@ -302,7 +302,7 @@ function aplicarPerfil(p){
  if(!p)return;permisos=p;
  const nombre=p.nombre||p.usuario||"Usuario";
  $("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=nombre.charAt(0).toUpperCase();
- $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[p.rol]||"Club BANCO_SANTA_FE";
+ $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[p.rol]||"Club BANCO SANTA FE";
  if(datos.jugadoras.length){renderSelectorCategorias();renderGeneral();}
 }
 window.addEventListener("banco_santa_fe-permisos-listos",e=>aplicarPerfil(e.detail||window.BANCO_SANTA_FE_PERMISOS));
