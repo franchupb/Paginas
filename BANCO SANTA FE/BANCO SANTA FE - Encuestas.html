@@ -355,7 +355,7 @@ function exportarPeriodo(p,rs){
 }
 function renderCT(){renderPublicaciones();if(ctTab==="resultados"){poblarSelectorResultados();renderResultadoSeleccionado()}}
 function validarPerfil(){
- if(!perfil)throw new Error("No se pudo identificar el perfil de BANCO_SANTA_FE.");rol=perfil.rol||"";
+ if(!perfil)throw new Error("No se pudo identificar el perfil de BANCO SANTA FE.");rol=perfil.rol||"";
  if(!["admin","editor","coordinador","coordinadora","cuerpo_tecnico","jugadora"].includes(rol))throw new Error("Tu perfil no tiene acceso a Encuestas.");
  uid=auth.currentUser?.uid||"";nombre=perfil.nombre||perfil.usuario||"Usuario";jugadoraNombre=perfil.jugadora||perfil.nombre||"";
  mostrarPerfil();poblarCategorias();
@@ -385,7 +385,7 @@ async function iniciar(){
   if(modoPublico){document.body.classList.add("modo-publico");await cargarEncuestaPublica();return}
   const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.BANCO_SANTA_FE_PERMISOS){resolve(window.BANCO_SANTA_FE_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("banco_santa_fe-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.BANCO_SANTA_FE_PERMISOS)},{once:true})});
   perfil=await esperarPerfil();validarPerfil();if(!esJugadora())cargarPlantel();escucharDatos();
-  estado("Conectado con BANCO_SANTA_FE · Publicaciones y respuestas sincronizadas.","ok");
+  estado("Conectado con BANCO SANTA FE · Publicaciones y respuestas sincronizadas.","ok");
   window.addEventListener("beforeunload",()=>unsubs.forEach(fn=>fn()));
  }catch(err){console.error("BANCO_SANTA_FE Encuestas · inicialización:",err);const mensaje="No se pudo iniciar Encuestas: "+(err?.code?("["+err.code+"] "):"")+(err?.message||"Error desconocido");if(modoPublico){const aviso=$("estadoPublico");if(aviso){aviso.textContent=mensaje;aviso.className="publico-mensaje error"}}else estado(mensaje,"error");document.getElementById("vistaTecnico")?.classList.add("oculto");document.getElementById("vistaJugadora")?.classList.add("oculto")}
 }
