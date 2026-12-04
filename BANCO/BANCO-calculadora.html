@@ -1812,16 +1812,13 @@ hr {
 
         <div class="field full">
           <label for="workType">Área trabajada</label>
-          <select id="workType" required>
-            <option value="Aeróbico">Aeróbico</option>
-            <option value="Anaeróbico láctico">Anaeróbico láctico</option>
-            <option value="Anaeróbico aláctico">Anaeróbico aláctico</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <label for="subtype">Subtipo</label>
-          <select id="subtype" required></select>
+          <input
+            id="workType"
+            type="text"
+            placeholder="Escribí el área trabajada"
+            autocomplete="off"
+            required
+          >
         </div>
 
         <div class="field">
@@ -1831,7 +1828,6 @@ hr {
             type="number"
             min="0"
             step="1"
-            value="200"
             required
           >
         </div>
@@ -1843,7 +1839,6 @@ hr {
             type="number"
             min="1"
             step="1"
-            value="4"
             required
           >
         </div>
@@ -1866,7 +1861,6 @@ hr {
             type="number"
             min="0"
             step="any"
-            value="60"
             required
           >
         </div>
@@ -1875,7 +1869,7 @@ hr {
 
       <div class="resultado-principal">
         <span class="resultado-etiqueta">Metros totales</span>
-        <strong id="totalMetersResult">800 m</strong>
+        <strong id="totalMetersResult">—</strong>
         <small>Metros por pasada × cantidad de pasadas.</small>
       </div>
 
@@ -1887,7 +1881,7 @@ hr {
 
         <div class="calculo-linea">
           <span>Tiempo acumulado de descanso</span>
-          <strong id="totalRestTimeResult">180 segundos</strong>
+          <strong id="totalRestTimeResult">—</strong>
         </div>
 
         <div class="calculo-linea">
@@ -1978,23 +1972,6 @@ const DEFAULT_TRAINING_DAYS = {
   "Sub 14": ["Lunes", "Martes", "Jueves"],
   "Sub 16": ["Lunes", "Martes", "Viernes"],
   "Primera": ["Martes", "Miércoles", "Viernes"]
-};
-
-const SUBTYPES = {
-  "Aeróbico": [
-    "Regenerativo",
-    "Subaeróbico",
-    "Superaeróbico",
-    "VO₂ Máx."
-  ],
-  "Anaeróbico láctico": [
-    "Resistencia anaeróbica",
-    "Tolerancia anaeróbica",
-    "Potencia anaeróbica"
-  ],
-  "Anaeróbico aláctico": [
-    "Potencia aláctica o velocidad"
-  ]
 };
 
 const $ = id => document.getElementById(id);
@@ -2246,7 +2223,7 @@ function normalizarActividad(entry, indice, day) {
   return {
     id: String(original.id || `actividad_${day}_${indice}`),
     area: original.area || original.type || "Aeróbico",
-    subtype: original.subtype || "Regenerativo",
+    subtype: original.subtype || (original.calculadoraSchemaV3 === 3 ? "" : "Regenerativo"),
     metersPerPass: Number.isFinite(metros) && metros >= 0 ? metros : 0,
     passes: Math.max(1, Math.floor(pasadas)),
     workTime:
@@ -2420,8 +2397,12 @@ function calcularResultadosFormulario() {
 function actualizarCalculosFormulario() {
   const resultados = calcularResultadosFormulario();
 
-  $("totalMetersResult").textContent =
-    formatNumber(resultados.metrosTotales) + " m";
+  const metrosCompletos =
+    $("metersPerPass").value.trim() !== "" &&
+    $("passes").value.trim() !== "";
+  $("totalMetersResult").textContent = metrosCompletos
+    ? formatNumber(resultados.metrosTotales) + " m"
+    : "—";
 
   $("totalWorkTimeResult").textContent =
     resultados.tiempoTrabajo === null
@@ -2429,7 +2410,9 @@ function actualizarCalculosFormulario() {
       : formatSeconds(resultados.tiempoTrabajo);
 
   $("totalRestTimeResult").textContent =
-    formatSeconds(resultados.tiempoDescanso);
+    $("rest").value.trim() === ""
+      ? "—"
+      : formatSeconds(resultados.tiempoDescanso);
 
   $("totalElapsedTimeResult").textContent =
     resultados.tiempoTotal === null
@@ -2452,8 +2435,8 @@ function renderEntry(entry, day) {
 
       <div class="entry-top">
         <div>
-          <div class="entry-title">${escapeHTML(entry.subtype)}</div>
-          <div class="entry-subtitle">${escapeHTML(entry.area)}</div>
+          <div class="entry-title">${escapeHTML(entry.subtype || entry.area)}</div>
+          ${entry.subtype ? '<div class="entry-subtitle">' + escapeHTML(entry.area) + '</div>' : ''}
         </div>
 
         <div class="actions">
@@ -2639,20 +2622,6 @@ function renderDays() {
    MODAL DE ACTIVIDAD
 ===================================================== */
 
-function populateSubtypes(selectedValue) {
-  const opciones = SUBTYPES[$("workType").value] || [];
-
-  $("subtype").innerHTML = opciones.map(subtype => `
-    <option value="${escapeHTML(subtype)}">
-      ${escapeHTML(subtype)}
-    </option>
-  `).join("");
-
-  if (selectedValue && opciones.includes(selectedValue)) {
-    $("subtype").value = selectedValue;
-  }
-}
-
 function openEntryModal(day, entryId = null) {
   currentEditing = {
     day,
@@ -2664,13 +2633,11 @@ function openEntryModal(day, entryId = null) {
 
   $("entryForm").reset();
 
-  $("workType").value = "Aeróbico";
-  populateSubtypes();
-
-  $("metersPerPass").value = 200;
-  $("passes").value = 4;
+  $("workType").value = "";
+  $("metersPerPass").value = "";
+  $("passes").value = "";
   $("workTime").value = "";
-  $("rest").value = 60;
+  $("rest").value = "";
 
   if (entryId) {
     const entry = getDayData(day).entries.find(
@@ -2684,8 +2651,7 @@ function openEntryModal(day, entryId = null) {
     }
 
     $("modalTitle").textContent = `Editar actividad · ${day}`;
-    $("workType").value = entry.area || entry.type || "Aeróbico";
-    populateSubtypes(entry.subtype);
+    $("workType").value = entry.subtype || entry.area || entry.type || "";
 
     $("metersPerPass").value = entry.metersPerPass;
     $("passes").value = entry.passes;
@@ -2712,9 +2678,13 @@ function saveEntry(event) {
   const day = currentEditing.day;
   const data = getDayData(day);
 
-  const metrosPorPasada = Number($("metersPerPass").value);
-  const pasadas = Number($("passes").value);
-  const descanso = Number($("rest").value);
+  const areaTrabajada = $("workType").value.trim();
+  const metrosIngresados = $("metersPerPass").value.trim();
+  const pasadasIngresadas = $("passes").value.trim();
+  const descansoIngresado = $("rest").value.trim();
+  const metrosPorPasada = Number(metrosIngresados);
+  const pasadas = Number(pasadasIngresadas);
+  const descanso = Number(descansoIngresado);
   const tiempoIngresado = $("workTime").value.trim();
 
   const tiempoPorPasada = tiempoIngresado === ""
@@ -2722,6 +2692,10 @@ function saveEntry(event) {
     : Number(tiempoIngresado);
 
   if (
+    !areaTrabajada ||
+    metrosIngresados === "" ||
+    pasadasIngresadas === "" ||
+    descansoIngresado === "" ||
     !Number.isFinite(metrosPorPasada) ||
     metrosPorPasada < 0 ||
     !Number.isFinite(pasadas) ||
@@ -2752,8 +2726,9 @@ function saveEntry(event) {
         Math.random().toString(36).slice(2, 8)
       ),
 
-    area: $("workType").value,
-    subtype: $("subtype").value,
+    area: areaTrabajada,
+    subtype: "",
+    calculadoraSchemaV3: 3,
 
     metersPerPass: metrosPorPasada,
     passes: pasadas,
@@ -3202,11 +3177,6 @@ $("daysGrid").addEventListener("click", event => {
   "rest"
 ].forEach(id => {
   $(id).addEventListener("input", actualizarCalculosFormulario);
-});
-
-$("workType").addEventListener("change", () => {
-  const subtipoAnterior = $("subtype").value;
-  populateSubtypes(subtipoAnterior);
 });
 
 $("entryForm").addEventListener("submit", saveEntry);
