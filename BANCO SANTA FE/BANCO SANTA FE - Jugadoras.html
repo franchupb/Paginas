@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jugadoras - BANCO SANTA FE</title>
+  <title>Jugadores - BANCO SANTA FE</title>
   <style>
     :root {
       --naranja: #173e70;
@@ -400,7 +400,7 @@
     tbody tr:hover {
       background: #fff9fa;
     }
-    .nombre-jugadora {
+    .nombre-jugador {
       font-weight: bold;
     }
     .etiqueta {
@@ -984,7 +984,7 @@
     tbody tr { background: #fff; transition: background .15s ease; }
     tbody tr:hover { background: #fffaf6; }
     tbody tr:last-child td { border-bottom: 0; }
-    .nombre-jugadora { color: #22242a; font-size: 13px; font-weight: 800; }
+    .nombre-jugador { color: #22242a; font-size: 13px; font-weight: 800; }
     .etiqueta {
       display: inline-flex;
       align-items: center;
@@ -1198,7 +1198,7 @@
       grid-template-columns: minmax(230px, .72fr) minmax(0, 1.8fr);
       align-items: stretch;
     }
-    .dato-jugadoras { min-height: 145px; }
+    .dato-jugadores { min-height: 145px; }
     .dato-posiciones {
       display: flex;
       flex-direction: column;
@@ -1280,7 +1280,7 @@
     >
     <div class="titulo-superior">
       <h1>BANCO SANTA FE</h1>
-      <p>Plantel de jugadoras</p>
+      <p>Plantel de jugadores</p>
     </div>
     <div class="perfil">
       <div class="avatar" id="avatarUsuario">U</div>
@@ -1447,7 +1447,7 @@
       <div class="encabezado-pagina">
         <div>
           <span class="eyebrow-pagina">PLANTEL · EQUIPO</span>
-          <h2>Plantel de jugadoras</h2>
+          <h2>Plantel de jugadores</h2>
           <p>
             Administrá la información personal y deportiva de BANCO SANTA FE.
           </p>
@@ -1457,7 +1457,7 @@
           id="botonAgregar"
           type="button"
         >
-          + Agregar jugadora
+          + Agregar jugador
         </button>
       </div>
       <!-- SELECTOR PRINCIPAL DE CATEGORÍA -->
@@ -1465,7 +1465,7 @@
         <div class="selector-categoria-texto">
           <span class="selector-eyebrow">PLANTEL POR CATEGORÍA</span>
           <h3 id="tituloSelectorCategoria">Seleccioná una categoría</h3>
-          <p>Elegí el plantel que querés consultar. La lista y el resumen se actualizarán con las jugadoras de esa categoría.</p>
+          <p>Elegí el plantel que querés consultar. La lista y el resumen se actualizarán con las jugadores de esa categoría.</p>
         </div>
         <div class="selector-categoria-campo">
           <label for="categoriaPrincipal">Categoría del plantel</label>
@@ -1483,9 +1483,9 @@
       </section>
       <!-- RESUMEN -->
       <section class="resumen" id="resumenPlantel" aria-label="Resumen del plantel" hidden>
-        <div class="dato dato-jugadoras">
+        <div class="dato dato-jugadores">
           <div class="dato-contenido">
-            <p>Jugadoras visibles</p>
+            <p>Jugadores visibles</p>
             <h3 id="totalJugadoras">0</h3>
             <span class="dato-ayuda">Según la búsqueda y los filtros activos</span>
           </div>
@@ -1497,18 +1497,18 @@
             </svg>
           </span>
         </div>
-        <div class="dato dato-posiciones" aria-label="Cantidad de jugadoras por puesto en la categoría seleccionada">
+        <div class="dato dato-posiciones" aria-label="Cantidad de jugadores por puesto en la categoría seleccionada">
           <div class="puestos-encabezado">
             <div>
-              <p>Jugadoras por puesto</p>
+              <p>Jugadores por puesto</p>
               <span class="dato-ayuda">Plantel completo de la categoría seleccionada</span>
             </div>
           </div>
           <div class="puestos-mini">
-            <div class="puesto-mini"><span>Arqueras</span><strong id="totalArqueras">0</strong></div>
-            <div class="puesto-mini"><span>Defensoras</span><strong id="totalDefensoras">0</strong></div>
+            <div class="puesto-mini"><span>Arqueros</span><strong id="totalArqueros">0</strong></div>
+            <div class="puesto-mini"><span>Defensores</span><strong id="totalDefensores">0</strong></div>
             <div class="puesto-mini"><span>Mediocampistas</span><strong id="totalMediocampistas">0</strong></div>
-            <div class="puesto-mini"><span>Delanteras</span><strong id="totalDelanteras">0</strong></div>
+            <div class="puesto-mini"><span>Delanteros</span><strong id="totalDelanteros">0</strong></div>
             <div class="puesto-mini"><span>Polifuncionales</span><strong id="totalPolifuncionales">0</strong></div>
             <div class="puesto-mini"><span>Sin puesto</span><strong id="totalSinPuesto">0</strong></div>
           </div>
@@ -1518,7 +1518,7 @@
       <section class="tarjeta" id="tarjetaPlantel" hidden>
         <div class="encabezado-listado">
           <div>
-            <h3>Jugadoras de la categoría</h3>
+            <h3>Jugadores de la categoría</h3>
             <p>Buscá y ordená el plantel seleccionado. Los filtros no cambian la categoría principal.</p>
           </div>
           <button class="boton-limpiar" id="limpiarFiltros" type="button">
@@ -1530,17 +1530,17 @@
         </div>
         <div class="controles">
           <div class="campo-filtro campo-filtro-busqueda">
-            <label for="buscador">Buscar jugadora</label>
-            <input type="search" id="buscador" placeholder="Nombre o apellido..." aria-label="Buscar jugadoras">
+            <label for="buscador">Buscar jugador</label>
+            <input type="search" id="buscador" placeholder="Nombre o apellido..." aria-label="Buscar jugadores">
           </div>
           <div class="campo-filtro">
             <label for="filtroPosicion">Posición</label>
             <select id="filtroPosicion" aria-label="Filtrar por posición">
               <option value="">Todas las posiciones</option>
-              <option value="Arquera">Arquera</option>
-              <option value="Defensora">Defensora</option>
+              <option value="Arquero">Arquero</option>
+              <option value="Defensor">Defensor</option>
               <option value="Mediocampista">Mediocampista</option>
-              <option value="Delantera">Delantera</option>
+              <option value="Delantero">Delantero</option>
               <option value="Polifuncional">Polifuncional</option>
             </select>
           </div>
@@ -1565,7 +1565,7 @@
           </div>
           <div class="campo-filtro">
             <label for="ordenLista">Ordenar lista</label>
-            <select id="ordenLista" aria-label="Ordenar lista de jugadoras">
+            <select id="ordenLista" aria-label="Ordenar lista de jugadores">
               <option value="nombre-asc">Alfabético A–Z</option>
               <option value="nombre-desc">Alfabético Z–A</option>
               <option value="puesto">Por puesto (arqueras primero)</option>
@@ -1591,7 +1591,7 @@
         </div>
         <div class="vacio-contenedor">
           <span class="vacio-icono" aria-hidden="true">⌕</span>
-          <p id="mensajeVacio" class="vacio">No hay jugadoras para mostrar con los filtros seleccionados.</p>
+          <p id="mensajeVacio" class="vacio">No hay jugadores para mostrar con los filtros seleccionados.</p>
         </div>
       </section>
     </main>
@@ -1607,7 +1607,7 @@
       <div class="modal-encabezado">
         <div class="modal-titulos">
           <span class="modal-eyebrow">PLANTEL BANCO SANTA FE</span>
-          <h3 id="tituloModal">Agregar jugadora</h3>
+          <h3 id="tituloModal">Agregar jugador</h3>
           <p>Completá los datos personales y deportivos.</p>
         </div>
         <button
@@ -1667,15 +1667,15 @@
           <label for="posicion">Posición</label>
           <select id="posicion">
             <option value="">Seleccionar posición</option>
-            <option value="Arquera">Arquera</option>
-            <option value="Defensora">Defensora</option>
+            <option value="Arquero">Arquero</option>
+            <option value="Defensor">Defensor</option>
             <option value="Mediocampista">Mediocampista</option>
-            <option value="Delantera">Delantera</option>
+            <option value="Delantero">Delantero</option>
             <option value="Polifuncional">Polifuncional</option>
           </select>
         </div>
         <div class="campo">
-          <label for="estado">Estado de la jugadora *</label>
+          <label for="estado">Estado de la jugador *</label>
           <select id="estado" required>
             <option value="Activo">Activo</option>
             <option value="Lesionado">Lesionado</option>
@@ -1692,7 +1692,7 @@
             Cancelar
           </button>
           <button type="submit" class="boton-principal">
-            Guardar jugadora
+            Guardar jugador
           </button>
         </div>
       </form>
@@ -1733,7 +1733,7 @@
     let usuarioActual = normalizarUsuario(usuarioGuardado);
     let rolbanco_santa_fe = localStorage.getItem("rolbanco_santa_fe") || "";
     function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolbanco_santa_fe); }
-    function esBianca() { return rolbanco_santa_fe === "jugadora"; }
+    function esBianca() { return rolbanco_santa_fe === "jugador"; }
     function esFran() { return rolbanco_santa_fe === "admin"; }
     function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolbanco_santa_fe); }
     // La autenticación y los permisos se resuelven en el módulo central.
@@ -1755,7 +1755,7 @@
       usuarioActual = normalizarUsuario(usuarioGuardado);
       rolbanco_santa_fe = String(perfil?.rol || localStorage.getItem("rolbanco_santa_fe") || "").trim().toLowerCase();
 
-      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolbanco_santa_fe)) {
+      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugador"].includes(rolbanco_santa_fe)) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="BANCO SANTA FE - Página principal.html">Volver al inicio</a></main>';
         return;
       }
@@ -1838,7 +1838,7 @@
       ajustarSidebarPorPantalla();
 
       const categoriasPermitidas = ["PRIMERA", "C17", "C15", "C13", "C11", "C9"];
-      let jugadoras = [];
+      let jugadores = [];
       let idEnEdicion = null;
 
       function normalizarCategoriaPlantel(valor) {
@@ -1864,16 +1864,26 @@
           normalizarCategoriaPlantel(permitida) === normalizarCategoriaPlantel(categoria)
         );
       }
+      function normalizarPosicion(valor) {
+        const posicion = String(valor || "").trim();
+        const equivalencias = {
+          "Arquera": "Arquero",
+          "Defensora": "Defensor",
+          "Delantera": "Delantero"
+        };
+        return equivalencias[posicion] || posicion;
+      }
+
       function puedeEliminar() {
         return ["admin", "coordinadora"].includes(rolbanco_santa_fe);
       }
 
       // --- ESCUCHAR CAMBIOS EN TIEMPO REAL DESDE FIREBASE ---
-      onSnapshot(collection(db, "banco_santa_fe_jugadoras"), (snapshot) => {
-        jugadoras = [];
+      onSnapshot(collection(db, "banco_santa_fe_jugadores"), (snapshot) => {
+        jugadores = [];
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
-          jugadoras.push({
+          jugadores.push({
             ...data,
             id: docSnap.id,
             nombre: data.nombre || data.nombreCompleto || data.nombre_completo ||
@@ -1882,7 +1892,7 @@
               data.category || data.divisionNombre || "",
             nacimiento: data.nacimiento || data.fechaNacimiento || "",
             pierna: data.pierna || data.piernaHabil || "",
-            posicion: data.posicion || data.puesto || "",
+            posicion: normalizarPosicion(data.posicion || data.puesto || ""),
             estado: data.estado || data.status || data.estadoJugadora || "Activo"
           });
         });
@@ -1939,10 +1949,10 @@
         const tarjetaPlantel = document.getElementById("tarjetaPlantel");
         const categoriaSeleccionada = document.getElementById("categoriaPrincipal").value;
         const idsContadoresPuesto = {
-          "Arquera": "totalArqueras",
-          "Defensora": "totalDefensoras",
+          "Arquero": "totalArqueros",
+          "Defensor": "totalDefensores",
           "Mediocampista": "totalMediocampistas",
-          "Delantera": "totalDelanteras",
+          "Delantero": "totalDelanteros",
           "Polifuncional": "totalPolifuncionales"
         };
         function actualizarContadoresEnCero() {
@@ -1964,7 +1974,7 @@
         }
         resumenPlantel.hidden = false;
         tarjetaPlantel.hidden = false;
-        const plantelCategoria = jugadoras.filter(j =>
+        const plantelCategoria = jugadores.filter(j =>
           puedeAccederCategoria(j.categoria) &&
           normalizarCategoriaPlantel(j.categoria) === normalizarCategoriaPlantel(categoriaSeleccionada)
         );
@@ -1986,7 +1996,7 @@
 
         const filtradas = plantelCategoria.filter(j => {
           const coincideNombre = (j.nombre || "").toLocaleLowerCase("es").includes(busqueda);
-          const coincidePosicion = !posicionFiltro || j.posicion === posicionFiltro;
+          const coincidePosicion = !posicionFiltro || normalizarPosicion(j.posicion) === posicionFiltro;
           const coincidePierna = !piernaFiltro || j.pierna === piernaFiltro;
           const coincideEstado = !estadoFiltro || (j.estado || "Activo") === estadoFiltro;
           return coincideNombre && coincidePosicion && coincidePierna && coincideEstado;
@@ -1995,10 +2005,10 @@
         const compararNombres = (a, b) =>
           (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" });
         const ordenPosiciones = {
-          "Arquera": 0,
-          "Defensora": 1,
+          "Arquero": 0,
+          "Defensor": 1,
           "Mediocampista": 2,
-          "Delantera": 3,
+          "Delantero": 3,
           "Polifuncional": 4
         };
         filtradas.sort((a, b) => {
@@ -2027,7 +2037,7 @@
           ];
           valores.forEach((valor, indice) => {
             const celda = document.createElement("td");
-            if (indice === 0) celda.className = "nombre-jugadora";
+            if (indice === 0) celda.className = "nombre-jugador";
             if (indice === 1 && valor !== "—") {
               const etiqueta = document.createElement("span");
               etiqueta.className = "etiqueta";
@@ -2087,7 +2097,7 @@
         modal.classList.remove("activo");
         formulario.reset();
         idEnEdicion = null;
-        document.getElementById("tituloModal").textContent = "Agregar jugadora";
+        document.getElementById("tituloModal").textContent = "Agregar jugador";
         campoEdad.value = "";
         document.getElementById("estado").value = "Activo";
       }
@@ -2095,7 +2105,7 @@
       document.getElementById("botonAgregar").addEventListener("click", () => {
         const categoriaSeleccionada = document.getElementById("categoriaPrincipal").value;
         if (!categoriaSeleccionada) {
-          alert("Primero seleccioná una categoría para agregar una jugadora a ese plantel.");
+          alert("Primero seleccioná una categoría para agregar una jugador a ese plantel.");
           document.getElementById("categoriaPrincipal").focus();
           return;
         }
@@ -2139,10 +2149,10 @@
 
         try {
           if (idEnEdicion !== null) {
-            const docRef = doc(db, "banco_santa_fe_jugadoras", idEnEdicion);
+            const docRef = doc(db, "banco_santa_fe_jugadores", idEnEdicion);
             await updateDoc(docRef, datos);
           } else {
-            await addDoc(collection(db, "banco_santa_fe_jugadoras"), datos);
+            await addDoc(collection(db, "banco_santa_fe_jugadores"), datos);
           }
           cerrarModal();
         } catch (error) {
@@ -2152,19 +2162,19 @@
       });
 
       function editarJugadora(id) {
-        const jugadora = jugadoras.find(j => j.id === id);
-        if (!jugadora || !puedeAccederCategoria(jugadora.categoria)) {
-          alert("No tenés permiso para editar esta jugadora.");
+        const jugador = jugadores.find(j => j.id === id);
+        if (!jugador || !puedeAccederCategoria(jugador.categoria)) {
+          alert("No tenés permiso para editar esta jugador.");
           return;
         }
         idEnEdicion = id;
-        document.getElementById("tituloModal").textContent = "Editar jugadora";
-        document.getElementById("nombre").value = jugadora.nombre || "";
-        document.getElementById("categoria").value = jugadora.categoria || "";
-        campoNacimiento.value = jugadora.nacimiento || "";
-        document.getElementById("pierna").value = jugadora.pierna || "";
-        document.getElementById("posicion").value = jugadora.posicion || "";
-        document.getElementById("estado").value = jugadora.estado || "Activo";
+        document.getElementById("tituloModal").textContent = "Editar jugador";
+        document.getElementById("nombre").value = jugador.nombre || "";
+        document.getElementById("categoria").value = jugador.categoria || "";
+        campoNacimiento.value = jugador.nacimiento || "";
+        document.getElementById("pierna").value = jugador.pierna || "";
+        document.getElementById("posicion").value = jugador.posicion || "";
+        document.getElementById("estado").value = jugador.estado || "Activo";
         actualizarEdadFormulario();
         abrirModal();
       }
@@ -2172,21 +2182,21 @@
       // --- ELIMINAR JUGADORA EN FIREBASE ---
       window.eliminarJugadora = async function(id) {
         if (!puedeEliminar()) {
-          alert("No tenés permiso para eliminar jugadoras.");
+          alert("No tenés permiso para eliminar jugadores.");
           return;
         }
-        const jugadora = jugadoras.find(j => j.id === id);
-        if (!jugadora) return;
-        if (!puedeAccederCategoria(jugadora.categoria)) {
-          alert("No tenés permiso para eliminar esta jugadora.");
+        const jugador = jugadores.find(j => j.id === id);
+        if (!jugador) return;
+        if (!puedeAccederCategoria(jugador.categoria)) {
+          alert("No tenés permiso para eliminar esta jugador.");
           return;
         }
-        if (confirm("¿Querés eliminar a " + jugadora.nombre + " del plantel?")) {
+        if (confirm("¿Querés eliminar a " + jugador.nombre + " del plantel?")) {
           try {
-            await deleteDoc(doc(db, "banco_santa_fe_jugadoras", id));
+            await deleteDoc(doc(db, "banco_santa_fe_jugadores", id));
           } catch (error) {
             console.error("Error al eliminar de la nube:", error);
-            alert("No se pudo eliminar a la jugadora.");
+            alert("No se pudo eliminar a la jugador.");
           }
         }
       }
