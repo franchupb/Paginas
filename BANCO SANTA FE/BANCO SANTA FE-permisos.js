@@ -445,7 +445,7 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261203-auth-path-fix");
+      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-auth-init-fix");
       await modulo.observarSesionBANCO_SANTA_FE(async user => {
         // En algunos navegadores la restauración de la persistencia local puede
         // terminar después del primer evento del observador. No interpretar ese
@@ -691,6 +691,17 @@
   // Respaldo visual: si el layout compartido falla en una página puntual,
   // una cuenta ya autenticada y autorizada no debe quedar con toda la pantalla
   // invisible indefinidamente.
+  setTimeout(() => {
+    if (!configActiva && document.documentElement.classList.contains("banco_santa_fe-permisos-pendientes")) {
+      mostrarErrorInicializacion(
+        new Error("La validación de Firebase no respondió dentro del tiempo esperado."),
+        "Firebase está tardando en validar tu sesión",
+        "La página no pudo confirmar tu cuenta. Revisá la conexión y volvé a intentar. Si vuelve a pasar, compartí este mensaje para revisar la autenticación del club.",
+        { href: LOGIN_URL, texto: "Volver al inicio de sesión" }
+      );
+    }
+  }, 15000);
+
   setTimeout(() => {
     if (configActiva && document.documentElement.classList.contains("banco_santa_fe-permisos-pendientes")) {
       console.error("BANCO_SANTA_FE: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
