@@ -40,7 +40,12 @@
     c15: "C15",
     c13: "C13",
     c11: "C11",
-    c9: "C9"
+    c9: "C9",
+    // Compatibilidad con categorías históricas guardadas en perfiles de Firebase.
+    sub10: "C9",
+    sub12: "C11",
+    sub14: "C13",
+    sub16: "C15"
   };
   function normalizarDivision(value) {
     const key = String(value || "").normalize("NFD")
