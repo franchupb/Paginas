@@ -924,7 +924,7 @@ body.eliminando .partido {
 }
 
 .btn-seleccionar-eliminar {
-    display: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 29px;
@@ -940,14 +940,6 @@ body.eliminando .partido {
 .btn-seleccionar-eliminar:hover {
     border-color: #e9aaaa;
     background: #eef0fb;
-}
-
-body.eliminando .btn-seleccionar-eliminar {
-    display: inline-flex;
-}
-
-body.eliminando .btn-puntos {
-    display: none;
 }
 
 /* INFORMACIÓN COMPLEMENTARIA DEL PARTIDO */
@@ -1983,15 +1975,6 @@ body.eliminando .btn-puntos {
                 </span>
 
                 <button
-                    class="btn btn-danger"
-                    id="btnEliminarModo"
-                    type="button"
-                    style="display:none"
-                >
-                    🗑 Eliminar partidos
-                </button>
-
-                <button
                     class="btn btn-primary"
                     id="btnNuevo"
                     type="button"
@@ -2004,11 +1987,12 @@ body.eliminando .btn-puntos {
         </section>
 
         <section class="stats">
-            <div class="stat"><span>Sub 10</span><strong id="contadorPrimeraMasc">0</strong></div>
-            <div class="stat"><span>Sub 12</span><strong id="contadorPrimeraFem">0</strong></div>
-            <div class="stat"><span>Sub 14</span><strong id="contadorReservaMasc">0</strong></div>
-            <div class="stat"><span>Sub 16</span><strong id="contadorReservaFem">0</strong></div>
-            <div class="stat"><span>Primera</span><strong id="contadorPrimera">0</strong></div>
+            <div class="stat"><span>PRIMERA</span><strong id="contadorPrimera">0</strong></div>
+            <div class="stat"><span>C17</span><strong id="contadorC17">0</strong></div>
+            <div class="stat"><span>C15</span><strong id="contadorC15">0</strong></div>
+            <div class="stat"><span>C13</span><strong id="contadorC13">0</strong></div>
+            <div class="stat"><span>C11</span><strong id="contadorC11">0</strong></div>
+            <div class="stat"><span>C9</span><strong id="contadorC9">0</strong></div>
         </section>
 
         <section class="filters">
@@ -2026,10 +2010,12 @@ body.eliminando .btn-puntos {
                 <label for="filtroDivision">Categoría</label>
                 <select id="filtroDivision">
                     <option value="">Todas las categorías</option>
-                    <option value="Sub 10">Sub 10</option>
-                    <option value="Sub 12">Sub 12</option>
-                    <option value="Sub 14">Sub 14</option>
-                    <option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+                    <option value="PRIMERA">PRIMERA</option>
+                    <option value="C17">C17</option>
+                    <option value="C15">C15</option>
+                    <option value="C13">C13</option>
+                    <option value="C11">C11</option>
+                    <option value="C9">C9</option>
                 </select>
             </div>
 
@@ -2081,10 +2067,12 @@ body.eliminando .btn-puntos {
                     <div class="field">
                         <label for="division">Categoría *</label>
                         <select id="division" required>
-                            <option value="Sub 10">Sub 10</option>
-                            <option value="Sub 12">Sub 12</option>
-                            <option value="Sub 14">Sub 14</option>
-                            <option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+                            <option value="PRIMERA">PRIMERA</option>
+                            <option value="C17">C17</option>
+                            <option value="C15">C15</option>
+                            <option value="C13">C13</option>
+                            <option value="C11">C11</option>
+                            <option value="C9">C9</option>
                         </select>
                     </div>
 
@@ -2347,8 +2335,6 @@ function sincronizarPerfilPartidos(evento) {
 
     const nuevo=document.getElementById("btnNuevo");
     if(nuevo) nuevo.style.display=puedeEditar ? "" : "none";
-    const borrar=document.getElementById("btnEliminarModo");
-    if(borrar) borrar.style.display=puedeEliminar ? "inline-flex" : "none";
     window.renderizarFixture?.();
 }
 window.addEventListener("banco_santa_fe-permisos-listos", sincronizarPerfilPartidos);
@@ -2416,10 +2402,6 @@ document.getElementById("rolPerfil").textContent =
 
 if (!puedeEditar) {
     document.getElementById("btnNuevo").style.display = "none";
-}
-
-if (puedeEliminar) {
-    document.getElementById("btnEliminarModo").style.display = "inline-flex";
 }
 
 /* Permisos visuales de Bianca */
@@ -2555,21 +2537,18 @@ document.getElementById("cerrarSesion").addEventListener("click", event => {
 ===================================================== */
 
 const DIVISIONES = [
-    "Sub 10",
-    "Sub 12",
-    "Sub 14",
-    "Sub 16",
-    "Primera"
+    "PRIMERA",
+    "C17",
+    "C15",
+    "C13",
+    "C11",
+    "C9"
 ];
 
 const COMPETICIONES_BASE = ["Fase regular", "Copa Oro", "Copa Plata", "Amistoso"];
-const COMPETICIONES_POR_DIVISION = {
-    "Sub 10": [...COMPETICIONES_BASE],
-    "Sub 12": ["Fase regular", "Copa Oro", "Copa Plata", "Copa Argentina", "Amistoso"],
-    "Sub 14": [...COMPETICIONES_BASE],
-    "Sub 16": [...COMPETICIONES_BASE],
-    "Primera": [...COMPETICIONES_BASE]
-};
+const COMPETICIONES_POR_DIVISION = Object.fromEntries(
+    DIVISIONES.map(division => [division, [...COMPETICIONES_BASE]])
+);
 const ORDEN_COMPETICIONES = ["Fase regular", "Copa Oro", "Copa Plata", "Copa Argentina", "Amistoso"];
 const CLAVE_FIXTURE = "fixtureBANCO_SANTA_FE";
 const LOGO_banco_santa_fe_FIJO = "BANCO SANTA FE - Logo.jpg";
@@ -2980,11 +2959,12 @@ function iniciarSincronizacionNube() {
 
 function actualizarContadoresCategorias() {
     const contadores = {
-        "Sub 10": "contadorPrimeraMasc",
-        "Sub 12": "contadorPrimeraFem",
-        "Sub 14": "contadorReservaMasc",
-        "Sub 16": "contadorReservaFem",
-        "Primera": "contadorPrimera"
+        "PRIMERA": "contadorPrimera",
+        "C17": "contadorC17",
+        "C15": "contadorC15",
+        "C13": "contadorC13",
+        "C11": "contadorC11",
+        "C9": "contadorC9"
     };
     const visibles = new Set(obtenerCategoriasVisiblesPartidos());
 
@@ -3381,18 +3361,8 @@ function alternarModoEliminar() {
 
     document.body.classList.toggle("eliminando", modoEliminar);
 
-    document.getElementById("btnEliminarModo").textContent =
-        modoEliminar
-            ? "✕ Cancelar eliminación"
-            : "🗑 Eliminar partidos";
-
     renderizarFixture();
 }
-
-document.getElementById("btnEliminarModo").addEventListener(
-    "click",
-    alternarModoEliminar
-);
 
 async function eliminarPartido(id) {
     if (!puedeEliminar) {
