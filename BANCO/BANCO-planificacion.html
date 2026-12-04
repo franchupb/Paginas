@@ -6576,9 +6576,10 @@ async function inicializarPlanificacion() {
       fechaInicioActual = FECHA_REFERENCIA;
       semanaActual = Math.max(1, SEMANA_REFERENCIA);
     } else {
-      // Migración inicial: conserva la configuración local y la publica en la nube.
+      // Si todavía no existe configuración en Firestore, se conserva la local.
+      // La planificación se sincroniza recién después de combinar nube y local,
+      // para no reemplazar datos existentes antes de recuperarlos.
       cargarConfiguracionMicrociclo();
-      await window.guardarPlanificacionEnNube(cargarAlmacen());
     }
 
     const datosNube = await window.cargarPlanificacionNube();
