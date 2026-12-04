@@ -305,10 +305,10 @@ function aplicarPerfil(p){
  $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[p.rol]||"Club BANCO_SANTA_FE";
  if(datos.jugadoras.length){renderSelectorCategorias();renderGeneral();}
 }
-window.addEventListener("banco_santa_fe-permisos-listos",e=>aplicarPerfil(e.detail||window.banco_santa_fe_PERMISOS));
+window.addEventListener("banco_santa_fe-permisos-listos",e=>aplicarPerfil(e.detail||window.BANCO_SANTA_FE_PERMISOS));
 function esperarPermisosbanco_santa_fe(){
- if(window.banco_santa_fe_PERMISOS)return Promise.resolve(window.banco_santa_fe_PERMISOS);
- return new Promise(resolve=>window.addEventListener("banco_santa_fe-permisos-listos",e=>resolve(e.detail||window.banco_santa_fe_PERMISOS||null),{once:true}));
+ if(window.BANCO_SANTA_FE_PERMISOS)return Promise.resolve(window.BANCO_SANTA_FE_PERMISOS);
+ return new Promise(resolve=>window.addEventListener("banco_santa_fe-permisos-listos",e=>resolve(e.detail||window.BANCO_SANTA_FE_PERMISOS||null),{once:true}));
 }
 const COLECCIONES={jugadoras:"banco_santa_fe_jugadoras",informes:"banco_santa_fe_informes_partidos",informesLegacy:"informes_partidos",asistenciabanco_santa_fe:"banco_santa_fe_asistenciabanco_santa_fe",testeos_banco_santa_fe:"banco_santa_fe_testeos_banco_santa_fe",tiemposRendimiento:"banco_santa_fe_tiemposRendimiento",lesiones:"banco_santa_fe_lesiones"};
 async function leerColeccion(nombre){
@@ -335,7 +335,7 @@ async function iniciar(){
  if(!datos.jugadoras.length){
   try{const snap=await getDoc(doc(db,"banco_santa_fe_plantel","jugadoras"));if(snap.exists()&&Array.isArray(snap.data().lista))datos.jugadoras=snap.data().lista.map((j,i)=>({...j,id:j.id||"plantel-"+i}));}catch(e){fallos.push("plantel");}
  }
- if(!permisos&&window.banco_santa_fe_PERMISOS)aplicarPerfil(window.banco_santa_fe_PERMISOS);
+ if(!permisos&&window.BANCO_SANTA_FE_PERMISOS)aplicarPerfil(window.BANCO_SANTA_FE_PERMISOS);
  renderSelectorCategorias();renderGeneral();
  const ok=FUENTES.length-fallos.filter(x=>FUENTES.includes(x)).length;
  $("estadoCarga").textContent=fallos.length?"Datos parciales · "+ok+"/"+FUENTES.length+" fuentes estadísticas disponibles":"Datos actualizados · 5/5 fuentes estadísticas consultadas";
