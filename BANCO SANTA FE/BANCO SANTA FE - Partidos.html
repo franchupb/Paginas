@@ -2725,14 +2725,18 @@ completarSelectorRival();
 function normalizarObjetoPartido(p, indice = 0) {
     const divisionOriginal = p.division || p.categoria || "";
     const equivalenciasCategoria = {
-        "primera": "Primera",
-        "primera femenina": "Primera",
-        "primera masculino": "Sub 10",
-        "primera masculina": "Sub 10",
-        "reserva": "Sub 16",
-        "reserva femenina": "Sub 16",
-        "reserva masculino": "Sub 14",
-        "reserva masculina": "Sub 14"
+        "primera": "PRIMERA",
+        "primera femenina": "PRIMERA",
+        "primera masculino": "C9",
+        "primera masculina": "C9",
+        "reserva": "C15",
+        "reserva femenina": "C15",
+        "reserva masculino": "C13",
+        "reserva masculina": "C13",
+        "sub 10": "C9",
+        "sub 12": "C11",
+        "sub 14": "C13",
+        "sub 16": "C15"
     };
     const divisionNormalizada = String(divisionOriginal).trim().toLowerCase();
     const division = DIVISIONES.includes(divisionOriginal)
@@ -2804,7 +2808,6 @@ function cargarPartidosLocales() {
 
 let partidos = cargarPartidosLocales();
 let idEditando = null;
-let modoEliminar = false;
 const CLAVE_MIGRACION_FIXTURE = "fixtureBANCO_SANTA_FE_migracion_v1";
 let migracionInicialRealizada = (() => {
     try {
@@ -3009,7 +3012,7 @@ function actualizarCompeticionesFormulario(valorPreferido = "") {
     const selector = document.getElementById("competicion");
 
     const opciones = COMPETICIONES_POR_DIVISION[division] ||
-        COMPETICIONES_POR_DIVISION["Sub 10"];
+        COMPETICIONES_POR_DIVISION["PRIMERA"];
 
     selector.replaceChildren();
 
@@ -3354,16 +3357,6 @@ async function guardarPartido(event) {
    ELIMINAR PARTIDOS
 ===================================================== */
 
-function alternarModoEliminar() {
-    if (!puedeEliminar) return;
-
-    modoEliminar = !modoEliminar;
-
-    document.body.classList.toggle("eliminando", modoEliminar);
-
-    renderizarFixture();
-}
-
 async function eliminarPartido(id) {
     if (!puedeEliminar) {
         alert("Solo Fran puede eliminar partidos.");
@@ -3597,7 +3590,7 @@ function renderizarFixture() {
                         );
 
                         html += `
-                            <article class="partido ${modoEliminar ? "modo-eliminar" : ""}">
+                            <article class="partido">
                                 ${escudoAdiur}
                                 <span class="equipo-nombre">BANCO_SANTA_FE</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesAdiur)}</span>
