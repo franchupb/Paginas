@@ -48,5 +48,13 @@ service firebase.storage {
         && request.resource.contentType.matches('(video|image)/.*');
       allow delete: if isAdmin() || isCoordinator();
     }
+
+    match /banco_santa_fe/multimedia/{allPaths=**} {
+      allow read: if activeUser();
+      allow create, update: if isStaff()
+        && request.resource.size <= 100 * 1024 * 1024
+        && request.resource.contentType.matches('(video|image)/.*');
+      allow delete: if isAdmin() || isCoordinator();
+    }
   }
 }
