@@ -45,7 +45,6 @@
         ["BANCO-Partidos.html", "Partidos", false],
         ["BANCO-informes.html", "Informes", true],
         ["BANCO-estadisticas.html", "Estadísticas", true],
-        ["BANCO-video-analisis.html", "Video Análisis", true],
         ["BANCO-pizarra.html", "Pizarra táctica", true]
       ]
     },
@@ -519,14 +518,7 @@
         titulo: "Estadísticas del club",
         descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
-      "banco-video-analisis.html": {
-        controlesCategoria: ["selectorCategoria"],
-        ocultarSelectores: ["#selectorCategoria"],
-        selector: ".page-heading",
-        eyebrow: "COMPETENCIA · VIDEO ANÁLISIS",
-        titulo: "Vídeo análisis",
-        descripcion: "Analizá partidos, organizá clips y compartí observaciones técnicas para acompañar la evolución del equipo."
-      },
+
       "banco-testeos.html": {
         controlesCategoria: ["selectDivision"],
         ocultarSelectores: [".selector-categoria"],
