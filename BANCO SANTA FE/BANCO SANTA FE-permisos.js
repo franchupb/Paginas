@@ -670,7 +670,7 @@
     document.documentElement.classList.add("banco_santa_fe-permisos-pendientes");
     const estiloEspera = document.createElement("style");
     estiloEspera.id = "banco_santa_fe-espera-permisos";
-    estiloEspera.textContent = "html.banco_santa_fe-permisos-pendientes body{visibility:hidden!important}";
+    estiloEspera.textContent = "html.banco_santa_fe-permisos-pendientes body{visibility:hidden!important}html.banco_santa_fe-permisos-pendientes:before{content:\"Verificando tu sesión de BANCO SANTA FE…\";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#f4f6f8;color:#17324d;font:600 16px Arial,sans-serif;text-align:center;visibility:visible}";
     (document.head || document.documentElement).appendChild(estiloEspera);
   }
 
