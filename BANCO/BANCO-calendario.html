@@ -711,10 +711,24 @@ main {
 .actividad-preview.tipo-partido {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px;
+    justify-content: center;
+    min-height: 64px;
+    padding: 5px;
     border-left: 3px solid var(--naranja);
     background: rgba(255,255,255,.97);
+}
+
+.actividad-preview.tipo-partido .partido-escudo {
+    width: 54px;
+    min-width: 54px;
+    height: 54px;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+}
+
+.actividad-preview.tipo-partido .partido-escudo img {
+    object-fit: contain;
 }
 
 .partido-escudo {
@@ -2210,7 +2224,7 @@ main {
             <textarea
                 id="textoActividad"
                 maxlength="300"
-                placeholder="Entrenamiento: intensidad y detalles. Partido: torneo o competición."
+                placeholder="Entrenamiento: intensidad y detalles. Los partidos se cargan desde Planificación."
             ></textarea>
         </div>
 
@@ -2989,6 +3003,15 @@ function crearVistaActividad(datos, fecha, esVistaPrevia = false) {
         datos.estado
     );
 
+    // Planificación envía el tipo de actividad como dato estructurado.
+    // Tiene prioridad sobre el texto descriptivo para evitar depender
+    // de etiquetas antiguas como "Torneo" o "Competencia".
+    if (datos.tipo === "partido" || datos.intensidad === "partido") {
+        analisis.tipo = "partido";
+    } else if (datos.tipo === "entrenamiento") {
+        analisis.tipo = "entrenamiento";
+    }
+
     const estado = analisis.estado;
 
     /*
@@ -3042,59 +3065,26 @@ function crearVistaActividad(datos, fecha, esVistaPrevia = false) {
 
     if (analisis.tipo === "partido") {
         const tarjeta = document.createElement("div");
-
-        tarjeta.className =
-            "actividad-preview tipo-partido estado-" + estado;
+        tarjeta.className = "actividad-preview tipo-partido estado-" + estado;
 
         const escudo = document.createElement("div");
         escudo.className = "partido-escudo";
 
-        if (datos.imagen) {
+        const rutaEscudo = datos.escudoRival || datos.imagen || datos.img || datos.escudo || "";
+        if (rutaEscudo) {
             const img = document.createElement("img");
-
-            img.src = rutaImagen(datos.imagen);
-            img.alt = nombreClubDesdeRuta(datos.imagen) || "Escudo del equipo";
-
+            img.src = rutaImagen(rutaEscudo);
+            img.alt = datos.rival || datos.equipoRival || "Escudo del rival";
+            img.loading = "lazy";
             img.onerror = function() {
                 escudo.classList.add("sin-escudo");
             };
-
             escudo.appendChild(img);
         } else {
             escudo.classList.add("sin-escudo");
         }
 
         tarjeta.appendChild(escudo);
-
-        const informacion = document.createElement("div");
-        informacion.className = "partido-informacion";
-
-        const fechaEtiqueta = document.createElement("div");
-        fechaEtiqueta.className = "partido-fecha";
-        fechaEtiqueta.textContent = fechaCortaPartido(fecha) || "FECHA";
-
-        informacion.appendChild(fechaEtiqueta);
-
-        const torneo = document.createElement("div");
-        torneo.className = analisis.descripcion
-            ? "partido-torneo"
-            : "partido-sin-torneo";
-
-        torneo.textContent = analisis.descripcion || "Torneo a definir";
-        torneo.title = analisis.descripcion || "Torneo a definir";
-
-        informacion.appendChild(torneo);
-
-        const rivales = Array.isArray(datos.rivales) ? datos.rivales.filter(Boolean) : (datos.rival ? [datos.rival] : []);
-        if (rivales.length) {
-            const etiquetaRivales = document.createElement("div");
-            etiquetaRivales.className = "partido-rivales";
-            etiquetaRivales.textContent = "Rivales: " + rivales.join(", ");
-            etiquetaRivales.title = etiquetaRivales.textContent;
-            informacion.appendChild(etiquetaRivales);
-        }
-
-        tarjeta.appendChild(informacion);
         return tarjeta;
     }
 
@@ -3392,9 +3382,14 @@ function obtenerActividad(cat, fecha) {
             actividad.ejercicio ||
             "",
         estado,
+        tipo: String(actividad.tipo || actividad.tipoActividad || "").toLowerCase(),
+        intensidad: String(actividad.intensidad || "").toLowerCase(),
+        rival: actividad.rival || actividad.equipoRival || "",
+        escudoRival: actividad.escudoRival || actividad.imagen || actividad.img || actividad.escudo || "",
         imagen:
             actividad.imagen ||
             actividad.img ||
+            actividad.escudoRival ||
             actividad.escudo ||
             actividad.logo ||
             "",
