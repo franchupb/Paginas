@@ -1471,10 +1471,12 @@
           <label for="categoriaPrincipal">Categoría del plantel</label>
           <select id="categoriaPrincipal" aria-label="Seleccionar categoría del plantel">
             <option value="">Seleccioná una categoría</option>
-            <option value="Sub 10">Sub 10</option>
-            <option value="Sub 12" selected>Sub 12</option>
-            <option value="Sub 14">Sub 14</option>
-            <option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+            <option value="PRIMERA">PRIMERA</option>
+            <option value="C17">C17</option>
+            <option value="C15">C15</option>
+            <option value="C13">C13</option>
+            <option value="C11">C11</option>
+            <option value="C9" selected>C9</option>
           </select>
         </div>
       </section>
@@ -1629,10 +1631,12 @@
           <label for="categoria">Categoría *</label>
           <select id="categoria" required>
             <option value="">Seleccionar categoría</option>
-            <option value="Sub 10">Sub 10</option>
-            <option value="Sub 12" selected>Sub 12</option>
-            <option value="Sub 14">Sub 14</option>
-            <option value="Sub 16">Sub 16</option><option value="Primera">Primera</option>
+            <option value="PRIMERA">PRIMERA</option>
+            <option value="C17">C17</option>
+            <option value="C15">C15</option>
+            <option value="C13">C13</option>
+            <option value="C11">C11</option>
+            <option value="C9">C9</option>
           </select>
         </div>
         <div class="campo">
@@ -1696,7 +1700,7 @@
 
   <!-- SCRIPT DE FIREBASE Y LÓGICA CONECTADA A LA NUBE -->
   <script type="module">
-    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, onSnapshot, collection, doc, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js?v=20261204-revision3";
 
     const firebaseConfig = {
