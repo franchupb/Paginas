@@ -3988,13 +3988,28 @@ function descargarRutinaPDF(indice, cantidadPersonas = 1) {
 
   window.addEventListener("afterprint", limpiarImpresion, { once: true });
 
-  window.print();
+  let impresionIniciada = false;
+  const imprimirCuandoEsteListo = () => {
+    if (impresionIniciada) return;
+    impresionIniciada = true;
+    window.print();
 
-  setTimeout(() => {
-    if (document.body.classList.contains("imprimir-solo-rutina")) {
-      limpiarImpresion();
-    }
-  }, 1500);
+    setTimeout(() => {
+      if (document.body.classList.contains("imprimir-solo-rutina")) {
+        limpiarImpresion();
+      }
+    }, 1500);
+  };
+
+  const logoRutina = destino.querySelector(".planilla-cabecera img");
+  if (logoRutina && typeof logoRutina.decode === "function") {
+    logoRutina.decode().then(imprimirCuandoEsteListo).catch(imprimirCuandoEsteListo);
+  } else if (logoRutina && !logoRutina.complete) {
+    logoRutina.addEventListener("load", imprimirCuandoEsteListo, { once: true });
+    logoRutina.addEventListener("error", imprimirCuandoEsteListo, { once: true });
+  } else {
+    imprimirCuandoEsteListo();
+  }
 }
 
 /* =====================================================
