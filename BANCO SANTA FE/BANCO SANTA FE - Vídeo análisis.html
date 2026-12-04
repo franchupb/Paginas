@@ -195,8 +195,8 @@ $("btnPlay").addEventListener("click",()=>{const v=$("playerWrap").querySelector
 [["Ataque","Atacar"],["Defensa","Defender"],["Transición","Transicion"],["Pelota parada","ABP"],["Presión","Presion"],["Salida","Salida"]].forEach(([t,id])=>$("btn"+id).addEventListener("click",()=>{etiquetaActual=t;if(videoActual)abrirModalEvento("clip");else estado("Seleccioná un video antes de marcar una jugada.");}));
 }
 function iniciar(){if(!auth.currentUser){estado("Esperando confirmación de sesión…");return;}if(!permisos){estado("Esperando validación de permisos…");return;}if(!permisos.categorias?.length&&permisos.rol!=="admin"){estado("Tu perfil no tiene categorías asignadas.","error");return;}const opts=permisos.rol==="admin"?["PRIMERA", "C17", "C15", "C13", "C11", "C9"]:permisos.categorias;$("selectorCategoria").replaceChildren(...opts.map(c=>new Option(c,c)));const guardada=localStorage.getItem("banco_santa_feCategoriaGlobal");if(opts.includes(guardada))$("selectorCategoria").value=guardada;actualizarPermisosUI();enlazarUI();suscribirCategoria();}
-window.addEventListener("banco_santa_fe-permisos-listos",e=>{permisos=e.detail||window.banco_santa_fe_PERMISOS;iniciar();},{once:true});
-if(window.banco_santa_fe_PERMISOS){permisos=window.banco_santa_fe_PERMISOS;iniciar();}
+window.addEventListener("banco_santa_fe-permisos-listos",e=>{permisos=e.detail||window.BANCO_SANTA_FE_PERMISOS;iniciar();},{once:true});
+if(window.BANCO_SANTA_FE_PERMISOS){permisos=window.BANCO_SANTA_FE_PERMISOS;iniciar();}
 </script>
 </body>
 </html>
