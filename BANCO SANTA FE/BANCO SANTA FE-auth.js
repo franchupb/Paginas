@@ -75,7 +75,7 @@ export async function iniciarSesionBANCO_SANTA_FE(usuario, contrasena) {
   if (!perfil) {
     await signOut(auth);
     limpiarSesionBANCO_SANTA_FE();
-    throw new Error("La cuenta todavía no tiene un perfil activo en BANCO_SANTA_FE. Contactá al administrador del club.");
+    throw new Error("La cuenta todavía no tiene un perfil activo en BANCO SANTA FE. Contactá al administrador del club.");
   }
   guardarPerfilLocalBANCO_SANTA_FE(perfil, usuario);
   return { user: credencial.user, perfil };
