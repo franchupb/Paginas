@@ -35,11 +35,12 @@
   ]);
 
   const DIVISIONES = {
-    sub10: "Sub 10",
-    sub12: "Sub 12",
-    sub14: "Sub 14",
-    sub16: "Sub 16",
-    primera: "Primera"
+    primera: "PRIMERA",
+    c17: "C17",
+    c15: "C15",
+    c13: "C13",
+    c11: "C11",
+    c9: "C9"
   };
   function normalizarDivision(value) {
     const key = String(value || "").normalize("NFD")
@@ -297,12 +298,12 @@
     }
 
     if (pagina === "bancosantafe-partidos.html") {
-      ["contadorPrimeraMasc", "contadorPrimeraFem", "contadorReservaMasc", "contadorReservaFem"].forEach(id => {
+      ["contadorC17", "contadorC15", "contadorC13", "contadorC11", "contadorC9"].forEach(id => {
         const contador = document.getElementById(id);
         const tarjeta = contador?.closest(".stat");
         if (tarjeta) tarjeta.hidden = true;
       });
-      ["btnNuevo", "btnEliminarModo"].forEach(id => {
+      ["btnNuevo"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.hidden = true;
       });
