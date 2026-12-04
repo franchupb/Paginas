@@ -23,7 +23,7 @@
       id: "grupoPlantel",
       nombre: "PLANTEL",
       paginas: [
-        ["BANCO SANTA FE - Jugadoras.html", "Jugadoras", false],
+        ["BANCO SANTA FE - Jugadoras.html", "Jugadores", false],
         ["BANCO SANTA FE - Asistencias.html", "Asistencia", false]
       ]
     },
@@ -43,7 +43,6 @@
       nombre: "COMPETENCIA",
       paginas: [
         ["BANCO SANTA FE - Partidos.html", "Partidos", false],
-        ["BANCO SANTA FE - Informes.html", "Informes", true],
         ["BANCO SANTA FE - Estadísticas.html", "Estadísticas", true],
         ["BANCO SANTA FE - Vídeo análisis.html", "Video Análisis", true],
         ["BANCO SANTA FE - Pizarra.html", "Pizarra táctica", true]
