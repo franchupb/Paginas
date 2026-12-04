@@ -602,11 +602,10 @@
               window.renderizarCalendario?.();
             }
           }
-          // Solo los perfiles con restricciones necesitan vigilar controles que
-          // se creen dinámicamente. Se agrupan las mutaciones para no recorrer
-          // todo el documento decenas de veces durante un render.
-          const necesitaVigilanciaDOM =
-            base.rol !== "admin" || base.puedeEliminar === false;
+          // Todas las páginas pueden crear selectores de categoría después de
+          // cargar el perfil. Vigilar también cuentas admin garantiza que C17 y
+          // las etiquetas nuevas se apliquen a controles dinámicos.
+          const necesitaVigilanciaDOM = true;
 
           if (necesitaVigilanciaDOM && !observerDOM) {
             const nodosPendientes = new Set();
