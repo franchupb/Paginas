@@ -1506,7 +1506,7 @@
           </div>
           <div class="puestos-mini">
             <div class="puesto-mini"><span>Arqueros</span><strong id="totalArqueros">0</strong></div>
-            <div class="puesto-mini"><span>Cierres</span><strong id="totalCierres">0</strong></div>
+            <div class="puesto-mini"><span>Postes</span><strong id="totalPostes">0</strong></div>
             <div class="puesto-mini"><span>Alas</span><strong id="totalAlas">0</strong></div>
             <div class="puesto-mini"><span>Pívots</span><strong id="totalPivots">0</strong></div>
             <div class="puesto-mini"><span>Sin puesto</span><strong id="totalSinPuesto">0</strong></div>
@@ -1537,7 +1537,7 @@
             <select id="filtroPosicion" aria-label="Filtrar por posición">
               <option value="">Todas las posiciones</option>
               <option value="Arquero">Arquero</option>
-              <option value="Cierre">Cierre</option>
+              <option value="Poste">Poste</option>
               <option value="Ala">Ala</option>
               <option value="Pívot">Pívot</option>
             </select>
@@ -1666,7 +1666,7 @@
           <select id="posicion">
             <option value="">Seleccionar posición</option>
             <option value="Arquero">Arquero</option>
-            <option value="Cierre">Cierre</option>
+            <option value="Poste">Poste</option>
             <option value="Ala">Ala</option>
             <option value="Pívot">Pívot</option>
           </select>
@@ -1947,7 +1947,7 @@
         const categoriaSeleccionada = document.getElementById("categoriaPrincipal").value;
         const idsContadoresPuesto = {
           "Arquero": "totalArqueros",
-          "Cierre": "totalCierres",
+          "Poste": "totalPostes",
           "Ala": "totalAlas",
           "Pívot": "totalPivots"
         };
@@ -2002,7 +2002,7 @@
           (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" });
         const ordenPosiciones = {
           "Arquero": 0,
-          "Cierre": 1,
+          "Poste": 1,
           "Ala": 2,
           "Pívot": 3
         };
