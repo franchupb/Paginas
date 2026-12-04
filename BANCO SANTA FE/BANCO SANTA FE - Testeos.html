@@ -2448,7 +2448,7 @@ function aplicarPerfilCentralTesteos(perfil){
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
   document.getElementById("avatarUsuario").textContent=(perfil.nombre||usuarioGuardado||"U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolbanco_santa_fe==="editor"?"Editor":rolbanco_santa_fe==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club BANCO_SANTA_FE";
+  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolbanco_santa_fe==="editor"?"Editor":rolbanco_santa_fe==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugador":"Club BANCO_SANTA_FE";
 
   ["accionesTecnico","accionesGestion"].forEach(id=>{
     const el=document.getElementById(id);
@@ -2489,7 +2489,7 @@ document.getElementById("avatarUsuario").textContent=usuarioGuardado.charAt(0).t
 document.getElementById("rolUsuario").textContent=
   esFran?"Administrador":
   esToto?"Cuerpo técnico":
-  esBianca?"Jugadora":
+  esBianca?"Jugador":
   "Club BANCO_SANTA_FE";
 
 if(!puedeEditar){
@@ -3380,7 +3380,7 @@ function renderizarEditor(){
     <div class="editor-titulo">
       <div>
         <strong>${escapeHTML(grupoSeleccionado)}</strong>
-        <small>${cantidadIntentos===1?"Un resultado por jugadora.":`Configuración: ${cantidadIntentos} intentos por jugadora.`} Las comparaciones se consultan en Estadísticas.</small>
+        <small>${cantidadIntentos===1?"Un resultado por jugador.":`Configuración: ${cantidadIntentos} intentos por jugador.`} Las comparaciones se consultan en Estadísticas.</small>
       </div>
       ${modoGestion&&puedeGestionarPruebas
         ? `<button class="btn-secundario" type="button" onclick="alternarModoEliminar()">Terminar edición</button>`
@@ -3411,7 +3411,7 @@ function renderizarEditor(){
 
     <div class="lista-jugadoras-scroll">
       <div class="lista-encabezado" style="grid-template-columns:${columnasGrid};min-width:${minTabla}px">
-        <span>Jugadora / puesto</span>
+        <span>Jugador / puesto</span>
         ${encabezados}
         <span>Estado</span>
       </div>
@@ -4127,7 +4127,7 @@ function construirDocumentoPlanilla(item){
     <div class="planilla-scroll">
       <table class="tabla-print">
         <thead>
-          <tr><th rowspan="2">N°</th><th rowspan="2">JUGADORA</th>${cabeceraGrupos}</tr>
+          <tr><th rowspan="2">N°</th><th rowspan="2">JUGADOR</th>${cabeceraGrupos}</tr>
           <tr>${subtests}</tr>
         </thead>
         <tbody>${filas}</tbody>
@@ -4484,7 +4484,7 @@ function renderizarStatsResumen(){
 
   contenedor.innerHTML=`
     <div class="stats-card">
-      <span>JUGADORA</span>
+      <span>JUGADOR</span>
       <strong style="font-size:13px">${escapeHTML(nombre)}</strong>
       <small>Historial individual</small>
     </div>
