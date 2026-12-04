@@ -51,8 +51,9 @@ resetForm();render();
  <script type="module">
  import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
  import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+ import {auth as authClub} from "./BANCO%20SANTA%20FE-auth.js";
  const cfg={apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",authDomain: "banco-santa-fe-futsal.firebaseapp.com",projectId: "banco-santa-fe-futsal",storageBucket: "banco-santa-fe-futsal.firebasestorage.app",messagingSenderId: "907708170696",appId: "1:907708170696:web:f1040c471985eb9b7f80fd"};
- const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"banco_santa_fe-psicologia");
+ const app=authClub.app;
  const db=getFirestore(app),col=collection(db,"banco_santa_fe_psicologia");
  let cloudReady=false;
  window.__clubModuleCloud={save:async r=>setDoc(doc(db,"banco_santa_fe_psicologia",String(r.id)),r),remove:async id=>deleteDoc(doc(db,"banco_santa_fe_psicologia",String(id)))};
@@ -71,8 +72,9 @@ resetForm();render();
  <script type="module">
  import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
  import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+ import {auth as authClub} from "./BANCO%20SANTA%20FE-auth.js";
  const cfg={apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",authDomain: "banco-santa-fe-futsal.firebaseapp.com",projectId: "banco-santa-fe-futsal",storageBucket: "banco-santa-fe-futsal.firebasestorage.app",messagingSenderId: "907708170696",appId: "1:907708170696:web:f1040c471985eb9b7f80fd"};
- const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"banco_santa_fe-psicologia");const db=getFirestore(app);
+ const app=authClub.app;const db=getFirestore(app);
  onSnapshot(collection(db,"banco_santa_fe_jugadoras"),snap=>{
   const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
   const opts=snap.docs.map(d=>{const x=d.data();const nombre=x.nombreCompleto||[x.nombre,x.apellido].filter(Boolean).join(" ")||x.nombre||d.id;return {nombre,categoria:x.categoria||x.division||""};}).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
