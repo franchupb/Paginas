@@ -80,8 +80,15 @@ const categoriaJ=j=>texto(j.categoria||j.division||j.categoriaDeportiva||j.divis
 const posicionJ=j=>texto(j.posicion||j.puesto||j.demarcacion||"—");
 const activoJ=j=>j.activa!==false&&j.activo!==false&&!/^(inactiva|inactivo|baja)$/i.test(texto(j.estado));
 const esc=v=>texto(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ordenCategorias=["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
-function normalizarCategoria(v){const n=normalizar(v).replace(/[^a-z]/g,"");return ({primeramasc:"Sub 10",primeromasculino:"Sub 10",primerafem:"Sub 12",primerafemenina:"Sub 12",reservamasc:"Sub 14",reservamasculino:"Sub 14",reservafem:"Sub 16",reservafemenina:"Sub 16"})[n]||texto(v)}
+const ordenCategorias=["PRIMERA","C17","C15","C13","C11","C9"];
+function normalizarCategoria(v){
+ const n=normalizar(v).replace(/[^a-z0-9]/g,"");
+ return ({
+  primera:"PRIMERA",primeramasc:"C9",primeromasculino:"C9",primerafem:"C11",primerafemenina:"C11",
+  reservamasc:"C13",reservamasculino:"C13",reservafem:"C15",reservafemenina:"C15",
+  c17:"C17",c15:"C15",c13:"C13",c11:"C11",c9:"C9",sub16:"C15",sub14:"C13",sub12:"C11",sub10:"C9"
+ })[n]||texto(v)
+}
 function categoriasPermitidas(){
  if(!permisos)return [];
  if(permisos.rol==="admin")return ordenCategorias;
@@ -90,8 +97,8 @@ function categoriasPermitidas(){
 function jugadorasVisibles(){
  let lista=datos.jugadoras.filter(activoJ);
  const permitidas=categoriasPermitidas();
- if(permisos?.rol!=="admin")lista=lista.filter(j=>permitidas.some(c=>normalizar(c)===normalizar(categoriaJ(j))));
- if(categoriaActiva)lista=lista.filter(j=>normalizar(categoriaJ(j))===normalizar(categoriaActiva));
+ if(permisos?.rol!=="admin")lista=lista.filter(j=>permitidas.some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaJ(j))));
+ if(categoriaActiva)lista=lista.filter(j=>normalizarCategoria(categoriaJ(j))===normalizarCategoria(categoriaActiva));
  if(permisos?.rol==="jugadora"){
   const propia=normalizar(permisos.jugadora||permisos.nombre||permisos.usuario);
   lista=lista.filter(j=>normalizar(nombreJ(j))===propia);
@@ -197,17 +204,17 @@ function bloqueFicha(titulo,fuente,j,descripcion){
 function renderSelectorCategorias(){
  const select=$("selectorCategoria");
  const permitidas=categoriasPermitidas();
- const disponibles=ordenCategorias.filter(c=>permitidas.some(p=>normalizar(p)===normalizar(c))&&datos.jugadoras.some(j=>normalizar(categoriaJ(j))===normalizar(c)));
+ const disponibles=ordenCategorias.filter(c=>permitidas.some(p=>normalizarCategoria(p)===normalizarCategoria(c))&&datos.jugadoras.some(j=>normalizarCategoria(categoriaJ(j))===normalizarCategoria(c)));
  const esJugador=permisos?.rol==="jugadora";
  select.innerHTML=(esJugador?"":'<option value="">Todas las categorías permitidas</option>')+disponibles.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
- if(categoriaActiva&&!disponibles.some(c=>normalizar(c)===normalizar(categoriaActiva)))categoriaActiva="";
+ if(categoriaActiva&&!disponibles.some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaActiva)))categoriaActiva="";
  select.value=categoriaActiva;
  select.disabled=esJugador||disponibles.length<=1;
  if(esJugador&&disponibles.length)select.value=disponibles[0];
 }
 
 function renderGraficos(jugadoras){
- const conteo=ordenCategorias.map(c=>({nombre:c,total:jugadoras.filter(j=>normalizar(categoriaJ(j))===normalizar(c)).length})).filter(x=>x.total>0);
+ const conteo=ordenCategorias.map(c=>({nombre:c,total:jugadoras.filter(j=>normalizarCategoria(categoriaJ(j))===normalizarCategoria(c)).length})).filter(x=>x.total>0);
  const max=Math.max(1,...conteo.map(x=>x.total));
  $("graficoCategorias").innerHTML=conteo.length?conteo.map(x=>'<div class="category-row"><span class="category-name">'+esc(x.nombre)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(x.total/max*100)+'%"></div></div><strong class="bar-value">'+x.total+'</strong></div>').join(""):'<div class="vacio">No hay jugadoras en esta selección.</div>';
  const counts=[
