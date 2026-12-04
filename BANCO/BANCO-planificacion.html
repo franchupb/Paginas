@@ -3352,11 +3352,8 @@ function normalizarBloquesEntrenamiento(bloquesGuardados, contenidoAntiguo = "")
         duracion: normalizarDuracion(bloque?.duracion)
       }));
 
-      while (bloques.length > 1) {
-        const ultimo = bloques[bloques.length - 1];
-        if (String(ultimo.contenido || "").trim() || String(ultimo.duracion || "").trim() || ultimo.bibliotecaImportado === true || ultimo.ejercicioBiblioteca?.id) break;
-        bloques.pop();
-      }
+      // Conservar también los bloques vacíos: pueden haber sido agregados
+      // intencionalmente por el usuario y deben seguir visibles al renderizar.
 
       if (!bloques.length) bloques.push({ contenido: "", duracion: "" });
       return bloques;
@@ -3424,25 +3421,8 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         };
       });
 
-      while (bloques.length > 1) {
-        const ultimo = bloques[bloques.length - 1];
-        const ultimoTieneDatos = Boolean(
-          ultimo.tipo ||
-          ultimo.duracion ||
-          (ultimo.testeosSeleccionados || []).length ||
-          ultimo.diaRutina ||
-          ultimo.semanaRutina ||
-          ultimo.areaPasadas ||
-          ultimo.cantidadPasadas ||
-          ultimo.metrosPasada ||
-          ultimo.cantidadSaltos ||
-          String(ultimo.notaAnterior || "").trim() ||
-          ultimo.bibliotecaImportado === true ||
-          Boolean(ultimo.ejercicioBiblioteca?.id)
-        );
-        if (ultimoTieneDatos) break;
-        bloques.pop();
-      }
+      // No quitar bloques físicos vacíos: pueden ser bloques nuevos
+      // agregados para completar más tarde.
 
       if (!bloques.length) bloques.push(crearBloqueFisicoVacio());
       return bloques;
