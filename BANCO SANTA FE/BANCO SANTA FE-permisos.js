@@ -167,7 +167,10 @@
 
     selectores.forEach(select => {
       if (!esSelectorCategoria(select)) return;
-      definiciones.forEach(([etiqueta, valorInterno]) => {
+      const definicionesVisibles = configActiva.rol === "admin"
+        ? definiciones
+        : definiciones.filter(([etiqueta]) => categoriasPermitidas.has(etiqueta));
+      definicionesVisibles.forEach(([etiqueta, valorInterno]) => {
         let opcion = Array.from(select.options || []).find(option =>
           categoriaDeTexto(option.value) === etiqueta || categoriaDeTexto(option.textContent) === etiqueta
         );
