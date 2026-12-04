@@ -1552,6 +1552,15 @@ window.addEventListener("resize", ajustarSidebarPorPantalla);
 function normalizarTexto(valor) {
   return String(valor ?? "").trim();
 }
+function normalizarCategoriaHome(valor) {
+  const clave = String(valor || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const equivalencias = {
+    primera: "PRIMERA", c17: "C17", c15: "C15", c13: "C13", c11: "C11", c9: "C9",
+    sub16: "C15", sub14: "C13", sub12: "C11", sub10: "C9"
+  };
+  return equivalencias[clave] || clave.toUpperCase();
+}
 
 function fechaISOValida(fecha) {
   if (!fecha) return null;
@@ -1971,14 +1980,14 @@ window.renderizarFixture = function() {
 
   const selector = document.getElementById("filtroFixture");
   const filtro = selector ? selector.value : "Todas";
-  const filtroNorm = filtro.toLowerCase().replace(/\s+/g, "");
+  const filtroNorm = normalizarCategoriaHome(filtro);
   const hoy = fechaISODeHoy();
 
   const partidos = leerTodosLosPartidos()
     .filter(partido => esPartidoJugado(partido, hoy))
     .filter(partido => {
       if (filtro === "Todas") return true;
-      const cat = normalizarTexto(partido.categoria || partido.division).toLowerCase().replace(/\s+/g, "");
+      const cat = normalizarCategoriaHome(partido.categoria || partido.division);
       return cat === filtroNorm;
     })
     .sort((a, b) => {
@@ -2127,7 +2136,7 @@ window.renderizarCumpleanos = function() {
 
   const selector = document.getElementById("filtroCumpleanos");
   const filtro = selector ? selector.value : "Todas";
-  const filtroNorm = filtro.toLowerCase().replace(/\s+/g, "");
+  const filtroNorm = normalizarCategoriaHome(filtro);
 
   const ahora = new Date();
   const hoySinHora = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
@@ -2152,7 +2161,7 @@ window.renderizarCumpleanos = function() {
     .filter(Boolean)
     .filter(item => {
       if (filtro === "Todas") return true;
-      return item.division.toLowerCase().replace(/\s+/g, "") === filtroNorm;
+      return normalizarCategoriaHome(item.division) === filtroNorm;
     })
     .sort((a, b) => a.diasFaltantes - b.diasFaltantes);
 
