@@ -1359,6 +1359,7 @@ a {
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
 
 /* =====================================================
    CONEXIÓN A FIRESTORE (BANCO_SANTA_FE)
@@ -1376,7 +1377,7 @@ const firebaseConfig = {
 let db = null;
 let nubeActiva = false;
 try {
-  const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
+  const app = authClub.app;
   db = getFirestore(app);
   nubeActiva = true;
 } catch (e) {
