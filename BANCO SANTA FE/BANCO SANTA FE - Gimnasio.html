@@ -2691,7 +2691,8 @@ const firebaseConfig = {
   measurementId: "G-Q8G7N1C4HL"
 };
 
-  const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig);
+  const { auth: authClub } = await import("./BANCO%20SANTA%20FE-auth.js");
+  const app = authClub.app;
   const dbCloud = getFirestore(app);
   const referenciaCloud = doc(dbCloud,"banco_santa_fe_gimnasiobanco_santa_fe", "principal");
 
