@@ -1414,7 +1414,7 @@ document.getElementById("avatarUsuario").textContent =
 document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
-  esBianca ? "Jugadora" :
+  esBianca ? "Jugador" :
   "Club BANCO_SANTA_FE";
 
 document.getElementById("fechaHoy").textContent =
@@ -2146,7 +2146,7 @@ window.renderizarCumpleanos = function() {
     .map((j, idx) => {
       const nombreCompleto = (j.nombre && j.apellido)
         ? `${j.nombre.trim()} ${j.apellido.trim()}`
-        : (j.nombre || j.nombreCompleto || `Jugadora ${idx + 1}`).trim();
+        : (j.nombre || j.nombreCompleto || `Jugador ${idx + 1}`).trim();
       const division = normalizarTexto(j.categoria || j.division || "Sin división");
       const rawNac = j.fechaNacimiento || j.nacimiento || j.fechaNac || j.cumpleanos || "";
       const partesNac = parsearFechaNacimiento(rawNac);
