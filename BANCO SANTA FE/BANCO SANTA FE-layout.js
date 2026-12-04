@@ -105,9 +105,9 @@
     .barra-superior .logo-club,
     .barra-superior .identidad-club img {
       display: block !important;
-      width: 58px !important;
-      height: 58px !important;
-      flex: 0 0 58px !important;
+      width: 66px !important;
+      height: 66px !important;
+      flex: 0 0 66px !important;
       object-fit: contain !important;
       border-radius: 0 !important;
       padding: 2px !important;
@@ -387,9 +387,9 @@
       .barra-superior .logo-superior,
       .barra-superior .logo-club,
       .barra-superior .identidad-club img {
-        width: 48px !important;
-        height: 48px !important;
-        flex-basis: 48px !important;
+        width: 54px !important;
+        height: 54px !important;
+        flex-basis: 54px !important;
       }
       .barra-superior .titulo-superior h1,
       .barra-superior .textos-club h1,
@@ -721,6 +721,10 @@
     overlay.classList.add("capa-sidebar");
     overlayOriginal.replaceWith(overlay);
   }
+
+  // En la barra superior, mostrar únicamente el nombre corto del club.
+  const tituloClub = barra.querySelector(".titulo-superior h1, .textos-club h1, .marca h1");
+  if (tituloClub) tituloClub.textContent = "BANCO";
 
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
