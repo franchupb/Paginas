@@ -758,7 +758,25 @@
         try { localStorage.setItem("banco_santa_feCategoriaGlobal", selectorGlobal.value); } catch (_) {}
         sincronizarControlesCategoria();
       });
-      const observerCategorias = new MutationObserver(() => sincronizarControlesCategoria());
+      // Evitar sincronizar ante cualquier cambio del contenido: las páginas reconstruyen
+      // tarjetas, calendarios y listas constantemente. Eso generaba trabajo repetido.
+      // Solo reaccionamos cuando se agrega, quita o modifica un selector de categoría.
+      let sincronizacionCategoriasPendiente = false;
+      const observerCategorias = new MutationObserver(mutaciones => {
+        const cambioDeSelector = mutaciones.some(mutacion => {
+          const nodos = [...mutacion.addedNodes, ...mutacion.removedNodes];
+          if (nodos.some(nodo => nodo.nodeType === 1 &&
+            (nodo.matches?.("select") || nodo.querySelector?.("select")))) return true;
+          return mutacion.target?.nodeType === 1 &&
+            (mutacion.target.matches?.("select") || mutacion.target.closest?.("select"));
+        });
+        if (!cambioDeSelector || sincronizacionCategoriasPendiente) return;
+        sincronizacionCategoriasPendiente = true;
+        queueMicrotask(() => {
+          sincronizacionCategoriasPendiente = false;
+          sincronizarControlesCategoria();
+        });
+      });
       observerCategorias.observe(zonaPrincipal, { childList: true, subtree: true });
       window.addEventListener("banco_santa_fe-permisos-listos", configurarSelectorGlobal);
       configurarSelectorGlobal();
