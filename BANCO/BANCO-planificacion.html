@@ -683,6 +683,7 @@ button:disabled {
 .control-microciclo select:hover {
   border-color: #f0bd9c;
 }
+.periodo-microciclo-actual{display:block;min-height:15px;margin-top:6px;color:#687080;font-size:10px;font-weight:850;letter-spacing:.55px;text-align:center;text-transform:uppercase}
 
 .control-microciclo select:focus {
   outline: none;
@@ -2648,6 +2649,7 @@ button:disabled {
             <div class="campo-control control-microciclo">
               <label for="selectMicrociclo">MICROCICLOS</label>
               <select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select>
+              <span id="periodoMicrocicloActual" class="periodo-microciclo-actual" aria-live="polite"></span>
             </div>
 
             <button
@@ -4243,7 +4245,15 @@ function guardarConfiguracionMicrociclo(evento) {
     });
   }
   FECHA_REFERENCIA=config.fechaInicio; SEMANA_REFERENCIA=1;
-  cerrarModalReinicioMicrociclos(); actualizarSelectorSemana();
+  semanaActual = calcularNumeroSemanaPorFecha(objetoAFechaISO(new Date()));
+  const semanaSeleccionada = obtenerSemana(semanaActual, categoriaActual);
+  fechaInicioActual = semanaSeleccionada.fechaInicio;
+  sesionesActuales = semanaSeleccionada.sesiones;
+  microcicloGuardado = Boolean(semanaSeleccionada.guardada);
+  modoEdicion = !microcicloGuardado;
+  cerrarModalReinicioMicrociclos();
+  renderizarSemana();
+  actualizarSelectorSemana();
   mostrarNotificacion("Configuración de temporada guardada.");
 }
 
@@ -4570,59 +4580,60 @@ function obtenerEstadoRegistroSemana(registro, categoria, numero) {
 
 function obtenerPeriodoPorFecha(fechaISO) {
   const config = cargarConfiguracionMicrociclo();
-  const fecha = fechaISO;
-  if (!fecha) return "";
+  const fecha = normalizarALunes(fechaISO);
+  if (!fecha) return "Período sin configurar";
+  const inicioPretemporada = config.pretemporadaDesde || config.fechaInicio || "";
+  const finPretemporada = config.pretemporadaHasta || (config.temporadaDesde ? sumarDiasISO(config.temporadaDesde, -1) : "");
+  const inicioTemporada = config.temporadaDesde || "";
+  const finTemporada = config.temporadaHasta || "";
+  const inicioPostemporada = config.postemporadaDesde || (finTemporada ? sumarDiasISO(finTemporada, 1) : "");
+  const finPostemporada = config.postemporadaHasta || "";
+  if (inicioPretemporada && fecha >= inicioPretemporada && (!finPretemporada || fecha <= finPretemporada)) return "Pretemporada";
+  if (inicioTemporada && fecha >= inicioTemporada && (!finTemporada || fecha <= finTemporada)) return "Temporada";
+  if (inicioPostemporada && fecha >= inicioPostemporada && (!finPostemporada || fecha <= finPostemporada)) return "Postemporada";
+  return "Período sin configurar";
+}
 
-  const finPretemporada = config.pretemporadaHasta ||
-    (config.temporadaDesde ? sumarDiasISO(config.temporadaDesde, -1) : "");
-  const inicioPostemporada = config.postemporadaDesde ||
-    (config.temporadaHasta ? sumarDiasISO(config.temporadaHasta, 1) : "");
+function calcularNumeroSemanaPorFecha(fechaISO) {
+  const inicio = normalizarALunes(FECHA_REFERENCIA);
+  const fecha = normalizarALunes(fechaISO);
+  if (!inicio || !fecha) return 1;
+  const fechaInicio = fechaISOaObjeto(inicio);
+  const fechaObjetivo = fechaISOaObjeto(fecha);
+  return Math.max(1, SEMANA_REFERENCIA + Math.floor((fechaObjetivo - fechaInicio) / (7 * 86400000)));
+}
 
-  if (config.pretemporadaDesde && fecha >= config.pretemporadaDesde &&
-      (!finPretemporada || fecha <= finPretemporada)) return "Pretemporada";
-  if (config.temporadaDesde && fecha >= config.temporadaDesde &&
-      (!config.temporadaHasta || fecha <= config.temporadaHasta)) return "Temporada";
-  if (inicioPostemporada && fecha >= inicioPostemporada &&
-      (!config.postemporadaHasta || fecha <= config.postemporadaHasta)) return "Postemporada";
-
-  return "";
+function actualizarEtiquetaPeriodoMicrociclo() {
+  const etiqueta = document.getElementById("periodoMicrocicloActual");
+  if (!etiqueta) return;
+  etiqueta.textContent = obtenerPeriodoPorFecha(fechaInicioActual || obtenerFechaPredeterminada(semanaActual));
 }
 
 function actualizarSelectorSemana() {
   const selector = document.getElementById("selectMicrociclo");
+  if (!selector) return;
   const almacen = cargarAlmacen();
   const semanasCategoria = almacen[categoriaActual] || {};
-
-  const semanasGuardadas = Object.keys(semanasCategoria)
-    .map(Number)
-    .filter(numero => Number.isInteger(numero));
-
-  const minSemana = Math.min(32, semanaActual, ...semanasGuardadas);
-  const maxSemana = Math.max(43, semanaActual, ...semanasGuardadas);
-
+  const semanasGuardadas = Object.keys(semanasCategoria).map(Number).filter(numero => Number.isInteger(numero) && numero > 0);
+  const config = cargarConfiguracionMicrociclo();
+  const fechaFin = config.postemporadaHasta || config.temporadaHasta || config.pretemporadaHasta || "";
+  const semanaFin = fechaFin ? calcularNumeroSemanaPorFecha(fechaFin) : 1;
+  const maxSemana = Math.max(52, semanaActual, semanaFin, ...semanasGuardadas);
   selector.innerHTML = "";
-
-  for (let numero = minSemana; numero <= maxSemana; numero++) {
+  for (let numero = 1; numero <= maxSemana; numero++) {
     const opcion = document.createElement("option");
     const registro = semanasCategoria[String(numero)];
-
-    const fechaInicio = registro && registro.fechaInicio
-      ? normalizarALunes(registro.fechaInicio)
-      : obtenerFechaPredeterminada(numero);
-
+    const fechaInicio = registro && registro.fechaInicio ? normalizarALunes(registro.fechaInicio) : obtenerFechaPredeterminada(numero);
     const rango = formatearRangoMicrociclo(fechaInicio);
     const periodo = obtenerPeriodoPorFecha(fechaInicio);
-    const estado = obtenerEstadoRegistroSemana(registro, categoriaActual, numero);
-
     opcion.value = String(numero);
-    opcion.textContent = `${periodo ? periodo + " · " : ""}Semana ${numero} • ${rango}`;
-
+    opcion.textContent = periodo + " · Semana " + numero + " • " + rango;
+    opcion.dataset.estado = obtenerEstadoRegistroSemana(registro, categoriaActual, numero);
     selector.appendChild(opcion);
   }
-
   selector.value = String(semanaActual);
+  actualizarEtiquetaPeriodoMicrociclo();
 }
-
 function seleccionarSemana(valor) {
   const numero = Number(valor);
   if (!Number.isInteger(numero)) return;
@@ -5080,10 +5091,6 @@ function renderizarBloquesTTT(sesion, indice) {
     <div class="subbloques-entrenamiento">
       ${bloquesHTML}
       ${botonAgregar}
-      <label class="opcion-pruebas-ttt">
-        <input type="checkbox" data-index="${indice}" data-ttt-pruebas="true" ${sesion.pruebasTTT === true ? "checked" : ""}>
-        <span>Se realizarán pruebas técnico-tácticas este día</span>
-      </label>
     </div>
   `;
 }
@@ -6574,7 +6581,7 @@ async function inicializarPlanificacion() {
       const configAplicada = cargarConfiguracionMicrociclo();
       FECHA_REFERENCIA = configAplicada.fechaInicio;
       fechaInicioActual = FECHA_REFERENCIA;
-      semanaActual = Math.max(1, SEMANA_REFERENCIA);
+      semanaActual = calcularNumeroSemanaPorFecha(objetoAFechaISO(new Date()));
     } else {
       // Si todavía no existe configuración en Firestore, se conserva la local.
       // La planificación se sincroniza recién después de combinar nube y local,
