@@ -1842,10 +1842,11 @@
         const texto = String(valor || "").normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "").toLowerCase()
           .replace(/[^a-z0-9]/g, "");
-        const numero = texto.match(/(?:sub|s|u)(10|12|14|16)/);
-        if (numero) return "sub" + numero[1];
-        if (texto.includes("primera")) return "primera";
-        return texto;
+        const equivalencias = {
+          primera: "PRIMERA", c17: "C17", c15: "C15", c13: "C13", c11: "C11", c9: "C9",
+          sub16: "C15", sub14: "C13", sub12: "C11", sub10: "C9"
+        };
+        return equivalencias[texto] || texto;
       }
 
       function puedeAccederCategoria(categoria) {
