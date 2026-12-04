@@ -2141,7 +2141,7 @@ a {
         <h2>Asistencia mensual</h2>
         <p>
           Registrá la asistencia por categoría y consultá el seguimiento
-          individual de cada jugadora al final de la página.
+          individual de cada jugador al final de la página.
         </p>
       </div>
 
@@ -2259,7 +2259,7 @@ a {
       <div class="planilla-cabecera">
 
         <div>
-          <h3 id="tituloPlanilla">Planilla de jugadoras</h3>
+          <h3 id="tituloPlanilla">Planilla de jugadores</h3>
           <p>
             Tocá un casillero para alternar entre sin marcar,
             presente, ausente, tarde y justificada.
@@ -2269,9 +2269,9 @@ a {
         <div class="planilla-acciones">
 
           <div class="selector-orden">
-            <label for="ordenLista">ORDENAR JUGADORAS</label>
+            <label for="ordenLista">ORDENAR JUGADORES</label>
 
-            <select id="ordenLista" aria-label="Ordenar jugadoras de la planilla">
+            <select id="ordenLista" aria-label="Ordenar jugadores de la planilla">
               <option value="apellido">Apellido · A–Z</option>
               <option value="puesto">Por puesto</option>
             </select>
@@ -2299,7 +2299,7 @@ a {
       <div class="pie-planilla">
 
         <span>
-          <strong id="cantidadJugadoras">0 jugadoras activas</strong>
+          <strong id="cantidadJugadoras">0 jugadores activos</strong>
           · <span id="textoOrdenLista">Orden: Apellido A–Z</span>
         </span>
 
@@ -2321,7 +2321,7 @@ a {
           <span class="etiqueta-seccion">ANÁLISIS INDIVIDUAL</span>
           <h3>Seguimiento de asistencia</h3>
           <p>
-            Seleccioná una jugadora de la categoría elegida arriba
+            Seleccioná un jugador de la categoría elegida arriba
             para consultar sus estadísticas de asistencia del mes.
           </p>
         </div>
@@ -2329,7 +2329,7 @@ a {
         <div class="selector-individual">
 
           <label for="selectorJugadoraSeguimiento">
-            SELECCIONAR JUGADORA
+            SELECCIONAR JUGADOR
           </label>
 
           <select
@@ -2344,7 +2344,7 @@ a {
       <div id="contenidoSeguimiento">
 
         <div class="sin-jugadora">
-          Seleccioná una jugadora para consultar su seguimiento individual.
+          Seleccioná un jugador para consultar su seguimiento individual.
         </div>
 
       </div>
@@ -2657,7 +2657,7 @@ function inicialesJugadora(nombre) {
 function obtenerCategoriasDisponibles() {
   const mapa = new Map();
 
-  jugadoras.forEach(j => {
+  jugadores.forEach(j => {
     const categoria = obtenerCategoriaJugadora(j);
     const clave = normalizarCategoria(categoria);
 
@@ -2769,7 +2769,7 @@ function compararJugadorasPorApellido(a, b) {
 function jugadorasCategoriaActual() {
   if (!categoriaSeleccionada) return [];
 
-  let activas = jugadoras.filter(j =>
+  let activas = jugadores.filter(j =>
     esJugadoraActiva(j) &&
     normalizarCategoria(j.categoria) ===
     normalizarCategoria(categoriaSeleccionada)
@@ -3672,7 +3672,7 @@ function simboloEstado(estado) {
 function cambiarEstado(fecha, clave) {
   if (esDiaSinEntrenamiento(fecha)) return;
 
-  const jugadora = jugadoras.find(
+  const jugadora = jugadores.find(
     item => claveJugadora(item) === clave
   );
 
@@ -3707,7 +3707,7 @@ function renderizarEncabezado(fechas) {
       <th class="columna-jugadora">
         <div class="encabezado-nombres">
           <span class="icono-jugadoras">♙</span>
-          <span>JUGADORAS</span>
+          <span>JUGADORES</span>
         </div>
       </th>
   `;
@@ -3787,7 +3787,7 @@ function renderizarCuerpo(fechas) {
     cuerpo.innerHTML = `
       <tr class="fila-vacia">
         <td colspan="${cantidadColumnas}">
-          No hay jugadoras cargadas. Agregalas desde la sección Plantel.
+          No hay jugadores cargados. Agregalos desde la sección Plantel.
         </td>
       </tr>
     `;
@@ -3798,8 +3798,8 @@ function renderizarCuerpo(fechas) {
     cuerpo.innerHTML = `
       <tr class="fila-vacia">
         <td colspan="${cantidadColumnas}">
-          No hay jugadoras con estado ACTIVO en ${escaparHTML(categoriaSeleccionada)}.
-          Solo las jugadoras activas aparecen en esta planilla.
+          No hay jugadores con estado ACTIVO en ${escaparHTML(categoriaSeleccionada)}.
+          Solo los jugadores activos aparecen en esta planilla.
         </td>
       </tr>
     `;
@@ -3911,7 +3911,7 @@ function renderizarSelectorJugadoras() {
 
   if (!jugadorasVisibles.length) {
     select.innerHTML =
-      '<option value="">No hay jugadoras en esta categoría</option>';
+      '<option value="">No hay jugadores en esta categoría</option>';
     select.disabled = true;
     return;
   }
@@ -3953,7 +3953,7 @@ function renderizarSeguimientoIndividual() {
   if (!jugadora) {
     contenido.innerHTML = `
       <div class="sin-jugadora">
-        No hay jugadoras disponibles para
+        No hay jugadores disponibles para
         ${escaparHTML(categoriaSeleccionada || "esta categoría")}.
       </div>
     `;
@@ -4105,7 +4105,7 @@ ${window.banco_santa_fe_PERMISOS?.rol === "jugadora" ? "" : `
         <strong>${divisionMensual.porcentaje}%</strong>
 
         <p>
-          ${divisionMensual.cantidadJugadoras} jugadoras.
+          ${divisionMensual.cantidadJugadoras} jugadores.
           ${divisionMensual.asistencias} asistencias sobre
           ${divisionMensual.diasComputables} registros computables.
         </p>
@@ -4121,7 +4121,7 @@ ${window.banco_santa_fe_PERMISOS?.rol === "jugadora" ? "" : `
         <strong>${divisionAnual.porcentaje}%</strong>
 
         <p>
-          ${divisionAnual.cantidadJugadoras} jugadoras.
+          ${divisionAnual.cantidadJugadoras} jugadores.
           ${divisionAnual.asistencias} asistencias sobre
           ${divisionAnual.diasComputables} registros computables.
         </p>
@@ -4174,7 +4174,7 @@ function renderizarMatriz() {
   document.getElementById("tituloPlanilla").textContent =
     categoriaSeleccionada
       ? "Planilla de " + categoriaSeleccionada
-      : "Planilla de jugadoras";
+      : "Planilla de jugadores";
 
   const fechas = obtenerFechasDelMes();
 
@@ -4185,8 +4185,8 @@ function renderizarMatriz() {
 
   document.getElementById("cantidadJugadoras").textContent =
     cantidad === 1
-      ? "1 jugadora activa de " + categoriaSeleccionada
-      : cantidad + " jugadoras activas de " + (categoriaSeleccionada || "la categoría");
+      ? "1 jugador activo de " + categoriaSeleccionada
+      : cantidad + " jugadores activos de " + (categoriaSeleccionada || "la categoría");
 
   const textoOrden = document.getElementById("textoOrdenLista");
 
@@ -4275,7 +4275,7 @@ document.getElementById("ordenLista").addEventListener("change", event => {
 });
 
 /* =====================================================
-   CAMBIAR JUGADORA DEL SEGUIMIENTO
+   CAMBIAR JUGADOR DEL SEGUIMIENTO
 ===================================================== */
 
 document.getElementById("selectorJugadoraSeguimiento").addEventListener(
