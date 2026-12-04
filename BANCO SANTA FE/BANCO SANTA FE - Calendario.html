@@ -2323,6 +2323,7 @@ main {
 
 </div>
 
+<script src="BANCO SANTA FE-clubes.js?v=20261204"></script>
 <script>
 "use strict";
 
@@ -2621,11 +2622,12 @@ categoria.addEventListener("change", () => {
    ESCUDOS DE LOS CLUBES
 ===================================================== */
 
+const CATALOGO_CLUBES = window.cargarCatalogoClubes();
 const ESCUDOS_CLUBES = Object.fromEntries(
-    (await window.cargarCatalogoClubes()).map(club => [club.nombre, club.ruta])
+    CATALOGO_CLUBES.map(club => [club.nombre, club.ruta])
 );
 const NOMBRES_POR_ARCHIVO = Object.fromEntries(
-    (await window.cargarCatalogoClubes()).map(club => [club.ruta.split("/").pop().toUpperCase(), club.nombre])
+    CATALOGO_CLUBES.map(club => [decodeURIComponent(club.ruta.split("/").pop()).toUpperCase(), club.nombre])
 );
 
 function rutaImagen(nombre) {
@@ -3694,7 +3696,6 @@ actualizarVistaPreviaCalendario();
 
 
 
-<script src="BANCO SANTA FE-clubes.js?v=20261204"></script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {auth as authClub} from "./BANCO%20SANTA%20FE-auth.js?v=20261204-revision3";
