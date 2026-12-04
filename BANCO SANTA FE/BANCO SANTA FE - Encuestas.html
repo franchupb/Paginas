@@ -380,7 +380,7 @@ async function cargarEncuestaPublica(){
 async function iniciar(){
  if(!modoPublico){try{iniciarMenu()}catch(error){console.error("BANCO_SANTA_FE Encuestas · menú:",error);estado("El menú no pudo inicializarse correctamente: "+(error?.message||"error desconocido"),"error")}}
  try{
-  const authMod=await import("./BANCO_SANTA_FE-auth.js?v=20261127-acceso-banco_santa_fe2");fb=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const authMod=await import("./BANCO%20SANTA%20FE-auth.js?v=20261127-acceso-banco_santa_fe2");fb=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
   auth=authMod.auth;db=authMod.db;
   if(modoPublico){document.body.classList.add("modo-publico");await cargarEncuestaPublica();return}
   const esperarPerfil=()=>new Promise((resolve,reject)=>{if(window.banco_santa_fe_PERMISOS){resolve(window.banco_santa_fe_PERMISOS);return}const timer=setTimeout(()=>reject(new Error("La validación de permisos está tardando. Recargá la página.")),12000);window.addEventListener("banco_santa_fe-permisos-listos",e=>{clearTimeout(timer);resolve(e.detail||window.banco_santa_fe_PERMISOS)},{once:true})});
