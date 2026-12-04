@@ -3379,7 +3379,8 @@ function normalizarBloquesFisicos(bloquesGuardados, contenidoAntiguo = "") {
         Object.prototype.hasOwnProperty.call(bloque, "semanaRutina") ||
         Object.prototype.hasOwnProperty.call(bloque, "areaPasadas") ||
         Object.prototype.hasOwnProperty.call(bloque, "cantidadSaltos") ||
-        Object.prototype.hasOwnProperty.call(bloque, "notaAnterior")
+        Object.prototype.hasOwnProperty.call(bloque, "notaAnterior") ||
+        Object.prototype.hasOwnProperty.call(bloque, "ejercicioBiblioteca")
       )
     );
 
@@ -3583,6 +3584,11 @@ function obtenerLineasDeBloquesFisicos(bloques) {
   const lineas = [];
 
   (Array.isArray(bloques) ? bloques : []).forEach((bloque, indice) => {
+    if (bloque?.ejercicioBiblioteca?.id) {
+      const ejercicio = String(bloque.ejercicioBiblioteca.objetivo || bloque.ejercicioBiblioteca.nombre || "").trim();
+      if (ejercicio) lineas.push("Físico · Bloque " + (indice + 1) + ": " + ejercicio);
+      return;
+    }
     if (bloque?.bibliotecaImportado) {
       const descripcionImportada = String(bloque.bibliotecaDescripcion || bloque.bibliotecaNombre || "").trim();
       if (descripcionImportada) lineas.push("Físico · Bloque " + (indice + 1) + ": " + descripcionImportada);
@@ -3702,7 +3708,8 @@ function normalizarSesion(registro, indicePredeterminado) {
       Boolean(bloque.tipo) ||
       Boolean(bloque.duracion) ||
       Boolean(bloque.notaAnterior) ||
-      bloque.bibliotecaImportado === true
+      bloque.bibliotecaImportado === true ||
+      Boolean(bloque.ejercicioBiblioteca?.id)
     ) ||
     Boolean(original.rival) ||
     Boolean(original.competicion || original.torneo) ||
