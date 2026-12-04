@@ -637,7 +637,7 @@ function cargarCategorias(){
 }
 function poblarJugadorasFormulario(nombrePreferido="",catPreferida=""){
     const ops=jugadorasDeCategoria(),select=$("addJugadora");
-    select.replaceChildren(new Option(!categoriaSeleccionada()?"Primero seleccioná una categoría":ops.length?"Seleccioná un jugador":"No hay jugadoras en esta categoría",""));
+    select.replaceChildren(new Option(!categoriaSeleccionada()?"Primero seleccioná una categoría":ops.length?"Seleccioná un jugador":"No hay jugadores en esta categoría",""));
     ops.forEach(j=>{
         const o=new Option(j.nombre,j.id);
         o.dataset.nombre=j.nombre;
@@ -646,7 +646,7 @@ function poblarJugadorasFormulario(nombrePreferido="",catPreferida=""){
     });
     const j=ops.find(x=>x.nombre===nombrePreferido&&(!catPreferida||x.categoria===catPreferida))||ops.find(x=>x.nombre===nombrePreferido);
     if(j)select.value=j.id;
-    $("ayudaJugadoras").textContent=!categoriaSeleccionada()?"La selección de jugadora se habilita después de elegir una categoría.":baseJugadoras.length?`${ops.length} jugadores disponibles en ${categoriaSeleccionada()}.`:"No se detectó la base de Jugadores.html en este navegador. Verificá que ambas páginas compartan origen y almacenamiento.";
+    $("ayudaJugadoras").textContent=!categoriaSeleccionada()?"La selección de jugador se habilita después de elegir una categoría.":baseJugadoras.length?`${ops.length} jugadores disponibles en ${categoriaSeleccionada()}.`:"No se detectó la sección Jugadores en este navegador. Verificá que ambas páginas compartan origen y almacenamiento.";
 }
 function jugadoraFormulario(){
     const opt=$("addJugadora").selectedOptions[0];
@@ -939,7 +939,7 @@ $("formNuevaEvaluacion").addEventListener("submit",e=>{
         return;
     }
     if(!jugadora.categoria||jugadora.categoria!==categoriaSeleccionada()){
-        mostrarAviso("La jugadora no pertenece a la categoría seleccionada.");
+        mostrarAviso("El jugador no pertenece a la categoría seleccionada.");
         return;
     }
     if(!AREAS.includes(areaFuncional)){
