@@ -681,7 +681,27 @@
           }
         });
       }
+      function actualizarSelectoresCategoria(root = document) {
+        const selects = [
+          ...(root.matches?.("select") ? [root] : []),
+          ...(root.querySelectorAll ? Array.from(root.querySelectorAll("select")) : [])
+        ];
+        selects.forEach(select => {
+          const esCategoria = Array.from(select.options || []).some(option =>
+            categorias.includes(normalizarCategoriaGlobal(option.value)) ||
+            categorias.includes(normalizarCategoriaGlobal(option.textContent))
+          );
+          if (esCategoria) asegurarOpcionesCategoria(select);
+        });
+      }
       const selectorGlobal = panel.querySelector("#banco_santa_feCategoriaGlobal");
+      actualizarSelectoresCategoria(document);
+      const observerTodosLosSelectoresCategoria = new MutationObserver(mutaciones => {
+        mutaciones.forEach(mutacion => mutacion.addedNodes.forEach(nodo => {
+          if (nodo.nodeType === 1) actualizarSelectoresCategoria(nodo);
+        }));
+      });
+      observerTodosLosSelectoresCategoria.observe(document.body, { childList: true, subtree: true });
       (configPagina.ocultarSelectores || []).forEach(selector => {
         document.querySelectorAll(selector).forEach(nodo => {
           if (nodo !== panel && !nodo.contains(panel)) nodo.classList.add("banco_santa_fe-categoria-integrada");
