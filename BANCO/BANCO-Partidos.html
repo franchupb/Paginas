@@ -1988,15 +1988,6 @@ body.eliminando .btn-puntos {
                 </span>
 
                 <button
-                    class="btn btn-danger"
-                    id="btnEliminarModo"
-                    type="button"
-                    style="display:none"
-                >
-                    🗑 Eliminar partidos
-                </button>
-
-                <button
                     class="btn btn-primary"
                     id="btnNuevo"
                     type="button"
@@ -2351,8 +2342,6 @@ function sincronizarPerfilPartidos(evento) {
 
     const nuevo=document.getElementById("btnNuevo");
     if(nuevo) nuevo.style.display=puedeEditar ? "" : "none";
-    const borrar=document.getElementById("btnEliminarModo");
-    if(borrar) borrar.style.display=puedeEliminar ? "inline-flex" : "none";
     window.renderizarFixture?.();
 }
 window.addEventListener("banco-permisos-listos", sincronizarPerfilPartidos);
@@ -2422,9 +2411,6 @@ if (!puedeEditar) {
     document.getElementById("btnNuevo").style.display = "none";
 }
 
-if (puedeEliminar) {
-    document.getElementById("btnEliminarModo").style.display = "inline-flex";
-}
 
 /* Permisos visuales de Bianca */
 
@@ -3423,18 +3409,9 @@ function alternarModoEliminar() {
 
     document.body.classList.toggle("eliminando", modoEliminar);
 
-    document.getElementById("btnEliminarModo").textContent =
-        modoEliminar
-            ? "✕ Cancelar eliminación"
-            : "🗑 Eliminar partidos";
-
     renderizarFixture();
 }
 
-document.getElementById("btnEliminarModo").addEventListener(
-    "click",
-    alternarModoEliminar
-);
 
 async function eliminarPartido(id) {
     if (!puedeEliminar) {
