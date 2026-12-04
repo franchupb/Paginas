@@ -2392,6 +2392,7 @@ import {
   collection,
   getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
 
 /* =====================================================
    FIREBASE ORIGINAL
@@ -2411,7 +2412,7 @@ let db=null;
 let nubeActiva=false;
 
 try{
-  const app=getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app=authClub.app;
   db=getFirestore(app);
   nubeActiva=true;
 }catch(error){
