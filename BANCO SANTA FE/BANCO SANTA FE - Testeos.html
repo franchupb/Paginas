@@ -2467,8 +2467,8 @@ function aplicarPerfilCentralTesteos(perfil){
   if(typeof renderizarEstadisticas==="function")renderizarEstadisticas();
 }
 
-if(window.banco_santa_fe_PERMISOS)aplicarPerfilCentralTesteos(window.banco_santa_fe_PERMISOS);
-else window.addEventListener("banco_santa_fe-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.banco_santa_fe_PERMISOS),{once:true});
+if(window.BANCO_SANTA_FE_PERMISOS)aplicarPerfilCentralTesteos(window.BANCO_SANTA_FE_PERMISOS);
+else window.addEventListener("banco_santa_fe-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.BANCO_SANTA_FE_PERMISOS),{once:true});
 
 /* Los permisos de menú, categoría y solo lectura se aplican en BANCO SANTA FE-permisos.js. */
 /* =====================================================
@@ -2963,7 +2963,7 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(columnasCombinadas)!==JSON.stringify(dataNube.columnas)||
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
-  if(window.banco_santa_fe_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
+  if(window.BANCO_SANTA_FE_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
     try{await setDoc(doc(db,"banco_santa_fe_testeos_banco_santa_fe",clave),payloadCombinado);}
     catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
   }
@@ -4324,7 +4324,7 @@ function actualizarSelectoresStats(){
   `;
   if(pruebas.some(p=>p.id===pruebaAnterior))selectPrueba.value=pruebaAnterior;
 
-  const permisos = window.banco_santa_fe_PERMISOS;
+  const permisos = window.BANCO_SANTA_FE_PERMISOS;
   const jugadorasPermitidas = permisos?.rol === "jugadora" && permisos.jugadora
     ? jugadorasDivision.filter(nombre => normalizar(nombre) === normalizar(permisos.jugadora))
     : jugadorasDivision;
