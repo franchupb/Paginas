@@ -501,14 +501,6 @@
         titulo: "Fixture de competencia",
         descripcion: "Organizá los partidos por división, competición y fecha del torneo."
       },
-      "banco santa fe - informes.html": {
-        controlesCategoria: ["division","filtroDivisionPartidos","filtroDivisionEstadisticas"],
-        ocultarSelectores: [".selector-categoria-general, #filtroDivisionPartidos, #filtroDivisionEstadisticas"],
-        selector: ".page-heading",
-        eyebrow: "COMPETENCIA · INFORMES",
-        titulo: "Informes de partidos",
-        descripcion: "Una planilla más simple para registrar cada encuentro, organizar la formación y mantener el seguimiento de minutos, goles y tarjetas de cada jugadora."
-      },
       "banco santa fe - estadísticas.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: ["#selectorCategoria"],
