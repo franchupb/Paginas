@@ -1506,10 +1506,9 @@
           </div>
           <div class="puestos-mini">
             <div class="puesto-mini"><span>Arqueros</span><strong id="totalArqueros">0</strong></div>
-            <div class="puesto-mini"><span>Defensores</span><strong id="totalDefensores">0</strong></div>
-            <div class="puesto-mini"><span>Mediocampistas</span><strong id="totalMediocampistas">0</strong></div>
-            <div class="puesto-mini"><span>Delanteros</span><strong id="totalDelanteros">0</strong></div>
-            <div class="puesto-mini"><span>Polifuncionales</span><strong id="totalPolifuncionales">0</strong></div>
+            <div class="puesto-mini"><span>Cierres</span><strong id="totalCierres">0</strong></div>
+            <div class="puesto-mini"><span>Alas</span><strong id="totalAlas">0</strong></div>
+            <div class="puesto-mini"><span>Pívots</span><strong id="totalPivots">0</strong></div>
             <div class="puesto-mini"><span>Sin puesto</span><strong id="totalSinPuesto">0</strong></div>
           </div>
         </div>
@@ -1538,10 +1537,9 @@
             <select id="filtroPosicion" aria-label="Filtrar por posición">
               <option value="">Todas las posiciones</option>
               <option value="Arquero">Arquero</option>
-              <option value="Defensor">Defensor</option>
-              <option value="Mediocampista">Mediocampista</option>
-              <option value="Delantero">Delantero</option>
-              <option value="Polifuncional">Polifuncional</option>
+              <option value="Cierre">Cierre</option>
+              <option value="Ala">Ala</option>
+              <option value="Pívot">Pívot</option>
             </select>
           </div>
           <div class="campo-filtro">
@@ -1668,10 +1666,9 @@
           <select id="posicion">
             <option value="">Seleccionar posición</option>
             <option value="Arquero">Arquero</option>
-            <option value="Defensor">Defensor</option>
-            <option value="Mediocampista">Mediocampista</option>
-            <option value="Delantero">Delantero</option>
-            <option value="Polifuncional">Polifuncional</option>
+            <option value="Cierre">Cierre</option>
+            <option value="Ala">Ala</option>
+            <option value="Pívot">Pívot</option>
           </select>
         </div>
         <div class="campo">
@@ -1950,10 +1947,9 @@
         const categoriaSeleccionada = document.getElementById("categoriaPrincipal").value;
         const idsContadoresPuesto = {
           "Arquero": "totalArqueros",
-          "Defensor": "totalDefensores",
-          "Mediocampista": "totalMediocampistas",
-          "Delantero": "totalDelanteros",
-          "Polifuncional": "totalPolifuncionales"
+          "Cierre": "totalCierres",
+          "Ala": "totalAlas",
+          "Pívot": "totalPivots"
         };
         function actualizarContadoresEnCero() {
           Object.values(idsContadoresPuesto).forEach(id => {
@@ -2006,10 +2002,9 @@
           (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" });
         const ordenPosiciones = {
           "Arquero": 0,
-          "Defensor": 1,
-          "Mediocampista": 2,
-          "Delantero": 3,
-          "Polifuncional": 4
+          "Cierre": 1,
+          "Ala": 2,
+          "Pívot": 3
         };
         filtradas.sort((a, b) => {
           if (ordenSeleccionado === "nombre-desc") {
