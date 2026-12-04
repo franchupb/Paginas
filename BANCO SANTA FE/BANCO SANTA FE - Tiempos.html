@@ -1101,6 +1101,7 @@ import {
     setDoc,
     deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",
@@ -1112,7 +1113,7 @@ const firebaseConfig = {
   measurementId: "G-Q8G7N1C4HL"
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const app = authClub.app;
 const db = getFirestore(app);
 
 // ======================================
