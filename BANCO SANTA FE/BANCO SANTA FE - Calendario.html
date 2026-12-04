@@ -2592,8 +2592,15 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasbanco_santa_fe") || "[]"); } catch (_) {}
-        categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
+        try {
+            categoriasUsuario = JSON.parse(
+                localStorage.getItem("categoriasBANCO_SANTA_FE") ||
+                localStorage.getItem("categoriasbanco_santa_fe") || "[]"
+            );
+        } catch (_) {}
+        const valoresInternos = { PRIMERA: "Primera", C17: "C17", C15: "Sub 16", C13: "Sub 14", C11: "Sub 12", C9: "Sub 10" };
+        const categoriasCompatibles = categoriasUsuario.map(valor => valoresInternos[String(valor).toUpperCase()] || valor);
+        categoria.value = categoriasCompatibles.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
     }
