@@ -2241,6 +2241,7 @@ body.eliminando .partido {
 
 </div>
 
+<script src="BANCO SANTA FE-clubes.js?v=20261204"></script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -2558,30 +2559,7 @@ const LOGO_banco_santa_fe_FIJO = "BANCO SANTA FE - Logo.jpg";
    CLUBES Y ESCUDOS
 ===================================================== */
 
-const ESCUDOS_CLUBES = [
-    { nombre: "Banco Nación", ruta: "Clubes/BANCO NACIÓN.jpg" },
-    { nombre: "Central Córdoba", ruta: "Clubes/CENTRAL CORDOBA.png" },
-    { nombre: "Echesortu", ruta: "Clubes/ECHESORTU.png" },
-    { nombre: "Jockey", ruta: "Clubes/JOCKEY.jpg" },
-    { nombre: "Libertad", ruta: "Clubes/LIBERTAD.jpg" },
-    { nombre: "Marista", ruta: "Clubes/MARISTA.jpg" },
-    { nombre: "Náutico", ruta: "Clubes/NAUTICO.png" },
-    { nombre: "Newell's Old Boys", ruta: "Clubes/NEWELLS.png" },
-    { nombre: "Nueva Aurora", ruta: "Clubes/NUEVA AURORA.png" },
-    { nombre: "Parque", ruta: "Clubes/PARQUE.png" },
-    { nombre: "Provincial", ruta: "Clubes/PROVINCIAL.png" },
-    { nombre: "Regatas", ruta: "Clubes/REGATAS.png" },
-    { nombre: "Remeros", ruta: "Clubes/REMEROS.jpg" },
-    { nombre: "Rowing", ruta: "Clubes/ROWING.png" },
-    { nombre: "Sagrado", ruta: "Clubes/SAGRADO.jpg" },
-    { nombre: "Sirio", ruta: "Clubes/SIRIO.png" },
-    { nombre: "Social Lux", ruta: "Clubes/SOCIAL LUX.jpg" },
-    { nombre: "Talleres", ruta: "Clubes/TALLERES.jpg" },
-    { nombre: "Tiro Suizo", ruta: "Clubes/TIRO SUIZO.png" },
-    { nombre: "U.S.A.R.", ruta: "Clubes/U.S.A.R.jpg" },
-    { nombre: "Unión Americana", ruta: "Clubes/UNIÓN AMERICANA.jpg" },
-    { nombre: "UNR", ruta: "Clubes/UNR.png" }
-];
+const ESCUDOS_CLUBES = await window.cargarCatalogoClubes();
 
 function obtenerClubPorNombre(nombre) {
     const normalizado = normalizarUsuario(nombre);
