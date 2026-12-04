@@ -2718,7 +2718,12 @@ button:disabled {
 
 <div id="modalSelectorEjercicioBiblioteca" class="modal-ejercicio-biblioteca" role="dialog" aria-modal="true" aria-labelledby="tituloSelectorEjercicioBiblioteca" hidden>
   <section class="modal-ejercicio-contenido">
-    <header class="modal-ejercicio-cabecera"><div><small>BANCO · BIBLIOTECA</small><h3 id="tituloSelectorEjercicioBiblioteca">Agregar ejercicio</h3></div>
+    <header class="modal-ejercicio-cabecera"><div><small>BANCO · BIBLIOTECA</small><h3 id="tituloSelectorEjercicioBiblioteca">Agregar ejercicio</h3></div><button type="button" onclick="cerrarSelectorEjercicioBiblioteca()" aria-label="Cerrar">×</button></header>
+    <input id="buscarEjercicioBiblioteca" type="search" placeholder="Buscar ejercicio por nombre..." oninput="renderizarOpcionesEjercicioBiblioteca()">
+    <div id="listaEjerciciosBiblioteca" class="lista-ejercicios-biblioteca"><p class="lista-ejercicios-vacia">Cargando ejercicios de la biblioteca…</p></div>
+    <footer><button type="button" class="boton boton-secundario" onclick="cerrarSelectorEjercicioBiblioteca()">Cancelar</button></footer>
+  </section>
+</div>
 <div id="mensajeFlotante" class="mensaje-flotante" role="status" aria-live="polite"></div>
 
 <div class="modal-reinicio" id="modalReinicioMicrociclos" role="dialog" aria-modal="true" aria-labelledby="tituloReinicioMicrociclos" onclick="if(event.target===this)cerrarModalReinicioMicrociclos()">
