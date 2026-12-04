@@ -570,11 +570,50 @@
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "banco_santa_fe-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .banco_santa_fe-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#1d276d 0%,#29358c 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .banco_santa_fe-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#102b4e 0%,#17457b 52%,#c8102e 100%);color:#fff;box-shadow:0 12px 30px #17171718}
       .banco_santa_fe-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
       .banco_santa_fe-panel-texto{min-width:0;flex:1 1 auto}.banco_santa_fe-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.banco_santa_fe-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.banco_santa_fe-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.banco_santa_fe-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
       .banco_santa_fe-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.banco_santa_fe-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.banco_santa_fe-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.banco_santa_fe-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.banco_santa_fe-categoria-integrada{display:none!important}
       .banco_santa_fe-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+
+      /* Identidad visual BANCO SANTA FE: azul institucional + rojo */
+      :root{
+        --naranja:#17457b!important;--naranja-oscuro:#102b4e!important;--naranja-claro:#eaf0f8!important;
+        --accent:#17457b!important;--dark:#102b4e!important;--soft:#eaf0f8!important;
+        --azul:#17457b!important;--azul-oscuro:#102b4e!important;--azul-fondo:#eaf0f8!important;
+        --rojo:#c8102e!important;--rojo-oscuro:#a20c25!important;
+      }
+      .banco_santa_fe-panel-compartido:after{border-color:#ffffff35;box-shadow:0 0 0 35px #ffffff10,0 0 0 75px #ffffff08}
+      .banco_santa_fe-panel-eyebrow{color:#ffe0e5}
+      .banco_santa_fe-panel-eyebrow:before{background:#c8102e}
+      .banco_santa_fe-panel-control{border-color:#ffffff55;background:#ffffff12}
+      .banco_santa_fe-panel-control label{color:#ffe0e5}
+      .banco_santa_fe-panel-control select:focus{border-color:#c8102e;box-shadow:0 0 0 3px #c8102e40}
+
+      /* Cabeceras y pequeños acentos de todas las páginas internas */
+      main .eyebrow-pagina,main .etiqueta-seccion,main .eyebrow,main .page-eyebrow,
+      main .modal-eyebrow{color:#c8102e!important}
+      main .encabezado-pagina h2,main .cabecera-pagina h2,main .cabecera-pagina h1,
+      main .page-heading h1,main .page-heading h2,main .encabezado-seccion h1,
+      main .encabezado-seccion h2{text-decoration-color:#c8102e}
+      main .boton-principal,main .btn.primary,main .primary,main .btn-primary,
+      main button.primary,main a.primary{background:#17457b!important;border-color:#17457b!important;color:#fff!important}
+      main .boton-principal:hover,main .btn.primary:hover,main .primary:hover,
+      main .btn-primary:hover,main button.primary:hover,main a.primary:hover{background:#102b4e!important;border-color:#102b4e!important}
+      main .tab.active,main .tabs .tab.active,main .segmento.active,main .filtro.active{
+        background:#17457b!important;border-color:#17457b!important;color:#fff!important
+      }
+      main .tab.active{box-shadow:inset 0 -3px 0 #c8102e,0 4px 12px #17457b20}
+      main input:focus,main select:focus,main textarea:focus,
+      main .campo-control input:focus,main .campo-control select:focus{
+        border-color:#17457b!important;box-shadow:0 0 0 3px #17457b18!important;outline:none
+      }
+      main .badge,main .chip,main .etiqueta-bloque,main .count,main .tag{
+        border-color:#d9e3f0
+      }
+      main .badge-rojo,main .estado-alerta,main .tag-rojo{background:#fff0f2;color:#a20c25;border-color:#f1c7cf}
+      main .badge-azul,main .estado-info,main .tag-azul{background:#eaf0f8;color:#102b4e;border-color:#cbd9eb}
+      main .separador-acento,main .linea-acento{background:#c8102e}
       @media(max-width:760px){.banco_santa_fe-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.banco_santa_fe-panel-titulo{font-size:23px}.banco_santa_fe-panel-descripcion{font-size:11px}.banco_santa_fe-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.banco_santa_fe-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
     `;
     document.head.appendChild(panelEstilo);
