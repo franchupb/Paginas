@@ -44,7 +44,6 @@
       paginas: [
         ["BANCO SANTA FE - Partidos.html", "Partidos", false],
         ["BANCO SANTA FE - Estadísticas.html", "Estadísticas", true],
-        ["BANCO SANTA FE - Vídeo análisis.html", "Video Análisis", true],
         ["BANCO SANTA FE - Pizarra.html", "Pizarra táctica", true]
       ]
     },
@@ -509,14 +508,7 @@
         titulo: "Estadísticas del club",
         descripcion: "Consultá el rendimiento general y la evolución de cada jugador a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
-      "banco santa fe - vídeo análisis.html": {
-        controlesCategoria: ["selectorCategoria"],
-        ocultarSelectores: ["#selectorCategoria"],
-        selector: ".page-heading",
-        eyebrow: "COMPETENCIA · VIDEO ANÁLISIS",
-        titulo: "Vídeo análisis",
-        descripcion: "Analizá partidos, organizá clips y compartí observaciones técnicas para acompañar la evolución del equipo."
-      },
+
       "banco santa fe - testeos.html": {
         controlesCategoria: ["selectDivision"],
         ocultarSelectores: [".selector-categoria"],
