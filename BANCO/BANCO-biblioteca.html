@@ -554,7 +554,9 @@ onAuthStateChanged(auth, user => {
   resolverSesion(usuarioActivo);
   if (unsubscribe) { unsubscribe(); unsubscribe = null; }
   if (!usuarioActivo) {
-    window.__setClubRecords?.([]);
+    // No vaciar ni sobrescribir la biblioteca local mientras Firebase restaura
+    // la sesión o si el usuario todavía no está autenticado. Los ejercicios
+    // locales deben seguir visibles y conservarse hasta recibir datos de nube.
     const estado = document.getElementById("syncState");
     if (estado) { estado.dataset.state = "error"; estado.textContent = "Sin sesión de BANCO"; }
     return;
