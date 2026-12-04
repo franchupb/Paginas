@@ -2969,9 +2969,9 @@ const COMPETICIONES_POR_DIVISION = {
 };
 
 const CONFIGURACION_INTENSIDAD = {
-  baja: { etiqueta: "BAJA · VERDE", color: "verde", hex: "#2eaa62", estado: "Bajo" },
-  media: { etiqueta: "MEDIA · AMARILLO", color: "amarillo", hex: "#f3c928", estado: "Medio" },
-  alta: { etiqueta: "ALTA · ROJO", color: "rojo", hex: "#e74c3c", estado: "Alto" },
+  baja: { etiqueta: "REGENERATIVO · VERDE", color: "verde", hex: "#2eaa62", estado: "Regenerativo" },
+  media: { etiqueta: "AMISTOSO · AMARILLO", color: "amarillo", hex: "#f3c928", estado: "Amistoso" },
+  alta: { etiqueta: "ENTRENAMIENTO · ROJO", color: "rojo", hex: "#e74c3c", estado: "Entrenamiento" },
   partido: { etiqueta: "PARTIDO · AZUL", color: "azul", hex: "#2464c5", estado: "Partido" },
   suspendido: { etiqueta: "SUSPENDIDO · GRIS", color: "gris", hex: "#888888", estado: "Suspendido" }
 };
@@ -5656,7 +5656,7 @@ function crearTarjetaSesion(sesion, indice) {
         </div>
 
         <div class="campo">
-          <label for="campo-${indice}-intensidad">INTENSIDAD</label>
+          <label for="campo-${indice}-intensidad">TIPO DE JORNADA</label>
           <select id="campo-${indice}-intensidad" data-index="${indice}" data-field="intensidad">
             ${crearOpcionesIntensidad(sesion.intensidad)}
           </select>
