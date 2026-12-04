@@ -1739,7 +1739,7 @@
       event?.preventDefault();
       try {
         const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-revision3");
-        await modulo.cerrarSesionbanco_santa_fe();
+        await modulo.cerrarSesionBANCO_SANTA_FE();
         window.location.href = "BANCO SANTA FE - Login.html";
       } catch (error) {
         console.error("No se pudo cerrar la sesión:", error);
@@ -1760,7 +1760,7 @@
       iniciarPaginaJugadoras();
     }
 
-    if (window.banco_santa_fe_PERMISOS) {
+    if (window.BANCO_SANTA_FE_PERMISOS) {
       iniciarConPerfilCentral(window.banco_santa_fe_PERMISOS);
     } else {
       window.addEventListener("banco_santa_fe-permisos-listos", event => {
