@@ -3760,6 +3760,6 @@ window.guardarCalendarioBANCO_SANTA_FE=datos=>{if(pausa)return Promise.resolve()
 try{const snap=await getDoc(ref);if(snap.exists()){pausa=true;datosNubeCalendarioBANCO_SANTA_FE=snap.data().datos||{};pausa=false;}if(cambiosPendientesCalendarioBANCO_SANTA_FE){datosNubeCalendarioBANCO_SANTA_FE=cambiosPendientesCalendarioBANCO_SANTA_FE;cambiosPendientesCalendarioBANCO_SANTA_FE=null;await window.guardarCalendarioBANCO_SANTA_FE(datosNubeCalendarioBANCO_SANTA_FE);}renderizarCalendario();actualizarVistaPreviaCalendario();onSnapshot(ref,s=>{if(!s.exists())return;pausa=true;datosNubeCalendarioBANCO_SANTA_FE=s.data().datos||{};pausa=false;renderizarCalendario();actualizarVistaPreviaCalendario();},e=>console.error("BANCO SANTA FE: error escuchando calendario",e));console.info("BANCO SANTA FE: calendario conectado a Firestore.");}catch(e){console.error("BANCO SANTA FE: no se pudo conectar el calendario a Firestore",e);}
 </script>
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261204-estabilidad2"></script>
+<script type="module" src="BANCO SANTA FE-layout.js?v=20261204-observer-fix"></script>
 </body>
 </html>
