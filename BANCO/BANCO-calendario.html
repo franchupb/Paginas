@@ -3308,6 +3308,12 @@ function obtenerActividad(cat, fecha) {
     const datos = leerDatos();
     const original = datos[cat]?.[fecha];
 
+    // Las copias locales de Planificación no son fuente confiable: pueden ser
+    // borradores antiguos. Se muestran solo después de validar el estado en nube.
+    if (original?.origen === "planificacionMicrocicloBANCO" && window.bancoCalendarioNubeCargado !== true) {
+        return null;
+    }
+
     if (original === undefined || original === null) {
         return null;
     }
@@ -3856,7 +3862,7 @@ actualizarVistaPreviaCalendario();
     Object.entries(planNube).forEach(([categoria, semanas]) => {
       if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
       Object.entries(semanas).forEach(([numeroSemana, registro]) => {
-        if (!registro || typeof registro !== "object" || !Array.isArray(registro.sesiones)) return;
+        if (!registro || typeof registro !== "object" || registro.guardada !== true || !Array.isArray(registro.sesiones)) return;
         const fechaInicio = registro.fechaInicio || "";
         registro.sesiones.forEach((sesion, indice) => {
           if (!sesion || sesion.activa !== true) return;
@@ -3888,42 +3894,51 @@ actualizarVistaPreviaCalendario();
       });
     });
 
-    if (Object.keys(nube).length || Object.keys(actividadesDesdePlan).length) {
-      let local = {};
-      try {
-        const guardado = JSON.parse(localStorage.getItem("actividadesBANCO") || "{}");
-        if (guardado && typeof guardado === "object" && !Array.isArray(guardado)) local = guardado;
-      } catch (_) {}
+    let local = {};
+    try {
+      const guardado = JSON.parse(localStorage.getItem("actividadesBANCO") || "{}");
+      if (guardado && typeof guardado === "object" && !Array.isArray(guardado)) local = guardado;
+    } catch (_) {}
 
-      // Quitar únicamente las entradas anteriores originadas en Planificación.
-      // Los eventos manuales del Calendario permanecen intactos.
-      Object.keys(local).forEach(categoria => {
-        if (!local[categoria] || typeof local[categoria] !== "object") return;
-        Object.keys(local[categoria]).forEach(fecha => {
-          const actividad = local[categoria][fecha];
-          if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
-            delete local[categoria][fecha];
-          }
-        });
+    // Quitar las entradas de Planificación guardadas en caché. Pueden ser
+    // borradores de versiones anteriores o datos de otro dispositivo.
+    Object.keys(local).forEach(categoria => {
+      if (!local[categoria] || typeof local[categoria] !== "object") return;
+      Object.keys(local[categoria]).forEach(fecha => {
+        const actividad = local[categoria][fecha];
+        if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
+          delete local[categoria][fecha];
+        }
       });
+    });
 
-      // Incorporar la versión centralizada de Planificación para todas las categorías.
-      [nube, actividadesDesdePlan].forEach(origen => {
-        Object.keys(origen).forEach(categoria => {
-          const actividades = origen[categoria];
-          if (!actividades || typeof actividades !== "object" || Array.isArray(actividades)) return;
-          if (!local[categoria] || typeof local[categoria] !== "object") local[categoria] = {};
-          Object.entries(actividades).forEach(([fecha, actividad]) => {
-            if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
-              local[categoria][fecha] = actividad;
-            }
-          });
-        });
+    // Aceptar las actividades cacheadas en Firestore solo si coinciden con un
+    // día reconstruido desde un microciclo marcado como guardado.
+    Object.entries(nube).forEach(([categoria, actividades]) => {
+      if (!actividades || typeof actividades !== "object" || Array.isArray(actividades)) return;
+      Object.entries(actividades).forEach(([fecha, actividad]) => {
+        if (
+          actividad && actividad.origen === "planificacionMicrocicloBANCO" &&
+          actividadesDesdePlan[categoria]?.[fecha]
+        ) {
+          if (!local[categoria] || typeof local[categoria] !== "object" || Array.isArray(local[categoria])) local[categoria] = {};
+          local[categoria][fecha] = actividad;
+        }
       });
+    });
 
-      localStorage.setItem("actividadesBANCO", JSON.stringify(local));
-      window.dispatchEvent(new CustomEvent("banco-calendario-nube-cargado"));
-    }
+    // La planificación es autoridad para los días guardados; el documento
+    // calendario aporta detalles cuando la actividad cacheada coincide.
+    Object.entries(actividadesDesdePlan).forEach(([categoria, actividades]) => {
+      if (!local[categoria] || typeof local[categoria] !== "object" || Array.isArray(local[categoria])) local[categoria] = {};
+      Object.entries(actividades).forEach(([fecha, actividad]) => {
+        if (!local[categoria][fecha]) local[categoria][fecha] = actividad;
+      });
+    });
+
+    localStorage.setItem("actividadesBANCO", JSON.stringify(local));
+    window.bancoCalendarioNubeCargado = true;
+    window.dispatchEvent(new CustomEvent("banco-calendario-nube-cargado"));
   } catch (error) {
     console.warn("No se pudo recuperar el calendario de BANCO desde Firebase:", error);
   }

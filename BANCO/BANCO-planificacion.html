@@ -2844,6 +2844,22 @@ window.firebasePlanificacionReady = (async () => {
   window.guardarPlanificacionEnNube = (datos) => {
 
     const copia = JSON.parse(JSON.stringify(datos));
+    const diasGuardados = new Set();
+    Object.entries(copia && typeof copia === "object" ? copia : {}).forEach(([categoria, semanas]) => {
+      if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
+      Object.values(semanas).forEach(registro => {
+        if (!registro || registro.guardada !== true || !Array.isArray(registro.sesiones)) return;
+        const partes = String(registro.fechaInicio || "").split("-").map(Number);
+        if (partes.length !== 3 || partes.some(numero => !Number.isInteger(numero))) return;
+        registro.sesiones.forEach(sesion => {
+          const dia = Number(sesion?.diaSemana);
+          if (!sesion || sesion.activa !== true || !Number.isInteger(dia) || dia < 0 || dia > 6) return;
+          const fecha = new Date(Date.UTC(partes[0], partes[1] - 1, partes[2] + dia));
+          const fechaISO = [fecha.getUTCFullYear(), String(fecha.getUTCMonth() + 1).padStart(2, "0"), String(fecha.getUTCDate()).padStart(2, "0")].join("-");
+          diasGuardados.add(categoria + "|" + fechaISO);
+        });
+      });
+    });
 
     colaGuardado = colaGuardado.catch(() => {}).then(() =>
       setDoc(referencia, {
@@ -2859,6 +2875,7 @@ window.firebasePlanificacionReady = (async () => {
                 Object.entries(dias).filter(([, actividad]) =>
                   actividad && actividad.origen === "planificacionMicrocicloBANCO"
                 )
+                .filter(([fecha]) => diasGuardados.has(categoria + "|" + fecha))
               );
               if (Object.keys(filtradas).length) resultado[categoria] = filtradas;
             });
@@ -4511,6 +4528,14 @@ function sincronizarCalendarioSemana() {
       delete actividadesCategoria[fecha];
     }
   });
+
+  // Los cambios automáticos quedan como borrador hasta guardar el microciclo.
+  // Al editar una semana ya publicada, retirar su versión anterior del calendario
+  // hasta que se guarde de nuevo.
+  if (!microcicloGuardado) {
+    localStorage.setItem(CLAVE_CALENDARIO, JSON.stringify(actividades));
+    return;
+  }
 
   sesionesActuales.forEach((sesion, indice) => {
     if (!sesion.activa) return;
