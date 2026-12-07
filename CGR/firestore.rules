@@ -29,9 +29,10 @@ service cloud.firestore {
     function categoriaPermitida(data) {
       return isAdmin() ||
         (activeUser()
-          && (data.keys().hasAny(['categoria']) && data.categoria in categoriasUsuario()
-            || data.keys().hasAny(['division']) && data.division in categoriasUsuario()
-            || data.keys().hasAny(['categoría']) && data['categoría'] in categoriasUsuario()));
+          && (data.keys().hasAny(['categoria', 'division', 'categoría']))
+          && (!data.keys().hasAny(['categoria']) || data.categoria in categoriasUsuario())
+          && (!data.keys().hasAny(['division']) || data.division in categoriasUsuario())
+          && (!data.keys().hasAny(['categoría']) || data['categoría'] in categoriasUsuario()));
     }
     function coleccionClub(nombre) {
       return nombre in [
