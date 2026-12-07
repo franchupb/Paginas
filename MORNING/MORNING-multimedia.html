@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102b4b">
-<title>Multimedia | BANCO</title>
+<title>Multimedia | MORNING</title>
 <style>
 :root{--azul:#174a7e;--azul2:#102b4b;--dorado:#c8a24a;--fondo:#f3f6fa;--texto:#172033;--suave:#65748a;--borde:#e2e8f0}
 *{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font-family:Arial,Helvetica,sans-serif}
@@ -38,9 +38,9 @@ button:disabled{opacity:.55;cursor:wait}.volver{background:#eaf1f8;color:var(--a
 <body>
 <header class="barra-superior">
  <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
- <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Escudo oficial de BANCO">
- <div class="titulo-superior"><h1>BANCO</h1><p>Multimedia</p></div>
- <div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO</div></div></div>
+ <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Escudo oficial de MORNING">
+ <div class="titulo-superior"><h1>MORNING</h1><p>Multimedia</p></div>
+ <div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club MORNING</div></div></div>
 </header>
 <div class="capa-sidebar" id="capaSidebar"></div>
 <div class="contenedor">
@@ -73,7 +73,7 @@ const storage=getStorage(app),coleccion=collection(db,"banco_multimedia");
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let perfil=null,archivos=[],puedeSubir=false,puedeBorrar=false;
 function estado(texto,error=false){$("estadoConexion").textContent=texto;$("estadoConexion").classList.toggle("error",error)}
-function esperarPermisos(){if(window.BANCO_PERMISOS)return Promise.resolve(window.BANCO_PERMISOS);return new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error("No se pudo validar el perfil de BANCO.")),15000);window.addEventListener("banco-permisos-listos",e=>{clearTimeout(t);resolve(e.detail||window.BANCO_PERMISOS)},{once:true})})}
+function esperarPermisos(){if(window.MORNING_PERMISOS)return Promise.resolve(window.MORNING_PERMISOS);return new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error("No se pudo validar el perfil de MORNING.")),15000);window.addEventListener("morning-permisos-listos",e=>{clearTimeout(t);resolve(e.detail||window.MORNING_PERMISOS)},{once:true})})}
 function renderizar(){
  const filtro=$("filtroCategoria").value,lista=archivos.filter(x=>!filtro||x.categoria===filtro);
  $("cantidad").textContent=lista.length+" archivo"+(lista.length===1?"":"s");
@@ -88,7 +88,7 @@ function renderizar(){
 async function iniciar(){
  try{
   perfil=await esperarPermisos();
-  if(!auth.currentUser)throw new Error("No hay una sesión autenticada en BANCO.");
+  if(!auth.currentUser)throw new Error("No hay una sesión autenticada en MORNING.");
   puedeSubir=["admin","editor","coordinadora","cuerpo_tecnico","coordinador"].includes(perfil.rol)&&perfil.puedeEditar!==false;
   puedeBorrar=perfil.rol==="admin"||perfil.puedeEliminar===true;
   if(!puedeSubir)$("panelCarga").classList.add("oculto");
@@ -99,7 +99,7 @@ async function iniciar(){
    });
    renderizar();estado("Conectado · "+archivos.length+" archivos sincronizados");
   },error=>{console.error("Multimedia Firestore:",error);estado("No se pudo sincronizar con Firestore",true)});
- }catch(error){console.error("BANCO Multimedia:",error);estado(error.message||"No se pudo iniciar la biblioteca",true)}
+ }catch(error){console.error("MORNING Multimedia:",error);estado(error.message||"No se pudo iniciar la biblioteca",true)}
 }
 $("filtroCategoria").addEventListener("change",renderizar);
 $("galeria").addEventListener("click",async e=>{
