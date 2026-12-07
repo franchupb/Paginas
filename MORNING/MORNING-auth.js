@@ -8,7 +8,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAa6VxfuQAFaCxUEh6dxG0vhUtN9gehjTA",
+  apiKey: "AIzaSyAa6VxfuQAFaCxUEh6dxGOvhUtN9gehjTA",
   authDomain: "morning-fc6c3.firebaseapp.com",
   projectId: "morning-fc6c3",
   storageBucket: "morning-fc6c3.firebasestorage.app",
