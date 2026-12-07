@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tiempos | BANCO</title>
+<title>Tiempos | CGR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -288,10 +288,10 @@ main{padding:20px 10px 28px}
 <header class="barra-superior">
     <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
     <div class="identidad-club">
-        <img class="logo-club" src="CLUBES/CGR.png" alt="Logo BANCO" onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/CGR.png'}else{this.style.display='none'}">
-        <div class="textos-club"><h1>BANCO</h1><p>Tiempos y rendimiento físico</p></div>
+        <img class="logo-club" src="CLUBES/CGR.png" alt="Logo CGR" onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/CGR.png'}else{this.style.display='none'}">
+        <div class="textos-club"><h1>CGR</h1><p>Tiempos y rendimiento físico</p></div>
     </div>
-    <button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">Club BANCO</span></span></button>
+    <button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">Club CGR</span></span></button>
 </header>
 <div class="fondo-sidebar" id="fondoSidebar"></div>
 <div class="contenedor">
@@ -372,7 +372,7 @@ main{padding:20px 10px 28px}
 <script>
 "use strict";
 
-const STORAGE_KEY="tiemposRendimientoBANCO_v3";
+const STORAGE_KEY="tiemposRendimientoCGR_v3";
 const AREAS=["POTENCIA ANAEROBICA","TOLERANCIA ANAEROBICA","RESISTENCIA ANAEROBICA","VO2 MÀX","SUPERAEROBICO","SUBAEROBICO","VELOCIDAD","REGENERATIVO"];
 const $=id=>document.getElementById(id);
 let datasetRendimiento=[],baseJugadoras=[],idEvaluacionEditando=null,toastTimer=null;
@@ -545,7 +545,7 @@ window.aplicarJugadorasTiemposNube = function(lista){
     
 /* Obtiene las jugadoras guardadas por Jugadoras.html sin inventar nombres ni registros. */
 function leerBaseJugadoras(){
-    const claves=["jugadorasBANCO","jugadoras","jugadorasBANCO_v1","plantelBANCO","baseJugadorasBANCO","bancoJugadoras"];
+    const claves=["jugadorasCGR","jugadoras","jugadorasCGR_v1","plantelCGR","baseJugadorasCGR","bancoJugadoras"];
     const encontrados=[];
     const visitar=(v,catHeredada="")=>{
         if(Array.isArray(v)){
@@ -1044,8 +1044,8 @@ $("tbodyRendimientos").addEventListener("click",e=>{
 });
 
 /* Perfil, navegación, sesión y sincronización */
-function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioBANCO");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
-function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club BANCO";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club BANCO";}
+function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioCGR");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
+function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club CGR";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club CGR";}
 function abrirPerfil(){$("modalPerfil").classList.add("visible");}
 function cerrarPerfil(){$("modalPerfil").classList.remove("visible");}
 $("botonPerfil").addEventListener("click",abrirPerfil);
@@ -1062,7 +1062,7 @@ botonMenu.addEventListener("click",()=>{sidebar.classList.toggle("oculto");actua
 fondoSidebar.addEventListener("click",cerrarMenu);
 window.addEventListener("resize",ajustarMenu);
 document.querySelectorAll(".titulo-grupo[data-grupo]").forEach(b=>b.addEventListener("click",()=>{const g=$(b.dataset.grupo);if(!g)return;g.classList.toggle("cerrado");b.setAttribute("aria-expanded",String(!g.classList.contains("cerrado")));}));
-$("cerrarSesion").addEventListener("click",e=>{e.preventDefault();if(confirm("¿Querés cerrar la sesión de BANCO?"))window.location.href="CGR-Login.html";});
+$("cerrarSesion").addEventListener("click",e=>{e.preventDefault();if(confirm("¿Querés cerrar la sesión de CGR?"))window.location.href="CGR-Login.html";});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){cerrarModal();cerrarPerfil();if(esMovil())cerrarMenu();}});
 
 window.addEventListener("storage",e=>{
@@ -1070,7 +1070,7 @@ window.addEventListener("storage",e=>{
         datasetRendimiento=cargarRegistros();
         actualizarTodo();
     }
-    if(e.key==="usuarioBANCO")actualizarPerfil();
+    if(e.key==="usuarioCGR")actualizarPerfil();
     if(e.key&&/jugadora|plantel/i.test(e.key)){
         baseJugadoras=leerBaseJugadoras();
         cargarCategorias();
