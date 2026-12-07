@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planilla de Testeos - BANCO</title>
+<title>Planilla de Testeos - MORNING</title>
 
 <style>
 :root {
@@ -454,7 +454,7 @@ a {
 }
 
 /* =====================================================
-   TABLA ESTILO PLANILLA BANCO (COMO EN LA IMAGEN)
+   TABLA ESTILO PLANILLA MORNING (COMO EN LA IMAGEN)
 ===================================================== */
 
 .titulo-hoja-planilla {
@@ -736,9 +736,9 @@ thead .col-fija-nombre {
 <!-- BARRA SUPERIOR -->
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" onclick="alternarSidebar()">☰</button>
-  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo BANCO" onerror="this.style.display='none'">
+  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo MORNING" onerror="this.style.display='none'">
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>MORNING</h1>
     <p>Planilla de Testeos y Evaluaciones Físicas</p>
   </div>
   <div id="badgeNube" class="estado-nube">☁️ Conectando...</div>
@@ -746,7 +746,7 @@ thead .col-fija-nombre {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club BANCO</div>
+      <div class="rol-perfil" id="rolUsuario">Club MORNING</div>
     </div>
   </div>
 </header>
@@ -857,7 +857,7 @@ thead .col-fija-nombre {
 
       <!-- ENCABEZADO VISUAL DE LA PLANILLA -->
       <div class="titulo-hoja-planilla">
-        <h3 id="tituloPlanillaDivision">BANCO SUB 14</h3>
+        <h3 id="tituloPlanillaDivision">MORNING SUB 14</h3>
         <span>Test - Pruebas</span>
       </div>
 
@@ -932,13 +932,13 @@ const nubeActiva = true;
 /* =====================================================
    USUARIO Y PERMISOS
 ===================================================== */
-let usuarioGuardado = (localStorage.getItem("usuarioBANCO") || "").trim();
+let usuarioGuardado = (localStorage.getItem("usuarioMORNING") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
-let rolBANCO = localStorage.getItem("rolBANCO") || "";
-let esFran = rolBANCO === "admin";
-let esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO);
-let esBianca = rolBANCO === "jugadora";
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
+let rolMORNING = localStorage.getItem("rolMORNING") || "";
+let esFran = rolMORNING === "admin";
+let esToto = ["editor", "cuerpo_tecnico"].includes(rolMORNING);
+let esBianca = rolMORNING === "jugadora";
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolMORNING);
 
 function normalizarCategoriaPruebas(valor) {
   const clave = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -948,16 +948,16 @@ function normalizarCategoriaPruebas(valor) {
 
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
-  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioBANCO") || "").trim();
+  usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioMORNING") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
-  rolBANCO = String(perfil.rol || "").toLowerCase();
-  esFran = rolBANCO === "admin";
-  esToto = rolBANCO === "cuerpo_tecnico";
-  esBianca = rolBANCO === "jugadora";
-  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
+  rolMORNING = String(perfil.rol || "").toLowerCase();
+  esFran = rolMORNING === "admin";
+  esToto = rolMORNING === "cuerpo_tecnico";
+  esBianca = rolMORNING === "jugadora";
+  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolMORNING);
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolBANCO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club BANCO";
+  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolMORNING === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club MORNING";
   const acciones = document.getElementById("accionesTecnico");
   if (acciones) acciones.style.display = puedeEditar ? "" : "none";
   if (esBianca && Array.isArray(perfil.categorias) && perfil.categorias.length) {
@@ -969,12 +969,12 @@ function aplicarPerfilCentralPruebas(perfil) {
   }
   if (typeof renderizarTablaPlanilla === "function") renderizarTablaPlanilla();
 }
-if (window.BANCO_PERMISOS) aplicarPerfilCentralPruebas(window.BANCO_PERMISOS);
-else window.addEventListener("banco-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.BANCO_PERMISOS), { once: true });
+if (window.MORNING_PERMISOS) aplicarPerfilCentralPruebas(window.MORNING_PERMISOS);
+else window.addEventListener("morning-permisos-listos", event => aplicarPerfilCentralPruebas(event.detail || window.MORNING_PERMISOS), { once: true });
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioBANCO");
+  localStorage.removeItem("usuarioMORNING");
   window.location.href = "MORNING-Login.html";
 };
 
@@ -1053,7 +1053,7 @@ async function cargarJugadorasPorDivision(division) {
 
   // 2. Respaldo / fusión con localStorage de MORNING-jugadoras.html
   if (listaTotal.length === 0) {
-    const rawLocal = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
+    const rawLocal = localStorage.getItem("jugadorasMORNING") || localStorage.getItem("plantelMORNING");
     if (rawLocal) {
       try { listaTotal = JSON.parse(rawLocal); } catch (e) {}
     }
@@ -1204,7 +1204,7 @@ function renderizarTablaPlanilla() {
   const division = document.getElementById("selectDivision").value;
   const mes = document.getElementById("selectMes").value;
 
-  document.getElementById("tituloPlanillaDivision").textContent = `BANCO ${division.toUpperCase()}`;
+  document.getElementById("tituloPlanillaDivision").textContent = `MORNING ${division.toUpperCase()}`;
 
   const thead = document.getElementById("theadTesteos");
   const tbody = document.getElementById("tbodyTesteos");
@@ -1430,7 +1430,7 @@ window.eliminarColumna = function(indice) {
 window.addEventListener("DOMContentLoaded", () => {
   if (esBianca) {
     let categorias = [];
-    try { categorias = JSON.parse(localStorage.getItem("categoriasBANCO") || "[]"); } catch (_) {}
+    try { categorias = JSON.parse(localStorage.getItem("categoriasMORNING") || "[]"); } catch (_) {}
     if (categorias.length) document.getElementById("selectDivision").value = categorias[0];
   }
   cambiarFiltroPlanilla();
