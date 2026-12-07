@@ -116,16 +116,16 @@ export function guardarPerfilLocalCGR(perfil, usuarioAlternativo = "") {
   const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
-    localStorage.setItem("usuarioBANCO", usuario);
-    localStorage.setItem("nombreBANCO", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolBANCO", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
-    localStorage.setItem("categoriasBANCO", JSON.stringify(categorias));
-    localStorage.setItem("jugadoraBANCO", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarBANCO", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarBANCO", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosBANCO", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO", JSON.stringify(perfil.paginasPermitidas));
-    else localStorage.removeItem("paginasPermitidasBANCO");
+    localStorage.setItem("usuarioCGR", usuario);
+    localStorage.setItem("nombreCGR", String(perfil?.nombre || usuario).trim());
+    localStorage.setItem("rolCGR", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    localStorage.setItem("categoriasCGR", JSON.stringify(categorias));
+    localStorage.setItem("jugadoraCGR", String(perfil?.jugadora || ""));
+    localStorage.setItem("puedeEditarCGR", String(perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarCGR", String(perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosCGR", String(perfil?.puedeGestionarUsuarios === true));
+    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasCGR", JSON.stringify(perfil.paginasPermitidas));
+    else localStorage.removeItem("paginasPermitidasCGR");
   } catch (error) {
     console.warn("CGR: no se pudo guardar el perfil de compatibilidad.", error);
   }
@@ -133,7 +133,7 @@ export function guardarPerfilLocalCGR(perfil, usuarioAlternativo = "") {
 
 export function limpiarSesionCGR() {
   try {
-    ["usuarioBANCO","nombreBANCO","rolBANCO","categoriasBANCO","jugadoraBANCO","puedeEditarBANCO","puedeEliminarBANCO","puedeGestionarUsuariosBANCO","paginasPermitidasBANCO"].forEach(key => localStorage.removeItem(key));
+    ["usuarioCGR","nombreCGR","rolCGR","categoriasCGR","jugadoraCGR","puedeEditarCGR","puedeEliminarCGR","puedeGestionarUsuariosCGR","paginasPermitidasCGR"].forEach(key => localStorage.removeItem(key));
   } catch (_) {}
 }
 
@@ -149,15 +149,3 @@ export async function cerrarSesionCGR() {
   limpiarSesionCGR();
 }
 
-
-// Compatibilidad con el controlador de permisos existente del club.
-export {
-  normalizarUsuarioCGR as normalizarUsuarioBANCO,
-  correoTecnicoCGR as correoTecnicoBANCO,
-  obtenerPerfilCGR as obtenerPerfilBANCO,
-  iniciarSesionCGR as iniciarSesionBANCO,
-  guardarPerfilLocalCGR as guardarPerfilLocalBANCO,
-  limpiarSesionCGR as limpiarSesionBANCO,
-  observarSesionCGR as observarSesionBANCO,
-  cerrarSesionCGR as cerrarSesionBANCO
-};
