@@ -1,5 +1,5 @@
 /* ==========================================================
-   BANCO FEMENINO · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
+   CGR FEMENINO · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
    La autenticación y los perfiles se validan con Firebase.
    Esta matriz central define roles, categorías y restricciones
    de interfaz. La seguridad de datos requiere además reglas
@@ -16,21 +16,21 @@
 
   // ÚNICO LUGAR PARA CONFIGURAR USUARIOS Y SUS PERMISOS.
   // Las contraseñas nunca se guardan aquí: las administra Firebase Authentication.
-  // Los perfiles de BANCO se administran en Firestore (usuarios/{uid}).
+  // Los perfiles de CGR se administran en Firestore (usuarios/{uid}).
   // No se almacenan contraseñas ni hace falta editar este archivo para sumar usuarios.
   const USUARIOS = Object.freeze({});;
 
   const PAGINAS_JUGADORAS = new Set([
-    "banco-paginaprincipal.html",
-    "banco-jugadoras.html",
-    "banco-asistencia.html",
-    "banco-calendario.html",
-    "banco-gimnasio.html",
-    "banco-partidos.html",
-    "banco-testeos.html",
-    "banco-pruebas.html",
-    "banco-encuestas.html",
-    "banco-estadisticas.html"
+    "cgr-paginaprincipal.html",
+    "cgr-jugadoras.html",
+    "cgr-asistencia.html",
+    "cgr-calendario.html",
+    "cgr-gimnasio.html",
+    "cgr-partidos.html",
+    "cgr-testeos.html",
+    "cgr-pruebas.html",
+    "cgr-encuestas.html",
+    "cgr-estadisticas.html"
   ]);
 
   const DIVISIONES = {
@@ -61,8 +61,8 @@
   }
 
   function mostrarErrorInicializacion(error, tituloMensaje, detalleMensaje, enlaceAccion = null) {
-    console.error("BANCO: no se pudo completar la validación de permisos.", error);
-    document.documentElement.classList.remove("banco-permisos-pendientes");
+    console.error("CGR: no se pudo completar la validación de permisos.", error);
+    document.documentElement.classList.remove("cgr-permisos-pendientes");
     const pantalla = document.createElement("main");
     pantalla.setAttribute("role", "alert");
     pantalla.style.cssText = "min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f5f7;font-family:Arial,sans-serif;color:#171717";
@@ -95,7 +95,7 @@
         if (document.body) document.body.replaceChildren(pantalla);
       }, { once: true });
     }
-    document.getElementById("banco-espera-permisos")?.remove();
+    document.getElementById("cgr-espera-permisos")?.remove();
   }
 
   let perfilActivo = null;
@@ -237,12 +237,12 @@
           el.disabled = true;
           el.readOnly = true;
         }
-        el.classList.add("banco-solo-lectura");
+        el.classList.add("cgr-solo-lectura");
       });
       root.querySelectorAll("form").forEach(form => form.addEventListener("submit", bloquearAccion, true));
       return;
     }
-    if (pagina === "banco-asistencia.html") {
+    if (pagina === "cgr-asistencia.html") {
       [...(root.matches?.("button[data-fecha][data-jugadora]") ? [root] : []), ...root.querySelectorAll("button[data-fecha][data-jugadora]")].forEach(el => {
         el.disabled = true;
         el.setAttribute("aria-disabled", "true");
@@ -250,14 +250,14 @@
       });
       return;
     }
-    if (pagina === "banco-jugadoras.html") {
+    if (pagina === "cgr-jugadoras.html") {
       ["botonAgregar", "modalJugadora"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.hidden = true;
       });
       return;
     }
-    if (!["banco-calendario.html", "banco-partidos.html", "banco-gimnasio.html"].includes(pagina)) return;
+    if (!["cgr-calendario.html", "cgr-partidos.html", "cgr-gimnasio.html"].includes(pagina)) return;
 
     const permitidos = new Set([
       "mesAnterior", "mesSiguiente", "categoria", "division", "buscarRutina",
@@ -277,18 +277,18 @@
       if (el.matches("input, textarea, select")) { el.disabled = true; el.readOnly = true; }
       else if (el.matches("[contenteditable=true]")) el.setAttribute("contenteditable", "false");
       else { el.disabled = true; el.setAttribute("aria-disabled", "true"); }
-      el.classList.add("banco-solo-lectura");
+      el.classList.add("cgr-solo-lectura");
     });
 
-    if (pagina === "banco-calendario.html") {
-      document.body.classList.add("banco-vista-calendario-jugadora");
+    if (pagina === "cgr-calendario.html") {
+      document.body.classList.add("cgr-vista-calendario-jugadora");
       const modal = document.getElementById("fondoModal");
       if (modal) {
         modal.classList.remove("visible");
         modal.hidden = true;
       }
     }
-    if (pagina === "banco-asistencia.html") {
+    if (pagina === "cgr-asistencia.html") {
       [...(root.matches?.("button[data-fecha][data-jugadora]") ? [root] : []), ...root.querySelectorAll("button[data-fecha][data-jugadora]")].forEach(el => {
         el.disabled = true;
         el.setAttribute("aria-disabled", "true");
@@ -296,7 +296,7 @@
       });
     }
 
-    if (pagina === "banco-partidos.html") {
+    if (pagina === "cgr-partidos.html") {
       ["contadorSub10", "contadorSub12", "contadorSub14", "contadorPrimera"].forEach(id => {
         const contador = document.getElementById(id);
         const tarjeta = contador?.closest(".stat");
@@ -309,7 +309,7 @@
       [...(root.matches?.("[data-accion]") ? [root] : []), ...root.querySelectorAll("[data-accion]")].forEach(el => el.remove());
     }
 
-    if (pagina === "banco-gimnasio.html") {
+    if (pagina === "cgr-gimnasio.html") {
       ["panelControlesRutina", "panelEditorRutina", "botonesGestion"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.hidden = true;
@@ -332,7 +332,7 @@
     const pagina = paginaActual();
     if (Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => normalizarNombreArchivo(x) === pagina)) {
       accesoPaginaDenegado = true;
-      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
+      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de CGR no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
       return false;
     }
     if (Array.isArray(configActiva.paginasPermitidas)) {
@@ -363,7 +363,7 @@
         if (!enlaces.length) grupo.hidden = true;
       });
       // Gimnasio: mostrar solo biblioteca; se conservan PDF y cantidad de personas al imprimir.
-      if (pagina === "banco-gimnasio.html") {
+      if (pagina === "cgr-gimnasio.html") {
         ["panelControlesRutina", "panelEditorRutina", "botonesGestion"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.hidden = true;
@@ -376,7 +376,7 @@
         });
       }
       // Testeos: para las jugadoras se muestra exclusivamente la pestaña Estadísticas.
-      if (pagina === "banco-testeos.html") {
+      if (pagina === "cgr-testeos.html") {
         ["btnTabCarga", "btnTabBiblioteca"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.hidden = true;
@@ -413,7 +413,7 @@
   async function iniciarControlFirebase() {
     try {
       const modulo = await import("./CGR-auth.js?v=20261203-authstate1");
-      await modulo.observarSesionBANCO(async user => {
+      await modulo.observarSesionCGR(async user => {
         // Firebase puede entregar un estado inicial vacío en algunos entornos.
         // Antes de considerar la sesión cerrada, consultamos la instancia ya restaurada.
         const usuarioAutenticado = user || modulo.auth.currentUser;
@@ -421,7 +421,7 @@
           mostrarErrorInicializacion(
             new Error("Firebase no devolvió un usuario autenticado."),
             "No se pudo confirmar tu sesión",
-            "No te redirigimos automáticamente ni modificamos tu sesión. Si acabás de ingresar, probá Reintentar. Si cerraste sesión, podés volver al acceso de BANCO.",
+            "No te redirigimos automáticamente ni modificamos tu sesión. Si acabás de ingresar, probá Reintentar. Si cerraste sesión, podés volver al acceso de CGR.",
             { href: LOGIN_URL, texto: "Ir al inicio de sesión" }
           );
           return;
@@ -431,7 +431,7 @@
           let perfil;
           try {
             perfil = await Promise.race([
-              modulo.obtenerPerfilBANCO(user),
+              modulo.obtenerPerfilCGR(user),
               new Promise((_, reject) => setTimeout(() => {
                 const error = new Error("La consulta a Firestore no respondió dentro de 12 segundos. La autenticación existe, pero la lectura de usuarios/{uid} quedó pendiente.");
                 error.code = "banco/profile-read-timeout";
@@ -519,24 +519,24 @@
           // La matriz de este archivo manda sobre rol y categorías. Firestore solo identifica y habilita la cuenta.
           perfilActivo = perfil;
           configActiva = base;
-          document.body?.classList.toggle("banco-perfil-jugadora", base.rol === "jugadora");
+          document.body?.classList.toggle("cgr-perfil-jugadora", base.rol === "jugadora");
           // La matriz central es la fuente de verdad también para las páginas
           // que aún conservan controles de compatibilidad locales.
           try {
-            localStorage.setItem("usuarioBANCO", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
-            localStorage.setItem("nombreBANCO", base.nombre);
-            localStorage.setItem("rolBANCO", base.rol);
-            localStorage.setItem("categoriasBANCO", JSON.stringify(base.categorias));
-            localStorage.setItem("jugadoraBANCO", base.jugadora || "");
-            localStorage.setItem("puedeEditarBANCO", String(base.puedeEditar));
-            localStorage.setItem("puedeEliminarBANCO", String(base.puedeEliminar));
-            localStorage.setItem("puedeGestionarUsuariosBANCO", String(base.puedeGestionarUsuarios));
-            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasBANCO", JSON.stringify(base.paginasPermitidas));
-            else localStorage.removeItem("paginasPermitidasBANCO");
+            localStorage.setItem("usuarioCGR", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
+            localStorage.setItem("nombreCGR", base.nombre);
+            localStorage.setItem("rolCGR", base.rol);
+            localStorage.setItem("categoriasCGR", JSON.stringify(base.categorias));
+            localStorage.setItem("jugadoraCGR", base.jugadora || "");
+            localStorage.setItem("puedeEditarCGR", String(base.puedeEditar));
+            localStorage.setItem("puedeEliminarCGR", String(base.puedeEliminar));
+            localStorage.setItem("puedeGestionarUsuariosCGR", String(base.puedeGestionarUsuarios));
+            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasCGR", JSON.stringify(base.paginasPermitidas));
+            else localStorage.removeItem("paginasPermitidasCGR");
           } catch (error) {
-            console.warn("No se pudieron sincronizar los permisos locales BANCO:", error);
+            console.warn("No se pudieron sincronizar los permisos locales CGR:", error);
           }
-          window.BANCO_PERMISOS = Object.freeze({
+          window.CGR_PERMISOS = Object.freeze({
             usuario: base.usuario || perfil.usuario,
             nombre: base.nombre,
             rol: base.rol,
@@ -549,25 +549,25 @@
             puedeGestionarPruebas: base.puedeEditar && base.rol !== "jugadora"
           });
           if (!aplicarPermisos()) {
-            window.BANCO_PERMISOS = null;
+            window.CGR_PERMISOS = null;
             return;
           }
           // Si el layout ya existe, esta aplicación también cubre el menú.
           // Si todavía no existe, se volverá a aplicar una sola vez al terminar.
-          permisosAplicadosTrasLayout = !!window.BANCO_LAYOUT_LISTO;
-          window.dispatchEvent(new CustomEvent("banco-permisos-listos", {
-            detail: window.BANCO_PERMISOS
+          permisosAplicadosTrasLayout = !!window.CGR_LAYOUT_LISTO;
+          window.dispatchEvent(new CustomEvent("cgr-permisos-listos", {
+            detail: window.CGR_PERMISOS
           }));
           if (!refrescoInicialRealizado) {
             refrescoInicialRealizado = true;
-            if (paginaActual() === "banco-asistencia.html") {
+            if (paginaActual() === "cgr-asistencia.html") {
               window.renderizarMatriz?.();
               window.renderizarSeguimientoIndividual?.();
-            } else if (paginaActual() === "banco-partidos.html") {
+            } else if (paginaActual() === "cgr-partidos.html") {
               window.renderizarFixture?.();
-            } else if (paginaActual() === "banco-testeos.html") {
+            } else if (paginaActual() === "cgr-testeos.html") {
               window.cambiarPestana?.("stats");
-            } else if (paginaActual() === "banco-calendario.html") {
+            } else if (paginaActual() === "cgr-calendario.html") {
               window.renderizarCalendario?.();
             }
           }
@@ -617,10 +617,10 @@
             });
             observerDOM.observe(document.body, { childList: true, subtree: true });
             // Los módulos de cada página pueden reconstruir selectores al recibir
-            // banco-permisos-listos, antes de crear el observador. Revalidarlos aquí.
+            // cgr-permisos-listos, antes de crear el observador. Revalidarlos aquí.
             aplicarCategorias(document);
           }
-          if (window.BANCO_LAYOUT_LISTO) mostrarPaginaAutorizada();
+          if (window.CGR_LAYOUT_LISTO) mostrarPaginaAutorizada();
         } catch (error) {
           mostrarErrorInicializacion(error);
         }
@@ -630,17 +630,17 @@
     }
   }
 
-  if (/^(banco-index|banco-loing)\.html$/i.test(paginaActual())) return;
+  if (/^(cgr-index|cgr-loing)\.html$/i.test(paginaActual())) return;
 
   // En Partidos no ocultamos todo el documento mientras se resuelve la sesión:
   // la pantalla en blanco impedía ver incluso el error real de inicialización.
   // Los permisos de edición/categoría siguen aplicándose al confirmar Firebase.
-  const esPaginaPartidos = paginaActual() === "banco-partidos.html";
+  const esPaginaPartidos = paginaActual() === "cgr-partidos.html";
   if (!esPaginaPartidos) {
-    document.documentElement.classList.add("banco-permisos-pendientes");
+    document.documentElement.classList.add("cgr-permisos-pendientes");
     const estiloEspera = document.createElement("style");
-    estiloEspera.id = "banco-espera-permisos";
-    estiloEspera.textContent = "html.banco-permisos-pendientes body{visibility:hidden!important}";
+    estiloEspera.id = "cgr-espera-permisos";
+    estiloEspera.textContent = "html.cgr-permisos-pendientes body{visibility:hidden!important}";
     (document.head || document.documentElement).appendChild(estiloEspera);
   }
 
@@ -650,20 +650,20 @@
       if (!aplicarPermisos()) return;
       permisosAplicadosTrasLayout = true;
     }
-    document.documentElement.classList.remove("banco-permisos-pendientes");
-    document.getElementById("banco-espera-permisos")?.remove();
+    document.documentElement.classList.remove("cgr-permisos-pendientes");
+    document.getElementById("cgr-espera-permisos")?.remove();
   }
 
-  window.addEventListener("banco-layout-listo", mostrarPaginaAutorizada, { once: true });
+  window.addEventListener("cgr-layout-listo", mostrarPaginaAutorizada, { once: true });
   iniciarControlFirebase();
-  if (window.BANCO_LAYOUT_LISTO) mostrarPaginaAutorizada();
+  if (window.CGR_LAYOUT_LISTO) mostrarPaginaAutorizada();
 
   // Respaldo visual: si el layout compartido falla en una página puntual,
   // una cuenta ya autenticada y autorizada no debe quedar con toda la pantalla
   // invisible indefinidamente.
   setTimeout(() => {
-    if (configActiva && document.documentElement.classList.contains("banco-permisos-pendientes")) {
-      console.error("BANCO: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
+    if (configActiva && document.documentElement.classList.contains("cgr-permisos-pendientes")) {
+      console.error("CGR: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
       mostrarPaginaAutorizada();
     }
   }, 3500);
