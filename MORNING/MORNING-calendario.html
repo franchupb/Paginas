@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calendario - BANCO</title>
+<title>Calendario - MORNING</title>
 
 <style>
 :root {
@@ -1807,12 +1807,12 @@ main {
     <img
         class="logo-superior"
         src="CLUBES/MORNING.jpg"
-        alt="Logo de BANCO"
+        alt="Logo de MORNING"
         onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/MORNING.jpg'}else{this.style.display='none'}"
     >
 
     <div class="titulo-superior">
-        <h1>BANCO</h1>
+        <h1>MORNING</h1>
         <p>Calendario</p>
     </div>
 
@@ -1825,7 +1825,7 @@ main {
         <span class="avatar" id="avatarUsuario">U</span>
         <span class="informacion-perfil">
             <span class="nombre-perfil" id="nombreUsuario">Usuario</span>
-            <span class="rol-perfil" id="rolUsuario">Club BANCO</span>
+            <span class="rol-perfil" id="rolUsuario">Club MORNING</span>
         </span>
     </button>
 
@@ -2325,7 +2325,7 @@ main {
 
         <h2 id="nombrePerfil">Usuario</h2>
 
-        <p id="rolPerfil">Club BANCO</p>
+        <p id="rolPerfil">Club MORNING</p>
 
         <button
             class="boton-cerrar-perfil"
@@ -2385,7 +2385,7 @@ function eliminarAlmacenamiento(clave) {
 ===================================================== */
 
 function leerUsuarioActual() {
-    const valor = leerAlmacenamiento("usuarioBANCO");
+    const valor = leerAlmacenamiento("usuarioMORNING");
     return valor && valor.trim() ? valor.trim() : "";
 }
 
@@ -2402,10 +2402,10 @@ function normalizarUsuario(valor) {
 
 const usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-const rolBANCO = localStorage.getItem("rolBANCO") || "";
-function esFran() { return rolBANCO === "admin"; }
-function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolBANCO); }
-function esBianca() { return rolBANCO === "jugadora"; }
+const rolMORNING = localStorage.getItem("rolMORNING") || "";
+function esFran() { return rolMORNING === "admin"; }
+function esToto() { return ["coordinadora", "cuerpo_tecnico"].includes(rolMORNING); }
+function esBianca() { return rolMORNING === "jugadora"; }
 
 document.getElementById("nombreUsuario").textContent =
     usuarioGuardado || "Usuario";
@@ -2419,7 +2419,7 @@ document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
     esBianca() ? "Jugadora" :
-    "Club BANCO";
+    "Club MORNING";
 
 document.getElementById("nombrePerfil").textContent =
     usuarioGuardado || "Usuario";
@@ -2540,7 +2540,7 @@ document.getElementById("fondoPerfil").addEventListener("click", event => {
 
 document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
-    eliminarAlmacenamiento("usuarioBANCO");
+    eliminarAlmacenamiento("usuarioMORNING");
     window.location.href = "MORNING-Login.html";
 });
 
@@ -2598,7 +2598,7 @@ let fechaSeleccionada = "";
 
 if (usuarioNormalizado) {
     const clavePreferencia =
-        "divisionPreferidaBANCO_" + usuarioNormalizado;
+        "divisionPreferidaMORNING_" + usuarioNormalizado;
 
     const preferida = leerAlmacenamiento(clavePreferencia);
 
@@ -2612,7 +2612,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasBANCO") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasMORNING") || "[]"); } catch (_) {}
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
@@ -2622,7 +2622,7 @@ if (usuarioNormalizado) {
 categoria.addEventListener("change", () => {
     if (usuarioNormalizado) {
         guardarAlmacenamiento(
-            "divisionPreferidaBANCO_" + usuarioNormalizado,
+            "divisionPreferidaMORNING_" + usuarioNormalizado,
             categoria.value
         );
     }
@@ -2744,7 +2744,7 @@ function nombreClubDesdeRuta(ruta) {
         .pop();
 
     if (archivo.toLowerCase().startsWith("logo banco")) {
-        return "BANCO";
+        return "MORNING";
     }
 
     const clave = Object.keys(NOMBRES_POR_ARCHIVO).find(nombre => {
@@ -3280,7 +3280,7 @@ function fechaLegible(fecha) {
 
 function leerDatos() {
     try {
-        const texto = leerAlmacenamiento("actividadesBANCO");
+        const texto = leerAlmacenamiento("actividadesMORNING");
 
         if (!texto) return {};
 
@@ -3299,7 +3299,7 @@ function leerDatos() {
 
 function guardarDatos(datos) {
     guardarAlmacenamiento(
-        "actividadesBANCO",
+        "actividadesMORNING",
         JSON.stringify(datos)
     );
 }
@@ -3310,7 +3310,7 @@ function obtenerActividad(cat, fecha) {
 
     // Las copias locales de Planificación no son fuente confiable: pueden ser
     // borradores antiguos. Se muestran solo después de validar el estado en nube.
-    if (original?.origen === "planificacionMicrocicloBANCO" && window.bancoCalendarioNubeCargado !== true) {
+    if (original?.origen === "planificacionMicrocicloMORNING" && window.bancoCalendarioNubeCargado !== true) {
         return null;
     }
 
@@ -3430,7 +3430,7 @@ function obtenerActividad(cat, fecha) {
 ===================================================== */
 
 function abrirEditor(fecha) {
-    if (window.BANCO_PERMISOS?.rol === "jugadora") return;
+    if (window.MORNING_PERMISOS?.rol === "jugadora") return;
     fechaSeleccionada = fecha;
 
     const actividad = obtenerActividad(categoria.value, fecha);
@@ -3621,7 +3621,7 @@ function renderizarCalendario() {
         Math.ceil((desplazamiento + cantidadDias) / 7) * 7;
 
     const hoy = fechaEnFormato(new Date());
-    const vistaSoloLectura = window.BANCO_PERMISOS?.rol === "jugadora";
+    const vistaSoloLectura = window.MORNING_PERMISOS?.rol === "jugadora";
 
     for (let i = 0; i < totalCeldas; i++) {
         let numeroDia;
@@ -3745,16 +3745,16 @@ document.getElementById("mesSiguiente").addEventListener("click", () => {
    SINCRONIZACIÓN ENTRE PESTAÑAS
 ===================================================== */
 
-window.addEventListener("banco-calendario-nube-cargado", () => {
+window.addEventListener("morning-calendario-nube-cargado", () => {
     renderizarCalendario();
 });
 
 window.addEventListener("storage", event => {
-    if (event.key === "actividadesBANCO") {
+    if (event.key === "actividadesMORNING") {
         renderizarCalendario();
     }
 
-    if (event.key === "usuarioBANCO") {
+    if (event.key === "usuarioMORNING") {
         if (!event.newValue) {
             window.location.href = "MORNING-Login.html";
         } else {
@@ -3773,7 +3773,7 @@ actualizarVistaPreviaCalendario();
 </script>
 
 <script type="module">
-  // El Calendario recupera desde el mismo documento de BANCO las actividades
+  // El Calendario recupera desde el mismo documento de MORNING las actividades
   // que Planificación sincroniza, incluso al entrar desde otro dispositivo.
   try {
     const { db, auth } = await import("./MORNING-auth.js");
@@ -3785,13 +3785,13 @@ actualizarVistaPreviaCalendario();
         let unsubscribe = () => {};
         const timeout = setTimeout(() => {
           unsubscribe();
-          reject(new Error("Tiempo de espera al validar la sesión de BANCO."));
+          reject(new Error("Tiempo de espera al validar la sesión de MORNING."));
         }, 12000);
         unsubscribe = onAuthStateChanged(auth, user => {
           clearTimeout(timeout);
           unsubscribe();
           if (user) resolve(user);
-          else reject(new Error("No hay una sesión autenticada de BANCO."));
+          else reject(new Error("No hay una sesión autenticada de MORNING."));
         }, error => {
           clearTimeout(timeout);
           unsubscribe();
@@ -3800,7 +3800,7 @@ actualizarVistaPreviaCalendario();
       });
     }
 
-    const referencia = doc(db, "banco_planificacionBANCO", "principal");
+    const referencia = doc(db, "banco_planificacionMORNING", "principal");
     const snapshot = await getDoc(referencia);
     const documentoNube = snapshot.exists() ? snapshot.data() : {};
     const nube = documentoNube.calendario && typeof documentoNube.calendario === "object"
@@ -3880,9 +3880,9 @@ actualizarVistaPreviaCalendario();
             intensidad === "amistoso" ? "Amistoso" : "Entrenamiento";
           if (!actividadesDesdePlan[categoria]) actividadesDesdePlan[categoria] = {};
           actividadesDesdePlan[categoria][fecha] = {
-            id: "planificacionMicrocicloBANCO:" + categoria + ":S" + numeroSemana + ":sesion:" + indice,
-            origen: "planificacionMicrocicloBANCO",
-            microcicloId: "planificacionMicrocicloBANCO:" + categoria + ":S" + numeroSemana,
+            id: "planificacionMicrocicloMORNING:" + categoria + ":S" + numeroSemana + ":sesion:" + indice,
+            origen: "planificacionMicrocicloMORNING",
+            microcicloId: "planificacionMicrocicloMORNING:" + categoria + ":S" + numeroSemana,
             categoria, division: categoria, fecha,
             tipo: esPartido ? "partido" : esSuspendido ? "suspendido" : "entrenamiento",
             intensidad, estado, nivel: estado,
@@ -3896,7 +3896,7 @@ actualizarVistaPreviaCalendario();
 
     let local = {};
     try {
-      const guardado = JSON.parse(localStorage.getItem("actividadesBANCO") || "{}");
+      const guardado = JSON.parse(localStorage.getItem("actividadesMORNING") || "{}");
       if (guardado && typeof guardado === "object" && !Array.isArray(guardado)) local = guardado;
     } catch (_) {}
 
@@ -3906,7 +3906,7 @@ actualizarVistaPreviaCalendario();
       if (!local[categoria] || typeof local[categoria] !== "object") return;
       Object.keys(local[categoria]).forEach(fecha => {
         const actividad = local[categoria][fecha];
-        if (actividad && actividad.origen === "planificacionMicrocicloBANCO") {
+        if (actividad && actividad.origen === "planificacionMicrocicloMORNING") {
           delete local[categoria][fecha];
         }
       });
@@ -3918,7 +3918,7 @@ actualizarVistaPreviaCalendario();
       if (!actividades || typeof actividades !== "object" || Array.isArray(actividades)) return;
       Object.entries(actividades).forEach(([fecha, actividad]) => {
         if (
-          actividad && actividad.origen === "planificacionMicrocicloBANCO" &&
+          actividad && actividad.origen === "planificacionMicrocicloMORNING" &&
           actividadesDesdePlan[categoria]?.[fecha]
         ) {
           if (!local[categoria] || typeof local[categoria] !== "object" || Array.isArray(local[categoria])) local[categoria] = {};
@@ -3936,11 +3936,11 @@ actualizarVistaPreviaCalendario();
       });
     });
 
-    localStorage.setItem("actividadesBANCO", JSON.stringify(local));
+    localStorage.setItem("actividadesMORNING", JSON.stringify(local));
     window.bancoCalendarioNubeCargado = true;
-    window.dispatchEvent(new CustomEvent("banco-calendario-nube-cargado"));
+    window.dispatchEvent(new CustomEvent("morning-calendario-nube-cargado"));
   } catch (error) {
-    console.warn("No se pudo recuperar el calendario de BANCO desde Firebase:", error);
+    console.warn("No se pudo recuperar el calendario de MORNING desde Firebase:", error);
   }
 </script>
 
