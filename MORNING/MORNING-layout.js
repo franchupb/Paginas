@@ -943,11 +943,19 @@
         background:#102a43 !important; border-color:#102a43 !important; color:#ffffff !important;
       }
       #sidebar .submenu a.activo .nav-punto { background:#ffffff !important; }
-      .tab.active, .btn.primary, .primary, .tool.active, .pitch-choice.active,
-      .tactico-tools .tool.active, .boton-principal, .btn-primary, .boton-accion-principal {
-        background:#245c36 !important; border-color:#245c36 !important; color:#fff !important;
+      /* Estados seleccionados: azul marino uniforme en todas las páginas. */
+      .tab.active, .tool.active, .pitch-choice.active,
+      .tactico-tools .tool.active, button.active,
+      [role="tab"][aria-selected="true"], [aria-pressed="true"],
+      .seleccionado, .selected, .opcion.seleccionada, .opcion.selected {
+        background:#102a43 !important; border-color:#102a43 !important; color:#ffffff !important;
+        box-shadow:none !important;
       }
       .tab.active:before { background:#ffffff26 !important; }
+      /* Acciones principales mantienen el verde oscuro institucional. */
+      .btn.primary, .primary, .boton-principal, .btn-primary, .boton-accion-principal {
+        background:#245c36 !important; border-color:#245c36 !important; color:#fff !important;
+      }
       .chips span, .count, .badge, .etiqueta, .estado-activo { background:#eff8ed !important; color:#245c36 !important; }
       input:focus, select:focus, textarea:focus, .form-control:focus { border-color:#245c36 !important; box-shadow:0 0 0 3px #245c3620 !important; }
       .hero-library, .morning-panel-compartido { background:linear-gradient(112deg,#173f27 0%,#245c36 64%,#347a46 100%) !important; }
