@@ -1764,9 +1764,9 @@ body.eliminando .partido {
 
         <img
             class="logo-club"
-            src="CLUBES/MORNING.jpg"
+            src="MORNING-Logo.jpg"
             alt="Logo MORNING"
-            onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/MORNING.jpg'}else{this.style.display='none'}"
+            onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='MORNING-Logo.jpg'}else{this.style.display='none'}"
         >
 
         <div class="textos-club">
@@ -2169,9 +2169,9 @@ body.eliminando .partido {
                         <img
                             id="previewAdiur"
                             class="escudo-preview"
-                            src="CLUBES/MORNING.jpg"
+                            src="MORNING-Logo.jpg"
                             alt="Escudo de MORNING"
-                            onerror="this.onerror=null;this.src='CLUBES/MORNING.jpg';"
+                            onerror="this.onerror=null;this.src='MORNING-Logo.jpg';"
                         >
 
                         <p class="escudo-fijo-aviso">
@@ -2584,7 +2584,7 @@ const ORDEN_COMPETICIONES = [
 ];
 
 const CLAVE_FIXTURE = "fixtureMORNING";
-const LOGO_MORNING_FIJO = "CLUBES/MORNING.jpg";
+const LOGO_MORNING_FIJO = "MORNING-Logo.jpg";
 
 /* =====================================================
    CLUBES Y ESCUDOS
@@ -2592,18 +2592,17 @@ const LOGO_MORNING_FIJO = "CLUBES/MORNING.jpg";
 
 const ESCUDOS_CLUBES = [
     { nombre: "14 de Junio", ruta: "CLUBES/14 JUNIO.jpg" },
-    { nombre: "ADIUR", ruta: "CLUBES/ADIUR.jpeg" },
+    { nombre: "ADIUR", ruta: "../ADIUR/ADIUR-Logo ADIUR.jpg" },
     { nombre: "Alianza", ruta: "CLUBES/ALIANZA.png" },
     { nombre: "Argentino", ruta: "CLUBES/ARGENTINO.png" },
     { nombre: "Botafogo", ruta: "CLUBES/BOTAFOGO.jpg" },
     { nombre: "Central", ruta: "CLUBES/CENTRAL.png" },
-    { nombre: "CGR", ruta: "CLUBES/CGR.png" },
+    { nombre: "CGR", ruta: "../CGR/CGR-Logo.jpg" },
     { nombre: "Coronel Aguirre", ruta: "CLUBES/CORONEL AGUIRRE.png" },
     { nombre: "General Paz", ruta: "CLUBES/GRAL PAZ.jpg" },
     { nombre: "Lamadrid", ruta: "CLUBES/LAMADRID.jpg" },
     { nombre: "Leones", ruta: "CLUBES/LEONES.jpg" },
     { nombre: "Mitre", ruta: "CLUBES/MITRE.png" },
-    { nombre: "Morning", ruta: "CLUBES/MORNING.jpg" },
     { nombre: "Newell's Old Boys", ruta: "CLUBES/NEWELLS.png" },
     { nombre: "Oriental", ruta: "CLUBES/ORIENTAL.jpg" },
     { nombre: "Pablo VI", ruta: "CLUBES/PABLO VI.jpg" },
@@ -2642,7 +2641,7 @@ function rutaImagen(nombre) {
 
     if (
         minusculas === "banco" ||
-        minusculas === "CLUBES/MORNING.jpg" ||
+        minusculas === "MORNING-Logo.jpg" ||
         minusculas === "logo banco.png" ||
         minusculas === "logo banco.jpeg"
     ) {
@@ -2699,7 +2698,9 @@ function completarSelectorRival(valorActual = "", rutaAntigua = "") {
         normalizarUsuario(club.nombre) === normalizarUsuario(valorActual)
     );
 
-    if (valorActual && !existe) {
+    const esMorningAntiguo = normalizarUsuario(valorActual) === "morning";
+
+    if (valorActual && !existe && !esMorningAntiguo) {
         const opcionAntigua = document.createElement("option");
 
         opcionAntigua.value = valorActual;
@@ -2709,7 +2710,7 @@ function completarSelectorRival(valorActual = "", rutaAntigua = "") {
         selectorRival.appendChild(opcionAntigua);
     }
 
-    selectorRival.value = valorActual || "";
+    selectorRival.value = existe ? (valorActual || "") : "";
 }
 
 function mostrarEscudoRival(ruta, nombre = "") {
@@ -3153,7 +3154,7 @@ function abrirModal(id = null) {
 
     previewAdiur.onerror = function() {
         this.onerror = null;
-        this.src = "CLUBES/MORNING.jpg";
+        this.src = "MORNING-Logo.jpg";
     };
 
     previewAdiur.src = LOGO_MORNING_FIJO;
@@ -3453,7 +3454,7 @@ function construirEscudo(src, nombre, esAdiur = false) {
                 class="escudo-mini"
                 src="${rutaSegura}"
                 alt="${altSeguro}"
-                onerror="this.onerror=null;this.src='CLUBES/MORNING.jpg';"
+                onerror="this.onerror=null;this.src='MORNING-Logo.jpg';"
             >
         `;
     }
