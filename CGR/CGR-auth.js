@@ -1,30 +1,30 @@
-/* BANCO · AUTENTICACIÓN CENTRALIZADA CON FIREBASE
+/* CGR · AUTENTICACIÓN CENTRALIZADA CON FIREBASE
    Las cuentas se administran en Firebase Authentication.
    El perfil se valida en Firestore: usuarios/{uid}.
-   Este módulo usa exclusivamente el proyecto Firebase de BANCO.
+   Este módulo usa exclusivamente el proyecto Firebase de CGR.
 */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "PENDIENTE_CONFIGURAR_API_KEY",
-  authDomain: "cgr-pendiente-firebase.firebaseapp.com",
-  projectId: "cgr-pendiente-firebase",
-  storageBucket: "cgr-pendiente-firebase.firebasestorage.app",
-  messagingSenderId: "PENDIENTE_CONFIGURAR_SENDER_ID",
-  appId: "PENDIENTE_CONFIGURAR_APP_ID",
-  measurementId: "PENDIENTE_CONFIGURAR_MEASUREMENT_ID"
+  apiKey: "AIzaSyDCTR4zkTN_NSbjT6QKxyGEaQpz_VjavSU",
+  authDomain: "cgr-6a3c9.firebaseapp.com",
+  projectId: "cgr-6a3c9",
+  storageBucket: "cgr-6a3c9.firebasestorage.app",
+  messagingSenderId: "294099793609",
+  appId: "1:294099793609:web:e5a04b8be1fb84c0e1bf18",
+  measurementId: "G-2DVJGRQW2R"
 };
 
-// Usar SIEMPRE la instancia nombrada de BANCO. No reutilizar otra app
+// Usar SIEMPRE la instancia nombrada de CGR. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
-export const app = getApps().find(item => item.name === "banco-auth") || initializeApp(firebaseConfig, "banco-auth");
-if (app.options?.projectId !== "cgr-pendiente-firebase") {
-  throw new Error("Configuración Firebase incorrecta: BANCO debe conectarse exclusivamente al proyecto cgr-pendiente-firebase.");
+export const app = getApps().find(item => item.name === "cgr-auth") || initializeApp(firebaseConfig, "cgr-auth");
+if (app.options?.projectId !== "cgr-6a3c9") {
+  throw new Error("Configuración Firebase incorrecta: CGR debe conectarse exclusivamente al proyecto cgr-6a3c9.");
 }
 export const auth = getAuth(app);
-// BANCO: long polling mejora la conexión en navegadores/redes donde WebChannel
+// CGR: long polling mejora la conexión en navegadores/redes donde WebChannel
 // queda bloqueado y Firestore informa falsamente que el cliente está offline.
 let firestore;
 try {
@@ -35,26 +35,18 @@ try {
 }
 export const db = firestore;
 
-export function normalizarUsuarioBANCO(usuario) {
+export function normalizarUsuarioCGR(usuario) {
   return String(usuario || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
 }
 
-export function correoTecnicoBANCO(usuario) {
-  const limpio = normalizarUsuarioBANCO(usuario);
+export function correoTecnicoCGR(usuario) {
+  const limpio = normalizarUsuarioCGR(usuario);
   if (!limpio) throw new Error("Ingresá un nombre de usuario válido.");
 
-  // Alias diferenciados para las dos cuentas cuyo nombre visible es Kevin.
-  // Los correos se escriben completos porque el dominio indicado en Firebase
-  // Authentication para estas cuentas no lleva el guion de "banco".
-  const correosEspeciales = {
-    "kevin": "kevin@cgr-pendiente-firebase.firebaseapp.com",
-    "kevin_": "kevin_@cgr-pendiente-firebase.firebaseapp.com"
-  };
-
-  return correosEspeciales[limpio] || (limpio + "@cgr-pendiente-firebase.firebaseapp.com");
+  return limpio + "@cgr-6a3c9.firebaseapp.com";
 }
 
-export async function obtenerPerfilBANCO(user) {
+export async function obtenerPerfilCGR(user) {
   if (!user) return null;
   const snapshot = await getDoc(doc(db, "usuarios", user.uid));
   if (!snapshot.exists()) return null;
@@ -69,10 +61,10 @@ export async function obtenerPerfilBANCO(user) {
   return { ...perfil, categorias };
 }
 
-async function diagnosticarFirestoreRESTBANCO(user) {
+async function diagnosticarFirestoreRESTCGR(user) {
   try {
     const token = await user.getIdToken();
-    const endpoint = "https://firestore.googleapis.com/v1/projects/cgr-pendiente-firebase/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const endpoint = "https://firestore.googleapis.com/v1/projects/cgr-6a3c9/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
     const respuesta = await fetch(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + token },
@@ -87,20 +79,20 @@ async function diagnosticarFirestoreRESTBANCO(user) {
   }
 }
 
-export async function iniciarSesionBANCO(usuario, contrasena) {
+export async function iniciarSesionCGR(usuario, contrasena) {
   try {
     await setPersistence(auth, browserLocalPersistence);
   } catch (error) {
-    console.warn("BANCO: no se pudo fijar la persistencia local; se usará la persistencia disponible de Firebase.", error);
+    console.warn("CGR: no se pudo fijar la persistencia local; se usará la persistencia disponible de Firebase.", error);
   }
-  const credencial = await signInWithEmailAndPassword(auth, correoTecnicoBANCO(usuario), contrasena);
+  const credencial = await signInWithEmailAndPassword(auth, correoTecnicoCGR(usuario), contrasena);
   let perfil;
   try {
-    perfil = await obtenerPerfilBANCO(credencial.user);
+    perfil = await obtenerPerfilCGR(credencial.user);
   } catch (error) {
-    console.error("BANCO: error real al consultar usuarios/{uid} en Firestore:", error);
-    const pruebaREST = await diagnosticarFirestoreRESTBANCO(credencial.user);
-    console.error("BANCO: diagnóstico alternativo de Firestore:", pruebaREST);
+    console.error("CGR: error real al consultar usuarios/{uid} en Firestore:", error);
+    const pruebaREST = await diagnosticarFirestoreRESTCGR(credencial.user);
+    console.error("CGR: diagnóstico alternativo de Firestore:", pruebaREST);
     await signOut(auth);
     const codigo = error?.code ? String(error.code) : "sin-codigo";
     const detalle = error?.message ? String(error.message) : "Sin detalle adicional.";
@@ -110,53 +102,53 @@ export async function iniciarSesionBANCO(usuario, contrasena) {
   }
   if (!perfil) {
     await signOut(auth);
-    limpiarSesionBANCO();
-    throw new Error("La cuenta todavía no tiene un perfil activo en BANCO. Contactá al administrador del club.");
+    limpiarSesionCGR();
+    throw new Error("La cuenta todavía no tiene un perfil activo en CGR. Contactá al administrador del club.");
   }
-  guardarPerfilLocalBANCO(perfil, usuario);
+  guardarPerfilLocalCGR(perfil, usuario);
   return { user: credencial.user, perfil };
 }
 
-export function guardarPerfilLocalBANCO(perfil, usuarioAlternativo = "") {
+export function guardarPerfilLocalCGR(perfil, usuarioAlternativo = "") {
   const categorias = Array.isArray(perfil?.categorias)
     ? perfil.categorias
     : (perfil?.categoria ? [perfil.categoria] : []);
   const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
-    localStorage.setItem("usuarioBANCO", usuario);
-    localStorage.setItem("nombreBANCO", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolBANCO", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
-    localStorage.setItem("categoriasBANCO", JSON.stringify(categorias));
-    localStorage.setItem("jugadoraBANCO", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarBANCO", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarBANCO", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosBANCO", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO", JSON.stringify(perfil.paginasPermitidas));
-    else localStorage.removeItem("paginasPermitidasBANCO");
+    localStorage.setItem("usuarioCGR", usuario);
+    localStorage.setItem("nombreCGR", String(perfil?.nombre || usuario).trim());
+    localStorage.setItem("rolCGR", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    localStorage.setItem("categoriasCGR", JSON.stringify(categorias));
+    localStorage.setItem("jugadoraCGR", String(perfil?.jugadora || ""));
+    localStorage.setItem("puedeEditarCGR", String(perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarCGR", String(perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosCGR", String(perfil?.puedeGestionarUsuarios === true));
+    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasCGR", JSON.stringify(perfil.paginasPermitidas));
+    else localStorage.removeItem("paginasPermitidasCGR");
   } catch (error) {
-    console.warn("BANCO: no se pudo guardar el perfil de compatibilidad.", error);
+    console.warn("CGR: no se pudo guardar el perfil de compatibilidad.", error);
   }
 }
 
-export function limpiarSesionBANCO() {
+export function limpiarSesionCGR() {
   try {
-    ["usuarioBANCO","nombreBANCO","rolBANCO","categoriasBANCO","jugadoraBANCO","puedeEditarBANCO","puedeEliminarBANCO","puedeGestionarUsuariosBANCO","paginasPermitidasBANCO"].forEach(key => localStorage.removeItem(key));
+    ["usuarioCGR","nombreCGR","rolCGR","categoriasCGR","jugadoraCGR","puedeEditarCGR","puedeEliminarCGR","puedeGestionarUsuariosCGR","paginasPermitidasCGR"].forEach(key => localStorage.removeItem(key));
   } catch (_) {}
 }
 
-export function observarSesionBANCO(callback) {
+export function observarSesionCGR(callback) {
   // onAuthStateChanged espera la restauración inicial de persistencia antes
   // de emitir el primer usuario. No bloqueamos la página con authStateReady,
   // que en algunos navegadores puede quedar pendiente indefinidamente.
   return onAuthStateChanged(auth, callback);
 }
 
-export async function cerrarSesionBANCO() {
+export async function cerrarSesionCGR() {
   await signOut(auth);
-  limpiarSesionBANCO();
+  limpiarSesionCGR();
 }
 
 
 // Alias público esperado por la pantalla de acceso de CGR.
-export { iniciarSesionBANCO as iniciarSesionCGR };
+export { iniciarSesionCGR as iniciarSesionCGR };
