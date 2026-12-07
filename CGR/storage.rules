@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function perfilPath() {
+      return /databases/(default)/documents/usuarios/$(request.auth.uid);
+    }
+
+    function perfil() {
+      return firestore.get(perfilPath()).data;
+    }
+
+    function usuarioActivo() {
+      return request.auth != null && perfil().activo == true;
+    }
+
+    function rol() {
+      return perfil().rol;
+    }
+
+    function administrador() {
+      return usuarioActivo() && rol() == 'admin';
+    }
+
+    function personalAutorizado() {
+      return usuarioActivo()
+        && rol() in ['admin', 'editor', 'coordinador', 'coordinadora', 'cuerpo_tecnico'];
+    }
+
+    function puedeSubir() {
+      return personalAutorizado()
+        && (administrador() || perfil().puedeEditar == true);
+    }
+
+    function puedeEliminar() {
+      return administrador()
+        || (usuarioActivo()
+          && rol() in ['coordinador', 'coordinadora']
+          && perfil().puedeEliminar == true);
+    }
+
+    // Multimedia propia de CGR. Solo se aceptan imágenes y videos,
+    // con el mismo límite de 200 MB que valida la interfaz.
+    match /banco_multimedia/{archivo=**} {
+      allow read: if usuarioActivo();
+      allow create: if puedeSubir()
+        && request.resource.size <= 200 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|video/.*');
+      allow update: if false;
+      allow delete: if puedeEliminar();
+    }
+
+    // Ningún otro archivo del bucket queda expuesto por estas reglas.
+    match /{archivo=**} {
+      allow read, write: if false;
+    }
+  }
+}
