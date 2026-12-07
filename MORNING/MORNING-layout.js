@@ -171,7 +171,7 @@
       height: 42px !important;
       flex: 0 0 42px !important;
       border-radius: 50% !important;
-      background: #173e70 !important;
+      background: #9bd58f !important;
       color: #ffffff !important;
       font-size: 14px !important;
       font-weight: 900 !important;
@@ -187,7 +187,7 @@
       display: block !important;
       max-width: 150px !important;
       overflow: hidden !important;
-      color: #173e70 !important;
+      color: #9bd58f !important;
       font-size: 13px !important;
       font-weight: 800 !important;
       text-overflow: ellipsis !important;
@@ -278,8 +278,8 @@
     }
     #sidebar .menu-inicio:hover { background: #f8f8f8 !important; }
     #sidebar .menu-inicio.activo {
-      background: var(--naranja-claro, #e8f5fa) !important;
-      color: var(--naranja-oscuro, #102b4e) !important;
+      background: var(--naranja-claro, #eff8ed) !important;
+      color: var(--naranja-oscuro, #659f5e) !important;
     }
     #sidebar .icono-inicio {
       width: 15px !important;
@@ -339,8 +339,8 @@
     }
     #sidebar .submenu a:hover { background: #f6f6f6 !important; color: #181818 !important; }
     #sidebar .submenu a.activo {
-      background: var(--naranja-claro, #e8f5fa) !important;
-      color: var(--naranja-oscuro, #102b4e) !important;
+      background: var(--naranja-claro, #eff8ed) !important;
+      color: var(--naranja-oscuro, #659f5e) !important;
       font-weight: 800 !important;
     }
     #sidebar .nav-punto {
@@ -350,7 +350,7 @@
       border-radius: 50% !important;
       background: #d7d9de !important;
     }
-    #sidebar .submenu a.activo .nav-punto { background: var(--naranja, #173e70) !important; }
+    #sidebar .submenu a.activo .nav-punto { background: var(--naranja, #9bd58f) !important; }
     #sidebar .separador-sesion {
       margin: auto 0 0 !important;
       padding-top: 12px !important;
@@ -575,7 +575,7 @@
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "banco-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .banco-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#102b4e 0%,#173e70 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .banco-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
       .banco-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
       .banco-panel-texto{min-width:0;flex:1 1 auto}.banco-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.banco-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.banco-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.banco-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
       .banco-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.banco-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.banco-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.banco-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.banco-categoria-integrada{display:none!important}
@@ -721,8 +721,8 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "CLUBES/MORNING.jpg";
-    logo.alt = "Escudo oficial de BANCO";
+    logo.src = "MORNING-Logo.jpg";
+    logo.alt = "Escudo oficial de MORNING";
     logo.classList.add("logo-superior");
   }
 
