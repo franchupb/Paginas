@@ -34,6 +34,28 @@ service cloud.firestore {
           && (!data.keys().hasAny(['division']) || data.division in categoriasUsuario())
           && (!data.keys().hasAny(['categoría']) || data['categoría'] in categoriasUsuario()));
     }
+    function categoriaDePizarraId(id) {
+      return id == 'sub10' ? 'Sub 10'
+        : id == 'sub12' ? 'Sub 12'
+        : id == 'sub14' ? 'Sub 14'
+        : id == 'sub16' ? 'Sub 16'
+        : id == 'primera' ? 'Primera' : '';
+    }
+    function pizarraCategoriaPermitida(id) {
+      return isAdmin() || (activeUser() && categoriaDePizarraId(id) in categoriasUsuario());
+    }
+    function pizarraValida(data, id) {
+      return data.keys().hasAll(['categoria', 'players', 'drawings', 'formationOwn', 'formationRival', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['categoria', 'players', 'drawings', 'formationOwn', 'formationRival', 'updatedAt', 'updatedBy'])
+        && data.categoria == categoriaDePizarraId(id)
+        && data.categoria in ['Sub 10', 'Sub 12', 'Sub 14', 'Sub 16', 'Primera']
+        && data.players is list && data.players.size() <= 32
+        && data.drawings is list && data.drawings.size() <= 100
+        && data.formationOwn in ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '5-3-2']
+        && data.formationRival in ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '5-3-2']
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
     function coleccionClub(nombre) {
       return nombre in [
         'banco_jugadoras',
@@ -67,6 +89,19 @@ service cloud.firestore {
     // Por seguridad, queda reservado a administración hasta separar esos datos.
     match /banco_plantel/{documento} {
       allow read, write: if isAdmin();
+    }
+
+    // La pizarra se guarda por categoría. Se puede consultar un documento
+    // vacío de la categoría permitida para iniciar el primer guardado.
+    match /banco_pizarraMORNING/{documento} {
+      allow get: if activeUser() && pizarraCategoriaPermitida(documento)
+        && (!exists(/databases/$(database)/documents/banco_pizarraMORNING/$(documento))
+          || (categoriaPermitida(resource.data) && resource.data.categoria == categoriaDePizarraId(documento)));
+      allow list: if activeUser() && (isAdmin() || categoriaPermitida(resource.data));
+      allow create, update: if canEdit()
+        && pizarraCategoriaPermitida(documento)
+        && pizarraValida(request.resource.data, documento);
+      allow delete: if isAdmin() && pizarraCategoriaPermitida(documento);
     }
 
     // Documentos centrales de MORNING: planificación, calculadora y gimnasio
@@ -132,3 +167,4 @@ service cloud.firestore {
     // su esquema y flujo anónimo específico.
   }
 }
+
