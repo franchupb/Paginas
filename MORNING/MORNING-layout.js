@@ -1,13 +1,13 @@
 /* =========================================================
-   BANCO · NAVEGACIÓN COMPARTIDA
+   MORNING · NAVEGACIÓN COMPARTIDA
    Barra superior y lateral unificadas desde la página principal.
    No modifica los módulos ni sus datos.
 ========================================================= */
 (function () {
   "use strict";
 
-  if (window.BANCO_LAYOUT_INICIALIZADO) return;
-  window.BANCO_LAYOUT_INICIALIZADO = true;
+  if (window.MORNING_LAYOUT_INICIALIZADO) return;
+  window.MORNING_LAYOUT_INICIALIZADO = true;
 
   // pathname conserva los espacios como %20 en muchos navegadores.
   // Decodificar antes de comparar evita que fallen el banner y el selector global.
@@ -63,14 +63,14 @@
   ];
 
   const equivalencias = {
-    "banco-pruebas.html": "banco-testeos.html"
+    "morning-pruebas.html": "morning-testeos.html"
   };
 
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
 
   const estilo = document.createElement("style");
-  estilo.id = "banco-layout-compartido";
+  estilo.id = "morning-layout-compartido";
   estilo.textContent = `
     .barra-superior {
       position: sticky !important;
@@ -442,22 +442,22 @@
   `;
   document.head.appendChild(estilo);
 
-  // Multimedia ya no forma parte de la navegación de BANCO.
+  // Multimedia ya no forma parte de la navegación de MORNING.
   document.querySelectorAll('#sidebar a[href="MORNING-multimedia.html"]').forEach(enlace => enlace.remove());
 
   // Cabecera compartida por página: reemplaza el título original y unifica
   // la selección de categoría. La página principal queda expresamente excluida.
   if (ARCHIVO_ACTUAL !== PRINCIPAL.toLowerCase()) {
     const paginas = {
-      "banco-jugadoras.html": {
+      "morning-jugadoras.html": {
         controlesCategoria: ["categoriaPrincipal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".encabezado-pagina",
         eyebrow: "PLANTEL · EQUIPO",
         titulo: "Plantel de jugadoras",
-        descripcion: "Administrá la información personal y deportiva de BANCO."
+        descripcion: "Administrá la información personal y deportiva de MORNING."
       },
-      "banco-asistencia.html": {
+      "morning-asistencia.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: [".selector-categoria-panel"],
         selector: ".cabecera-pagina",
@@ -465,7 +465,7 @@
         titulo: "Asistencia mensual",
         descripcion: "Registrá la asistencia por categoría y consultá el seguimiento individual de cada jugadora al final de la página."
       },
-      "banco-calendario.html": {
+      "morning-calendario.html": {
         controlesCategoria: ["categoria"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".encabezado-calendario",
@@ -473,7 +473,7 @@
         titulo: "Calendario de actividades",
         descripcion: "Organizá y consultá las actividades de cada categoría en un solo lugar."
       },
-      "banco-planificacion.html": {
+      "morning-planificacion.html": {
         controlesCategoria: ["selectCategoria"],
         ocultarSelectores: [".panel-semanal"],
         selector: ".cabecera-pagina",
@@ -481,7 +481,7 @@
         titulo: "Planificación de microciclos",
         descripcion: "Organizá las sesiones semanales y consultá los contenidos técnicos y físicos de cada categoría."
       },
-      "banco-gimnasio.html": {
+      "morning-gimnasio.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".selector-categoria-superior"],
         selector: ".cabecera-pagina",
@@ -489,7 +489,7 @@
         titulo: "Gimnasio",
         descripcion: "Creá, organizá y consultá las rutinas de fuerza del plantel."
       },
-      "banco-calculadora.html": {
+      "morning-calculadora.html": {
         controlesCategoria: ["division"],
         ocultarSelectores: [".field.campo-categoria"],
         selector: ".cabecera-pagina",
@@ -497,7 +497,7 @@
         titulo: "Calculadora de cargas y volúmenes",
         descripcion: "Calculadora atemporal para registrar distancias, pasadas y tiempos de trabajo."
       },
-      "banco-partidos.html": {
+      "morning-partidos.html": {
         controlesCategoria: ["filtroDivision"],
         ocultarSelectores: [".filters .field:nth-child(2)"],
         selector: ".page-heading",
@@ -505,7 +505,7 @@
         titulo: "Fixture de competencia",
         descripcion: "Organizá los partidos por división, competición y fecha del torneo."
       },
-      "banco-informes.html": {
+      "morning-informes.html": {
         controlesCategoria: ["division","filtroDivisionPartidos","filtroDivisionEstadisticas"],
         ocultarSelectores: [".selector-categoria-general, #filtroDivisionPartidos, #filtroDivisionEstadisticas"],
         selector: ".page-heading",
@@ -513,7 +513,7 @@
         titulo: "Informes de partidos",
         descripcion: "Una planilla más simple para registrar cada encuentro, organizar la formación y mantener el seguimiento de minutos, goles y tarjetas de cada jugadora."
       },
-      "banco-estadisticas.html": {
+      "morning-estadisticas.html": {
         controlesCategoria: ["selectorCategoria"],
         ocultarSelectores: ["#selectorCategoria"],
         selector: ".encabezado-seccion",
@@ -522,7 +522,7 @@
         descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
 
-      "banco-testeos.html": {
+      "morning-testeos.html": {
         controlesCategoria: ["selectDivision"],
         ocultarSelectores: [".selector-categoria"],
         selector: ".encabezado",
@@ -530,7 +530,7 @@
         titulo: "Testeos y evaluaciones físicas",
         descripcion: "Registrá los resultados y consultá la evolución física de cada jugadora."
       },
-      "banco-tiempos.html": {
+      "morning-tiempos.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -538,7 +538,7 @@
         titulo: "Tiempos y rendimiento físico",
         descripcion: "Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar."
       },
-      "banco-encuestas.html": {
+      "morning-encuestas.html": {
         controlesCategoria: ["filtroCategoria"],
         ocultarSelectores: ["#bloqueCategoria"],
         selector: ".cabecera-pagina",
@@ -546,7 +546,7 @@
         titulo: "Encuestas del plantel",
         descripcion: "Publicá encuestas, consultá respuestas y hacé el seguimiento del bienestar y la carga de entrenamiento."
       },
-      "banco-biblioteca.html": {
+      "morning-biblioteca.html": {
         controlesCategoria: ["categoria"],
         ocultarSelectores: [],
         selector: ".page-heading",
@@ -554,7 +554,7 @@
         titulo: "Biblioteca de ejercicios",
         descripcion: "Creá, clasificá y conservá ejercicios para la preparación física y el trabajo técnico del plantel."
       },
-      "banco-psicologia.html": {
+      "morning-psicologia.html": {
         controlesCategoria: ["categoria", "categoriaFiltro"],
         ocultarSelectores: [".filters label:last-child"],
         selector: ".page-heading",
@@ -562,7 +562,7 @@
         titulo: "Psicología deportiva",
         descripcion: "Registrá seguimientos individuales, informes grupales y actividades para acompañar el bienestar del plantel."
       },
-      "banco-lesiones.html": {
+      "morning-lesiones.html": {
         controlesCategoria: ["selectorCategoriaGlobal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".page-heading",
@@ -573,35 +573,35 @@
     };
     const configPagina = paginas[normalizarArchivo(ARCHIVO_ACTUAL)];
     const panelEstilo = document.createElement("style");
-    panelEstilo.id = "banco-panel-compartido-estilos";
+    panelEstilo.id = "morning-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .banco-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
-      .banco-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
-      .banco-panel-texto{min-width:0;flex:1 1 auto}.banco-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.banco-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.banco-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.banco-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
-      .banco-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.banco-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.banco-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.banco-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.banco-categoria-integrada{display:none!important}
-      .banco-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
-      @media(max-width:760px){.banco-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.banco-panel-titulo{font-size:23px}.banco-panel-descripcion{font-size:11px}.banco-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.banco-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
+      .morning-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .morning-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
+      .morning-panel-texto{min-width:0;flex:1 1 auto}.morning-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.morning-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.morning-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.morning-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
+      .morning-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.morning-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.morning-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.morning-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.morning-categoria-integrada{display:none!important}
+      .morning-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+      @media(max-width:760px){.morning-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.morning-panel-titulo{font-size:23px}.morning-panel-descripcion{font-size:11px}.morning-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.morning-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
     `;
     document.head.appendChild(panelEstilo);
     const zonaPrincipal = document.querySelector("main.contenido, main.main, main, .contenido, .contenido-principal");
     if (zonaPrincipal && configPagina) {
       const panel = document.createElement("section");
-      panel.className = "banco-panel-compartido";
+      panel.className = "morning-panel-compartido";
       panel.id = "bancoPanelCompartido";
       panel.innerHTML = `
-        <div class="banco-panel-texto">
-          <div class="banco-panel-eyebrow">${configPagina.eyebrow}</div>
-          <h2 class="banco-panel-titulo">${configPagina.titulo}</h2>
-          <p class="banco-panel-descripcion">${configPagina.descripcion}</p>
+        <div class="morning-panel-texto">
+          <div class="morning-panel-eyebrow">${configPagina.eyebrow}</div>
+          <h2 class="morning-panel-titulo">${configPagina.titulo}</h2>
+          <p class="morning-panel-descripcion">${configPagina.descripcion}</p>
         </div>
-        <div class="banco-panel-control">
+        <div class="morning-panel-control">
           <label for="bancoCategoriaGlobal">CATEGORÍA DEL PLANTEL</label>
           <select id="bancoCategoriaGlobal" aria-label="Seleccionar categoría"></select>
         </div>`;
       const controlesOriginales = (configPagina.controlesCategoria || []).map(id => document.getElementById(id)).filter(Boolean);
       const depositoControles = document.createElement("div");
       depositoControles.hidden = true;
-      depositoControles.className = "banco-controles-categoria-ocultos";
+      depositoControles.className = "morning-controles-categoria-ocultos";
       zonaPrincipal.appendChild(depositoControles);
       controlesOriginales.forEach(select => depositoControles.appendChild(select));
       const encabezadoOriginal = zonaPrincipal.querySelector(configPagina.selector);
@@ -609,7 +609,7 @@
         const bloquesConAcciones = Array.from(encabezadoOriginal.children).filter(nodo => nodo.matches("button, a.boton-principal, a.btn") || (nodo.querySelector && nodo.querySelector("button, a.boton-principal, a.btn")));
         if (bloquesConAcciones.length) {
           const acciones = document.createElement("div");
-          acciones.className = "banco-panel-acciones";
+          acciones.className = "morning-panel-acciones";
           bloquesConAcciones.forEach(nodo => acciones.appendChild(nodo));
           panel.appendChild(acciones);
         }
@@ -623,11 +623,11 @@
       const selectorGlobal = panel.querySelector("#bancoCategoriaGlobal");
       (configPagina.ocultarSelectores || []).forEach(selector => {
         document.querySelectorAll(selector).forEach(nodo => {
-          if (nodo !== panel && !nodo.contains(panel)) nodo.classList.add("banco-categoria-integrada");
+          if (nodo !== panel && !nodo.contains(panel)) nodo.classList.add("morning-categoria-integrada");
         });
       });
       function categoriasAutorizadas() {
-        const p = window.BANCO_PERMISOS;
+        const p = window.MORNING_PERMISOS;
         if (p && ["jugadora","cuerpo_tecnico"].includes(p.rol)) {
           const permitidas = new Set((p.categorias || []).map(normalizarCategoriaGlobal));
           return categorias.filter(c => permitidas.has(normalizarCategoriaGlobal(c)));
@@ -638,13 +638,13 @@
         return controlesOriginales.filter(select => select.isConnected && select !== selectorGlobal);
       }
       function ocultarControlOriginal(select) {
-        select.classList.add("banco-categoria-integrada");
+        select.classList.add("morning-categoria-integrada");
         const etiqueta = select.id ? document.querySelector('label[for="' + CSS.escape(select.id) + '"]') : null;
         if (etiqueta) {
           const campo = etiqueta.closest(".campo,.field,.selector-campo,.filtro-item");
           const otrosControles = campo ? campo.querySelectorAll("input,select,textarea,button") : [];
-          if (campo && otrosControles.length === 0) campo.classList.add("banco-categoria-integrada");
-          etiqueta.classList.add("banco-categoria-integrada");
+          if (campo && otrosControles.length === 0) campo.classList.add("morning-categoria-integrada");
+          etiqueta.classList.add("morning-categoria-integrada");
         }
       }
       function sincronizarControlesCategoria() {
@@ -673,7 +673,7 @@
       });
       const observerCategorias = new MutationObserver(() => sincronizarControlesCategoria());
       observerCategorias.observe(zonaPrincipal, { childList: true, subtree: true });
-      window.addEventListener("banco-permisos-listos", configurarSelectorGlobal);
+      window.addEventListener("morning-permisos-listos", configurarSelectorGlobal);
       configurarSelectorGlobal();
     }
   }
@@ -681,7 +681,7 @@
   const barra = document.querySelector(".barra-superior");
   const sidebar = document.getElementById("sidebar");
   if (!barra || !sidebar) {
-    console.error("BANCO: no se encontró la barra superior o el contenedor lateral.");
+    console.error("MORNING: no se encontró la barra superior o el contenedor lateral.");
     return;
   }
 
@@ -791,10 +791,10 @@
   cierreCompatibilidad.setAttribute("aria-hidden", "true");
   sidebar.appendChild(cierreCompatibilidad);
 
-  async function importarCerrarSesionBANCO() {
+  async function importarCerrarSesionMORNING() {
     try {
       const modulo = await import("./MORNING-auth.js?v=20261127-acceso-banco2");
-      await modulo.cerrarSesionBANCO();
+      await modulo.cerrarSesionMORNING();
       window.location.href = "MORNING-Login.html";
     } catch (error) {
       console.error("No se pudo cerrar la sesión:", error);
@@ -847,7 +847,7 @@
     menuPerfil.addEventListener("click", event => event.stopPropagation());
     menuPerfil.querySelector("#cerrarSesionPerfil")?.addEventListener("click", event => {
       event.preventDefault();
-      if (window.confirm("¿Querés cerrar la sesión de BANCO?")) importarCerrarSesionBANCO();
+      if (window.confirm("¿Querés cerrar la sesión de MORNING?")) importarCerrarSesionMORNING();
     });
     document.addEventListener("click", event => {
       if (!perfil.contains(event.target) && !menuPerfil.contains(event.target)) cerrarMenuPerfil();
@@ -906,7 +906,7 @@
   // La única excepción es Página Principal: allí el menú inicia abierto.
   // En todas las demás páginas inicia cerrado, siguiendo el estándar TORITO.
   const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
-  const esPaginaPrincipal = archivoActual === "banco-pagina principal.html";
+  const esPaginaPrincipal = archivoActual === "morning-pagina principal.html";
 
   function ajustarPantalla() {
     if (esPaginaPrincipal) sidebar.classList.remove("oculto");
@@ -925,8 +925,8 @@
   window.addEventListener("resize", ajustarPantalla);
 
   // Señala que la barra lateral común ya está construida.
-  window.BANCO_LAYOUT_LISTO = true;
-  window.dispatchEvent(new Event("banco-layout-listo"));
+  window.MORNING_LAYOUT_LISTO = true;
+  window.dispatchEvent(new Event("morning-layout-listo"));
 })();
 
 // Identidad visual del club: se aplica también a los módulos internos.
@@ -945,7 +945,7 @@
       .tab.active:before { background:#ffffff26 !important; }
       .chips span, .count, .badge, .etiqueta, .estado-activo { background:#eff8ed !important; color:#659f5e !important; }
       input:focus, select:focus, textarea:focus, .form-control:focus { border-color:#9bd58f !important; box-shadow:0 0 0 3px #9bd58f20 !important; }
-      .hero-library, .banco-panel-compartido { background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#e3f2df 100%) !important; }
+      .hero-library, .morning-panel-compartido { background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#e3f2df 100%) !important; }
     `;
     document.head.appendChild(estilo);
   };
