@@ -683,7 +683,6 @@ button:disabled {
 .control-microciclo select:hover {
   border-color: #f0bd9c;
 }
-.periodo-microciclo-actual{display:block;min-height:15px;margin-top:6px;color:#687080;font-size:10px;font-weight:850;letter-spacing:.55px;text-align:center;text-transform:uppercase}
 
 .control-microciclo select:focus {
   outline: none;
@@ -2649,7 +2648,6 @@ button:disabled {
             <div class="campo-control control-microciclo">
               <label for="selectMicrociclo">MICROCICLOS</label>
               <select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select>
-              <span id="periodoMicrocicloActual" class="periodo-microciclo-actual" aria-live="polite"></span>
             </div>
 
             <button
@@ -4622,12 +4620,6 @@ function calcularNumeroSemanaPorFecha(fechaISO) {
   return Math.max(1, SEMANA_REFERENCIA + Math.floor((fechaObjetivo - fechaInicio) / (7 * 86400000)));
 }
 
-function actualizarEtiquetaPeriodoMicrociclo() {
-  const etiqueta = document.getElementById("periodoMicrocicloActual");
-  if (!etiqueta) return;
-  etiqueta.textContent = obtenerPeriodoPorFecha(fechaInicioActual || obtenerFechaPredeterminada(semanaActual));
-}
-
 function actualizarSelectorSemana() {
   const selector = document.getElementById("selectMicrociclo");
   if (!selector) return;
@@ -4651,7 +4643,6 @@ function actualizarSelectorSemana() {
     selector.appendChild(opcion);
   }
   selector.value = String(semanaActual);
-  actualizarEtiquetaPeriodoMicrociclo();
 }
 function seleccionarSemana(valor) {
   const numero = Number(valor);
