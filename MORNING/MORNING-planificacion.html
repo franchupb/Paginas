@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planificación - BANCO</title>
+<title>Planificación - MORNING</title>
 
 <style>
 :root {
@@ -2503,12 +2503,12 @@ button:disabled {
   <img
     class="logo-superior"
     src="CLUBES/MORNING.jpg"
-    alt="Logo BANCO"
+    alt="Logo MORNING"
     onerror="this.onerror=null;this.src='CLUBES/MORNING.jpg';"
   >
 
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>MORNING</h1>
     <p>Planificación semanal de entrenamientos</p>
   </div>
 
@@ -2711,14 +2711,14 @@ button:disabled {
 
     </section>
 
-    <footer class="pie-pagina">BANCO · Planificación de microciclos</footer>
+    <footer class="pie-pagina">MORNING · Planificación de microciclos</footer>
 
   </main>
 </div>
 
 <div id="modalSelectorEjercicioBiblioteca" class="modal-ejercicio-biblioteca" role="dialog" aria-modal="true" aria-labelledby="tituloSelectorEjercicioBiblioteca" hidden>
   <section class="modal-ejercicio-contenido">
-    <header class="modal-ejercicio-cabecera"><div><small>BANCO · BIBLIOTECA</small><h3 id="tituloSelectorEjercicioBiblioteca">Agregar ejercicio</h3></div><button type="button" onclick="cerrarSelectorEjercicioBiblioteca()" aria-label="Cerrar">×</button></header>
+    <header class="modal-ejercicio-cabecera"><div><small>MORNING · BIBLIOTECA</small><h3 id="tituloSelectorEjercicioBiblioteca">Agregar ejercicio</h3></div><button type="button" onclick="cerrarSelectorEjercicioBiblioteca()" aria-label="Cerrar">×</button></header>
     <input id="buscarEjercicioBiblioteca" type="search" placeholder="Buscar ejercicio por nombre..." oninput="renderizarOpcionesEjercicioBiblioteca()">
     <div id="listaEjerciciosBiblioteca" class="lista-ejercicios-biblioteca"><p class="lista-ejercicios-vacia">Cargando ejercicios de la biblioteca…</p></div>
     <footer><button type="button" class="boton boton-secundario" onclick="cerrarSelectorEjercicioBiblioteca()">Cancelar</button></footer>
@@ -2799,13 +2799,13 @@ window.firebasePlanificacionReady = (async () => {
       let unsubscribe = () => {};
       const timeout = setTimeout(() => {
         unsubscribe();
-        reject(new Error("No se pudo confirmar la sesión autenticada de BANCO."));
+        reject(new Error("No se pudo confirmar la sesión autenticada de MORNING."));
       }, 12000);
       unsubscribe = onAuthStateChanged(auth, user => {
         clearTimeout(timeout);
         unsubscribe();
         if (user) resolve(user);
-        else reject(new Error("No hay una sesión autenticada de BANCO."));
+        else reject(new Error("No hay una sesión autenticada de MORNING."));
       }, error => {
         clearTimeout(timeout);
         unsubscribe();
@@ -2816,7 +2816,7 @@ window.firebasePlanificacionReady = (async () => {
 
   const referencia = doc(
     db,
-    "banco_planificacionBANCO",
+    "banco_planificacionMORNING",
     "principal"
   );
 
@@ -2864,14 +2864,14 @@ window.firebasePlanificacionReady = (async () => {
         datos: copia,
         calendario: (() => {
           try {
-            const valor = JSON.parse(localStorage.getItem("actividadesBANCO") || "{}");
+            const valor = JSON.parse(localStorage.getItem("actividadesMORNING") || "{}");
             if (!valor || typeof valor !== "object" || Array.isArray(valor)) return {};
             const resultado = {};
             Object.entries(valor).forEach(([categoria, dias]) => {
               if (!dias || typeof dias !== "object" || Array.isArray(dias)) return;
               const filtradas = Object.fromEntries(
                 Object.entries(dias).filter(([, actividad]) =>
-                  actividad && actividad.origen === "planificacionMicrocicloBANCO"
+                  actividad && actividad.origen === "planificacionMicrocicloMORNING"
                 )
                 .filter(([fecha]) => diasGuardados.has(categoria + "|" + fecha))
               );
@@ -2881,7 +2881,7 @@ window.firebasePlanificacionReady = (async () => {
           } catch (_) { return {}; }
         })(),
         configuracionMicrociclo: (() => {
-          try { return JSON.parse(localStorage.getItem("configuracionMicrociclosBANCO_v1") || "null"); }
+          try { return JSON.parse(localStorage.getItem("configuracionMicrociclosMORNING_v1") || "null"); }
           catch (_) { return null; }
         })(),
         actualizado: serverTimestamp(),
@@ -2902,9 +2902,9 @@ window.firebasePlanificacionReady = (async () => {
 })();
 
 
-const CLAVE_PLANIFICACION = "microciclosPlanificacionBANCO_Sub16_v1";
-const CLAVE_CALENDARIO = "actividadesBANCO";
-const ORIGEN_PLANIFICACION = "planificacionMicrocicloBANCO";
+const CLAVE_PLANIFICACION = "microciclosPlanificacionMORNING_Sub16_v1";
+const CLAVE_CALENDARIO = "actividadesMORNING";
+const ORIGEN_PLANIFICACION = "planificacionMicrocicloMORNING";
 
 const CATEGORIAS = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
 
@@ -2936,7 +2936,7 @@ async function cargarCatalogoTesteos(categoria) {
   catalogoTesteosError = false;
   const mapa = new Map();
   try {
-    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosBANCO") || "[]");
+    const biblioteca = JSON.parse(localStorage.getItem("bibliotecaTesteosMORNING") || "[]");
     if (Array.isArray(biblioteca)) biblioteca.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
   } catch (error) { console.warn("No se pudo leer la biblioteca local de testeos.", error); }
   try {
@@ -2977,7 +2977,7 @@ const CANTIDAD_SESIONES_BASE = {
   "Primera": 4
 };
 
-const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosBANCO_v1";
+const CLAVE_CONFIGURACION_MICROCICLO = "configuracionMicrociclosMORNING_v1";
 let SEMANA_REFERENCIA = 1;
 let FECHA_REFERENCIA = cargarConfiguracionMicrociclo().fechaInicio;
 
@@ -3304,12 +3304,12 @@ function obtenerClavePreferenciaCategoria() {
   let usuario = "";
 
   try {
-    usuario = localStorage.getItem("bibliotecaTesteosBANCO") || "";
+    usuario = localStorage.getItem("bibliotecaTesteosMORNING") || "";
   } catch (error) {
     usuario = "";
   }
 
-  return "divisionPreferidaBANCO_" +
+  return "divisionPreferidaMORNING_" +
     normalizarUsuario(usuario || "entrenador");
 }
 
@@ -4163,7 +4163,7 @@ function editarSemana() {
 
 function cargarConfiguracionMicrociclo() {
   try {
-    const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosBANCO_v1") || "{}");
+    const valor = JSON.parse(localStorage.getItem("configuracionMicrociclosMORNING_v1") || "{}");
     const inicioPretemporada = valor.pretemporadaDesde || valor.fechaInicio || "2026-10-19";
     return { fechaInicio: inicioPretemporada, pretemporadaDesde: inicioPretemporada, pretemporadaHasta: valor.pretemporadaHasta || "", temporadaDesde: valor.temporadaDesde || "", temporadaHasta: valor.temporadaHasta || "", postemporadaDesde: valor.temporadaHasta ? sumarDiasISO(valor.temporadaHasta, 1) : (valor.postemporadaDesde || ""), postemporadaHasta: valor.postemporadaHasta || "" };
   } catch (error) {
@@ -4190,7 +4190,7 @@ function sincronizarFechasConfiguracionMicrociclo() {
 }
 
 function tieneAccesoConfiguracionMicrociclo() {
-  const perfil = window.BANCO_PERMISOS;
+  const perfil = window.MORNING_PERMISOS;
   const rol = String(perfil?.rol || "").toLowerCase();
   return rol === "admin" || rol === "coordinador" || rol === "coordinadora" || perfil?.puedeEditar === true;
 }
@@ -4200,7 +4200,7 @@ function actualizarAccesoBotonConfiguracionMicrociclo() {
   if (boton) boton.hidden = !tieneAccesoConfiguracionMicrociclo();
 }
 
-window.addEventListener("banco-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
+window.addEventListener("morning-permisos-listos", actualizarAccesoBotonConfiguracionMicrociclo);
 actualizarAccesoBotonConfiguracionMicrociclo();
 
 function abrirConfiguracionMicrociclo() {
@@ -4934,7 +4934,7 @@ async function cargarEjerciciosBiblioteca() {
   try {
     const datos = JSON.parse(localStorage.getItem(clave) || "[]");
     if (Array.isArray(datos)) locales = datos;
-  } catch (error) { console.warn("No se pudo leer la Biblioteca local de BANCO.", error); }
+  } catch (error) { console.warn("No se pudo leer la Biblioteca local de MORNING.", error); }
 
   let nube = [];
   try {
@@ -4943,7 +4943,7 @@ async function cargarEjerciciosBiblioteca() {
       nube = await window.cargarEjerciciosBibliotecaNube();
     }
   } catch (error) {
-    console.warn("No se pudo consultar la Biblioteca de BANCO en Firebase; se usarán los ejercicios locales.", error);
+    console.warn("No se pudo consultar la Biblioteca de MORNING en Firebase; se usarán los ejercicios locales.", error);
   }
 
   const combinados = new Map();
@@ -5022,7 +5022,7 @@ function renderizarOpcionesEjercicioBiblioteca() {
     return area === areaEsperada && (categoria === "Todas" || categoria === categoriaActual) && (!busqueda || texto.includes(busqueda));
   }).sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
   if (!registros.length) {
-    contenedor.innerHTML = '<p class="lista-ejercicios-vacia">No hay ejercicios disponibles para este bloque en esta categoría. Revisá la Biblioteca de BANCO.</p>';
+    contenedor.innerHTML = '<p class="lista-ejercicios-vacia">No hay ejercicios disponibles para este bloque en esta categoría. Revisá la Biblioteca de MORNING.</p>';
     return;
   }
   contenedor.innerHTML = registros.map(registro => {
@@ -6489,7 +6489,7 @@ function cerrarSesion(evento) {
   if (!confirmado) return;
 
   try {
-    localStorage.removeItem("bibliotecaTesteosBANCO");
+    localStorage.removeItem("bibliotecaTesteosMORNING");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -6505,7 +6505,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("bibliotecaTesteosBANCO");
+    const guardado = localStorage.getItem("bibliotecaTesteosMORNING");
 
     if (guardado) {
       try {
@@ -6662,7 +6662,7 @@ async function inicializarPlanificacion() {
 
     await window.firebasePlanificacionReady;
 
-    // La configuración de temporada se sincroniza en el documento propio de BANCO.
+    // La configuración de temporada se sincroniza en el documento propio de MORNING.
     const configuracionNube = await window.cargarConfiguracionMicrocicloNube();
     if (configuracionNube && typeof configuracionNube === "object") {
       localStorage.setItem(CLAVE_CONFIGURACION_MICROCICLO, JSON.stringify(configuracionNube));
