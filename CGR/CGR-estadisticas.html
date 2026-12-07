@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#173e70">
-<title>Estadísticas · BANCO</title>
+<title>Estadísticas · CGR</title>
 <script src="CGR-permisos.js?v=20261127-permisos4"></script>
 <style>
 
@@ -26,14 +26,14 @@
 <body>
 <header class="barra-superior">
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
-<img class="logo-superior" src="CLUBES/CGR.png" alt="Logo BANCO">
-<div class="titulo-superior"><h1>BANCO</h1><p>Estadísticas generales del club</p></div>
-<div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO</div></div></div>
+<img class="logo-superior" src="CLUBES/CGR.png" alt="Logo CGR">
+<div class="titulo-superior"><h1>CGR</h1><p>Estadísticas generales del club</p></div>
+<div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club CGR</div></div></div>
 </header>
 <div class="contenedor">
 <aside id="sidebar"></aside>
 <main class="contenido">
-<section class="encabezado-seccion"><div><div class="eyebrow">BANCO · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugadora.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
+<section class="encabezado-seccion"><div><div class="eyebrow">CGR · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugadora.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
 <section class="selector-panel">
 <div class="selector-campo"><label for="selectorCategoria">FILTRAR POR CATEGORÍA</label><select id="selectorCategoria"><option value="">Todas las categorías</option></select></div>
 <div class="selector-campo" id="campoJugadora"><label for="selectorJugadora">CONSULTAR JUGADORA</label><select id="selectorJugadora"><option value="">Todas las jugadoras · visión general del club</option></select></div>
@@ -41,7 +41,7 @@
 </section>
 <section id="vistaGeneral">
 <div class="metricas">
-<article class="metric-card"><small>JUGADORAS ACTIVAS</small><strong id="mJugadoras">—</strong><span>Plantel completo de BANCO</span></article>
+<article class="metric-card"><small>JUGADORAS ACTIVAS</small><strong id="mJugadoras">—</strong><span>Plantel completo de CGR</span></article>
 <article class="metric-card"><small>INFORMES REGISTRADOS</small><strong id="mInformes">—</strong><span>Encuentros cargados</span></article>
 <article class="metric-card"><small>GOLES REGISTRADOS</small><strong id="mGoles">—</strong><span>Según informes cargados</span></article>
 <article class="metric-card"><small>ASISTENCIAS</small><strong id="mAsistencia">—</strong><span>Presentes registrados</span></article>
@@ -65,8 +65,8 @@ import { db } from "./CGR-auth.js";
 import { collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 let busquedaActual="";
-const FUENTES=["informes","asistenciaBANCO","testeos_banco","tiemposRendimiento","lesiones"];
-const datos={jugadoras:[],informes:[],asistenciaBANCO:[],testeos_banco:[],tiemposRendimiento:[],lesiones:[]};
+const FUENTES=["informes","asistenciaCGR","testeos_banco","tiemposRendimiento","lesiones"];
+const datos={jugadoras:[],informes:[],asistenciaCGR:[],testeos_banco:[],tiemposRendimiento:[],lesiones:[]};
 let permisos=null;
 let categoriaActiva="";
 const texto=v=>String(v??"").trim();
@@ -127,7 +127,7 @@ function buscarRegistros(obj,j,out=[],seen=new Set()){
 function registrosAsistencia(j){
  const id=texto(j.id||j.uid||j.jugadoraId),nombre=normalizar(nombreJ(j)),categoria=normalizar(categoriaJ(j));
  const claves=[id?"id:"+id:"",nombre?"nombre:"+nombre:"",nombre].filter(Boolean),salida=[];
- (datos.asistenciaBANCO||[]).forEach(sesion=>{
+ (datos.asistenciaCGR||[]).forEach(sesion=>{
   if(normalizar(sesion.categoria||sesion.division)!==categoria)return;
   const mapa=sesion.asistencias&&typeof sesion.asistencias==="object"?sesion.asistencias:{};
   const clave=claves.find(k=>Object.prototype.hasOwnProperty.call(mapa,k));
@@ -156,7 +156,7 @@ function registrosTesteos(j){
  return salida;
 }
 function registrosDe(fuente,j){
- if(fuente==="asistenciaBANCO")return registrosAsistencia(j);
+ if(fuente==="asistenciaCGR")return registrosAsistencia(j);
  if(fuente==="testeos_banco")return registrosTesteos(j);
  const salida=[];(datos[fuente]||[]).forEach(d=>buscarRegistros(d,j,salida));
  const vistos=new Set();return salida.filter(o=>{const k=JSON.stringify(o);if(vistos.has(k))return false;vistos.add(k);return true});
@@ -266,7 +266,7 @@ function seleccionarJugadora(id){
  $("fichaResumen").innerHTML=[["PARTIDOS",fi.length],["GOLES",goles],["MINUTOS",minutos],["AMARILLAS",amarillas],["ROJAS",rojas],["ASISTENCIAS",fa.filter(o=>contarPresentes(o)>0).length],["TESTEOS",ft.length],["EVALUACIONES DE TIEMPOS",fTiempo.length],["LESIONES",fLes.length]].map(x=>'<article class="ficha-stat"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></article>').join("");
  $("fichaGrid").innerHTML=
   bloqueFicha("Informes de partidos","informes",j,"Participación, minutos, goles y tarjetas registrados en competencia.")+
-  bloqueFicha("Asistencia","asistenciaBANCO",j,"Sesiones con estado individual: presente, ausente, tarde o justificada.")+
+  bloqueFicha("Asistencia","asistenciaCGR",j,"Sesiones con estado individual: presente, ausente, tarde o justificada.")+
   bloqueFicha("Testeos físicos","testeos_banco",j,"Resultados individuales de cada prueba e intento cargado.")+
   bloqueFicha("Tiempos y rendimiento","tiemposRendimiento",j,"Evaluaciones, áreas trabajadas, pasadas y frecuencia cardíaca.")+
   bloqueFicha("Lesiones","lesiones",j,"Casos, estado y evolución del seguimiento de lesiones.");
@@ -290,22 +290,22 @@ function aplicarPerfil(p){
  if(!p)return;permisos=p;
  const nombre=p.nombre||p.usuario||"Usuario";
  $("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=nombre.charAt(0).toUpperCase();
- $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[p.rol]||"Club BANCO";
+ $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[p.rol]||"Club CGR";
  if(datos.jugadoras.length){renderSelectorCategorias();renderGeneral();}
 }
-window.addEventListener("banco-permisos-listos",e=>aplicarPerfil(e.detail||window.BANCO_PERMISOS));
-function esperarPermisosBANCO(){
- if(window.BANCO_PERMISOS)return Promise.resolve(window.BANCO_PERMISOS);
- return new Promise(resolve=>window.addEventListener("banco-permisos-listos",e=>resolve(e.detail||window.BANCO_PERMISOS||null),{once:true}));
+window.addEventListener("cgr-permisos-listos",e=>aplicarPerfil(e.detail||window.CGR_PERMISOS));
+function esperarPermisosCGR(){
+ if(window.CGR_PERMISOS)return Promise.resolve(window.CGR_PERMISOS);
+ return new Promise(resolve=>window.addEventListener("cgr-permisos-listos",e=>resolve(e.detail||window.CGR_PERMISOS||null),{once:true}));
 }
-const COLECCIONES={jugadoras:"banco_jugadoras",informes:"banco_informes_partidos",informesLegacy:"informes_partidos",asistenciaBANCO:"banco_asistenciaBANCO",testeos_banco:"banco_testeos_banco",tiemposRendimiento:"banco_tiemposRendimiento",lesiones:"banco_lesiones"};
+const COLECCIONES={jugadoras:"banco_jugadoras",informes:"banco_informes_partidos",informesLegacy:"informes_partidos",asistenciaCGR:"banco_asistenciaCGR",testeos_banco:"banco_testeos_banco",tiemposRendimiento:"banco_tiemposRendimiento",lesiones:"banco_lesiones"};
 async function leerColeccion(nombre){
  const nombreReal=COLECCIONES[nombre]||nombre;
  const snap=await getDocs(collection(db,nombreReal));
  return snap.docs.map(d=>({id:d.id,...d.data()}));
 }
 async function iniciar(){
- const perfilConfirmado=await esperarPermisosBANCO();
+ const perfilConfirmado=await esperarPermisosCGR();
  if(perfilConfirmado)aplicarPerfil(perfilConfirmado);
  $("estadoCarga").textContent="Leyendo Informes, Asistencia, Testeos, Tiempos y Lesiones…";
  const resultados=await Promise.allSettled([leerColeccion("jugadoras"),...FUENTES.map(leerColeccion),leerColeccion("informesLegacy")]);
@@ -323,7 +323,7 @@ async function iniciar(){
  if(!datos.jugadoras.length){
   try{const snap=await getDoc(doc(db,"banco_plantel","jugadoras"));if(snap.exists()&&Array.isArray(snap.data().lista))datos.jugadoras=snap.data().lista.map((j,i)=>({...j,id:j.id||"plantel-"+i}));}catch(e){fallos.push("plantel");}
  }
- if(!permisos&&window.BANCO_PERMISOS)aplicarPerfil(window.BANCO_PERMISOS);
+ if(!permisos&&window.CGR_PERMISOS)aplicarPerfil(window.CGR_PERMISOS);
  renderSelectorCategorias();renderGeneral();
  const ok=FUENTES.length-fallos.filter(x=>FUENTES.includes(x)).length;
  $("estadoCarga").textContent=fallos.length?"Datos parciales · "+ok+"/"+FUENTES.length+" fuentes estadísticas disponibles":"Datos actualizados · 5/5 fuentes estadísticas consultadas";
