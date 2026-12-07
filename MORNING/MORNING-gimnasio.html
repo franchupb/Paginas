@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gimnasio y Rutinas | BANCO</title>
+<title>Gimnasio y Rutinas | MORNING</title>
 
 <style>
 :root {
@@ -2392,10 +2392,10 @@ a:focus-visible,
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-expanded="true">☰</button>
 
-  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Escudo de BANCO" onerror="this.style.display='none'">
+  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Escudo de MORNING" onerror="this.style.display='none'">
 
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>MORNING</h1>
     <p>Gimnasio y planificación de cargas</p>
   </div>
 
@@ -2606,7 +2606,7 @@ a:focus-visible,
 
       <div class="pie-tabla">
         <span id="textoPermisos"></span>
-        <span>BANCO · Gimnasio</span>
+        <span>MORNING · Gimnasio</span>
       </div>
     </section>
 
@@ -2671,7 +2671,7 @@ a:focus-visible,
 ===================================================== */
 
 window.firebaseGimnasioReady = (async () => {
-  // Reutilizar la instancia autenticada central de BANCO. Así Firestore
+  // Reutilizar la instancia autenticada central de MORNING. Así Firestore
   // utiliza la misma sesión que valida MORNING-permisos.js y el inicio de sesión.
   const [{ db: dbCloud, auth }, firestore, authModule] = await Promise.all([
     import("./MORNING-auth.js"),
@@ -2680,7 +2680,7 @@ window.firebaseGimnasioReady = (async () => {
   ]);
 
   const { doc, getDoc, setDoc, serverTimestamp } = firestore;
-  const referenciaCloud = doc(dbCloud, "banco_gimnasioBANCO", "principal");
+  const referenciaCloud = doc(dbCloud, "banco_gimnasioMORNING", "principal");
 
   // Esperar a que Firebase restaure la sesión persistida antes de permitir
   // lecturas o escrituras. Nunca usar una sesión local como autorización.
@@ -2688,7 +2688,7 @@ window.firebaseGimnasioReady = (async () => {
     let unsubscribe = () => {};
     const timeout = setTimeout(() => {
       unsubscribe();
-      reject(new Error("No se pudo confirmar la sesión de BANCO."));
+      reject(new Error("No se pudo confirmar la sesión de MORNING."));
     }, 12000);
     unsubscribe = authModule.onAuthStateChanged(auth, user => {
       clearTimeout(timeout);
@@ -2702,11 +2702,11 @@ window.firebaseGimnasioReady = (async () => {
   });
 
   if (!usuarioAutenticado) {
-    throw new Error("No hay una sesión autenticada de BANCO.");
+    throw new Error("No hay una sesión autenticada de MORNING.");
   }
 
   window.cargarGimnasioNube = async () => {
-    if (!auth.currentUser) throw new Error("La sesión de BANCO ya no está activa.");
+    if (!auth.currentUser) throw new Error("La sesión de MORNING ya no está activa.");
     const resultado = await getDoc(referenciaCloud);
     if (resultado.exists()) return resultado.data().datos || null;
     return null;
@@ -2757,9 +2757,9 @@ const $ = id => document.getElementById(id);
    CONFIGURACIÓN
 ===================================================== */
 
-const KEY = "gimnasioBANCORutinasV1";
-const PLAYERS_KEY = "jugadorasBANCO";
-const SESSION_KEY = "usuarioBANCO";
+const KEY = "gimnasioMORNINGRutinasV1";
+const PLAYERS_KEY = "jugadorasMORNING";
+const SESSION_KEY = "usuarioMORNING";
 
 const DIVISIONES = [
   "Sub 10",
@@ -2810,11 +2810,11 @@ function leerUsuario() {
     const parseado = JSON.parse(valor);
 
     if (typeof parseado === "string") {
-      return { usuario: parseado, nombre: localStorage.getItem("nombreBANCO") || parseado, rol: localStorage.getItem("rolBANCO") || "", jugadora: localStorage.getItem("jugadoraBANCO") || "" };
+      return { usuario: parseado, nombre: localStorage.getItem("nombreMORNING") || parseado, rol: localStorage.getItem("rolMORNING") || "", jugadora: localStorage.getItem("jugadoraMORNING") || "" };
     }
 
     if (parseado && typeof parseado === "object") {
-      return { ...parseado, rol: localStorage.getItem("rolBANCO") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraBANCO") || parseado.jugadora || "" };
+      return { ...parseado, rol: localStorage.getItem("rolMORNING") || parseado.rol || "", jugadora: localStorage.getItem("jugadoraMORNING") || parseado.jugadora || "" };
     }
   } catch (error) {
     // No es JSON: se interpreta como el nombre guardado por el login.
@@ -2822,9 +2822,9 @@ function leerUsuario() {
 
   return {
     usuario: valor.trim(),
-    nombre: localStorage.getItem("nombreBANCO") || valor.trim(),
-    rol: localStorage.getItem("rolBANCO") || "",
-    jugadora: localStorage.getItem("jugadoraBANCO") || ""
+    nombre: localStorage.getItem("nombreMORNING") || valor.trim(),
+    rol: localStorage.getItem("rolMORNING") || "",
+    jugadora: localStorage.getItem("jugadoraMORNING") || ""
   };
 }
 
@@ -3144,7 +3144,7 @@ function guardarDB() {
     // No sobrescribir Firebase si la carga inicial falló.
     if (!nubeListaParaGuardar) {
       console.warn(
-        "BANCO: guardado local. Firebase todavía no está habilitado."
+        "MORNING: guardado local. Firebase todavía no está habilitado."
       );
 
       return true;
@@ -3161,7 +3161,7 @@ function guardarDB() {
       .then(() => {
         mostrarEstado("Rutina guardada correctamente en la nube.");
 
-        console.log("BANCO: Rutinas sincronizadas con Firestore.");
+        console.log("MORNING: Rutinas sincronizadas con Firestore.");
       })
       .catch(error => {
         nubeListaParaGuardar = false;
@@ -3710,7 +3710,7 @@ function construirPlanillaHTML(rutina, division, cantidadPersonas = 1) {
       ${bloques.length?"":'<div class="sin-ejercicios">No hay bloques activados para esta rutina.</div>'}
       <div class="planilla-nombre"><strong>Nombre y Apellido:</strong><span class="linea-nombre" aria-hidden="true"></span></div>
     </div>`;
-  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="CLUBES/MORNING.jpg" alt="Escudo de BANCO"><div class="planilla-cabecera-texto"><strong>BANCO</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
+  return `<div class="hoja-rutina"><div class="planilla-cabecera"><img src="CLUBES/MORNING.jpg" alt="Escudo de MORNING"><div class="planilla-cabecera-texto"><strong>MORNING</strong><span>${escapar(normalizada.nombre||"Rutina sin título")}</span><small>${escapar(division.toUpperCase())} · Bloque de ${normalizada.semanas} semanas</small></div></div><div class="planillas-personas${cantidadCopias>1?" varias-personas":""}">${Array.from({length:cantidadCopias},()=>personaHTML).join("")}</div></div>`;
 }
 
 function construirMiniatura(rutina) {
@@ -3775,7 +3775,7 @@ function renderizarBiblioteca() {
       </div>
 
       <div class="miniatura-cabecera">
-        <div class="miniatura-club"><img src="CLUBES/MORNING.jpg" alt="Escudo BANCO" onerror="this.style.display='none'"><span>BANCO</span></div>
+        <div class="miniatura-club"><img src="CLUBES/MORNING.jpg" alt="Escudo MORNING" onerror="this.style.display='none'"><span>MORNING</span></div>
         <h4>${escaparHTML(rutina.nombre || "Rutina sin título")}</h4>
 
         <div class="miniatura-detalle">
@@ -3984,7 +3984,7 @@ function descargarRutinaPDF(indice, cantidadPersonas = 1) {
   );
 
   document.title =
-    "BANCO - " + rutina.nombre + " - " + division;
+    "MORNING - " + rutina.nombre + " - " + division;
 
   document.body.classList.add("imprimir-solo-rutina");
 
@@ -4215,7 +4215,7 @@ async function sincronizarGimnasioConNube() {
     renderizarBiblioteca();
 
     mostrarEstado("Datos del gimnasio sincronizados.");
-    console.log("BANCO: sincronización inicial completada.");
+    console.log("MORNING: sincronización inicial completada.");
 
   } catch (error) {
     nubeListaParaGuardar = false;
