@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Partidos | BANCO</title>
+<title>Partidos | CGR</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -410,7 +410,7 @@ main {
 }
 
 /* =====================================================
-   CABECERA ESTÁNDAR BANCO
+   CABECERA ESTÁNDAR CGR
 ===================================================== */
 
 .page-heading {
@@ -1765,12 +1765,12 @@ body.eliminando .partido {
         <img
             class="logo-club"
             src="CLUBES/CGR.png"
-            alt="Logo BANCO"
+            alt="Logo CGR"
             onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/CGR.png'}else{this.style.display='none'}"
         >
 
         <div class="textos-club">
-            <h1>BANCO</h1>
+            <h1>CGR</h1>
             <p>Partidos</p>
         </div>
 
@@ -1786,7 +1786,7 @@ body.eliminando .partido {
 
         <span class="informacion-perfil">
             <span class="nombre-perfil" id="nombreUsuario">Usuario</span>
-            <span class="rol-perfil" id="rolUsuario">Club BANCO</span>
+            <span class="rol-perfil" id="rolUsuario">Club CGR</span>
         </span>
     </button>
 
@@ -2123,7 +2123,7 @@ body.eliminando .partido {
                             type="text"
                             id="lugarPartido"
                             maxlength="120"
-                            placeholder="Ej.: Cancha de BANCO"
+                            placeholder="Ej.: Cancha de CGR"
                         >
                     </div>
 
@@ -2135,7 +2135,7 @@ body.eliminando .partido {
                     </div>
 
                     <div class="field">
-                        <label for="golesAdiur">Goles BANCO</label>
+                        <label for="golesAdiur">Goles CGR</label>
                         <input
                             type="number"
                             id="golesAdiur"
@@ -2164,13 +2164,13 @@ body.eliminando .partido {
 
                     <div class="escudo-upload">
 
-                        <label>Escudo de BANCO</label>
+                        <label>Escudo de CGR</label>
 
                         <img
                             id="previewAdiur"
                             class="escudo-preview"
                             src="CLUBES/CGR.png"
-                            alt="Escudo de BANCO"
+                            alt="Escudo de CGR"
                             onerror="this.onerror=null;this.src='CLUBES/CGR.png';"
                         >
 
@@ -2247,7 +2247,7 @@ body.eliminando .partido {
 
         <h2 id="nombrePerfil">Usuario</h2>
 
-        <p id="rolPerfil">Club BANCO</p>
+        <p id="rolPerfil">Club CGR</p>
 
         <button
             class="boton-cerrar-perfil"
@@ -2294,7 +2294,7 @@ function normalizarUsuario(valor) {
 
 function leerUsuario() {
     try {
-        return (localStorage.getItem("usuarioBANCO") || "").trim();
+        return (localStorage.getItem("usuarioCGR") || "").trim();
     } catch (error) {
         return "";
     }
@@ -2303,26 +2303,26 @@ function leerUsuario() {
 let usuarioGuardado = leerUsuario();
 let usuarioNormalizado = normalizarUsuario(usuarioGuardado);
 
-let rolBANCO = localStorage.getItem("rolBANCO") || "";
-function esFran() { return rolBANCO === "admin"; }
-function esToto() { return rolBANCO === "cuerpo_tecnico"; }
-function esBianca() { return rolBANCO === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolBANCO);
+let rolCGR = localStorage.getItem("rolCGR") || "";
+function esFran() { return rolCGR === "admin"; }
+function esToto() { return rolCGR === "cuerpo_tecnico"; }
+function esBianca() { return rolCGR === "jugadora"; }
+let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolCGR);
+let puedeEliminar = ["admin", "coordinadora"].includes(rolCGR);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
-    const perfil = evento.detail || window.BANCO_PERMISOS;
+    const perfil = evento.detail || window.CGR_PERMISOS;
     if (!perfil) return;
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
-    rolBANCO = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolBANCO);
+    rolCGR = String(perfil.rol || "").toLowerCase();
+    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolCGR);
+    puedeEliminar = ["admin", "coordinadora"].includes(rolCGR);
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
-    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolBANCO] || "Club BANCO";
+    const rolTexto = ({admin:"Administrador",editor:"Coordinadora",coordinadora:"Coordinadora",coordinador:"Coordinador",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolOriginal] || ({admin:"Administrador",editor:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugadora"})[rolCGR] || "Club CGR";
     ["nombreUsuario","nombrePerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre; });
     ["avatarUsuario","avatarPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=nombre.charAt(0).toUpperCase(); });
     ["rolUsuario","rolPerfil"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=rolTexto; });
@@ -2331,18 +2331,18 @@ function sincronizarPerfilPartidos(evento) {
     if(nuevo) nuevo.style.display=puedeEditar ? "" : "none";
     window.renderizarFixture?.();
 }
-window.addEventListener("banco-permisos-listos", sincronizarPerfilPartidos);
-if (window.BANCO_PERMISOS) sincronizarPerfilPartidos({ detail: window.BANCO_PERMISOS });
+window.addEventListener("cgr-permisos-listos", sincronizarPerfilPartidos);
+if (window.CGR_PERMISOS) sincronizarPerfilPartidos({ detail: window.CGR_PERMISOS });
 
 function obtenerCategoriasVisiblesPartidos() {
-    const perfil = window.BANCO_PERMISOS;
+    const perfil = window.CGR_PERMISOS;
     // El rol Admin es el único que obtiene la vista completa.
-    if (perfil?.rol === "admin" || rolBANCO === "admin") return [...DIVISIONES];
+    if (perfil?.rol === "admin" || rolCGR === "admin") return [...DIVISIONES];
 
     let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
     if (!categorias) {
         try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasBANCO") || "null");
+            const guardadas = JSON.parse(localStorage.getItem("categoriasCGR") || "null");
             if (Array.isArray(guardadas)) categorias = guardadas;
         } catch (_) {}
     }
@@ -2376,7 +2376,7 @@ document.getElementById("rolUsuario").textContent =
     esFran() ? "Administrador" :
     esToto() ? "Cuerpo técnico" :
     esBianca() ? "Jugadora" :
-    "Club BANCO";
+    "Club CGR";
 
 document.getElementById("nombrePerfil").textContent =
     usuarioGuardado || "Usuario";
@@ -2519,7 +2519,7 @@ document.getElementById("cerrarSesion").addEventListener("click", event => {
     event.preventDefault();
 
     try {
-        localStorage.removeItem("usuarioBANCO");
+        localStorage.removeItem("usuarioCGR");
     } catch (error) {
         console.warn("No se pudo limpiar el usuario guardado.");
     }
@@ -2583,8 +2583,8 @@ const ORDEN_COMPETICIONES = [
     "Amistoso"
 ];
 
-const CLAVE_FIXTURE = "fixtureBANCO";
-const LOGO_BANCO_FIJO = "CLUBES/CGR.png";
+const CLAVE_FIXTURE = "fixtureCGR";
+const LOGO_CGR_FIJO = "CLUBES/CGR.png";
 
 /* =====================================================
    CLUBES Y ESCUDOS
@@ -2646,7 +2646,7 @@ function rutaImagen(nombre) {
         minusculas === "logo banco.png" ||
         minusculas === "logo banco.jpeg"
     ) {
-        return LOGO_BANCO_FIJO;
+        return LOGO_CGR_FIJO;
     }
 
     if (archivo.includes("/") || archivo.includes("\\")) {
@@ -2814,7 +2814,7 @@ function normalizarObjetoPartido(p, indice = 0) {
         fecha: p.fechaPartido || p.fecha || "",
         lugarPartido: p.lugarPartido || p.lugar || p.cancha || "",
         rival,
-        escudoAdiur: LOGO_BANCO_FIJO,
+        escudoAdiur: LOGO_CGR_FIJO,
         escudoRival,
         golesAdiur: golesAdiur === "" || golesAdiur === null
             ? ""
@@ -2841,7 +2841,7 @@ function cargarPartidosLocales() {
 let partidos = cargarPartidosLocales();
 let idEditando = null;
 let modoEliminar = false;
-const CLAVE_MIGRACION_FIXTURE = "fixtureBANCO_migracion_v2";
+const CLAVE_MIGRACION_FIXTURE = "fixtureCGR_migracion_v2";
 let migracionInicialRealizada = (() => {
     try {
         return localStorage.getItem(CLAVE_MIGRACION_FIXTURE) === "1";
@@ -3156,7 +3156,7 @@ function abrirModal(id = null) {
         this.src = "CLUBES/CGR.png";
     };
 
-    previewAdiur.src = LOGO_BANCO_FIJO;
+    previewAdiur.src = LOGO_CGR_FIJO;
 
     mostrarEscudoRival("");
 
@@ -3295,7 +3295,7 @@ async function guardarPartido(event) {
             Number(golesAdiurIngresados) > 99
         )
     ) {
-        alert("Ingresá una cantidad válida de goles para BANCO (0 a 99).");
+        alert("Ingresá una cantidad válida de goles para CGR (0 a 99).");
         return;
     }
 
@@ -3361,7 +3361,7 @@ async function guardarPartido(event) {
         fecha: fechaPartido,
         lugarPartido,
         rival,
-        escudoAdiur: LOGO_BANCO_FIJO,
+        escudoAdiur: LOGO_CGR_FIJO,
         escudoRival: escudoRival || (anterior?.escudoRival || ""),
         golesAdiur: golesAdiurIngresados,
         golesRival: golesRivalIngresados
@@ -3437,7 +3437,7 @@ function escaparHTML(valor) {
 
 function construirEscudo(src, nombre, esAdiur = false) {
     const ruta = esAdiur
-        ? LOGO_BANCO_FIJO
+        ? LOGO_CGR_FIJO
         : rutaImagen(src || "");
 
     if (!ruta) {
@@ -3627,15 +3627,15 @@ function renderizarFixture() {
                         );
 
                         const escudoAdiur = construirEscudo(
-                            LOGO_BANCO_FIJO,
-                            "BANCO",
+                            LOGO_CGR_FIJO,
+                            "CGR",
                             true
                         );
 
                         html += `
                             <article class="partido ${modoEliminar ? "modo-eliminar" : ""}">
                                 ${escudoAdiur}
-                                <span class="equipo-nombre">BANCO</span>
+                                <span class="equipo-nombre">CGR</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesAdiur)}</span>
                                 <span class="vs">VS</span>
                                 <span class="marcador-gol">${mostrarGol(p.golesRival)}</span>
@@ -3744,7 +3744,7 @@ window.addEventListener("storage", event => {
         renderizarFixture();
     }
 
-    if (event.key === "usuarioBANCO") {
+    if (event.key === "usuarioCGR") {
         if (!event.newValue) {
             window.location.href = "CGR-Login.html";
         } else {
@@ -3761,12 +3761,12 @@ window.addEventListener("storage", event => {
 // la sesión y el fixture se vuelve a dibujar con las categorías reales del perfil.
 window.renderizarFixture = () => renderizarFixture();
 function iniciarPartidosConSesion() {
-    if (window.BANCO_PERMISOS) {
+    if (window.CGR_PERMISOS) {
         iniciarSincronizacionNube();
         renderizarFixture();
         return;
     }
-    window.addEventListener("banco-permisos-listos", () => {
+    window.addEventListener("cgr-permisos-listos", () => {
         renderizarFixture();
         iniciarSincronizacionNube();
     }, { once: true });
