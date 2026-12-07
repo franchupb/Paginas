@@ -936,8 +936,13 @@
     const estilo = document.createElement("style");
     estilo.id = "identidad-visual-morning";
     estilo.textContent = `
+      .barra-superior .logo-superior { align-self:center !important; object-fit:contain !important; object-position:center center !important; margin-top:0 !important; margin-bottom:0 !important; }
       :root { --naranja:#9bd58f !important; --naranja-oscuro:#659f5e !important; --naranja-claro:#eff8ed !important; --accent:#9bd58f !important; --dark:#659f5e !important; --soft:#eff8ed !important; --primary:#9bd58f !important; }
-      #sidebar .menu-inicio.activo, #sidebar .submenu a.activo, #sidebar .submenu a.activo .nav-punto,
+      /* La navegación activa conserva el azul marino; el verde queda para acciones del club. */
+      #sidebar .menu-inicio.activo, #sidebar .submenu a.activo {
+        background:#102a43 !important; border-color:#102a43 !important; color:#ffffff !important;
+      }
+      #sidebar .submenu a.activo .nav-punto { background:#ffffff !important; }
       .tab.active, .btn.primary, .primary, .tool.active, .pitch-choice.active,
       .tactico-tools .tool.active, .boton-principal, .btn-primary, .boton-accion-principal {
         background:#9bd58f !important; border-color:#9bd58f !important; color:#fff !important;
