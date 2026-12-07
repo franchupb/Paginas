@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-<title>Psicología deportiva | BANCO</title>
+<title>Psicología deportiva | MORNING</title>
 <script src="MORNING-permisos.js?v=20261127-permisos4"></script>
 <style>
 :root{--accent:#173e70;--dark:#102b4e;--soft:#e8f5fa;--ink:#171717;--muted:#747474;--line:#e8e8e8;--bg:#f7f8fa;--green:#287a4b;--shadow:0 8px 28px #17171708}
@@ -154,7 +154,7 @@ body.informe-modal-open{overflow:hidden}
 </style>
 </head>
 <body>
-<header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="CLUBES/MORNING.jpg" alt="Escudo BANCO"><div class="textos-club"><h1>BANCO</h1><p>Psicología deportiva</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">BANCO</span></span></button></header>
+<header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="CLUBES/MORNING.jpg" alt="Escudo MORNING"><div class="textos-club"><h1>MORNING</h1><p>Psicología deportiva</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">MORNING</span></span></button></header>
 <div class="fondo-sidebar" id="fondoSidebar"></div>
 <div class="contenedor"><aside class="sidebar" id="sidebar"></aside><main class="main">
 <section class="page-heading"><div><p class="eyebrow">RENDIMIENTOS · ÁREA DE ACOMPAÑAMIENTO</p><h2>Psicología deportiva</h2><p>Seguimiento del bienestar deportivo, procesos individuales y dinámica grupal del plantel.</p></div><button class="btn btn-primary btn-nuevo-registro" id="btnNuevoRegistro" type="button">＋ Nuevo registro</button></section>
@@ -211,7 +211,7 @@ function cerrarModalRegistro(){$("formModal").hidden=true;document.body.style.ov
 function abrirModalRegistro(){$("formModal").hidden=false;document.body.style.overflow="hidden";$("panelFormulario").scrollIntoView({block:"start"});}
 function resetForm(){$("formRegistro").reset();$("registroId").value="";$("tituloFormulario").textContent="Nuevo registro";$("estadoEdicion").textContent="NUEVO";$("guardar").textContent="Guardar registro";$("cancelar").hidden=true;$("fecha").value=new Date().toISOString().slice(0,10);togglePlayer();cerrarModalRegistro()}
 function updatePermissions(){
- const p=window.BANCO_PERMISOS;
+ const p=window.MORNING_PERMISOS;
  canEdit=!!p&&p.puedeEditar===true;canDelete=!!p&&p.puedeEliminar===true;
  if($("btnNuevoRegistro"))$("btnNuevoRegistro").disabled=!canEdit;
  $("formRegistro").querySelectorAll("input,select,textarea,button").forEach(el=>{if(el.id==="cancelar")return;el.disabled=!canEdit});
@@ -274,9 +274,9 @@ $("lista").addEventListener("click",async e=>{
 });
 ["busqueda","categoriaFiltro","filtroTipo"].forEach(id=>$(id).addEventListener(id==="busqueda"?"input":"change",render));
 window.__setClubRecords=list=>{records=Array.isArray(list)?list:[];saveLocal();render()};
-window.addEventListener("banco-permisos-listos",updatePermissions);
+window.addEventListener("morning-permisos-listos",updatePermissions);
 resetForm();render();
-if(window.BANCO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
+if(window.MORNING_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
 </script>
 <script type="module">
 import { db } from "./MORNING-auth.js";
