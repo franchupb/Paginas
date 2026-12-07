@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Asistencia - BANCO</title>
+<title>Asistencia - MORNING</title>
 
 <style>
 :root {
@@ -1958,12 +1958,12 @@ a {
   <img
     class="logo-superior"
     src="CLUBES/MORNING.jpg"
-    alt="Logo BANCO"
+    alt="Logo MORNING"
     onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/MORNING.jpg'}else{this.style.display='none'}"
   >
 
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>MORNING</h1>
     <p>Asistencia del plantel</p>
   </div>
 
@@ -1971,7 +1971,7 @@ a {
     <div class="avatar" id="avatarUsuario">U</div>
     <div class="informacion-perfil">
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club BANCO</div>
+      <div class="rol-perfil" id="rolUsuario">Club MORNING</div>
     </div>
   </div>
 
@@ -2352,7 +2352,7 @@ a {
     </section>
 
     <footer class="pie-pagina">
-      BANCO · Más que un club, una familia.
+      MORNING · Más que un club, una familia.
     </footer>
 
   </main>
@@ -2367,7 +2367,7 @@ a {
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioBANCO");
+const usuarioGuardado = localStorage.getItem("usuarioMORNING");
 
 // La sesión y el rol se validan en MORNING-permisos.js con Firebase Auth.
  // No se redirige por la ausencia temporal de datos de compatibilidad en localStorage.
@@ -2389,10 +2389,10 @@ function normalizarCategoria(valor) {
 const usuarioNormalizado = normalizarTexto(usuarioGuardado)
   .replace(/[^a-z0-9]/g, "");
 
-const rolBANCO = localStorage.getItem("rolBANCO") || "";
-const esFran = rolBANCO === "admin";
-const esToto = ["editor", "cuerpo_tecnico"].includes(rolBANCO);
-const esBianca = rolBANCO === "jugadora";
+const rolMORNING = localStorage.getItem("rolMORNING") || "";
+const esFran = rolMORNING === "admin";
+const esToto = ["editor", "cuerpo_tecnico"].includes(rolMORNING);
+const esBianca = rolMORNING === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -2405,7 +2405,7 @@ document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
   esBianca ? "Jugadora" :
-  "Club BANCO";
+  "Club MORNING";
 
 // MORNING-permisos.js aplica el rol y las categorías reales del perfil.
 
@@ -2418,7 +2418,7 @@ document.getElementById("rolUsuario").textContent =
 
 window.cerrarSesion = function(event) {
   event.preventDefault();
-  localStorage.removeItem("usuarioBANCO");
+  localStorage.removeItem("usuarioMORNING");
   window.location.href = "MORNING-Login.html";
 }
 
@@ -2485,12 +2485,12 @@ ajustarSidebarPorPantalla();
    CLAVES DE ALMACENAMIENTO Y NUBE
 ===================================================== */
 
-const CLAVE_JUGADORAS = "jugadorasBANCO";
-const CLAVE_DIAS_SEMANA = "diasEntrenamientoSemanaBANCO";
-const CLAVE_DIAS_SIN_ENTRENO = "diasSinEntrenamientoBANCO";
-const CLAVE_CATEGORIA = "categoriaAsistenciaSeleccionadaBANCO";
-const CLAVE_JUGADORA_SEGUIMIENTO = "jugadoraSeguimientoAsistenciaBANCO";
-const CLAVE_ORDEN_LISTA = "ordenAsistenciaJugadorasBANCO";
+const CLAVE_JUGADORAS = "jugadorasMORNING";
+const CLAVE_DIAS_SEMANA = "diasEntrenamientoSemanaMORNING";
+const CLAVE_DIAS_SIN_ENTRENO = "diasSinEntrenamientoMORNING";
+const CLAVE_CATEGORIA = "categoriaAsistenciaSeleccionadaMORNING";
+const CLAVE_JUGADORA_SEGUIMIENTO = "jugadoraSeguimientoAsistenciaMORNING";
+const CLAVE_ORDEN_LISTA = "ordenAsistenciaJugadorasMORNING";
 
 const DIAS_SEMANA = [
   { valor: 1, nombre: "Lunes" },
@@ -2665,7 +2665,7 @@ function obtenerCategoriasDisponibles() {
 let categoriasDisponibles = obtenerCategoriasDisponibles();
 
 function obtenerCategoriaInicial() {
-  const permisos = window.BANCO_PERMISOS;
+  const permisos = window.MORNING_PERMISOS;
   if (permisos?.rol === "jugadora" || permisos?.rol === "cuerpo_tecnico" || permisos?.rol === "editor") {
     const permitida = (permisos.categorias || [])[0];
     const coincidePermitida = categoriasDisponibles.find(c =>
@@ -2757,7 +2757,7 @@ function jugadorasCategoriaActual() {
     normalizarCategoria(categoriaSeleccionada)
   );
 
-  const permisos = window.BANCO_PERMISOS;
+  const permisos = window.MORNING_PERMISOS;
   if (permisos?.rol === "jugadora" && permisos.jugadora) {
     const normalizarIdentidad = valor => normalizarTexto(valor).replace(/[^a-z0-9]/g, "");
     const nombrePropio = normalizarIdentidad(permisos.jugadora);
@@ -2801,7 +2801,7 @@ function guardarCategoriaSeleccionada() {
 
 function renderizarSelectorCategorias() {
   const selector = document.getElementById("filtroCategoria");
-  const permisos = window.BANCO_PERMISOS;
+  const permisos = window.MORNING_PERMISOS;
   const categoriasVisibles = permisos && permisos.rol !== "admin"
     ? (() => {
         const permitidas = (permisos.categorias || []).map(normalizarCategoria);
@@ -2886,7 +2886,7 @@ async function guardarDiasEntrenamiento() {
     await setDoc(
       doc(
         db,
-        "banco_configuracionAsistenciaBANCO",
+        "banco_configuracionAsistenciaMORNING",
         claveDiasEntrenamiento(categoria)
       ),
       {
@@ -2923,7 +2923,7 @@ function escucharDiasEntrenamientoNube(categoria) {
 
   const referencia = doc(
     db,
-    "banco_configuracionAsistenciaBANCO",
+    "banco_configuracionAsistenciaMORNING",
     claveDiasEntrenamiento(categoria)
   );
 
@@ -3011,7 +3011,7 @@ function renderizarDiasSemana() {
    SESIONES DE ASISTENCIA (SINCRONIZADAS EN FIRESTORE)
 ===================================================== */
 
-const CLAVE_SESIONES_LOCAL = "asistenciaBANCO_sesiones_v1";
+const CLAVE_SESIONES_LOCAL = "asistenciaMORNING_sesiones_v1";
 
 function cargarSesionesLocales() {
   try {
@@ -3033,7 +3033,7 @@ function guardarSesionesLocales() {
 
 let sesiones = cargarSesionesLocales();
 
-onSnapshot(collection(db, "banco_asistenciaBANCO"), async (snapshot) => {
+onSnapshot(collection(db, "banco_asistenciaMORNING"), async (snapshot) => {
   const remotas = {};
   snapshot.forEach(docSnap => { remotas[docSnap.id] = docSnap.data(); });
   const combinadas = { ...remotas };
@@ -3069,7 +3069,7 @@ onSnapshot(collection(db, "banco_asistenciaBANCO"), async (snapshot) => {
 
   for (const [id, sesion] of pendientes) {
     try {
-      await setDoc(doc(db, "banco_asistenciaBANCO", id), sesion);
+      await setDoc(doc(db, "banco_asistenciaMORNING", id), sesion);
     } catch (error) {
       console.error("No se pudo recuperar una sesión local de asistencia:", id, error);
     }
@@ -3140,7 +3140,7 @@ window.guardarTodoManual = async function() {
       if (!sesion) return Promise.resolve();
       // Aseguramos que el ID del documento Firestore sea limpio y seguro para cualquier categoría
       const docId = clave.replace(/[\s\/]+/g, "_");
-      return setDoc(doc(db, "banco_asistenciaBANCO", docId), sesion);
+      return setDoc(doc(db, "banco_asistenciaMORNING", docId), sesion);
     });
 
     await Promise.all(promesas);
@@ -3898,7 +3898,7 @@ function renderizarSelectorJugadoras() {
     return;
   }
 
-  select.disabled = window.BANCO_PERMISOS?.rol === "jugadora";
+  select.disabled = window.MORNING_PERMISOS?.rol === "jugadora";
 
   select.innerHTML = jugadorasVisibles.map(jugadora => `
     <option value="${escaparHTML(claveJugadora(jugadora))}">
@@ -3910,7 +3910,7 @@ function renderizarSelectorJugadoras() {
     jugadora => claveJugadora(jugadora) === claveGuardada
   );
 
-  const esJugadora = window.BANCO_PERMISOS?.rol === "jugadora";
+  const esJugadora = window.MORNING_PERMISOS?.rol === "jugadora";
   const clavePropia = esJugadora ? claveJugadora(jugadorasVisibles[0]) : null;
   const claveSeleccionada = esJugadora
     ? clavePropia
@@ -4069,7 +4069,7 @@ function renderizarSeguimientoIndividual() {
 
     </div>
 
-${window.BANCO_PERMISOS?.rol === "jugadora" ? "" : `
+${window.MORNING_PERMISOS?.rol === "jugadora" ? "" : `
     <!-- PROMEDIO DE TODA LA DIVISIÓN -->
 
     <div class="metrica-periodo-titulo">
@@ -4188,7 +4188,7 @@ function renderizarMatriz() {
 function actualizarCategoriasYReRenderizar() {
   categoriasDisponibles = obtenerCategoriasDisponibles();
 
-  const permisos = window.BANCO_PERMISOS;
+  const permisos = window.MORNING_PERMISOS;
   const perfilRestringido = permisos && permisos.rol !== "admin";
 
   if (perfilRestringido) {
@@ -4306,12 +4306,12 @@ function iniciarAsistencia() {
   actualizarCategoriasYReRenderizar();
 }
 
-window.addEventListener("banco-permisos-listos", () => {
+window.addEventListener("morning-permisos-listos", () => {
   actualizarCategoriasYReRenderizar();
   window.renderizarMatriz?.();
   window.renderizarSeguimientoIndividual?.();
 });
-if (window.BANCO_PERMISOS) {
+if (window.MORNING_PERMISOS) {
   actualizarCategoriasYReRenderizar();
 }
 
