@@ -8,20 +8,20 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAe_PoHVz0p5hol9-1izKHMcynwZHyopms",
-  authDomain: "banco-e0.firebaseapp.com",
-  projectId: "banco-e0",
-  storageBucket: "banco-e0.firebasestorage.app",
-  messagingSenderId: "185122576443",
-  appId: "1:185122576443:web:581371934aeb3bbedd241e",
-  measurementId: "G-EYYCX59RE8"
+  apiKey: "PENDIENTE_CONFIGURAR_API_KEY",
+  authDomain: "cgr-pendiente-firebase.firebaseapp.com",
+  projectId: "cgr-pendiente-firebase",
+  storageBucket: "cgr-pendiente-firebase.firebasestorage.app",
+  messagingSenderId: "PENDIENTE_CONFIGURAR_SENDER_ID",
+  appId: "PENDIENTE_CONFIGURAR_APP_ID",
+  measurementId: "PENDIENTE_CONFIGURAR_MEASUREMENT_ID"
 };
 
 // Usar SIEMPRE la instancia nombrada de BANCO. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
 export const app = getApps().find(item => item.name === "banco-auth") || initializeApp(firebaseConfig, "banco-auth");
-if (app.options?.projectId !== "banco-e0") {
-  throw new Error("Configuración Firebase incorrecta: BANCO debe conectarse exclusivamente al proyecto banco-e0.");
+if (app.options?.projectId !== "cgr-pendiente-firebase") {
+  throw new Error("Configuración Firebase incorrecta: BANCO debe conectarse exclusivamente al proyecto cgr-pendiente-firebase.");
 }
 export const auth = getAuth(app);
 // BANCO: long polling mejora la conexión en navegadores/redes donde WebChannel
@@ -47,11 +47,11 @@ export function correoTecnicoBANCO(usuario) {
   // Los correos se escriben completos porque el dominio indicado en Firebase
   // Authentication para estas cuentas no lleva el guion de "banco".
   const correosEspeciales = {
-    "kevin": "kevin@banco-f2155.firebaseapp.com",
-    "kevin_": "kevin_@banco-f2155.firebaseapp.com"
+    "kevin": "kevin@cgr-pendiente-firebase.firebaseapp.com",
+    "kevin_": "kevin_@cgr-pendiente-firebase.firebaseapp.com"
   };
 
-  return correosEspeciales[limpio] || (limpio + "@banco-e0.firebaseapp.com");
+  return correosEspeciales[limpio] || (limpio + "@cgr-pendiente-firebase.firebaseapp.com");
 }
 
 export async function obtenerPerfilBANCO(user) {
@@ -72,7 +72,7 @@ export async function obtenerPerfilBANCO(user) {
 async function diagnosticarFirestoreRESTBANCO(user) {
   try {
     const token = await user.getIdToken();
-    const endpoint = "https://firestore.googleapis.com/v1/projects/banco-e0/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const endpoint = "https://firestore.googleapis.com/v1/projects/cgr-pendiente-firebase/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
     const respuesta = await fetch(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + token },
