@@ -38,18 +38,21 @@ service cloud.firestore {
       return nombre in [
         'banco_jugadoras',
         'banco_partidos',
-        'banco_asistenciaBANCO',
-        'banco_configuracionAsistenciaBANCO',
-        'banco_calculadoraBANCO',
-        'banco_planificacionBANCO',
-        'banco_gimnasioBANCO',
+        'banco_asistenciaMORNING',
+        'banco_configuracionAsistenciaMORNING',
+        'banco_calculadoraMORNING',
+        'banco_planificacionMORNING',
+        'banco_gimnasioMORNING',
+        'banco_biblioteca_ejercicios',
         'banco_testeos_banco',
         'banco_informes_partidos',
         'informes_partidos',
         'banco_tiemposRendimiento',
         'banco_lesiones',
         'banco_encuestas_periodos',
-        'banco_encuestas_respuestas'
+        'banco_encuestas_respuestas',
+        'banco_multimedia',
+        'banco_psicologia'
       ];
     }
 
@@ -64,6 +67,47 @@ service cloud.firestore {
     // Por seguridad, queda reservado a administración hasta separar esos datos.
     match /banco_plantel/{documento} {
       allow read, write: if isAdmin();
+    }
+
+    // Documentos centrales de MORNING: planificación, calculadora y gimnasio
+    // agrupan información del club y no siempre tienen una categoría en la raíz.
+    match /banco_planificacionMORNING/{documento} {
+      allow get, list: if isStaff();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    match /banco_calculadoraMORNING/{documento} {
+      allow get, list: if isStaff();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    match /banco_gimnasioMORNING/{documento} {
+      allow get, list: if activeUser();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    // Catálogo compartido para ejercicios: visible a usuarios activos,
+    // editable únicamente por personal con permiso de edición.
+    match /banco_biblioteca_ejercicios/{documento} {
+      allow get, list: if activeUser();
+      allow create, update: if canEdit();
+      allow delete: if canDelete();
+    }
+
+    match /banco_multimedia/{documento} {
+      allow get, list: if activeUser();
+      allow create, update: if canEdit();
+      allow delete: if canDelete();
+    }
+
+    // Los registros de psicología son información del cuerpo técnico.
+    match /banco_psicologia/{documento} {
+      allow get, list: if isStaff();
+      allow create, update: if canEdit();
+      allow delete: if canDelete();
     }
 
     // Datos operativos: la categoría se valida en cada documento.
