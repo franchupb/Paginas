@@ -111,6 +111,21 @@ service cloud.firestore {
       allow delete: if canDelete();
     }
 
+    // Catálogo compartido para ejercicios: visible a usuarios activos,
+    // editable únicamente por personal con permiso de edición.
+    match /banco_biblioteca_ejercicios/{documento} {
+      allow get, list: if activeUser();
+      allow create, update: if canEdit();
+      allow delete: if canDelete();
+    }
+
+    // Los registros de psicología son información del cuerpo técnico.
+    match /banco_psicologia/{documento} {
+      allow get, list: if isStaff();
+      allow create, update: if canEdit();
+      allow delete: if canDelete();
+    }
+
     // Datos operativos: la categoría se valida en cada documento.
     // Las consultas de perfiles no administradores deben incluir filtro por categoría.
     match /{coleccion}/{documento} {
