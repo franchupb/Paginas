@@ -1901,7 +1901,7 @@ a{text-decoration:none;color:inherit}
   }
 }
 </style>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="MORNING-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -1909,7 +1909,7 @@ a{text-decoration:none;color:inherit}
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" onclick="alternarSidebar()" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
 
-  <img class="logo-superior" src="CLUBES/BANCO.jpg" alt="Logo BANCO">
+  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo BANCO">
 
   <div class="titulo-superior">
     <h1>BANCO</h1>
@@ -1934,7 +1934,7 @@ a{text-decoration:none;color:inherit}
   <aside class="sidebar" id="sidebar">
 
     <!-- INICIO -->
-    <a class="menu-inicio" href="BANCO-Pagina Principal.html">
+    <a class="menu-inicio" href="MORNING-Pagina Principal.html">
       <span class="icono-inicio" aria-hidden="true">⌂</span>
       INICIO
     </a>
@@ -1953,10 +1953,10 @@ a{text-decoration:none;color:inherit}
       </div>
 
       <div class="submenu">
-        <a href="BANCO-jugadoras.html">
+        <a href="MORNING-jugadoras.html">
           <span class="nav-punto"></span>Jugadoras
         </a>
-        <a href="BANCO-asistencia.html">
+        <a href="MORNING-asistencia.html">
           <span class="nav-punto"></span>Asistencia
         </a>
       </div>
@@ -1976,19 +1976,19 @@ a{text-decoration:none;color:inherit}
       </div>
 
       <div class="submenu">
-        <a href="BANCO-calendario.html">
+        <a href="MORNING-calendario.html">
           <span class="nav-punto"></span>Calendario
         </a>
-        <a href="BANCO-planificacion.html" data-ocultar-bianca>
+        <a href="MORNING-planificacion.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Planificación
         </a>
-        <a href="BANCO-biblioteca.html" data-ocultar-bianca>
+        <a href="MORNING-biblioteca.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Biblioteca de ejercicios
         </a>
-        <a href="BANCO-gimnasio.html">
+        <a href="MORNING-gimnasio.html">
           <span class="nav-punto"></span>Gimnasio
         </a>
-        <a href="BANCO-calculadora.html" data-ocultar-bianca>
+        <a href="MORNING-calculadora.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Calculadora
         </a>
       </div>
@@ -2008,16 +2008,16 @@ a{text-decoration:none;color:inherit}
       </div>
 
       <div class="submenu">
-        <a href="BANCO-Partidos.html">
+        <a href="MORNING-Partidos.html">
           <span class="nav-punto"></span>Partidos
         </a>
-        <a href="BANCO-informes.html" data-ocultar-bianca>
+        <a href="MORNING-informes.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Informes
         </a>
-        <a href="BANCO-estadisticas.html" data-ocultar-bianca>
+        <a href="MORNING-estadisticas.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Estadísticas
         </a>
-        <a href="BANCO-pizarra.html" data-ocultar-bianca>
+        <a href="MORNING-pizarra.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Pizarra táctica
         </a>
       </div>
@@ -2037,16 +2037,16 @@ a{text-decoration:none;color:inherit}
       </div>
 
       <div class="submenu">
-        <a href="BANCO-testeos.html">
+        <a href="MORNING-testeos.html">
           <span class="nav-punto"></span>Planilla de testeos
         </a>
-        <a href="BANCO-tiempos.html">
+        <a href="MORNING-tiempos.html">
           <span class="nav-punto"></span>Tiempos
         </a>
-        <a href="BANCO-encuestas.html">
+        <a href="MORNING-encuestas.html">
           <span class="nav-punto"></span>Encuestas
         </a>
-        <a href="BANCO-lesiones.html">
+        <a href="MORNING-lesiones.html">
           <span class="nav-punto"></span>Lesiones
         </a>
       </div>
@@ -2380,7 +2380,7 @@ a{text-decoration:none;color:inherit}
 <div id="printRoutine"></div>
 
 <script type="module">
-import { db } from "./BANCO-auth.js";
+import { db } from "./MORNING-auth.js";
 import {
   doc,
   getDoc,
@@ -2443,7 +2443,7 @@ function aplicarPerfilCentralTesteos(perfil){
 if(window.BANCO_PERMISOS)aplicarPerfilCentralTesteos(window.BANCO_PERMISOS);
 else window.addEventListener("banco-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.BANCO_PERMISOS),{once:true});
 
-/* Los permisos de menú, categoría y solo lectura se aplican en BANCO-permisos.js. */
+/* Los permisos de menú, categoría y solo lectura se aplican en MORNING-permisos.js. */
 /* =====================================================
    PERMISOS DE VISUALIZACIÓN DEL MENÚ
 ===================================================== */
@@ -2605,7 +2605,7 @@ function actualizarEstadoNube(tipo,texto){
 window.cerrarSesion=function(event){
   event.preventDefault();
   localStorage.removeItem("usuarioBANCO");
-  window.location.href="BANCO-Loing.html";
+  window.location.href="MORNING-Login.html";
 };
 
 /* =====================================================
@@ -4088,7 +4088,7 @@ function construirDocumentoPlanilla(item){
 
   return`
     <div class="planilla-cabecera">
-      <img src="CLUBES/BANCO.jpg" alt="BANCO">
+      <img src="CLUBES/MORNING.jpg" alt="BANCO">
       <div class="planilla-cabecera-texto">
         <strong>BANCO · ${escapeHTML(item.division)}</strong>
         <span>TESTEOS Y EVALUACIONES FÍSICAS</span>
@@ -4744,6 +4744,6 @@ window.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="MORNING-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>

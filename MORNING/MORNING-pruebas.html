@@ -728,7 +728,7 @@ thead .col-fija-nombre {
   }
 }
 </style>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="MORNING-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -736,7 +736,7 @@ thead .col-fija-nombre {
 <!-- BARRA SUPERIOR -->
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" onclick="alternarSidebar()">☰</button>
-  <img class="logo-superior" src="CLUBES/BANCO.jpg" alt="Logo BANCO" onerror="this.style.display='none'">
+  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo BANCO" onerror="this.style.display='none'">
   <div class="titulo-superior">
     <h1>BANCO</h1>
     <p>Planilla de Testeos y Evaluaciones Físicas</p>
@@ -756,7 +756,7 @@ thead .col-fija-nombre {
 <div class="contenedor">
   <!-- BARRA LATERAL -->
   <aside class="sidebar" id="sidebar">
-    <a class="menu-inicio" href="BANCO-Pagina Principal.html">
+    <a class="menu-inicio" href="MORNING-Pagina Principal.html">
       <span class="icono-inicio">⌂</span> INICIO
     </a>
     <div class="grupo-menu cerrado" id="grupoPlantel">
@@ -764,8 +764,8 @@ thead .col-fija-nombre {
         <span>PLANTEL</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="BANCO-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a>
-        <a href="BANCO-asistencia.html"><span class="nav-punto"></span>Asistencia</a>
+        <a href="MORNING-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a>
+        <a href="MORNING-asistencia.html"><span class="nav-punto"></span>Asistencia</a>
       </div>
     </div>
     <div class="grupo-menu cerrado" id="grupoEntrenamiento">
@@ -773,9 +773,9 @@ thead .col-fija-nombre {
         <span>ENTRENAMIENTO</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="BANCO-calendario.html"><span class="nav-punto"></span>Calendario</a>
-        <a href="BANCO-planificacion.html"><span class="nav-punto"></span>Planificación</a>
-        <a href="BANCO-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a>
+        <a href="MORNING-calendario.html"><span class="nav-punto"></span>Calendario</a>
+        <a href="MORNING-planificacion.html"><span class="nav-punto"></span>Planificación</a>
+        <a href="MORNING-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a>
       </div>
     </div>
     <div class="grupo-menu cerrado" id="grupoCompetencia">
@@ -783,9 +783,9 @@ thead .col-fija-nombre {
         <span>COMPETENCIA</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="BANCO-Partidos.html"><span class="nav-punto"></span>Partidos</a>
-        <a href="BANCO-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a>
-        <a href="BANCO-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a>
+        <a href="MORNING-Partidos.html"><span class="nav-punto"></span>Partidos</a>
+        <a href="MORNING-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a>
+        <a href="MORNING-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a>
       </div>
     </div>
     <div class="grupo-menu" id="grupoRendimientos">
@@ -793,10 +793,10 @@ thead .col-fija-nombre {
         <span>RENDIMIENTOS</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
-        <a href="BANCO-testeos.html" class="activo"><span class="nav-punto"></span>Planilla de testeos</a>
-        <a href="BANCO-tiempos.html"><span class="nav-punto"></span>Tiempos</a>
-        <a href="BANCO-encuestas.html"><span class="nav-punto"></span>Encuestas</a>
-        <a href="BANCO-lesiones.html"><span class="nav-punto"></span>Lesiones</a>
+        <a href="MORNING-testeos.html" class="activo"><span class="nav-punto"></span>Planilla de testeos</a>
+        <a href="MORNING-tiempos.html"><span class="nav-punto"></span>Tiempos</a>
+        <a href="MORNING-encuestas.html"><span class="nav-punto"></span>Encuestas</a>
+        <a href="MORNING-lesiones.html"><span class="nav-punto"></span>Lesiones</a>
       </div>
     </div>
     <div class="separador-sesion">
@@ -924,7 +924,7 @@ thead .col-fija-nombre {
 </div>
 
 <script type="module">
-import { db } from "./BANCO-auth.js";
+import { db } from "./MORNING-auth.js";
 import { doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const nubeActiva = true;
@@ -975,7 +975,7 @@ else window.addEventListener("banco-permisos-listos", event => aplicarPerfilCent
 window.cerrarSesion = function(event) {
   event.preventDefault();
   localStorage.removeItem("usuarioBANCO");
-  window.location.href = "BANCO-Loing.html";
+  window.location.href = "MORNING-Login.html";
 };
 
 window.alternarSidebar = function() {
@@ -1051,7 +1051,7 @@ async function cargarJugadorasPorDivision(division) {
     }
   }
 
-  // 2. Respaldo / fusión con localStorage de BANCO-jugadoras.html
+  // 2. Respaldo / fusión con localStorage de MORNING-jugadoras.html
   if (listaTotal.length === 0) {
     const rawLocal = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
     if (rawLocal) {
@@ -1439,6 +1439,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="MORNING-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>
