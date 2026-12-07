@@ -156,3 +156,7 @@ export async function cerrarSesionBANCO() {
   await signOut(auth);
   limpiarSesionBANCO();
 }
+
+
+// Alias público esperado por la pantalla de acceso de MORNING.
+export { iniciarSesionBANCO as iniciarSesionMORNING };
