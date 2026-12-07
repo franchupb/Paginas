@@ -2169,18 +2169,17 @@ main {
             <select id="imagenActividad">
                 <option value="">Sin escudo</option>
                 <option value="CLUBES/14 JUNIO.jpg">14 de Junio</option>
-                <option value="CLUBES/ADIUR.jpeg">ADIUR</option>
+                <option value="../ADIUR/ADIUR-Logo ADIUR.jpg">ADIUR</option>
                 <option value="CLUBES/ALIANZA.png">Alianza</option>
                 <option value="CLUBES/ARGENTINO.png">Argentino</option>
                 <option value="CLUBES/BOTAFOGO.jpg">Botafogo</option>
                 <option value="CLUBES/CENTRAL.png">Central</option>
-                <option value="CLUBES/CGR.png">CGR</option>
+                <option value="../CGR/CGR-Logo.jpg">CGR</option>
                 <option value="CLUBES/CORONEL AGUIRRE.png">Coronel Aguirre</option>
                 <option value="CLUBES/GRAL PAZ.jpg">General Paz</option>
                 <option value="CLUBES/LAMADRID.jpg">Lamadrid</option>
                 <option value="CLUBES/LEONES.jpg">Leones</option>
                 <option value="CLUBES/MITRE.png">Mitre</option>
-                <option value="CLUBES/MORNING.jpg">Morning</option>
                 <option value="CLUBES/NEWELLS.png">Newell's Old Boys</option>
                 <option value="CLUBES/ORIENTAL.jpg">Oriental</option>
                 <option value="CLUBES/PABLO VI.jpg">Pablo VI</option>
@@ -2636,12 +2635,12 @@ categoria.addEventListener("change", () => {
 
 const ESCUDOS_CLUBES = {
     "14 de Junio": "CLUBES/14 JUNIO.jpg",
-    "ADIUR": "CLUBES/ADIUR.jpeg",
+    "ADIUR": "../ADIUR/ADIUR-Logo ADIUR.jpg",
     "Alianza": "CLUBES/ALIANZA.png",
     "Argentino": "CLUBES/ARGENTINO.png",
     "Botafogo": "CLUBES/BOTAFOGO.jpg",
     "Central": "CLUBES/CENTRAL.png",
-    "CGR": "CLUBES/CGR.png",
+    "CGR": "../CGR/CGR-Logo.jpg",
     "Coronel Aguirre": "CLUBES/CORONEL AGUIRRE.png",
     "General Paz": "CLUBES/GRAL PAZ.jpg",
     "Lamadrid": "CLUBES/LAMADRID.jpg",
@@ -2710,6 +2709,14 @@ function rutaImagen(nombre) {
         normalizado === "logo banco.jpeg"
     ) {
         return encodeURI("CLUBES/MORNING.jpg");
+    }
+
+    const rutaNormalizada = archivo.replace(/\\/g, "/").toLowerCase();
+    if (rutaNormalizada === "clubes/adiur.jpeg" || rutaNormalizada === "adiur.jpeg") {
+        return encodeURI("../ADIUR/ADIUR-Logo ADIUR.jpg");
+    }
+    if (rutaNormalizada === "clubes/cgr.png" || rutaNormalizada === "cgr.png") {
+        return encodeURI("../CGR/CGR-Logo.jpg");
     }
 
     if (archivo.includes("/") || archivo.includes("\\")) {
@@ -3814,14 +3821,14 @@ actualizarVistaPreviaCalendario();
     // Así Calendario no depende de que el snapshot secundario haya quedado actualizado.
     const actividadesDesdePlan = {};
     const rutasClubes = {
-      "adiur": "CLUBES/ADIUR.jpeg",
+      "adiur": "../ADIUR/ADIUR-Logo ADIUR.jpg",
       "san telmo": "../ADIUR/CLUBES/SAN TELMO.png",
       "14 de junio": "CLUBES/14 JUNIO.jpg",
       "alianza": "CLUBES/ALIANZA.png",
       "argentino": "CLUBES/ARGENTINO.png",
       "botafogo": "CLUBES/BOTAFOGO.jpg",
       "central": "CLUBES/CENTRAL.png",
-      "cgr": "CLUBES/CGR.png",
+      "cgr": "../CGR/CGR-Logo.jpg",
       "coronel aguirre": "CLUBES/CORONEL AGUIRRE.png",
       "general paz": "CLUBES/GRAL PAZ.jpg",
       "lamadrid": "CLUBES/LAMADRID.jpg",
