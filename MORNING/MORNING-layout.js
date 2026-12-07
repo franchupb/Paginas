@@ -575,9 +575,9 @@
     const panelEstilo = document.createElement("style");
     panelEstilo.id = "morning-panel-compartido-estilos";
     panelEstilo.textContent = `
-      .morning-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#236b87 100%);color:#fff;box-shadow:0 12px 30px #17171712}
+      .morning-panel-compartido{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:154px;padding:25px 30px;margin:0 0 22px;border-radius:20px;background:linear-gradient(112deg,#173f27 0%,#245c36 64%,#347a46 100%);color:#fff;box-shadow:0 12px 30px #17171712}
       .morning-panel-compartido:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:170px;top:-190px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
-      .morning-panel-texto{min-width:0;flex:1 1 auto}.morning-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#e5c77a;font-size:10px;font-weight:850;letter-spacing:1.6px}.morning-panel-eyebrow:before{content:"";width:22px;height:2px;background:#c8a24a}.morning-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.morning-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
+      .morning-panel-texto{min-width:0;flex:1 1 auto}.morning-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#8ec5ff;font-size:10px;font-weight:850;letter-spacing:1.6px}.morning-panel-eyebrow:before{content:"";width:22px;height:2px;background:#4da3ff}.morning-panel-titulo{margin:0 0 7px;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.morning-panel-descripcion{max-width:760px;margin:0;color:#d0d0d0;font-size:12px;line-height:1.6}
       .morning-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.morning-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.morning-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.morning-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.morning-categoria-integrada{display:none!important}
       .morning-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
       @media(max-width:760px){.morning-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.morning-panel-titulo{font-size:23px}.morning-panel-descripcion{font-size:11px}.morning-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.morning-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
@@ -937,7 +937,7 @@
     estilo.id = "identidad-visual-morning";
     estilo.textContent = `
       .barra-superior .logo-superior { align-self:center !important; object-fit:contain !important; object-position:center center !important; margin-top:0 !important; margin-bottom:0 !important; }
-      :root { --naranja:#9bd58f !important; --naranja-oscuro:#659f5e !important; --naranja-claro:#eff8ed !important; --accent:#9bd58f !important; --dark:#659f5e !important; --soft:#eff8ed !important; --primary:#9bd58f !important; }
+      :root { --naranja:#245c36 !important; --naranja-oscuro:#173f27 !important; --naranja-claro:#eaf2ec !important; --accent:#245c36 !important; --dark:#173f27 !important; --soft:#eaf2ec !important; --primary:#245c36 !important; }
       /* La navegación activa conserva el azul marino; el verde queda para acciones del club. */
       #sidebar .menu-inicio.activo, #sidebar .submenu a.activo {
         background:#102a43 !important; border-color:#102a43 !important; color:#ffffff !important;
@@ -945,12 +945,12 @@
       #sidebar .submenu a.activo .nav-punto { background:#ffffff !important; }
       .tab.active, .btn.primary, .primary, .tool.active, .pitch-choice.active,
       .tactico-tools .tool.active, .boton-principal, .btn-primary, .boton-accion-principal {
-        background:#9bd58f !important; border-color:#9bd58f !important; color:#fff !important;
+        background:#245c36 !important; border-color:#245c36 !important; color:#fff !important;
       }
       .tab.active:before { background:#ffffff26 !important; }
-      .chips span, .count, .badge, .etiqueta, .estado-activo { background:#eff8ed !important; color:#659f5e !important; }
-      input:focus, select:focus, textarea:focus, .form-control:focus { border-color:#9bd58f !important; box-shadow:0 0 0 3px #9bd58f20 !important; }
-      .hero-library, .morning-panel-compartido { background:linear-gradient(112deg,#659f5e 0%,#9bd58f 62%,#e3f2df 100%) !important; }
+      .chips span, .count, .badge, .etiqueta, .estado-activo { background:#eff8ed !important; color:#245c36 !important; }
+      input:focus, select:focus, textarea:focus, .form-control:focus { border-color:#245c36 !important; box-shadow:0 0 0 3px #245c3620 !important; }
+      .hero-library, .morning-panel-compartido { background:linear-gradient(112deg,#173f27 0%,#245c36 64%,#347a46 100%) !important; }
     `;
     document.head.appendChild(estilo);
   };
