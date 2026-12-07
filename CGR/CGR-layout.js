@@ -928,3 +928,27 @@
   window.BANCO_LAYOUT_LISTO = true;
   window.dispatchEvent(new Event("banco-layout-listo"));
 })();
+
+// Identidad visual del club: se aplica también a los módulos internos.
+(() => {
+  const aplicarIdentidadCGR = () => {
+    if (!document.head || document.getElementById("identidad-visual-cgr")) return;
+    const estilo = document.createElement("style");
+    estilo.id = "identidad-visual-cgr";
+    estilo.textContent = `
+      :root { --naranja:#c62828 !important; --naranja-oscuro:#a51f1f !important; --naranja-claro:#fdeeee !important; --accent:#c62828 !important; --dark:#a51f1f !important; --soft:#fdeeee !important; --primary:#c62828 !important; }
+      #sidebar .menu-inicio.activo, #sidebar .submenu a.activo, #sidebar .submenu a.activo .nav-punto,
+      .tab.active, .btn.primary, .primary, .tool.active, .pitch-choice.active,
+      .tactico-tools .tool.active, .boton-principal, .btn-primary, .boton-accion-principal {
+        background:#c62828 !important; border-color:#c62828 !important; color:#fff !important;
+      }
+      .tab.active:before { background:#ffffff26 !important; }
+      .chips span, .count, .badge, .etiqueta, .estado-activo { background:#fdeeee !important; color:#a51f1f !important; }
+      input:focus, select:focus, textarea:focus, .form-control:focus { border-color:#c62828 !important; box-shadow:0 0 0 3px #c6282820 !important; }
+      .hero-library, .banco-panel-compartido { background:linear-gradient(112deg,#a51f1f 0%,#c62828 62%,#f8dddd 100%) !important; }
+    `;
+    document.head.appendChild(estilo);
+  };
+  if (document.head) aplicarIdentidadCGR();
+  else document.addEventListener("DOMContentLoaded", aplicarIdentidadCGR, { once:true });
+})();
