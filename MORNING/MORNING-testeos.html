@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Testeos | BANCO</title>
+<title>Testeos | MORNING</title>
 
 <style>
 :root{
@@ -1909,10 +1909,10 @@ a{text-decoration:none;color:inherit}
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" onclick="alternarSidebar()" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
 
-  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo BANCO">
+  <img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo MORNING">
 
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>MORNING</h1>
     <p>Rendimientos · Testeos y evaluaciones físicas</p>
   </div>
 
@@ -1922,7 +1922,7 @@ a{text-decoration:none;color:inherit}
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club BANCO</div>
+      <div class="rol-perfil" id="rolUsuario">Club MORNING</div>
     </div>
   </div>
 </header>
@@ -2396,13 +2396,13 @@ const nubeActiva = true;
    USUARIO Y PERMISOS
 ===================================================== */
 
-let usuarioGuardado=(localStorage.getItem("usuarioBANCO")||"").trim();
+let usuarioGuardado=(localStorage.getItem("usuarioMORNING")||"").trim();
 let usuarioNormalizado=usuarioGuardado.toLowerCase();
-let rolBANCO=localStorage.getItem("rolBANCO")||"";
-let esFran=rolBANCO==="admin";
-let esToto=["editor","cuerpo_tecnico"].includes(rolBANCO);
-let esBianca=rolBANCO==="jugadora";
-let puedeEditar=localStorage.getItem("puedeEditarBANCO")==="true";
+let rolMORNING=localStorage.getItem("rolMORNING")||"";
+let esFran=rolMORNING==="admin";
+let esToto=["editor","cuerpo_tecnico"].includes(rolMORNING);
+let esBianca=rolMORNING==="jugadora";
+let puedeEditar=localStorage.getItem("puedeEditarMORNING")==="true";
 let puedeGestionarPruebas=false;
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
@@ -2410,18 +2410,18 @@ let puedeGestionarPruebas=false;
 
 function aplicarPerfilCentralTesteos(perfil){
   if(!perfil)return;
-  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioBANCO")||"").trim();
+  usuarioGuardado=String(perfil.usuario||perfil.nombre||localStorage.getItem("usuarioMORNING")||"").trim();
   usuarioNormalizado=usuarioGuardado.toLowerCase();
-  rolBANCO=String(perfil.rol||"").toLowerCase();
-  esFran=rolBANCO==="admin";
-  esToto=["editor","cuerpo_tecnico"].includes(rolBANCO);
-  esBianca=rolBANCO==="jugadora";
+  rolMORNING=String(perfil.rol||"").toLowerCase();
+  esFran=rolMORNING==="admin";
+  esToto=["editor","cuerpo_tecnico"].includes(rolMORNING);
+  esBianca=rolMORNING==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
   document.getElementById("avatarUsuario").textContent=(perfil.nombre||usuarioGuardado||"U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolBANCO==="editor"?"Editor":rolBANCO==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club BANCO";
+  document.getElementById("rolUsuario").textContent=esFran?"Administrador":rolMORNING==="editor"?"Editor":rolMORNING==="coordinadora"?"Coordinadora":esToto?"Cuerpo técnico":esBianca?"Jugadora":"Club MORNING";
 
   ["accionesTecnico","accionesGestion"].forEach(id=>{
     const el=document.getElementById(id);
@@ -2440,8 +2440,8 @@ function aplicarPerfilCentralTesteos(perfil){
   if(typeof renderizarEstadisticas==="function")renderizarEstadisticas();
 }
 
-if(window.BANCO_PERMISOS)aplicarPerfilCentralTesteos(window.BANCO_PERMISOS);
-else window.addEventListener("banco-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.BANCO_PERMISOS),{once:true});
+if(window.MORNING_PERMISOS)aplicarPerfilCentralTesteos(window.MORNING_PERMISOS);
+else window.addEventListener("morning-permisos-listos",event=>aplicarPerfilCentralTesteos(event.detail||window.MORNING_PERMISOS),{once:true});
 
 /* Los permisos de menú, categoría y solo lectura se aplican en MORNING-permisos.js. */
 /* =====================================================
@@ -2463,7 +2463,7 @@ document.getElementById("rolUsuario").textContent=
   esFran?"Administrador":
   esToto?"Cuerpo técnico":
   esBianca?"Jugadora":
-  "Club BANCO";
+  "Club MORNING";
 
 if(!puedeEditar){
   const accionesTecnico=document.getElementById("accionesTecnico");
@@ -2604,7 +2604,7 @@ function actualizarEstadoNube(tipo,texto){
 
 window.cerrarSesion=function(event){
   event.preventDefault();
-  localStorage.removeItem("usuarioBANCO");
+  localStorage.removeItem("usuarioMORNING");
   window.location.href="MORNING-Login.html";
 };
 
@@ -2803,7 +2803,7 @@ async function cargarJugadorasPorDivision(division){
   }
 
   if(listaTotal.length===0){
-    const raw=localStorage.getItem("jugadorasBANCO")||localStorage.getItem("plantelBANCO");
+    const raw=localStorage.getItem("jugadorasMORNING")||localStorage.getItem("plantelMORNING");
 
     if(raw){
       try{listaTotal=JSON.parse(raw)}catch(e){}
@@ -2936,7 +2936,7 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(columnasCombinadas)!==JSON.stringify(dataNube.columnas)||
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
-  if(window.BANCO_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
+  if(window.MORNING_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
     try{await setDoc(doc(db,"banco_testeos_banco",clave),payloadCombinado);}
     catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
   }
@@ -3685,7 +3685,7 @@ window.eliminarColumna=function(indice){
 
 function leerBibliotecaLocal(){
   try{
-    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosBANCO")||"[]");
+    const datos=JSON.parse(localStorage.getItem("bibliotecaTesteosMORNING")||"[]");
     return Array.isArray(datos)?datos:[];
   }catch(e){
     return [];
@@ -3693,7 +3693,7 @@ function leerBibliotecaLocal(){
 }
 
 function escribirBibliotecaLocal(datos){
-  localStorage.setItem("bibliotecaTesteosBANCO",JSON.stringify(datos));
+  localStorage.setItem("bibliotecaTesteosMORNING",JSON.stringify(datos));
 }
 
 async function cargarBiblioteca(){
@@ -3830,7 +3830,7 @@ function renderizarBiblioteca(){
         </div>
 
         <h4>${escapeHTML(item.mes||"Período sin nombre")}</h4>
-        <p>Evaluación física · BANCO</p>
+        <p>Evaluación física · MORNING</p>
 
         <div class="biblioteca-datos">
           <span>${resumen.jugadoras} jugadoras</span>
@@ -4088,9 +4088,9 @@ function construirDocumentoPlanilla(item){
 
   return`
     <div class="planilla-cabecera">
-      <img src="CLUBES/MORNING.jpg" alt="BANCO">
+      <img src="CLUBES/MORNING.jpg" alt="MORNING">
       <div class="planilla-cabecera-texto">
-        <strong>BANCO · ${escapeHTML(item.division)}</strong>
+        <strong>MORNING · ${escapeHTML(item.division)}</strong>
         <span>TESTEOS Y EVALUACIONES FÍSICAS</span>
         <small>${escapeHTML(item.mes)} · ${fecha}</small>
       </div>
@@ -4111,7 +4111,7 @@ function construirDocumentoPlanilla(item){
     </div>
 
     <div class="planilla-pie">
-      <span>BANCO · RENDIMIENTOS</span>
+      <span>MORNING · RENDIMIENTOS</span>
       <span>${escapeHTML(item.division)} · ${escapeHTML(item.mes)}</span>
     </div>
   `;
@@ -4172,7 +4172,7 @@ window.imprimirPlanillaBiblioteca=function(){
 
   destino.innerHTML=construirDocumentoPlanilla(planillaActiva);
 
-  document.title=`BANCO - ${planillaActiva.division} - ${planillaActiva.mes}`;
+  document.title=`MORNING - ${planillaActiva.division} - ${planillaActiva.mes}`;
 
   document.body.classList.add("imprimir-solo-testeos");
 
@@ -4297,7 +4297,7 @@ function actualizarSelectoresStats(){
   `;
   if(pruebas.some(p=>p.id===pruebaAnterior))selectPrueba.value=pruebaAnterior;
 
-  const permisos = window.BANCO_PERMISOS;
+  const permisos = window.MORNING_PERMISOS;
   const jugadorasPermitidas = permisos?.rol === "jugadora" && permisos.jugadora
     ? jugadorasDivision.filter(nombre => normalizar(nombre) === normalizar(permisos.jugadora))
     : jugadorasDivision;
@@ -4713,7 +4713,7 @@ window.addEventListener("DOMContentLoaded",()=>{
 
   if(esBianca){
     let categorias=[];
-    try{categorias=JSON.parse(localStorage.getItem("categoriasBANCO")||"[]");}catch(_){}
+    try{categorias=JSON.parse(localStorage.getItem("categoriasMORNING")||"[]");}catch(_){}
     if(categorias.length)document.getElementById("selectDivision").value=categorias[0];
   }
 
