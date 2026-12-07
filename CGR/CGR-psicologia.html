@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>Psicología deportiva | BANCO</title>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="CGR-permisos.js?v=20261127-permisos4"></script>
 <style>
 :root{--accent:#173e70;--dark:#102b4e;--soft:#e8f5fa;--ink:#171717;--muted:#747474;--line:#e8e8e8;--bg:#f7f8fa;--green:#287a4b;--shadow:0 8px 28px #17171708}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}.barra-superior{background:#fff}.contenedor{display:flex;min-height:calc(100vh - 84px)}.sidebar{flex:0 0 258px;background:#fff;border-right:1px solid var(--line)}main.main{min-width:0;flex:1;padding:28px clamp(16px,3vw,38px) 48px;max-width:1800px;margin:0 auto;width:100%}
@@ -154,7 +154,7 @@ body.informe-modal-open{overflow:hidden}
 </style>
 </head>
 <body>
-<header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="CLUBES/BANCO.jpg" alt="Escudo BANCO"><div class="textos-club"><h1>BANCO</h1><p>Psicología deportiva</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">BANCO</span></span></button></header>
+<header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="CLUBES/CGR.png" alt="Escudo BANCO"><div class="textos-club"><h1>BANCO</h1><p>Psicología deportiva</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">BANCO</span></span></button></header>
 <div class="fondo-sidebar" id="fondoSidebar"></div>
 <div class="contenedor"><aside class="sidebar" id="sidebar"></aside><main class="main">
 <section class="page-heading"><div><p class="eyebrow">RENDIMIENTOS · ÁREA DE ACOMPAÑAMIENTO</p><h2>Psicología deportiva</h2><p>Seguimiento del bienestar deportivo, procesos individuales y dinámica grupal del plantel.</p></div><button class="btn btn-primary btn-nuevo-registro" id="btnNuevoRegistro" type="button">＋ Nuevo registro</button></section>
@@ -185,7 +185,7 @@ body.informe-modal-open{overflow:hidden}
  </div>
  <div id="lista" class="list"></div>
 </section>
-<section class="wellness-access"><div class="wellness-access-icon">◎</div><div class="wellness-access-copy"><span>SEGUIMIENTO DEL PLANTEL</span><h3>Respuestas Wellness</h3><p>Accedé a las respuestas de bienestar y consultá los resultados por período.</p></div><a class="wellness-access-button" href="BANCO-encuestas.html#ctResultados">Ver respuestas <span aria-hidden="true">→</span></a></section>
+<section class="wellness-access"><div class="wellness-access-icon">◎</div><div class="wellness-access-copy"><span>SEGUIMIENTO DEL PLANTEL</span><h3>Respuestas Wellness</h3><p>Accedé a las respuestas de bienestar y consultá los resultados por período.</p></div><a class="wellness-access-button" href="CGR-encuestas.html#ctResultados">Ver respuestas <span aria-hidden="true">→</span></a></section>
 </main></div><div class="informe-modal" id="modalInforme" role="dialog" aria-modal="true" aria-labelledby="modalInformeTitulo" hidden>
  <section class="informe-modal-card">
   <header class="informe-modal-header">
@@ -279,7 +279,7 @@ resetForm();render();
 if(window.BANCO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
 </script>
 <script type="module">
-import { db } from "./BANCO-auth.js";
+import { db } from "./CGR-auth.js";
 import {collection,onSnapshot,doc,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const path="banco_psicologia",col=collection(db,path);
 window.__clubModuleCloud={save:async r=>setDoc(doc(db,path,String(r.id)),r),remove:async id=>deleteDoc(doc(db,path,String(id)))};
@@ -293,7 +293,7 @@ onSnapshot(col,snap=>{
 },err=>{console.error("Error al sincronizar Psicología con Firestore:",err);});
 </script>
 <script type="module">
-import { db } from "./BANCO-auth.js";
+import { db } from "./CGR-auth.js";
 import {collection,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 onSnapshot(collection(db,"banco_jugadoras"),snap=>{
  const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
@@ -304,5 +304,5 @@ onSnapshot(collection(db,"banco_jugadoras"),snap=>{
 function escAttr(s){return String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function escText(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 </script>
-<script type="module" src="BANCO-layout.js?v=20261127-nuevosmodulos1"></script>
+<script type="module" src="CGR-layout.js?v=20261127-nuevosmodulos1"></script>
 </body></html>
