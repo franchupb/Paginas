@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Entrenamiento - BANCO</title>
+<title>Calculadora de Entrenamiento - MORNING</title>
 
 <style>
 :root {
@@ -1633,12 +1633,12 @@ hr {
   <img
     class="logo-superior"
     src="CLUBES/MORNING.jpg"
-    alt="Logo BANCO"
+    alt="Logo MORNING"
     onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/MORNING.jpg'}else{this.style.display='none'}"
   >
 
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>MORNING</h1>
     <p>Calculadora de entrenamiento</p>
   </div>
 
@@ -1944,9 +1944,9 @@ hr {
    CONFIGURACIÓN
 ===================================================== */
 
-const STORAGE_KEY = "calculadoraBANCOPlanAtemporalV1";
-const LEGACY_STORAGE_KEY = "calculadoraBANCOPlanSemanalV3";
-const DAYS_KEY = "calculadoraBANCODiasV1";
+const STORAGE_KEY = "calculadoraMORNINGPlanAtemporalV1";
+const LEGACY_STORAGE_KEY = "calculadoraMORNINGPlanSemanalV3";
+const DAYS_KEY = "calculadoraMORNINGDiasV1";
 
 const DAYS = [
   "Lunes",
@@ -2912,7 +2912,7 @@ function cerrarSesion(evento) {
   }
 
   try {
-    localStorage.removeItem("usuarioBANCO");
+    localStorage.removeItem("usuarioMORNING");
   } catch (error) {
     console.warn("No se pudo limpiar la sesión local.", error);
   }
@@ -2928,7 +2928,7 @@ function inicializarPerfil() {
   let usuario = null;
 
   try {
-    const guardado = localStorage.getItem("usuarioBANCO");
+    const guardado = localStorage.getItem("usuarioMORNING");
 
     if (guardado) {
       try {
@@ -3013,7 +3013,7 @@ function mostrarNotificacion(texto) {
    CALCULADORA INTERACTIVA DE DISTRIBUCIÓN DE VOLUMEN
 ===================================================== */
 
-const VOLUME_STORAGE_KEY = "calculadoraBANCOVolumenDeseadoV1";
+const VOLUME_STORAGE_KEY = "calculadoraMORNINGVolumenDeseadoV1";
 
 const DISTRIBUCION_VOLUMEN = [
   { id: "pelota", porcentaje: 14 },
@@ -3248,7 +3248,7 @@ import { db, auth } from "./MORNING-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-const ref = doc(db, "banco_calculadoraBANCO", "principal");
+const ref = doc(db, "banco_calculadoraMORNING", "principal");
 
 function esperarSesion() {
   if (auth.currentUser) return Promise.resolve(auth.currentUser);
@@ -3256,13 +3256,13 @@ function esperarSesion() {
     let unsubscribe = () => {};
     const timeout = setTimeout(() => {
       unsubscribe();
-      reject(new Error("No se pudo confirmar la sesión autenticada de BANCO."));
+      reject(new Error("No se pudo confirmar la sesión autenticada de MORNING."));
     }, 12000);
     unsubscribe = onAuthStateChanged(auth, user => {
       clearTimeout(timeout);
       unsubscribe();
       if (user) resolve(user);
-      else reject(new Error("No hay una sesión autenticada de BANCO."));
+      else reject(new Error("No hay una sesión autenticada de MORNING."));
     }, error => {
       clearTimeout(timeout);
       unsubscribe();
@@ -3306,7 +3306,7 @@ window.guardarCalculadoraNube = function() {
   const payload = {
     plans: window.obtenerPlanesCalculadora ? window.obtenerPlanesCalculadora() : {},
     trainingDays: window.obtenerDiasCalculadora ? window.obtenerDiasCalculadora() : {},
-    volume: localStorage.getItem("calculadoraBANCOVolumenDeseadoV1") || ""
+    volume: localStorage.getItem("calculadoraMORNINGVolumenDeseadoV1") || ""
   };
   cola = cola.catch(()=>{}).then(()=>setDoc(ref,{
     ...payload,
@@ -3321,16 +3321,16 @@ window.guardarCalculadoraNube = function() {
     await esperarSesion();
     const snap=await getDoc(ref);
     const nube=snap.exists()?snap.data():{};
-    const localPlans=JSON.parse(localStorage.getItem("calculadoraBANCOPlanAtemporalV1")||"{}");
-    const localDays=JSON.parse(localStorage.getItem("calculadoraBANCODiasV1")||"{}");
+    const localPlans=JSON.parse(localStorage.getItem("calculadoraMORNINGPlanAtemporalV1")||"{}");
+    const localDays=JSON.parse(localStorage.getItem("calculadoraMORNINGDiasV1")||"{}");
     const plans=unirPlanes(localPlans,nube.plans||{});
     const trainingDays=Object.keys(nube.trainingDays||{}).length?nube.trainingDays:localDays;
-    const localVolume=localStorage.getItem("calculadoraBANCOVolumenDeseadoV1")||"";
+    const localVolume=localStorage.getItem("calculadoraMORNINGVolumenDeseadoV1")||"";
     const volume=nube.volume!==undefined&&nube.volume!==""?String(nube.volume):localVolume;
 
-    localStorage.setItem("calculadoraBANCOPlanAtemporalV1",JSON.stringify(plans));
-    localStorage.setItem("calculadoraBANCODiasV1",JSON.stringify(trainingDays));
-    if(volume!=="")localStorage.setItem("calculadoraBANCOVolumenDeseadoV1",volume);
+    localStorage.setItem("calculadoraMORNINGPlanAtemporalV1",JSON.stringify(plans));
+    localStorage.setItem("calculadoraMORNINGDiasV1",JSON.stringify(trainingDays));
+    if(volume!=="")localStorage.setItem("calculadoraMORNINGVolumenDeseadoV1",volume);
 
     if(typeof window.aplicarCalculadoraNube==="function"){
       window.aplicarCalculadoraNube({plans,trainingDays,volume});
@@ -3341,7 +3341,7 @@ window.guardarCalculadoraNube = function() {
        String(volume)!==String(nube.volume||"")){
       await window.guardarCalculadoraNube();
     }
-    console.info("BANCO: calculadora recuperada y sincronizada con Firestore.");
+    console.info("MORNING: calculadora recuperada y sincronizada con Firestore.");
   }catch(error){
     nubeLista = false;
     console.error("No se pudo sincronizar la calculadora con Firebase. Se conserva la copia local.",error);
