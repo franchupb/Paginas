@@ -801,7 +801,7 @@
             <footer class="pie-login">
                 <strong></strong>
     <script type="module">
-import { iniciarSesionBANCO } from "./MORNING-auth.js?v=20261127-acceso-banco2";
+import { iniciarSesionMORNING } from "./MORNING-auth.js?v=20261207-login-fix";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -823,7 +823,7 @@ botonVerContrasena?.addEventListener("click", () => {
   botonVerContrasena.setAttribute("aria-pressed", String(mostrar));
 });
 
-function mostrarErrorBANCO(mensaje, campo = null) {
+function mostrarErrorMORNING(mensaje, campo = null) {
   if (mensajeError) {
     mensajeError.textContent = mensaje;
     mensajeError.classList.add("visible");
@@ -833,40 +833,40 @@ function mostrarErrorBANCO(mensaje, campo = null) {
     campo.focus();
   }
 }
-function ocultarErrorBANCO() {
+function ocultarErrorMORNING() {
   mensajeError?.classList.remove("visible");
   campoUsuario?.removeAttribute("aria-invalid");
   campoContrasena?.removeAttribute("aria-invalid");
 }
-campoUsuario?.addEventListener("input", ocultarErrorBANCO);
-campoContrasena?.addEventListener("input", ocultarErrorBANCO);
+campoUsuario?.addEventListener("input", ocultarErrorMORNING);
+campoContrasena?.addEventListener("input", ocultarErrorMORNING);
 
 if (loginForm && campoUsuario && campoContrasena && botonLogin) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
-    ocultarErrorBANCO();
+    ocultarErrorMORNING();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorBANCO("Ingresá tu nombre de usuario.", campoUsuario);
-    if (!contrasena) return mostrarErrorBANCO("Ingresá tu contraseña para continuar.", campoContrasena);
+    if (!usuario) return mostrarErrorMORNING("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!contrasena) return mostrarErrorMORNING("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
-      await iniciarSesionBANCO(usuario, contrasena);
+      await iniciarSesionMORNING(usuario, contrasena);
       window.location.replace("MORNING-Pagina Principal.html");
     } catch (error) {
-      console.error("BANCO: error al iniciar sesión.", error);
+      console.error("MORNING: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");
       const mensaje = error?.message || "";
       if (codigo.includes("auth/invalid-credential") || codigo.includes("auth/wrong-password") || codigo.includes("auth/user-not-found")) {
-        mostrarErrorBANCO("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
+        mostrarErrorMORNING("Usuario o contraseña incorrectos. Revisá los datos e intentá nuevamente.", campoContrasena);
       } else if (codigo.includes("auth/too-many-requests")) {
-        mostrarErrorBANCO("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
+        mostrarErrorMORNING("Se realizaron demasiados intentos. Esperá un momento y volvé a probar.");
       } else if (codigo.includes("auth/network-request-failed")) {
-        mostrarErrorBANCO("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
+        mostrarErrorMORNING("No se pudo conectar con Firebase. Revisá tu conexión e intentá nuevamente.");
       } else {
-        mostrarErrorBANCO(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
+        mostrarErrorMORNING(mensaje || "No se pudo iniciar sesión. Revisá la configuración de tu cuenta.");
       }
       campoContrasena.value = "";
     } finally {
