@@ -945,7 +945,45 @@
       .tab.active:before { background:#ffffff26 !important; }
       .chips span, .count, .badge, .etiqueta, .estado-activo { background:#fdeeee !important; color:#a51f1f !important; }
       input:focus, select:focus, textarea:focus, .form-control:focus { border-color:#c62828 !important; box-shadow:0 0 0 3px #c6282820 !important; }
-      .hero-library, .cgr-panel-compartido { background:linear-gradient(112deg,#a51f1f 0%,#c62828 62%,#f8dddd 100%) !important; }
+      .hero-library { background:linear-gradient(112deg,#a51f1f 0%,#c62828 62%,#f8dddd 100%) !important; }
+
+      /* CGR · Ajuste visual solicitado: azul principal y rojo como detalle */
+      #sidebar .menu-inicio.activo,
+      #sidebar .submenu a.activo {
+        background:#eaf1fb !important;
+        color:#174a8b !important;
+      }
+      #sidebar .submenu a.activo .nav-punto {
+        background:#174a8b !important;
+      }
+
+      .cgr-panel-compartido {
+        background:linear-gradient(112deg,#123b70 0%,#174a8b 62%,#236b87 100%) !important;
+      }
+      .cgr-panel-eyebrow { color:#c62828 !important; }
+      .cgr-panel-eyebrow:before { background:#c62828 !important; }
+      .cgr-panel-control label { color:#fff !important; }
+      .cgr-panel-control select:focus {
+        border-color:#c62828 !important;
+        box-shadow:0 0 0 3px #c6282840 !important;
+      }
+      .cgr-panel-acciones button,
+      .cgr-panel-acciones .boton-principal,
+      .cgr-panel-acciones .btn-primary,
+      .cgr-panel-acciones a.boton-principal,
+      .cgr-panel-acciones a.btn {
+        background:#174a8b !important;
+        border-color:#174a8b !important;
+        color:#fff !important;
+      }
+      .cgr-panel-acciones button:hover,
+      .cgr-panel-acciones .boton-principal:hover,
+      .cgr-panel-acciones .btn-primary:hover,
+      .cgr-panel-acciones a.boton-principal:hover,
+      .cgr-panel-acciones a.btn:hover {
+        background:#123b70 !important;
+        border-color:#123b70 !important;
+      }
     `;
     document.head.appendChild(estilo);
   };
