@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jugadoras - BANCO</title>
+  <title>Jugadoras - CGR</title>
   <style>
     :root {
       --naranja: #173e70;
@@ -1275,18 +1275,18 @@
       class="logo-superior"
       id="logoAdiur"
       src="CLUBES/CGR.png"
-      alt="Logo BANCO"
+      alt="Logo CGR"
       onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/CGR.png'}else{this.style.display='none'}"
     >
     <div class="titulo-superior">
-      <h1>BANCO</h1>
+      <h1>CGR</h1>
       <p>Plantel de jugadoras</p>
     </div>
     <div class="perfil">
       <div class="avatar" id="avatarUsuario">U</div>
       <div class="informacion-perfil">
         <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-        <div class="rol-perfil" id="rolUsuario">Club BANCO</div>
+        <div class="rol-perfil" id="rolUsuario">Club CGR</div>
       </div>
     </div>
   </header>
@@ -1449,7 +1449,7 @@
           <span class="eyebrow-pagina">PLANTEL · EQUIPO</span>
           <h2>Plantel de jugadoras</h2>
           <p>
-            Administrá la información personal y deportiva de BANCO.
+            Administrá la información personal y deportiva de CGR.
           </p>
         </div>
         <button
@@ -1604,7 +1604,7 @@
     <div class="modal-contenido">
       <div class="modal-encabezado">
         <div class="modal-titulos">
-          <span class="modal-eyebrow">PLANTEL BANCO</span>
+          <span class="modal-eyebrow">PLANTEL CGR</span>
           <h3 id="tituloModal">Agregar jugadora</h3>
           <p>Completá los datos personales y deportivos.</p>
         </div>
@@ -1705,7 +1705,7 @@
     // USUARIO Y PERMISOS
     // =====================================================
     let usuarioGuardado = (
-      localStorage.getItem("usuarioBANCO") || ""
+      localStorage.getItem("usuarioCGR") || ""
     ).trim();
     function normalizarUsuario(nombre) {
       return String(nombre || "")
@@ -1715,18 +1715,18 @@
         .toLowerCase();
     }
     let usuarioActual = normalizarUsuario(usuarioGuardado);
-    let rolBANCO = localStorage.getItem("rolBANCO") || "";
-    function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolBANCO); }
-    function esBianca() { return rolBANCO === "jugadora"; }
-    function esFran() { return rolBANCO === "admin"; }
-    function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolBANCO); }
+    let rolCGR = localStorage.getItem("rolCGR") || "";
+    function esToto() { return ["editor", "cuerpo_tecnico"].includes(rolCGR); }
+    function esBianca() { return rolCGR === "jugadora"; }
+    function esFran() { return rolCGR === "admin"; }
+    function puedeEditarPlantel() { return ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolCGR); }
     // La autenticación y los permisos se resuelven en el módulo central.
     // No se bloquea la página por un localStorage vacío mientras Firebase restaura la sesión.
     window.cerrarSesion = async function(event) {
       event?.preventDefault();
       try {
         const modulo = await import("./CGR-auth.js?v=20261127-acceso-banco2");
-        await modulo.cerrarSesionBANCO();
+        await modulo.cerrarSesionCGR();
         window.location.href = "CGR-Login.html";
       } catch (error) {
         console.error("No se pudo cerrar la sesión:", error);
@@ -1735,11 +1735,11 @@
     };
 
     function iniciarConPerfilCentral(perfil) {
-      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioBANCO") || "").trim();
+      usuarioGuardado = String(perfil?.usuario || perfil?.nombre || localStorage.getItem("usuarioCGR") || "").trim();
       usuarioActual = normalizarUsuario(usuarioGuardado);
-      rolBANCO = String(perfil?.rol || localStorage.getItem("rolBANCO") || "").trim().toLowerCase();
+      rolCGR = String(perfil?.rol || localStorage.getItem("rolCGR") || "").trim().toLowerCase();
 
-      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolBANCO)) {
+      if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolCGR)) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="CGR-Pagina Principal.html">Volver al inicio</a></main>';
         return;
       }
@@ -1747,11 +1747,11 @@
       iniciarPaginaJugadoras();
     }
 
-    if (window.BANCO_PERMISOS) {
-      iniciarConPerfilCentral(window.BANCO_PERMISOS);
+    if (window.CGR_PERMISOS) {
+      iniciarConPerfilCentral(window.CGR_PERMISOS);
     } else {
-      window.addEventListener("banco-permisos-listos", event => {
-        iniciarConPerfilCentral(event.detail || window.BANCO_PERMISOS);
+      window.addEventListener("cgr-permisos-listos", event => {
+        iniciarConPerfilCentral(event.detail || window.CGR_PERMISOS);
       }, { once: true });
     }
 
@@ -1836,7 +1836,7 @@
       }
 
       function puedeAccederCategoria(categoria) {
-        const permisos = window.BANCO_PERMISOS;
+        const permisos = window.CGR_PERMISOS;
         // Sin perfil validado no se habilita ninguna categoría.
         if (!permisos) return false;
         if (permisos.rol === "admin") return categoriasPermitidas.some(permitida =>
@@ -1848,7 +1848,7 @@
         );
       }
       function puedeEliminar() {
-        return ["admin", "coordinadora"].includes(rolBANCO);
+        return ["admin", "coordinadora"].includes(rolCGR);
       }
 
       // --- ESCUCHAR CAMBIOS EN TIEMPO REAL DESDE FIREBASE ---
@@ -2174,8 +2174,8 @@
         }
       }
 
-      window.renderizarJugadorasBANCO = renderizarJugadoras;
-      window.addEventListener("banco-permisos-listos", () => renderizarJugadoras());
+      window.renderizarJugadorasCGR = renderizarJugadoras;
+      window.addEventListener("cgr-permisos-listos", () => renderizarJugadoras());
       document.getElementById("buscador").addEventListener("input", renderizarJugadoras);
       document.getElementById("categoriaPrincipal").addEventListener("change", () => {
         document.getElementById("buscador").value = "";
