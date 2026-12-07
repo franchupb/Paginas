@@ -1764,9 +1764,9 @@ body.eliminando .partido {
 
         <img
             class="logo-club"
-            src="CLUBES/CGR.png"
+            src="CGR-Logo.jpg"
             alt="Logo CGR"
-            onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/CGR.png'}else{this.style.display='none'}"
+            onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CGR-Logo.jpg'}else{this.style.display='none'}"
         >
 
         <div class="textos-club">
@@ -2169,9 +2169,9 @@ body.eliminando .partido {
                         <img
                             id="previewAdiur"
                             class="escudo-preview"
-                            src="CLUBES/CGR.png"
+                            src="CGR-Logo.jpg"
                             alt="Escudo de CGR"
-                            onerror="this.onerror=null;this.src='CLUBES/CGR.png';"
+                            onerror="this.onerror=null;this.src='CGR-Logo.jpg';"
                         >
 
                         <p class="escudo-fijo-aviso">
@@ -2584,7 +2584,7 @@ const ORDEN_COMPETICIONES = [
 ];
 
 const CLAVE_FIXTURE = "fixtureCGR";
-const LOGO_CGR_FIJO = "CLUBES/CGR.png";
+const LOGO_CGR_FIJO = "CGR-Logo.jpg";
 
 /* =====================================================
    CLUBES Y ESCUDOS
@@ -2592,12 +2592,11 @@ const LOGO_CGR_FIJO = "CLUBES/CGR.png";
 
 const ESCUDOS_CLUBES = [
     { nombre: "14 de Junio", ruta: "CLUBES/14 JUNIO.jpg" },
-    { nombre: "ADIUR", ruta: "CLUBES/ADIUR.jpeg" },
+    { nombre: "ADIUR", ruta: "../ADIUR/ADIUR-Logo ADIUR.jpg" },
     { nombre: "Alianza", ruta: "CLUBES/ALIANZA.png" },
     { nombre: "Argentino", ruta: "CLUBES/ARGENTINO.png" },
     { nombre: "Botafogo", ruta: "CLUBES/BOTAFOGO.jpg" },
     { nombre: "Central", ruta: "CLUBES/CENTRAL.png" },
-    { nombre: "CGR", ruta: "CLUBES/CGR.png" },
     { nombre: "Coronel Aguirre", ruta: "CLUBES/CORONEL AGUIRRE.png" },
     { nombre: "General Paz", ruta: "CLUBES/GRAL PAZ.jpg" },
     { nombre: "Lamadrid", ruta: "CLUBES/LAMADRID.jpg" },
@@ -2642,11 +2641,17 @@ function rutaImagen(nombre) {
 
     if (
         minusculas === "banco" ||
-        minusculas === "CLUBES/CGR.png" ||
+        minusculas === "clubes/cgr.png" ||
+        minusculas === "cgr-logo.jpg" ||
         minusculas === "logo banco.png" ||
         minusculas === "logo banco.jpeg"
     ) {
         return LOGO_CGR_FIJO;
+    }
+
+    // Los partidos antiguos con el escudo genérico de ADIUR usan ahora su logo oficial.
+    if (minusculas === "clubes/adiur.jpeg" || minusculas === "adiur.jpeg") {
+        return "../ADIUR/ADIUR-Logo ADIUR.jpg";
     }
 
     if (archivo.includes("/") || archivo.includes("\\")) {
@@ -2699,7 +2704,10 @@ function completarSelectorRival(valorActual = "", rutaAntigua = "") {
         normalizarUsuario(club.nombre) === normalizarUsuario(valorActual)
     );
 
-    if (valorActual && !existe) {
+    // CGR no puede ser rival de sí mismo; tampoco se reintroduce desde registros antiguos.
+    const esCGR = normalizarUsuario(valorActual) === "cgr";
+
+    if (valorActual && !existe && !esCGR) {
         const opcionAntigua = document.createElement("option");
 
         opcionAntigua.value = valorActual;
@@ -3153,7 +3161,7 @@ function abrirModal(id = null) {
 
     previewAdiur.onerror = function() {
         this.onerror = null;
-        this.src = "CLUBES/CGR.png";
+        this.src = "CGR-Logo.jpg";
     };
 
     previewAdiur.src = LOGO_CGR_FIJO;
@@ -3453,7 +3461,7 @@ function construirEscudo(src, nombre, esAdiur = false) {
                 class="escudo-mini"
                 src="${rutaSegura}"
                 alt="${altSeguro}"
-                onerror="this.onerror=null;this.src='CLUBES/CGR.png';"
+                onerror="this.onerror=null;this.src='CGR-Logo.jpg';"
             >
         `;
     }
