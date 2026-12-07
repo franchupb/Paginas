@@ -1939,7 +1939,7 @@ a {
 }
 
 </style>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="CGR-permisos.js?v=20261127-permisos4"></script>
 </head>
 
 <body>
@@ -1957,9 +1957,9 @@ a {
 
   <img
     class="logo-superior"
-    src="CLUBES/BANCO.jpg"
+    src="CLUBES/CGR.png"
     alt="Logo BANCO"
-    onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/BANCO.jpg'}else{this.style.display='none'}"
+    onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/CGR.png'}else{this.style.display='none'}"
   >
 
   <div class="titulo-superior">
@@ -1987,7 +1987,7 @@ a {
 
   <aside class="sidebar" id="sidebar">
 
-    <a class="menu-inicio" href="BANCO-Pagina Principal.html">
+    <a class="menu-inicio" href="CGR-Pagina Principal.html">
       <span class="icono-inicio" aria-hidden="true">⌂</span>
       INICIO
     </a>
@@ -2006,11 +2006,11 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="BANCO-jugadoras.html">
+        <a href="CGR-jugadoras.html">
           <span class="nav-punto"></span>Jugadoras
         </a>
 
-        <a href="BANCO-asistencia.html" class="activo" aria-current="page">
+        <a href="CGR-asistencia.html" class="activo" aria-current="page">
           <span class="nav-punto"></span>Asistencia
         </a>
       </div>
@@ -2030,23 +2030,23 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="BANCO-calendario.html">
+        <a href="CGR-calendario.html">
           <span class="nav-punto"></span>Calendario
         </a>
 
-        <a href="BANCO-planificacion.html" data-ocultar-bianca>
+        <a href="CGR-planificacion.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Planificación
         </a>
 
-        <a href="BANCO-biblioteca.html" data-ocultar-bianca>
+        <a href="CGR-biblioteca.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Biblioteca de ejercicios
         </a>
 
-        <a href="BANCO-gimnasio.html">
+        <a href="CGR-gimnasio.html">
           <span class="nav-punto"></span>Gimnasio
         </a>
 
-        <a href="BANCO-calculadora.html" data-ocultar-bianca>
+        <a href="CGR-calculadora.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Calculadora
         </a>
       </div>
@@ -2066,19 +2066,19 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="BANCO-Partidos.html">
+        <a href="CGR-Partidos.html">
           <span class="nav-punto"></span>Partidos
         </a>
 
-        <a href="BANCO-informes.html" data-ocultar-bianca>
+        <a href="CGR-informes.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Informes
         </a>
 
-        <a href="BANCO-estadisticas.html" data-ocultar-bianca>
+        <a href="CGR-estadisticas.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Estadísticas
         </a>
 
-        <a href="BANCO-pizarra.html" data-ocultar-bianca>
+        <a href="CGR-pizarra.html" data-ocultar-bianca>
           <span class="nav-punto"></span>Pizarra táctica
         </a>
       </div>
@@ -2098,23 +2098,23 @@ a {
       </div>
 
       <div class="submenu">
-        <a href="BANCO-testeos.html">
+        <a href="CGR-testeos.html">
           <span class="nav-punto"></span>Planilla de testeos
         </a>
 
-        <a href="BANCO-tiempos.html">
+        <a href="CGR-tiempos.html">
           <span class="nav-punto"></span>Tiempos
         </a>
 
-        <a href="BANCO-multimedia.html">
+        <a href="CGR-multimedia.html">
           <span class="nav-punto"></span>Multimedia
         </a>
 
-        <a href="BANCO-encuestas.html">
+        <a href="CGR-encuestas.html">
           <span class="nav-punto"></span>Encuestas
         </a>
 
-        <a href="BANCO-lesiones.html">
+        <a href="CGR-lesiones.html">
           <span class="nav-punto"></span>Lesiones
         </a>
       </div>
@@ -2360,7 +2360,7 @@ a {
 </div>
 
 <script type="module">
-  import { db } from "./BANCO-auth.js";
+  import { db } from "./CGR-auth.js";
   import { collection, addDoc, getDocs, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 /* =====================================================
@@ -2369,7 +2369,7 @@ a {
 
 const usuarioGuardado = localStorage.getItem("usuarioBANCO");
 
-// La sesión y el rol se validan en BANCO-permisos.js con Firebase Auth.
+// La sesión y el rol se validan en CGR-permisos.js con Firebase Auth.
  // No se redirige por la ausencia temporal de datos de compatibilidad en localStorage.
 
 function normalizarTexto(valor) {
@@ -2407,10 +2407,10 @@ document.getElementById("rolUsuario").textContent =
   esBianca ? "Jugadora" :
   "Club BANCO";
 
-// BANCO-permisos.js aplica el rol y las categorías reales del perfil.
+// CGR-permisos.js aplica el rol y las categorías reales del perfil.
 
 // El menú y la visualización de datos propios de cada jugadora se aplican
-// desde BANCO-permisos.js para todos los perfiles de jugadora.
+// desde CGR-permisos.js para todos los perfiles de jugadora.
 
 /* =====================================================
    MENÚ Y SESIÓN
@@ -2419,7 +2419,7 @@ document.getElementById("rolUsuario").textContent =
 window.cerrarSesion = function(event) {
   event.preventDefault();
   localStorage.removeItem("usuarioBANCO");
-  window.location.href = "BANCO-Loing.html";
+  window.location.href = "CGR-Login.html";
 }
 
 window.alternarSidebar = function() {
@@ -4320,6 +4320,6 @@ iniciarAsistencia();
 
 
 
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="CGR-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>
