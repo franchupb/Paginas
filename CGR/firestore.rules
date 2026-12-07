@@ -1,0 +1,89 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profilePath() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+    function hasProfile() { return signedIn() && exists(profilePath()); }
+    function activeUser() { return hasProfile() && get(profilePath()).data.activo == true; }
+    function profile() { return get(profilePath()).data; }
+    function role() { return activeUser() ? profile().rol : ''; }
+    function isAdmin() { return activeUser() && role() == 'admin'; }
+    function isStaff() {
+      return activeUser() && role() in ['admin', 'editor', 'coordinador', 'coordinadora', 'cuerpo_tecnico'];
+    }
+    function canEdit() {
+      return isStaff() && (isAdmin() || profile().puedeEditar == true);
+    }
+    function canDelete() {
+      return isAdmin() || (activeUser()
+        && role() in ['coordinador', 'coordinadora']
+        && profile().puedeEliminar == true);
+    }
+    function categoriasUsuario() {
+      return profile().categorias is list ? profile().categorias
+        : (profile().categoria is string ? [profile().categoria] : []);
+    }
+    function categoriaPermitida(data) {
+      return isAdmin() ||
+        (activeUser()
+          && (data.keys().hasAny(['categoria']) && data.categoria in categoriasUsuario()
+            || data.keys().hasAny(['division']) && data.division in categoriasUsuario()
+            || data.keys().hasAny(['categoría']) && data['categoría'] in categoriasUsuario()));
+    }
+    function coleccionClub(nombre) {
+      return nombre in [
+        'banco_jugadoras',
+        'banco_partidos',
+        'banco_asistenciaBANCO',
+        'banco_configuracionAsistenciaBANCO',
+        'banco_calculadoraBANCO',
+        'banco_planificacionBANCO',
+        'banco_gimnasioBANCO',
+        'banco_testeos_banco',
+        'banco_informes_partidos',
+        'informes_partidos',
+        'banco_tiemposRendimiento',
+        'banco_lesiones',
+        'banco_encuestas_periodos',
+        'banco_encuestas_respuestas'
+      ];
+    }
+
+    // Cada cuenta solo puede consultar su perfil. La administración gestiona usuarios.
+    match /usuarios/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // El documento de respaldo puede contener jugadoras de varias categorías.
+    // Por seguridad, queda reservado a administración hasta separar esos datos.
+    match /banco_plantel/{documento} {
+      allow read, write: if isAdmin();
+    }
+
+    // Datos operativos: la categoría se valida en cada documento.
+    // Las consultas de perfiles no administradores deben incluir filtro por categoría.
+    match /{coleccion}/{documento} {
+      allow get, list: if coleccionClub(coleccion)
+        && activeUser()
+        && (isAdmin() || categoriaPermitida(resource.data));
+      allow create: if coleccionClub(coleccion)
+        && canEdit()
+        && (isAdmin() || categoriaPermitida(request.resource.data));
+      allow update: if coleccionClub(coleccion)
+        && canEdit()
+        && (isAdmin()
+          || (categoriaPermitida(resource.data) && categoriaPermitida(request.resource.data)));
+      allow delete: if coleccionClub(coleccion)
+        && canDelete()
+        && (isAdmin() || categoriaPermitida(resource.data));
+    }
+
+    // Denegación por defecto. Encuestas públicas quedan cerradas hasta validar
+    // su esquema y flujo anónimo específico.
+  }
+}
