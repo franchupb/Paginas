@@ -36,20 +36,33 @@ service cloud.firestore {
     }
     function coleccionClub(nombre) {
       return nombre in [
+        // Plantel y competencia
         'banco_jugadoras',
         'banco_partidos',
-        'banco_asistenciaBANCO',
-        'banco_configuracionAsistenciaBANCO',
-        'banco_calculadoraBANCO',
-        'banco_planificacionBANCO',
-        'banco_gimnasioBANCO',
         'banco_testeos_banco',
         'banco_informes_partidos',
         'informes_partidos',
         'banco_tiemposRendimiento',
         'banco_lesiones',
         'banco_encuestas_periodos',
-        'banco_encuestas_respuestas'
+        'banco_encuestas_respuestas',
+        // Asistencia CGR
+        'banco_asistenciaCGR',
+        'banco_configuracionAsistenciaCGR',
+        // Planificación y entrenamiento CGR
+        'banco_planificacionCGR',
+        'banco_biblioteca_ejercicios',
+        'banco_gimnasioCGR',
+        'banco_calculadoraCGR',
+        // Comunicación y seguimiento CGR
+        'banco_multimedia',
+        'banco_psicologia',
+        // Compatibilidad con registros históricos existentes
+        'banco_asistenciaBANCO',
+        'banco_configuracionAsistenciaBANCO',
+        'banco_calculadoraBANCO',
+        'banco_planificacionBANCO',
+        'banco_gimnasioBANCO'
       ];
     }
 
@@ -64,6 +77,38 @@ service cloud.firestore {
     // Por seguridad, queda reservado a administración hasta separar esos datos.
     match /banco_plantel/{documento} {
       allow read, write: if isAdmin();
+    }
+
+    // Documentos centrales de CGR: no contienen una categoría única porque
+    // guardan estructuras agrupadas por categoría o configuraciones del club.
+    // Solo el cuerpo técnico activo puede operar la planificación y calculadora.
+    match /banco_planificacionCGR/{documento} {
+      allow get, list: if isStaff();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    match /banco_calculadoraCGR/{documento} {
+      allow get, list: if isStaff();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    // Las rutinas de gimnasio pueden consultarse por cualquier cuenta activa;
+    // la edición continúa limitada al personal autorizado.
+    match /banco_gimnasioCGR/{documento} {
+      allow get, list: if activeUser();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    // La biblioteca multimedia es de consulta para el club. La carga y
+    // eliminación siguen sujetas a los permisos del perfil.
+    match /banco_multimedia/{documento} {
+      allow get, list: if activeUser();
+      allow create: if canEdit();
+      allow update: if canEdit();
+      allow delete: if canDelete();
     }
 
     // Datos operativos: la categoría se valida en cada documento.
