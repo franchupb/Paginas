@@ -595,8 +595,8 @@
           <p class="cgr-panel-descripcion">${configPagina.descripcion}</p>
         </div>
         <div class="cgr-panel-control">
-          <label for="bancoCategoriaGlobal">CATEGORÍA DEL PLANTEL</label>
-          <select id="bancoCategoriaGlobal" aria-label="Seleccionar categoría"></select>
+          <label for="cgrCategoriaGlobal">CATEGORÍA DEL PLANTEL</label>
+          <select id="cgrCategoriaGlobal" aria-label="Seleccionar categoría"></select>
         </div>`;
       const controlesOriginales = (configPagina.controlesCategoria || []).map(id => document.getElementById(id)).filter(Boolean);
       const depositoControles = document.createElement("div");
@@ -620,7 +620,7 @@
       const idsCategoria = new Set(["categoriaPrincipal","filtroCategoria","categoria","selectCategoria","division","filtroDivision","filtroDivisionPartidos","filtroDivisionEstadisticas","selectDivision","selectorCategoriaGlobal","selectorCategoria","filtroCategoriaEstadisticas"]);
       const normalizarCategoriaGlobal = valor => String(valor || "").normalize("NFD").split("").filter(caracter => { const codigo = caracter.charCodeAt(0); return codigo < 0x0300 || codigo > 0x036f; }).join("").toLowerCase().replace(/[^a-z0-9]/g,"");
       const categoriaEnOpciones = select => Array.from(select.options || []).some(option => categorias.some(cat => normalizarCategoriaGlobal(option.value || option.textContent) === normalizarCategoriaGlobal(cat)));
-      const selectorGlobal = panel.querySelector("#bancoCategoriaGlobal");
+      const selectorGlobal = panel.querySelector("#cgrCategoriaGlobal");
       (configPagina.ocultarSelectores || []).forEach(selector => {
         document.querySelectorAll(selector).forEach(nodo => {
           if (nodo !== panel && !nodo.contains(panel)) nodo.classList.add("cgr-categoria-integrada");
@@ -659,7 +659,7 @@
       }
       function configurarSelectorGlobal() {
         const disponibles = categoriasAutorizadas();
-        const anterior = selectorGlobal.value || localStorage.getItem("bancoCategoriaGlobal") || "";
+        const anterior = selectorGlobal.value || localStorage.getItem("cgrCategoriaGlobal") || "";
         selectorGlobal.replaceChildren(...disponibles.map(c => new Option(c,c)));
         const elegida = disponibles.find(c => normalizarCategoriaGlobal(c) === normalizarCategoriaGlobal(anterior));
         selectorGlobal.value = elegida || disponibles[0] || "";
@@ -668,7 +668,7 @@
         sincronizarControlesCategoria();
       }
       selectorGlobal.addEventListener("change", () => {
-        try { localStorage.setItem("bancoCategoriaGlobal", selectorGlobal.value); } catch (_) {}
+        try { localStorage.setItem("cgrCategoriaGlobal", selectorGlobal.value); } catch (_) {}
         sincronizarControlesCategoria();
       });
       const observerCategorias = new MutationObserver(() => sincronizarControlesCategoria());
