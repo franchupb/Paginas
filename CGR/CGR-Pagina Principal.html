@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Página Principal - BANCO</title>
+<title>Página Principal - CGR</title>
 
 <style>
 :root {
@@ -994,7 +994,7 @@ a {
   >
 
   <div class="titulo-superior">
-    <h1>BANCO</h1>
+    <h1>CGR</h1>
     <p>Página Principal</p>
   </div>
 
@@ -1002,7 +1002,7 @@ a {
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
       <div class="nombre-perfil" id="nombreUsuario">Usuario</div>
-      <div class="rol-perfil" id="rolUsuario">Club BANCO</div>
+      <div class="rol-perfil" id="rolUsuario">Club CGR</div>
     </div>
   </div>
 
@@ -1166,7 +1166,7 @@ a {
     <section class="bienvenida">
       <div>
         <h2>¡Bienvenido/a, <span id="saludoUsuario">jugador/a</span>!</h2>
-        <p>Todo lo importante de BANCO FEMENINO, en un solo lugar.</p>
+        <p>Todo lo importante de CGR FEMENINO, en un solo lugar.</p>
       </div>
       <div class="fecha-hoy" id="fechaHoy"></div>
     </section>
@@ -1347,7 +1347,7 @@ a {
           </div>
         </div>
         <div class="pizarra-preview-visual" aria-hidden="true">
-          <div class="preview-top"><span>BANCO · TACTICAL BOARD</span><span class="preview-live">● WORKSPACE</span></div>
+          <div class="preview-top"><span>CGR · TACTICAL BOARD</span><span class="preview-live">● WORKSPACE</span></div>
           <div class="preview-field">
             <span class="field-line field-mid"></span><span class="field-circle"></span>
             <span class="field-player p1">6</span><span class="field-player p2">8</span><span class="field-player p3">9</span>
@@ -1362,7 +1362,7 @@ a {
     </section>
 
     <footer class="pie-pagina">
-      BANCO · Más que un club, un sentimiento que nos une.
+      CGR · Más que un club, un sentimiento que nos une.
     </footer>
 
   </main>
@@ -1381,7 +1381,7 @@ let cacheJugadorasNube = [];
    USUARIO Y PERMISOS
 ===================================================== */
 
-const usuarioGuardado = localStorage.getItem("usuarioBANCO");
+const usuarioGuardado = localStorage.getItem("usuarioCGR");
 
 if (!usuarioGuardado) {
   window.location.href = "CGR-Login.html";
@@ -1389,10 +1389,10 @@ if (!usuarioGuardado) {
 
 const usuarioNormalizado = (usuarioGuardado || "").trim().toLowerCase();
 
-const rolPerfilBANCO = (localStorage.getItem("rolBANCO") || "").trim().toLowerCase();
-const esFran = rolPerfilBANCO === "admin";
-const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilBANCO);
-const esBianca = rolPerfilBANCO === "jugadora";
+const rolPerfilCGR = (localStorage.getItem("rolCGR") || "").trim().toLowerCase();
+const esFran = rolPerfilCGR === "admin";
+const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilCGR);
+const esBianca = rolPerfilCGR === "jugadora";
 
 const nombreMostrar = usuarioGuardado || "Usuario";
 
@@ -1405,7 +1405,7 @@ document.getElementById("rolUsuario").textContent =
   esFran ? "Administrador" :
   esToto ? "Cuerpo técnico" :
   esBianca ? "Jugadora · Sub 14" :
-  "Club BANCO";
+  "Club CGR";
 
 document.getElementById("fechaHoy").textContent =
   new Intl.DateTimeFormat("es-AR", {
@@ -1418,10 +1418,10 @@ document.getElementById("fechaHoy").textContent =
 /* Preferencias de división */
 
 const clavePreferencia =
-  "divisionPreferidaBANCO_" + usuarioNormalizado;
+  "divisionPreferidaCGR_" + usuarioNormalizado;
 
 function divisionPredeterminada() {
-  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasBANCO") || "[]"); } catch (_) { return []; } })();
+  const categoriasPerfil = (() => { try { return JSON.parse(localStorage.getItem("categoriasCGR") || "[]"); } catch (_) { return []; } })();
   if (categoriasPerfil.length) return categoriasPerfil[0];
 
   const guardada = localStorage.getItem(clavePreferencia);
@@ -1476,7 +1476,7 @@ if (esBianca) {
 window.cerrarSesion = function(event) {
   event.preventDefault();
 
-  localStorage.removeItem("usuarioBANCO");
+  localStorage.removeItem("usuarioCGR");
   window.location.href = "CGR-Login.html";
 };
 
@@ -1651,9 +1651,9 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
     "fixtures",
     "encuentros",
     "partidosFixture",
-    "fixtureBANCO",
+    "fixtureCGR",
     "resultados",
-    "resultadosBANCO"
+    "resultadosCGR"
   ]) {
     if (Array.isArray(datos[clave])) {
       return listaDesdeDatosFixture(datos[clave], divisionPadre);
@@ -1720,18 +1720,18 @@ function leerTodosLosPartidos() {
   // Las secciones del club comparten el mismo origen de GitHub Pages y, por lo tanto,
   // también comparten localStorage. Leer claves genéricas como "fixture" o
   // recorrer todas las claves del navegador mezcla accidentalmente los clubes.
-  // Por eso acá solo se consultan claves identificadas explícitamente como BANCO.
+  // Por eso acá solo se consultan claves identificadas explícitamente como CGR.
   const combinados = [...cachePartidosNube];
 
-  const clavesExclusivasBANCO = [
-    "fixtureBANCO",
-    "partidosBANCO",
-    "resultadosBANCO",
-    "partidosJugadosBANCO",
-    "partidosFixtureBANCO"
+  const clavesExclusivasCGR = [
+    "fixtureCGR",
+    "partidosCGR",
+    "resultadosCGR",
+    "partidosJugadosCGR",
+    "partidosFixtureCGR"
   ];
 
-  for (const clave of clavesExclusivasBANCO) {
+  for (const clave of clavesExclusivasCGR) {
     try {
       const texto = localStorage.getItem(clave);
       if (!texto) continue;
@@ -1740,7 +1740,7 @@ function leerTodosLosPartidos() {
       const partidos = listaDesdeDatosFixture(datos);
       if (partidos.length) combinados.push(...partidos);
     } catch (error) {
-      console.warn("No se pudo leer el registro propio de BANCO:", clave, error);
+      console.warn("No se pudo leer el registro propio de CGR:", clave, error);
     }
   }
 
@@ -1850,12 +1850,12 @@ function crearPartidoJugadoCard(partido) {
   const equipos = document.createElement("div");
   equipos.className = "equipos";
 
-  /* BANCO */
+  /* CGR */
 
   const local = document.createElement("div");
   local.className = "equipo";
 
-  const nombreLocal = "BANCO";
+  const nombreLocal = "CGR";
 
   local.append(
     construirEscudo("CLUBES/CGR.png", nombreLocal)
@@ -2064,7 +2064,7 @@ async function sincronizarJugadorasDesdeNube() {
   }
 
   if (lista.length === 0) {
-    const raw = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
+    const raw = localStorage.getItem("jugadorasCGR") || localStorage.getItem("plantelCGR");
     if (raw) {
       try { lista = JSON.parse(raw); } catch (e) {}
     }
@@ -2075,7 +2075,7 @@ async function sincronizarJugadorasDesdeNube() {
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
-  const raw = localStorage.getItem("jugadorasBANCO") || localStorage.getItem("plantelBANCO");
+  const raw = localStorage.getItem("jugadorasCGR") || localStorage.getItem("plantelCGR");
   if (raw) {
     try { return JSON.parse(raw); } catch (e) {}
   }
@@ -2255,7 +2255,7 @@ let fechaSeleccionada = fechaISODeHoy();
 function leerActividades() {
   try {
     const datos = JSON.parse(
-      localStorage.getItem("actividadesBANCO") || "{}"
+      localStorage.getItem("actividadesCGR") || "{}"
     );
 
     return datos &&
@@ -2577,7 +2577,7 @@ window.addEventListener("focus", async () => {
 });
 
 window.addEventListener("storage", evento => {
-  if (evento.key === "actividadesBANCO") {
+  if (evento.key === "actividadesCGR") {
     renderizarCalendario();
   }
 
@@ -2619,7 +2619,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "Renato", ruta: "CLUBES/RENATO.jpg" },
   { nombre: "San José", ruta: "CLUBES/SAN JOSE.jpg" },
   { nombre: "San Roque", ruta: "CLUBES/SAN ROQUE.jpg" },
-  { nombre: "BANCO", ruta: "CLUBES/CGR.png" },
+  { nombre: "CGR", ruta: "CLUBES/CGR.png" },
   { nombre: "Social Lux", ruta: "CLUBES/SOCIAL LUX.jpg" },
   { nombre: "Sparta", ruta: "CLUBES/SPARTA.jpg" },
   { nombre: "Tiro Federal", ruta: "CLUBES/TIRO FEDERAL.jpg" },
