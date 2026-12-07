@@ -8,8 +8,8 @@
 (function () {
   "use strict";
 
-  const LOGIN_URL = "BANCO-Loing.html";
-  const INICIO_URL = "BANCO-Pagina Principal.html";
+  const LOGIN_URL = "CGR-Login.html";
+  const INICIO_URL = "CGR-Pagina Principal.html";
   const normalizar = value => String(value ?? "")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[\s._-]+/g, "").trim();
@@ -412,7 +412,7 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./BANCO-auth.js?v=20261203-authstate1");
+      const modulo = await import("./CGR-auth.js?v=20261203-authstate1");
       await modulo.observarSesionBANCO(async user => {
         // Firebase puede entregar un estado inicial vacío en algunos entornos.
         // Antes de considerar la sesión cerrada, consultamos la instancia ya restaurada.

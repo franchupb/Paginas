@@ -16,48 +16,48 @@
     try { return decodeURIComponent(archivo).toLowerCase(); }
     catch (_) { return archivo.toLowerCase(); }
   })();
-  const PRINCIPAL = "BANCO-Pagina Principal.html";
+  const PRINCIPAL = "CGR-Pagina Principal.html";
 
   const grupos = [
     {
       id: "grupoPlantel",
       nombre: "PLANTEL",
       paginas: [
-        ["BANCO-jugadoras.html", "Jugadoras", false],
-        ["BANCO-asistencia.html", "Asistencia", false]
+        ["CGR-jugadoras.html", "Jugadoras", false],
+        ["CGR-asistencia.html", "Asistencia", false]
       ]
     },
     {
       id: "grupoEntrenamiento",
       nombre: "ENTRENAMIENTO",
       paginas: [
-        ["BANCO-calendario.html", "Calendario", false],
-        ["BANCO-planificacion.html", "Planificación", true],
-        ["BANCO-biblioteca.html", "Biblioteca Ejercicios", true],
-        ["BANCO-gimnasio.html", "Gimnasio", false],
-        ["BANCO-calculadora.html", "Calculadora", true]
+        ["CGR-calendario.html", "Calendario", false],
+        ["CGR-planificacion.html", "Planificación", true],
+        ["CGR-biblioteca.html", "Biblioteca Ejercicios", true],
+        ["CGR-gimnasio.html", "Gimnasio", false],
+        ["CGR-calculadora.html", "Calculadora", true]
       ]
     },
     {
       id: "grupoCompetencia",
       nombre: "COMPETENCIA",
       paginas: [
-        ["BANCO-Partidos.html", "Partidos", false],
-        ["BANCO-informes.html", "Informes", true],
-        ["BANCO-estadisticas.html", "Estadísticas", true],
-        ["BANCO-pizarra.html", "Pizarra táctica", true]
+        ["CGR-Partidos.html", "Partidos", false],
+        ["CGR-informes.html", "Informes", true],
+        ["CGR-estadisticas.html", "Estadísticas", true],
+        ["CGR-pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["BANCO-encuestas.html", "Encuestas", false],
-        ["BANCO-tiempos.html", "Tiempos", false],
+        ["CGR-encuestas.html", "Encuestas", false],
+        ["CGR-tiempos.html", "Tiempos", false],
 
-        ["BANCO-testeos.html", "Planilla de testeos", false],
-        ["BANCO-lesiones.html", "Lesiones", false],
-        ["BANCO-psicologia.html", "Psicología", true]
+        ["CGR-testeos.html", "Planilla de testeos", false],
+        ["CGR-lesiones.html", "Lesiones", false],
+        ["CGR-psicologia.html", "Psicología", true]
       ]
     }
   ];
@@ -443,7 +443,7 @@
   document.head.appendChild(estilo);
 
   // Multimedia ya no forma parte de la navegación de BANCO.
-  document.querySelectorAll('#sidebar a[href="BANCO-multimedia.html"]').forEach(enlace => enlace.remove());
+  document.querySelectorAll('#sidebar a[href="CGR-multimedia.html"]').forEach(enlace => enlace.remove());
 
   // Cabecera compartida por página: reemplaza el título original y unifica
   // la selección de categoría. La página principal queda expresamente excluida.
@@ -721,7 +721,7 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "CLUBES/BANCO.jpg";
+    logo.src = "CLUBES/CGR.png";
     logo.alt = "Escudo oficial de BANCO";
     logo.classList.add("logo-superior");
   }
@@ -766,7 +766,7 @@
     submenu.className = "submenu";
     grupo.paginas.forEach(([href, texto, restringido]) => {
       const link = document.createElement("a");
-      link.href = href === "BANCO-pizarra.html" ? "BANCO-pizarra.html?v=20261124pizarra1" : href;
+      link.href = href === "CGR-pizarra.html" ? "CGR-pizarra.html?v=20261124pizarra1" : href;
       link.innerHTML = '<span class="nav-punto" aria-hidden="true"></span>' + texto;
       if (restringido) link.setAttribute("data-ocultar-bianca", "");
       if (normalizarArchivo(href.toLowerCase()) === actual) {
@@ -793,9 +793,9 @@
 
   async function importarCerrarSesionBANCO() {
     try {
-      const modulo = await import("./BANCO-auth.js?v=20261127-acceso-banco2");
+      const modulo = await import("./CGR-auth.js?v=20261127-acceso-banco2");
       await modulo.cerrarSesionBANCO();
-      window.location.href = "BANCO-Loing.html";
+      window.location.href = "CGR-Login.html";
     } catch (error) {
       console.error("No se pudo cerrar la sesión:", error);
       alert("No se pudo cerrar la sesión. Intentá nuevamente.");

@@ -1814,13 +1814,13 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 }
 
 </style>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="CGR-permisos.js?v=20261127-permisos4"></script>
 </head>
 <body>
 <header class="barra-superior">
     <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
     <div class="identidad-club">
-        <img class="logo-club" src="CLUBES/BANCO.jpg" alt="Logo BANCO" onerror="this.style.display='none'">
+        <img class="logo-club" src="CLUBES/CGR.png" alt="Logo BANCO" onerror="this.style.display='none'">
         <div class="textos-club">
 <h1>BANCO</h1>
 <p>Seguimiento de lesiones y disponibilidad</p>
@@ -1838,7 +1838,7 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 </div>
 <div class="contenedor">
 <aside class="sidebar" id="sidebar">
-    <a href="BANCO-Pagina Principal.html" class="menu-inicio">
+    <a href="CGR-Pagina Principal.html" class="menu-inicio">
 <span class="icono-inicio" aria-hidden="true">⌂</span> INICIO</a>
     <div class="grupo-menu cerrado" id="grupoPlantel">
 <button class="titulo-grupo" type="button" data-grupo="grupoPlantel" aria-expanded="false">
@@ -1846,10 +1846,10 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 <span class="flecha">›</span>
 </button>
 <div class="submenu">
-<a href="BANCO-jugadoras.html">
+<a href="CGR-jugadoras.html">
 <span class="nav-punto">
 </span>Jugadoras</a>
-<a href="BANCO-asistencia.html">
+<a href="CGR-asistencia.html">
 <span class="nav-punto">
 </span>Asistencia</a>
 </div>
@@ -1860,19 +1860,19 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 <span class="flecha">›</span>
 </button>
 <div class="submenu">
-<a href="BANCO-calendario.html">
+<a href="CGR-calendario.html">
 <span class="nav-punto">
 </span>Calendario</a>
-<a href="BANCO-planificacion.html">
+<a href="CGR-planificacion.html">
 <span class="nav-punto">
 </span>Planificación</a>
-<a href="BANCO-biblioteca.html">
+<a href="CGR-biblioteca.html">
 <span class="nav-punto">
 </span>Biblioteca de ejercicios</a>
-<a href="BANCO-gimnasio.html">
+<a href="CGR-gimnasio.html">
 <span class="nav-punto">
 </span>Gimnasio</a>
-<a href="BANCO-calculadora.html">
+<a href="CGR-calculadora.html">
 <span class="nav-punto">
 </span>Calculadora</a>
 </div>
@@ -1883,16 +1883,16 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 <span class="flecha">›</span>
 </button>
 <div class="submenu">
-<a href="BANCO-Partidos.html">
+<a href="CGR-Partidos.html">
 <span class="nav-punto">
 </span>Partidos</a>
-<a href="BANCO-informes.html">
+<a href="CGR-informes.html">
 <span class="nav-punto">
 </span>Informes</a>
-<a href="BANCO-estadisticas.html">
+<a href="CGR-estadisticas.html">
 <span class="nav-punto">
 </span>Estadísticas</a>
-<a href="BANCO-pizarra.html">
+<a href="CGR-pizarra.html">
 <span class="nav-punto">
 </span>Pizarra táctica</a>
 </div>
@@ -1903,19 +1903,19 @@ main{max-width:1720px;margin:30px auto;padding:0 30px 56px}
 <span class="flecha">›</span>
 </button>
 <div class="submenu">
-<a href="BANCO-testeos.html">
+<a href="CGR-testeos.html">
 <span class="nav-punto">
 </span>Planilla de testeos</a>
-<a href="BANCO-tiempos.html">
+<a href="CGR-tiempos.html">
 <span class="nav-punto">
 </span>Tiempos</a>
-<a href="BANCO-multimedia.html">
+<a href="CGR-multimedia.html">
 <span class="nav-punto">
 </span>Multimedia</a>
-<a href="BANCO-encuestas.html">
+<a href="CGR-encuestas.html">
 <span class="nav-punto">
 </span>Encuestas</a>
-<a href="BANCO-lesiones.html" class="actual" aria-current="page">
+<a href="CGR-lesiones.html" class="actual" aria-current="page">
 <span class="nav-punto">
 </span>Lesiones</a>
 </div>
@@ -2628,14 +2628,14 @@ $('btnNuevaLesion').addEventListener('click',abrirFormulario);$('btnCancelar').a
 $('selectorCategoriaGlobal').addEventListener('change',()=>{filtroIdsOperativo=null;if(idEditando!==null||!$('panelFormulario').classList.contains('oculto'))formularioLimpio();actualizarAccesoCategoria();poblarJugadoras();actualizarTodo();});$('cerrarModal').addEventListener('click',cerrarDetalle);$('modalDetalle').addEventListener('click',e=>{if(e.target.id==='modalDetalle')cerrarDetalle();});$('cerrarModalPerfil').addEventListener('click',()=>$('modalPerfil').classList.remove('visible'));$('cerrarPerfilBoton').addEventListener('click',()=>$('modalPerfil').classList.remove('visible'));$('modalPerfil').addEventListener('click',e=>{if(e.target.id==='modalPerfil')$('modalPerfil').classList.remove('visible');});$('botonPerfil').addEventListener('click',()=>{$('modalPerfil').classList.add('visible');});
 function obtenerUsuario(){try{const raw=localStorage.getItem('usuarioBANCO');if(!raw)return'Usuario';try{const x=JSON.parse(raw);return typeof x==='string'?x:(x.nombreCompleto||x.nombre||x.usuario||x.username||'Usuario');}catch(_){return raw;}}catch(_){return'Usuario';}}
 function actualizarPerfil(){const n=obtenerUsuario(),ini=n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'U';$('nombreUsuario').textContent=n;$('avatarUsuario').textContent=ini;$('rolUsuario').textContent='Club BANCO';$('nombrePerfilDetalle').textContent=n;$('avatarPerfilModal').textContent=ini;$('rolPerfilDetalle').textContent='Club BANCO';}
-const sidebar=$('sidebar'),fondoSidebar=$('fondoSidebar'),botonMenu=$('botonMenu');function esMovil(){return window.innerWidth<=900;}function actualizarMenu(){botonMenu.setAttribute('aria-expanded',String(!sidebar.classList.contains('oculto')));fondoSidebar.classList.toggle('visible',esMovil()&&!sidebar.classList.contains('oculto'));}function ajustarMenu(){if(esMovil())sidebar.classList.add('oculto');else sidebar.classList.remove('oculto');actualizarMenu();}function cerrarMenu(){sidebar.classList.add('oculto');actualizarMenu();}botonMenu.addEventListener('click',()=>{sidebar.classList.toggle('oculto');actualizarMenu();});fondoSidebar.addEventListener('click',cerrarMenu);window.addEventListener('resize',ajustarMenu);document.querySelectorAll('.titulo-grupo[data-grupo]').forEach(b=>b.addEventListener('click',()=>{const g=$(b.dataset.grupo);if(!g)return;g.classList.toggle('cerrado');b.setAttribute('aria-expanded',String(!g.classList.contains('cerrado')));}));$('cerrarSesion').addEventListener('click',e=>{e.preventDefault();if(confirm('¿Querés cerrar la sesión de BANCO?'))window.location.href='BANCO-Loing.html';});document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrarDetalle();$('modalPerfil').classList.remove('visible');if(esMovil())cerrarMenu();}});
+const sidebar=$('sidebar'),fondoSidebar=$('fondoSidebar'),botonMenu=$('botonMenu');function esMovil(){return window.innerWidth<=900;}function actualizarMenu(){botonMenu.setAttribute('aria-expanded',String(!sidebar.classList.contains('oculto')));fondoSidebar.classList.toggle('visible',esMovil()&&!sidebar.classList.contains('oculto'));}function ajustarMenu(){if(esMovil())sidebar.classList.add('oculto');else sidebar.classList.remove('oculto');actualizarMenu();}function cerrarMenu(){sidebar.classList.add('oculto');actualizarMenu();}botonMenu.addEventListener('click',()=>{sidebar.classList.toggle('oculto');actualizarMenu();});fondoSidebar.addEventListener('click',cerrarMenu);window.addEventListener('resize',ajustarMenu);document.querySelectorAll('.titulo-grupo[data-grupo]').forEach(b=>b.addEventListener('click',()=>{const g=$(b.dataset.grupo);if(!g)return;g.classList.toggle('cerrado');b.setAttribute('aria-expanded',String(!g.classList.contains('cerrado')));}));$('cerrarSesion').addEventListener('click',e=>{e.preventDefault();if(confirm('¿Querés cerrar la sesión de BANCO?'))window.location.href='CGR-Login.html';});document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrarDetalle();$('modalPerfil').classList.remove('visible');if(esMovil())cerrarMenu();}});
 window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY){cargarRegistros();actualizarTodo();}if(e.key==='usuarioBANCO')actualizarPerfil();if(e.key&&/jugadora|plantel/i.test(e.key)){const cat=categoriaActual();poblarCategorias();if(cat&&[...$('selectorCategoriaGlobal').options].some(o=>o.value===cat))$('selectorCategoriaGlobal').value=cat;poblarJugadoras();actualizarAccesoCategoria();actualizarTodo();}});
 function iniciar(){cargarRegistros();poblarCategorias();poblarJugadoras();actualizarPerfil();ajustarMenu();if(!categoriaActual())actualizarAccesoCategoria();else actualizarTodo();$('fechaLesion').value=fechaHoy();}
 iniciar();
 </script>
 
 <script type="module">
-import { db } from "./BANCO-auth.js";
+import { db } from "./CGR-auth.js";
 import { collection, onSnapshot, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const coleccion = collection(db, "banco_lesiones");
 const coleccionJugadoras = collection(db, "banco_jugadoras");
@@ -2690,6 +2690,6 @@ onSnapshot(coleccion, async snapshot => {
 });
 </script>
 
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="CGR-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>
