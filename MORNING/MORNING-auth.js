@@ -116,16 +116,16 @@ export function guardarPerfilLocalMORNING(perfil, usuarioAlternativo = "") {
   const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
   const usuario = String((rol === "jugadora" ? (perfil?.jugadora || perfil?.nombre) : perfil?.usuario) || usuarioAlternativo || perfil?.nombre || "").trim();
   try {
-    localStorage.setItem("usuarioMORNING", usuario);
-    localStorage.setItem("nombreMORNING", String(perfil?.nombre || usuario).trim());
-    localStorage.setItem("rolMORNING", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
-    localStorage.setItem("categoriasMORNING", JSON.stringify(categorias));
-    localStorage.setItem("jugadoraMORNING", String(perfil?.jugadora || ""));
-    localStorage.setItem("puedeEditarMORNING", String(perfil?.puedeEditar === true));
-    localStorage.setItem("puedeEliminarMORNING", String(perfil?.puedeEliminar === true));
-    localStorage.setItem("puedeGestionarUsuariosMORNING", String(perfil?.puedeGestionarUsuarios === true));
-    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasMORNING", JSON.stringify(perfil.paginasPermitidas));
-    else localStorage.removeItem("paginasPermitidasMORNING");
+    localStorage.setItem("usuarioBANCO", usuario);
+    localStorage.setItem("nombreBANCO", String(perfil?.nombre || usuario).trim());
+    localStorage.setItem("rolBANCO", String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase());
+    localStorage.setItem("categoriasBANCO", JSON.stringify(categorias));
+    localStorage.setItem("jugadoraBANCO", String(perfil?.jugadora || ""));
+    localStorage.setItem("puedeEditarBANCO", String(perfil?.puedeEditar === true));
+    localStorage.setItem("puedeEliminarBANCO", String(perfil?.puedeEliminar === true));
+    localStorage.setItem("puedeGestionarUsuariosBANCO", String(perfil?.puedeGestionarUsuarios === true));
+    if (Array.isArray(perfil?.paginasPermitidas)) localStorage.setItem("paginasPermitidasBANCO", JSON.stringify(perfil.paginasPermitidas));
+    else localStorage.removeItem("paginasPermitidasBANCO");
   } catch (error) {
     console.warn("MORNING: no se pudo guardar el perfil de compatibilidad.", error);
   }
@@ -133,7 +133,7 @@ export function guardarPerfilLocalMORNING(perfil, usuarioAlternativo = "") {
 
 export function limpiarSesionMORNING() {
   try {
-    ["usuarioMORNING","nombreMORNING","rolMORNING","categoriasMORNING","jugadoraMORNING","puedeEditarMORNING","puedeEliminarMORNING","puedeGestionarUsuariosMORNING","paginasPermitidasMORNING"].forEach(key => localStorage.removeItem(key));
+    ["usuarioBANCO","nombreBANCO","rolBANCO","categoriasBANCO","jugadoraBANCO","puedeEditarBANCO","puedeEliminarBANCO","puedeGestionarUsuariosBANCO","paginasPermitidasBANCO"].forEach(key => localStorage.removeItem(key));
   } catch (_) {}
 }
 
@@ -150,5 +150,14 @@ export async function cerrarSesionMORNING() {
 }
 
 
-// Alias público esperado por la pantalla de acceso de MORNING.
-export { iniciarSesionMORNING as iniciarSesionMORNING };
+// Compatibilidad con el controlador de permisos existente del club.
+export {
+  normalizarUsuarioMORNING as normalizarUsuarioBANCO,
+  correoTecnicoMORNING as correoTecnicoBANCO,
+  obtenerPerfilMORNING as obtenerPerfilBANCO,
+  iniciarSesionMORNING as iniciarSesionBANCO,
+  guardarPerfilLocalMORNING as guardarPerfilLocalBANCO,
+  limpiarSesionMORNING as limpiarSesionBANCO,
+  observarSesionMORNING as observarSesionBANCO,
+  cerrarSesionMORNING as cerrarSesionBANCO
+};
