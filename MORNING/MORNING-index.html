@@ -698,10 +698,10 @@
             <!-- LOGO OFICIAL DE BANCO -->
             <div class="logo-contenedor">
                 <img
-                    src="CLUBES/BANCO.jpg"
+                    src="CLUBES/MORNING.jpg"
                     alt="Escudo de BANCO"
                     class="logo"
-                    onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/BANCO.jpg'}else{this.style.display='none'}"
+                    onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/MORNING.jpg'}else{this.style.display='none'}"
                 >
             </div>
 
@@ -801,7 +801,7 @@
             <footer class="pie-login">
                 <strong></strong>
     <script type="module">
-import { iniciarSesionBANCO } from "./BANCO-auth.js?v=20261127-acceso-banco2";
+import { iniciarSesionBANCO } from "./MORNING-auth.js?v=20261127-acceso-banco2";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -854,7 +854,7 @@ if (loginForm && campoUsuario && campoContrasena && botonLogin) {
     if (textoBoton) textoBoton.textContent = "INGRESANDO…";
     try {
       await iniciarSesionBANCO(usuario, contrasena);
-      window.location.replace("BANCO-Pagina Principal.html");
+      window.location.replace("MORNING-Pagina Principal.html");
     } catch (error) {
       console.error("BANCO: error al iniciar sesión.", error);
       const codigo = String(error?.code || "");

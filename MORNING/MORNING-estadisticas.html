@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#173e70">
 <title>Estadísticas · BANCO</title>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="MORNING-permisos.js?v=20261127-permisos4"></script>
 <style>
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
@@ -26,7 +26,7 @@
 <body>
 <header class="barra-superior">
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
-<img class="logo-superior" src="CLUBES/BANCO.jpg" alt="Logo BANCO">
+<img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo BANCO">
 <div class="titulo-superior"><h1>BANCO</h1><p>Estadísticas generales del club</p></div>
 <div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO</div></div></div>
 </header>
@@ -61,7 +61,7 @@
 </main>
 </div>
 <script type="module">
-import { db } from "./BANCO-auth.js";
+import { db } from "./MORNING-auth.js";
 import { collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const $=id=>document.getElementById(id);
 let busquedaActual="";
@@ -332,6 +332,6 @@ async function iniciar(){
 }
 iniciar().catch(error=>{$("estadoCarga").textContent="No se pudieron cargar las estadísticas";$("tablaJugadoras").innerHTML='<tr><td colspan="8" class="vacio">Ocurrió un error al consultar los registros. Revisá la consola del navegador.</td></tr>';console.error("Error al iniciar Estadísticas:",error)});
 </script>
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="MORNING-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>
