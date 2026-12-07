@@ -1138,7 +1138,7 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 <body>
 <header class="barra-superior">
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
-<img class="logo-superior" src="CLUBES/BANCO.jpg" alt="Logo BANCO" onerror="this.style.display='none'">
+<img class="logo-superior" src="CLUBES/MORNING.jpg" alt="Logo BANCO" onerror="this.style.display='none'">
 <div class="titulo-superior"><h1>BANCO</h1><p>Pizarra táctica</p></div>
 <button class="perfil" type="button" aria-label="Perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">Club BANCO</span></span></button>
 </header>
@@ -1185,7 +1185,7 @@ body.immersive .board-studio>.controlbar>.immersive-launch{
 var $=function(id){return document.getElementById(id);};
 var savedUser=localStorage.getItem("usuarioBANCO")||"Usuario";
 var role=(localStorage.getItem("rolBANCO")||"").toLowerCase();
-// El acceso real lo valida BANCO-permisos.js; esta página no debe expulsar
+// El acceso real lo valida MORNING-permisos.js; esta página no debe expulsar
 // una sesión válida por faltar los datos locales de compatibilidad.
 var userName=localStorage.getItem("nombreUsuarioBANCO")||savedUser;
 $("nombreUsuario").textContent=userName;
@@ -1234,7 +1234,7 @@ document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key
 setField();renderPlayers();syncHistory();if(window.ResizeObserver)new ResizeObserver(resize).observe(pitch);window.addEventListener("resize",resize);syncImmersive();requestAnimationFrame(resize);
 })();
 </script>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
-<script src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script src="MORNING-permisos.js?v=20261127-permisos4"></script>
+<script src="MORNING-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>

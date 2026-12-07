@@ -1259,7 +1259,7 @@
       .puesto-mini { min-height: 58px; }
     }
   </style>
-<script src="BANCO-permisos.js?v=20261127-permisos4"></script>
+<script src="MORNING-permisos.js?v=20261127-permisos4"></script>
 </head>
 <body>
   <header class="barra-superior">
@@ -1274,9 +1274,9 @@
     <img
       class="logo-superior"
       id="logoAdiur"
-      src="CLUBES/BANCO.jpg"
+      src="CLUBES/MORNING.jpg"
       alt="Logo BANCO"
-      onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/BANCO.jpg'}else{this.style.display='none'}"
+      onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='CLUBES/MORNING.jpg'}else{this.style.display='none'}"
     >
     <div class="titulo-superior">
       <h1>BANCO</h1>
@@ -1299,7 +1299,7 @@
   <div class="contenedor">
     <aside class="sidebar" id="sidebar">
   <!-- INICIO -->
-      <a class="menu-inicio" href="BANCO-Pagina Principal.html">
+      <a class="menu-inicio" href="MORNING-Pagina Principal.html">
         <span class="icono-inicio" aria-hidden="true">⌂</span>
         INICIO
       </a>
@@ -1317,14 +1317,14 @@
         </div>
         <div class="submenu">
           <a
-            href="BANCO-jugadoras.html"
+            href="MORNING-jugadoras.html"
             class="activo"
             aria-current="page"
           >
             <span class="nav-punto" aria-hidden="true"></span>
             Jugadoras
           </a>
-          <a href="BANCO-asistencia.html">
+          <a href="MORNING-asistencia.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Asistencia
           </a>
@@ -1343,23 +1343,23 @@
           <span class="flecha" aria-hidden="true">›</span>
         </div>
         <div class="submenu">
-          <a href="BANCO-calendario.html">
+          <a href="MORNING-calendario.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Calendario
           </a>
-          <a href="BANCO-planificacion.html" data-ocultar-bianca>
+          <a href="MORNING-planificacion.html" data-ocultar-bianca>
             <span class="nav-punto" aria-hidden="true"></span>
             Planificación
           </a>
-          <a href="BANCO-biblioteca.html" data-ocultar-bianca>
+          <a href="MORNING-biblioteca.html" data-ocultar-bianca>
             <span class="nav-punto" aria-hidden="true"></span>
             Biblioteca de ejercicios
           </a>
-          <a href="BANCO-gimnasio.html">
+          <a href="MORNING-gimnasio.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Gimnasio
           </a>
-          <a href="BANCO-calculadora.html" data-ocultar-bianca>
+          <a href="MORNING-calculadora.html" data-ocultar-bianca>
             <span class="nav-punto" aria-hidden="true"></span>
             Calculadora
           </a>
@@ -1378,19 +1378,19 @@
           <span class="flecha" aria-hidden="true">›</span>
         </div>
         <div class="submenu">
-          <a href="BANCO-Partidos.html">
+          <a href="MORNING-Partidos.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Partidos
           </a>
-          <a href="BANCO-informes.html" data-ocultar-bianca>
+          <a href="MORNING-informes.html" data-ocultar-bianca>
             <span class="nav-punto" aria-hidden="true"></span>
             Informes
           </a>
-          <a href="BANCO-estadisticas.html" data-ocultar-bianca>
+          <a href="MORNING-estadisticas.html" data-ocultar-bianca>
             <span class="nav-punto" aria-hidden="true"></span>
             Estadísticas
           </a>
-          <a href="BANCO-pizarra.html" data-ocultar-bianca>
+          <a href="MORNING-pizarra.html" data-ocultar-bianca>
             <span class="nav-punto" aria-hidden="true"></span>
             Pizarra táctica
           </a>
@@ -1409,23 +1409,23 @@
           <span class="flecha" aria-hidden="true">›</span>
         </div>
         <div class="submenu">
-          <a href="BANCO-testeos.html">
+          <a href="MORNING-testeos.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Planilla de testeos
           </a>
-          <a href="BANCO-tiempos.html">
+          <a href="MORNING-tiempos.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Tiempos
           </a>
-          <a href="BANCO-multimedia.html">
+          <a href="MORNING-multimedia.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Multimedia
           </a>
-          <a href="BANCO-encuestas.html">
+          <a href="MORNING-encuestas.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Encuestas
           </a>
-          <a href="BANCO-lesiones.html">
+          <a href="MORNING-lesiones.html">
             <span class="nav-punto" aria-hidden="true"></span>
             Lesiones
           </a>
@@ -1698,7 +1698,7 @@
 
   <!-- SCRIPT DE FIREBASE Y LÓGICA CONECTADA A LA NUBE -->
   <script type="module">
-    import { db } from "./BANCO-auth.js";
+    import { db } from "./MORNING-auth.js";
     import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     // =====================================================
@@ -1725,9 +1725,9 @@
     window.cerrarSesion = async function(event) {
       event?.preventDefault();
       try {
-        const modulo = await import("./BANCO-auth.js?v=20261127-acceso-banco2");
+        const modulo = await import("./MORNING-auth.js?v=20261127-acceso-banco2");
         await modulo.cerrarSesionBANCO();
-        window.location.href = "BANCO-Loing.html";
+        window.location.href = "MORNING-Login.html";
       } catch (error) {
         console.error("No se pudo cerrar la sesión:", error);
         alert("No se pudo cerrar la sesión. Intentá nuevamente.");
@@ -1740,7 +1740,7 @@
       rolBANCO = String(perfil?.rol || localStorage.getItem("rolBANCO") || "").trim().toLowerCase();
 
       if (!["admin", "editor", "coordinadora", "cuerpo_tecnico", "jugadora"].includes(rolBANCO)) {
-        document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="BANCO-Pagina Principal.html">Volver al inicio</a></main>';
+        document.body.innerHTML = '<main style="font-family:Arial,sans-serif;text-align:center;padding:70px 20px;color:#222"><h1>Acceso restringido</h1><p>No se pudo validar un perfil autorizado para esta página.</p><a href="MORNING-Pagina Principal.html">Volver al inicio</a></main>';
         return;
       }
 
@@ -2203,6 +2203,6 @@
   </script>
 
 
-<script type="module" src="BANCO-layout.js?v=20261127-modelobase7"></script>
+<script type="module" src="MORNING-layout.js?v=20261127-modelobase7"></script>
 </body>
 </html>
