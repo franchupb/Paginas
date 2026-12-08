@@ -21,7 +21,7 @@ const firebaseConfig = {
 // solo porque casualmente tenga el mismo projectId.
 export const app = getApps().find(item => item.name === "leones-auth") || initializeApp(firebaseConfig, "leones-auth");
 if (app.options?.projectId !== "leones-pendiente") {
-  throw new Error("Configuración Firebase incorrecta: LEO debe conectarse exclusivamente al proyecto leones-pendiente.");
+  throw new Error("Configuración Firebase incorrecta: LEONES debe conectarse exclusivamente al proyecto leones-pendiente.");
 }
 export const auth = getAuth(app);
 // LEO: long polling mejora la conexión en navegadores/redes donde WebChannel
