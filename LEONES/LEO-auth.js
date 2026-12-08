@@ -8,20 +8,20 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "CONFIGURAR_API_KEY_LEO",
-  authDomain: "CONFIGURAR_AUTH_DOMAIN_LEO",
-  projectId: "leones-pendiente",
-  storageBucket: "CONFIGURAR_STORAGE_BUCKET_LEO",
-  messagingSenderId: "CONFIGURAR_SENDER_ID_LEO",
-  appId: "CONFIGURAR_APP_ID_LEO",
-  measurementId: "CONFIGURAR_MEASUREMENT_ID_LEO"
+  apiKey: "AIzaSyCGR_ZM22JynhPrNLJT-pmWjgn9cv0IzdQ",
+  authDomain: "leones-bf42c.firebaseapp.com",
+  projectId: "leones-bf42c",
+  storageBucket: "leones-bf42c.firebasestorage.app",
+  messagingSenderId: "940281295915",
+  appId: "1:940281295915:web:b3e039d053f27be6f4266e",
+  measurementId: "G-MLGLD3SB7K"
 };
 
 // Usar SIEMPRE la instancia nombrada de LEO. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
 export const app = getApps().find(item => item.name === "leones-auth") || initializeApp(firebaseConfig, "leones-auth");
-if (app.options?.projectId !== "leones-pendiente") {
-  throw new Error("Configuración Firebase incorrecta: LEONES debe conectarse exclusivamente al proyecto leones-pendiente.");
+if (app.options?.projectId !== "leones-bf42c") {
+  throw new Error("Configuración Firebase incorrecta: LEONES debe conectarse exclusivamente al proyecto leones-bf42c.");
 }
 export const auth = getAuth(app);
 // LEO: long polling mejora la conexión en navegadores/redes donde WebChannel
@@ -48,7 +48,7 @@ export function correoTecnicoLEO(usuario) {
   // Authentication para estas cuentas no lleva el guion de "leones".
   const correosEspeciales = {};
 
-  return correosEspeciales[limpio] || (limpio + "@leones-pendiente.firebaseapp.com");
+  return correosEspeciales[limpio] || (limpio + "@leones-bf42c.firebaseapp.com");
 }
 
 export async function obtenerPerfilLEO(user) {
@@ -69,7 +69,7 @@ export async function obtenerPerfilLEO(user) {
 async function diagnosticarFirestoreRESTLEO(user) {
   try {
     const token = await user.getIdToken();
-    const endpoint = "https://firestore.googleapis.com/v1/projects/leones-pendiente/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const endpoint = "https://firestore.googleapis.com/v1/projects/leones-bf42c/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
     const respuesta = await fetch(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + token },
