@@ -8,20 +8,20 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "CONFIGURAR_API_KEY_LUX",
-  authDomain: "CONFIGURAR_AUTH_DOMAIN_LUX",
-  projectId: "social-lux-pendiente",
-  storageBucket: "CONFIGURAR_STORAGE_BUCKET_LUX",
-  messagingSenderId: "CONFIGURAR_SENDER_ID_LUX",
-  appId: "CONFIGURAR_APP_ID_LUX",
-  measurementId: "CONFIGURAR_MEASUREMENT_ID_LUX"
+  apiKey: "AIzaSyAAeuN-KgFnQRPyIHvPVBSJZz0IdynTtrc",
+  authDomain: "social-f13d9.firebaseapp.com",
+  projectId: "social-f13d9",
+  storageBucket: "social-f13d9.firebasestorage.app",
+  messagingSenderId: "498804620552",
+  appId: "1:498804620552:web:4c784a0bc39e28bf06c0bd",
+  measurementId: "G-9NDN2VE51N"
 };
 
 // Usar SIEMPRE la instancia nombrada de LUX. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
 export const app = getApps().find(item => item.name === "social-lux-auth") || initializeApp(firebaseConfig, "social-lux-auth");
-if (app.options?.projectId !== "social-lux-pendiente") {
-  throw new Error("Configuración Firebase incorrecta: LUX debe conectarse exclusivamente al proyecto social-lux-pendiente.");
+if (app.options?.projectId !== "social-f13d9") {
+  throw new Error("Configuración Firebase incorrecta: LUX debe conectarse exclusivamente al proyecto social-f13d9.");
 }
 export const auth = getAuth(app);
 // LUX: long polling mejora la conexión en navegadores/redes donde WebChannel
@@ -48,7 +48,7 @@ export function correoTecnicoLUX(usuario) {
   // Authentication para estas cuentas no lleva el guion de "social-lux".
   const correosEspeciales = {};
 
-  return correosEspeciales[limpio] || (limpio + "@social-lux-pendiente.firebaseapp.com");
+  return correosEspeciales[limpio] || (limpio + "@social-f13d9.firebaseapp.com");
 }
 
 export async function obtenerPerfilLUX(user) {
@@ -69,7 +69,7 @@ export async function obtenerPerfilLUX(user) {
 async function diagnosticarFirestoreRESTLUX(user) {
   try {
     const token = await user.getIdToken();
-    const endpoint = "https://firestore.googleapis.com/v1/projects/social-lux-pendiente/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const endpoint = "https://firestore.googleapis.com/v1/projects/social-f13d9/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
     const respuesta = await fetch(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + token },
