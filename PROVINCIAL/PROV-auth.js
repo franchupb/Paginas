@@ -8,20 +8,20 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "CONFIGURAR_API_KEY_PROV",
-  authDomain: "CONFIGURAR_AUTH_DOMAIN_PROV",
-  projectId: "provincial-pendiente",
-  storageBucket: "CONFIGURAR_STORAGE_BUCKET_PROV",
-  messagingSenderId: "CONFIGURAR_SENDER_ID_PROV",
-  appId: "CONFIGURAR_APP_ID_PROV",
-  measurementId: "CONFIGURAR_MEASUREMENT_ID_PROV"
+  apiKey: "AIzaSyBb59YE6iYYeZ783hYlsO1DZuIlXvzISEQ",
+  authDomain: "provincial-9b2b6.firebaseapp.com",
+  projectId: "provincial-9b2b6",
+  storageBucket: "provincial-9b2b6.firebasestorage.app",
+  messagingSenderId: "628356460382",
+  appId: "1:628356460382:web:76f96e351cc95e1d5629cf",
+  measurementId: "G-1ZV61GX44H"
 };
 
 // Usar SIEMPRE la instancia nombrada de PROV. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
 export const app = getApps().find(item => item.name === "provincial-auth") || initializeApp(firebaseConfig, "provincial-auth");
-if (app.options?.projectId !== "provincial-pendiente") {
-  throw new Error("Configuración Firebase incorrecta: PROV debe conectarse exclusivamente al proyecto provincial-pendiente.");
+if (app.options?.projectId !== "provincial-9b2b6") {
+  throw new Error("Configuración Firebase incorrecta: PROV debe conectarse exclusivamente al proyecto provincial-9b2b6.");
 }
 export const auth = getAuth(app);
 // PROV: long polling mejora la conexión en navegadores/redes donde WebChannel
@@ -48,7 +48,7 @@ export function correoTecnicoPROV(usuario) {
   // Authentication para estas cuentas no lleva el guion de "provincial".
   const correosEspeciales = {};
 
-  return correosEspeciales[limpio] || (limpio + "@provincial-pendiente.firebaseapp.com");
+  return correosEspeciales[limpio] || (limpio + "@provincial-9b2b6.firebaseapp.com");
 }
 
 export async function obtenerPerfilPROV(user) {
@@ -69,7 +69,7 @@ export async function obtenerPerfilPROV(user) {
 async function diagnosticarFirestoreRESTPROV(user) {
   try {
     const token = await user.getIdToken();
-    const endpoint = "https://firestore.googleapis.com/v1/projects/provincial-pendiente/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const endpoint = "https://firestore.googleapis.com/v1/projects/provincial-9b2b6/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
     const respuesta = await fetch(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + token },
