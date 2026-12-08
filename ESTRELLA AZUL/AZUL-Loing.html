@@ -68,28 +68,31 @@
             font-family: Arial, Helvetica, sans-serif;
             color: var(--negro);
 
-            /* Fondo inspirado en la camiseta: bloques azules y trama institucional */
-            background-color: #0b3670;
+            /* Fondo nuevo: azul profundo, luz central y planos geométricos */
+            background-color: #071d3b;
             background-image:
-                linear-gradient(90deg, #082957 0%, #0d3975 49.8%, #1556a8 50%, #1b63b5 100%);
+                radial-gradient(ellipse at 50% 46%, rgba(43, 119, 205, 0.58) 0%, rgba(20, 75, 143, 0.24) 34%, transparent 66%),
+                linear-gradient(118deg, #061a35 0%, #0a2c59 38%, #104b91 68%, #071f42 100%);
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             background-attachment: fixed;
         }
 
-        /* Trama institucional ordenada: ESTRELLA, AZUL y estrellas */
+        /* Fondo abstracto nuevo: planos diagonales y estrellas apenas insinuadas */
         body::before {
             content: "";
             position: fixed;
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.72;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300' viewBox='0 0 420 300'%3E%3Cg fill='%23dcecff' font-family='Arial,sans-serif' font-weight='900'%3E%3Ctext x='18' y='52' font-size='25' letter-spacing='1' opacity='.13'%3EESTRELLA%3C/text%3E%3Ctext x='278' y='52' font-size='20' font-style='italic' letter-spacing='2' opacity='.15'%3EAZUL%3C/text%3E%3Ctext x='28' y='126' font-size='20' font-style='italic' letter-spacing='2' opacity='.15'%3EAZUL%3C/text%3E%3Ctext x='145' y='126' font-size='24' letter-spacing='1' opacity='.13'%3EESTRELLA%3C/text%3E%3Ctext x='18' y='202' font-size='25' letter-spacing='1' opacity='.13'%3EESTRELLA%3C/text%3E%3Ctext x='278' y='202' font-size='20' font-style='italic' letter-spacing='2' opacity='.15'%3EAZUL%3C/text%3E%3Ctext x='28' y='276' font-size='20' font-style='italic' letter-spacing='2' opacity='.15'%3EAZUL%3C/text%3E%3Ctext x='145' y='276' font-size='24' letter-spacing='1' opacity='.13'%3EESTRELLA%3C/text%3E%3C/g%3E%3Cg fill='%23e6f3ff' opacity='.19'%3E%3Cpath d='M218 23l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z'/%3E%3Cpath d='M382 105l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z'/%3E%3Cpath d='M218 173l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z'/%3E%3Cpath d='M382 255l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z'/%3E%3C/g%3E%3C/svg%3E");
-            background-size: 420px 300px;
-            background-position: center;
-            background-repeat: repeat;
+            opacity: 1;
+            background-image:
+                linear-gradient(132deg, transparent 0 31%, rgba(255,255,255,0.035) 31.1% 31.7%, transparent 31.8% 100%),
+                linear-gradient(132deg, transparent 0 68%, rgba(255,255,255,0.045) 68.1% 68.8%, transparent 68.9% 100%),
+                radial-gradient(ellipse at 12% 18%, rgba(112,177,239,0.15), transparent 25%),
+                radial-gradient(ellipse at 88% 82%, rgba(0,8,28,0.24), transparent 31%);
+            background-size: 100% 100%;
             mix-blend-mode: screen;
         }
 
@@ -799,16 +802,16 @@
         }
 
     
-        /* Elementos laterales: aparecen junto al formulario, como en SAN JORGE */
+        /* Viñeta suave para dar profundidad sin competir con el escudo */
         body::after {
             content: "";
             position: fixed;
             inset: 0;
-            z-index: -1;
+            z-index: 0;
             pointer-events: none;
             background:
-                radial-gradient(ellipse at 8% 50%, rgba(255,255,255,0.10), transparent 28%),
-                radial-gradient(ellipse at 92% 50%, rgba(0,0,0,0.16), transparent 30%);
+                linear-gradient(90deg, rgba(2,13,31,0.34), transparent 24% 76%, rgba(2,13,31,0.34)),
+                linear-gradient(0deg, rgba(2,13,31,0.18), transparent 32% 72%, rgba(2,13,31,0.14));
         }
 
         .detalle-lateral {
