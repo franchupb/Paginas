@@ -8,20 +8,20 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPe
 import { getFirestore, initializeFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "CONFIGURAR_API_KEY_AZUL",
-  authDomain: "CONFIGURAR_AUTH_DOMAIN_AZUL",
-  projectId: "estrella-azul-pendiente",
-  storageBucket: "CONFIGURAR_STORAGE_BUCKET_AZUL",
-  messagingSenderId: "CONFIGURAR_SENDER_ID_AZUL",
-  appId: "CONFIGURAR_APP_ID_AZUL",
-  measurementId: "G-EYYCX59RE8"
+  apiKey: "AIzaSyD8aFJ5ZjorL_1b3pASI6gZe75pfAyfRLk",
+  authDomain: "estrella-4c51a.firebaseapp.com",
+  projectId: "estrella-4c51a",
+  storageBucket: "estrella-4c51a.firebasestorage.app",
+  messagingSenderId: "310030454804",
+  appId: "1:310030454804:web:7fda3e136143889cf3d701",
+  measurementId: "G-CSK2ZXHJV9"
 };
 
 // Usar SIEMPRE la instancia nombrada de AZUL. No reutilizar otra app
 // solo porque casualmente tenga el mismo projectId.
 export const app = getApps().find(item => item.name === "azul-auth") || initializeApp(firebaseConfig, "azul-auth");
-if (app.options?.projectId !== "estrella-azul-pendiente") {
-  throw new Error("Configuración Firebase incorrecta: AZUL debe conectarse exclusivamente al proyecto azul-e0.");
+if (app.options?.projectId !== "estrella-4c51a") {
+  throw new Error("Configuración Firebase incorrecta: AZUL debe conectarse exclusivamente al proyecto estrella-4c51a.");
 }
 export const auth = getAuth(app);
 // AZUL: long polling mejora la conexión en navegadores/redes donde WebChannel
@@ -72,7 +72,7 @@ export async function obtenerPerfilAZUL(user) {
 async function diagnosticarFirestoreRESTAZUL(user) {
   try {
     const token = await user.getIdToken();
-    const endpoint = "https://firestore.googleapis.com/v1/projects/azul-e0/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+    const endpoint = "https://firestore.googleapis.com/v1/projects/estrella-4c51a/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
     const respuesta = await fetch(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + token },
