@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "site": "leones-pendiente",
+    "public": ".",
+    "ignore": ["firebase.json", ".firebaserc", "**/.*", "**/node_modules/**", "**/*.md", "*.md", "firebase-debug.log", "firebase-debug.*.log"],
+    "rewrites": [{"source": "/", "destination": "/LEO-Loing.html"}],
+    "headers": [
+      {"source": "**/*.html", "headers": [{"key": "Cache-Control", "value": "no-cache, no-store, must-revalidate"}]},
+      {"source": "**/*.js", "headers": [{"key": "Cache-Control", "value": "no-cache, no-store, must-revalidate"}]}
+    ]
+  }
+}
