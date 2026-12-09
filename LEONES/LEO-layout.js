@@ -585,10 +585,10 @@
       .leones-panel-texto{min-width:0;flex:1 1 auto}.leones-panel-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#fff;font-size:10px;font-weight:850;letter-spacing:1.6px}.leones-panel-eyebrow:before{content:"";width:22px;height:2px;background:#fff;color:#fff;font-family:Manrope,'DM Sans',Arial,sans-serif;font-size:27px;font-weight:850;letter-spacing:-.5px}.leones-panel-descripcion{max-width:760px;margin:0;color:#fff;font-size:12px;line-height:1.6}
       .leones-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.leones-panel-control label{display:block;margin:0 0 7px;color:#fff;font-size:9px;font-weight:850;letter-spacing:1px}.leones-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.leones-panel-control select:focus{box-shadow:0 0 0 3px #ffffff40;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
       /* Identidad visual de Leones: azul oscuro con tipografía roja */
-      .leones-panel-compartido{background:linear-gradient(112deg,#071b35 0%,#0b2d55 58%,#123e70 100%)!important;color:#e53935!important}
-      .leones-panel-compartido:after{border-color:#e5393540;box-shadow:0 0 0 35px #e5393510,0 0 0 75px #e5393508}
-      .leones-panel-eyebrow,.leones-panel-titulo,.leones-panel-descripcion,.leones-panel-control label{color:#ef4444!important}
-      .leones-panel-eyebrow:before{background:#ef4444!important}
+      .leones-panel-compartido{background:linear-gradient(112deg,#071b35 0%,#0b2d55 58%,#123e70 100%)!important;color:#fff!important}
+      .leones-panel-compartido:after{border-color:#ffffff40;box-shadow:0 0 0 35px #ffffff10,0 0 0 75px #ffffff08}
+      .leones-panel-eyebrow,.leones-panel-titulo,.leones-panel-descripcion,.leones-panel-control label{color:#fff!important}
+      .leones-panel-eyebrow:before{background:#fff!important}
       .leones-panel-control{border-color:#ef444433;background:#ffffff0b}
       .leones-panel-control select:focus{box-shadow:0 0 0 3px #ef444455}
       @media(max-width:760px){.leones-panel-compartido{align-items:stretch;flex-direction:column;gap:14px;min-height:0;padding:21px 18px;margin-bottom:16px;border-radius:16px}.leones-panel-titulo{font-size:23px}.leones-panel-descripcion{font-size:11px}.leones-panel-control{flex:0 0 auto;min-width:0;width:100%;padding:11px 12px}.leones-panel-acciones{justify-content:flex-start;flex-wrap:wrap}}
