@@ -51,21 +51,59 @@ export function correoTecnicoLUX(usuario) {
   return correosEspeciales[limpio] || (limpio + "@social-f13d9.firebaseapp.com");
 }
 
+function convertirValorFirestoreLUX(valor) {
+  if (!valor || typeof valor !== "object") return null;
+  if (Object.prototype.hasOwnProperty.call(valor, "stringValue")) return valor.stringValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "booleanValue")) return valor.booleanValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "integerValue")) return Number(valor.integerValue);
+  if (Object.prototype.hasOwnProperty.call(valor, "doubleValue")) return Number(valor.doubleValue);
+  if (Object.prototype.hasOwnProperty.call(valor, "timestampValue")) return valor.timestampValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "nullValue")) return null;
+  if (Object.prototype.hasOwnProperty.call(valor, "arrayValue")) return (valor.arrayValue.values || []).map(convertirValorFirestoreLUX);
+  if (Object.prototype.hasOwnProperty.call(valor, "mapValue")) return convertirCamposFirestoreLUX(valor.mapValue.fields || {});
+  return null;
+}
+
+function convertirCamposFirestoreLUX(campos) {
+  const salida = {};
+  Object.entries(campos || {}).forEach(([clave, valor]) => { salida[clave] = convertirValorFirestoreLUX(valor); });
+  return salida;
+}
+
+async function obtenerPerfilRESTLUX(user) {
+  const token = await user.getIdToken();
+  const endpoint = "https://firestore.googleapis.com/v1/projects/social-f13d9/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+  const respuesta = await fetch(endpoint, {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token },
+    cache: "no-store"
+  });
+  if (respuesta.status === 404) return null;
+  if (!respuesta.ok) {
+    const detalle = await respuesta.text();
+    throw new Error("Firestore REST HTTP " + respuesta.status + ": " + detalle.slice(0, 350));
+  }
+  const documento = await respuesta.json();
+  return convertirCamposFirestoreLUX(documento.fields || {});
+}
+
 export async function obtenerPerfilLUX(user) {
   if (!user) return null;
-  const snapshot = await getDoc(doc(db, "usuarios", user.uid));
-  if (!snapshot.exists()) return null;
-  const perfil = snapshot.data();
-  if (perfil?.activo !== true) return null;
-
-  // Firestore utiliza exclusivamente el campo "categorias".
+  let perfil;
+  try {
+    const snapshot = await getDoc(doc(db, "usuarios", user.uid));
+    if (!snapshot.exists()) return null;
+    perfil = snapshot.data();
+  } catch (errorSDK) {
+    console.warn("LUX: el SDK de Firestore no respondió; se intenta lectura REST autenticada.", errorSDK);
+    perfil = await obtenerPerfilRESTLUX(user);
+  }
+  if (!perfil || perfil.activo !== true) return null;
   const categorias = Array.isArray(perfil.categorias)
     ? perfil.categorias
     : (perfil.categoria ? [perfil.categoria] : []);
-
   return { ...perfil, categorias };
 }
-
 async function diagnosticarFirestoreRESTLUX(user) {
   try {
     const token = await user.getIdToken();
