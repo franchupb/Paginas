@@ -2311,10 +2311,14 @@ function esToto() { return rolLUX === "cuerpo_tecnico"; }
 function esBianca() { return rolLUX === "jugadora"; }
 // Inicialización segura: el perfil central llega de forma asíncrona
 // mediante el evento de permisos; no debe leerse antes de existir.
-let puedeEditar = localStorage.getItem("puedeEditarLUX") === "true" ||
-    ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
-let puedeEliminar = localStorage.getItem("puedeEliminarLUX") === "true" ||
-    ["admin", "coordinador", "coordinadora"].includes(rolLUX);
+const permisoEditarLocal = localStorage.getItem("puedeEditarLUX");
+const permisoEliminarLocal = localStorage.getItem("puedeEliminarLUX");
+let puedeEditar = permisoEditarLocal !== null
+    ? permisoEditarLocal === "true"
+    : ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
+let puedeEliminar = permisoEliminarLocal !== null
+    ? permisoEliminarLocal === "true"
+    : ["admin", "coordinador", "coordinadora"].includes(rolLUX);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
