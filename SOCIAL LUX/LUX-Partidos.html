@@ -2309,8 +2309,12 @@ let rolLUX = localStorage.getItem("rolLUX") || "";
 function esFran() { return rolLUX === "admin"; }
 function esToto() { return rolLUX === "cuerpo_tecnico"; }
 function esBianca() { return rolLUX === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolLUX);
+let puedeEditar = typeof perfil.puedeEditar === "boolean"
+        ? perfil.puedeEditar
+        : ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
+let puedeEliminar = typeof perfil.puedeEliminar === "boolean"
+        ? perfil.puedeEliminar
+        : ["admin", "coordinador", "coordinadora"].includes(rolLUX);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
