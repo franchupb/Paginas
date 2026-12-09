@@ -3370,7 +3370,7 @@ async function guardarPartido(event) {
     }
 
     const opcionRival = selectorRival.selectedOptions[0];
-    const escudoRival = opcionRival ? (opcionRival.dataset.ruta || "") : "";
+    const escudoRival = rivalTexto.style.display !== "none" ? "" : (opcionRival ? (opcionRival.dataset.ruta || "") : "");
 
     const anterior = idEditando !== null
         ? partidos.find(p => String(p.id) === String(idEditando))
@@ -3390,7 +3390,7 @@ async function guardarPartido(event) {
         lugarPartido,
         rival,
         escudoAdiur: LOGO_PROV_FIJO,
-        escudoRival: escudoRival || (anterior?.escudoRival || ""),
+        escudoRival: rivalTexto.style.display !== "none" ? "" : (escudoRival || (anterior?.escudoRival || "")),
         golesAdiur: golesAdiurIngresados,
         golesRival: golesRivalIngresados
     };
