@@ -2309,12 +2309,10 @@ let rolAZUL = localStorage.getItem("rolAZUL") || "";
 function esFran() { return rolAZUL === "admin"; }
 function esToto() { return rolAZUL === "cuerpo_tecnico"; }
 function esBianca() { return rolAZUL === "jugadora"; }
-let puedeEditar = typeof perfil.puedeEditar === "boolean"
-        ? perfil.puedeEditar
-        : ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolAZUL);
-let puedeEliminar = typeof perfil.puedeEliminar === "boolean"
-        ? perfil.puedeEliminar
-        : ["admin", "coordinador", "coordinadora"].includes(rolAZUL);
+// Inicialización segura: el perfil central llega de forma asíncrona
+// mediante el evento de permisos; no debe leerse antes de existir.
+let puedeEditar = ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolAZUL);
+let puedeEliminar = ["admin", "coordinador", "coordinadora"].includes(rolAZUL);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
