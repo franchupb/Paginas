@@ -906,7 +906,7 @@
   // La única excepción es Página Principal: allí el menú inicia abierto.
   // En todas las demás páginas inicia cerrado, siguiendo el estándar TORITO.
   const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
-  const esPaginaPrincipal = archivoActual === "provincial-pagina principal.html";
+  const esPaginaPrincipal = normalizarArchivo(archivoActual) === normalizarArchivo(PRINCIPAL.toLowerCase());
 
   function ajustarPantalla() {
     if (esPaginaPrincipal) sidebar.classList.remove("oculto");
