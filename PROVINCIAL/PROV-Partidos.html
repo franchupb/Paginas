@@ -2309,10 +2309,16 @@ let rolPROV = localStorage.getItem("rolPROV") || "";
 function esFran() { return rolPROV === "admin"; }
 function esToto() { return rolPROV === "cuerpo_tecnico"; }
 function esBianca() { return rolPROV === "jugadora"; }
-// Inicialización segura: el perfil central llega de forma asíncrona
-// mediante el evento de permisos; no debe leerse antes de existir.
-let puedeEditar = ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolPROV);
-let puedeEliminar = ["admin", "coordinador", "coordinadora"].includes(rolPROV);
+// Inicialización segura: el perfil central llega de forma asíncrona.
+// Si ya hay permisos guardados, respetamos sus valores explícitos.
+const permisoEditarLocal = localStorage.getItem("puedeEditarPROV");
+const permisoEliminarLocal = localStorage.getItem("puedeEliminarPROV");
+let puedeEditar = permisoEditarLocal !== null
+    ? permisoEditarLocal === "true"
+    : ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolPROV);
+let puedeEliminar = permisoEliminarLocal !== null
+    ? permisoEliminarLocal === "true"
+    : ["admin", "coordinador", "coordinadora"].includes(rolPROV);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
@@ -2321,8 +2327,12 @@ function sincronizarPerfilPartidos(evento) {
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
     rolPROV = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolPROV);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolPROV);
+    puedeEditar = typeof perfil.puedeEditar === "boolean"
+        ? perfil.puedeEditar
+        : ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolPROV);
+    puedeEliminar = typeof perfil.puedeEliminar === "boolean"
+        ? perfil.puedeEliminar
+        : ["admin", "coordinadora"].includes(rolPROV);
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
@@ -2845,6 +2855,36 @@ function cargarPartidosLocales() {
 }
 
 let partidos = cargarPartidosLocales();
+// Mantiene las altas/modificaciones optimistas mientras Firestore confirma
+// cada escritura. Evita que una lectura inicial atrasada borre un segundo partido.
+const CLAVE_PENDIENTES_NUBE = "fixturePROV_pendientes_nube_v1";
+const pendientesGuardados = (() => {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_PENDIENTES_NUBE) || "{}");
+        return {
+            altas: Array.isArray(datos.altas) ? datos.altas : [],
+            bajas: Array.isArray(datos.bajas) ? datos.bajas.map(String) : []
+        };
+    } catch (_) {
+        return { altas: [], bajas: [] };
+    }
+})();
+const partidosPendientesNube = new Map(
+    pendientesGuardados.altas
+        .filter(p => p && p.id !== undefined && p.id !== null)
+        .map(p => [String(p.id), p])
+);
+const partidosEliminadosPendientesNube = new Set(pendientesGuardados.bajas);
+function persistirPendientesNube() {
+    try {
+        localStorage.setItem(CLAVE_PENDIENTES_NUBE, JSON.stringify({
+            altas: [...partidosPendientesNube.values()],
+            bajas: [...partidosEliminadosPendientesNube]
+        }));
+    } catch (error) {
+        console.warn("No se pudieron respaldar los cambios pendientes de PROV:", error);
+    }
+}
 let idEditando = null;
 let modoEliminar = false;
 const CLAVE_MIGRACION_FIXTURE = "fixturePROV_migracion_v2";
@@ -2865,6 +2905,10 @@ function respaldarEnLocalStorage() {
 }
 
 async function guardarPartidoEnNube(partido) {
+    const id = String(partido.id);
+    partidosPendientesNube.set(id, { ...partido });
+    partidosEliminadosPendientesNube.delete(id);
+    persistirPendientesNube();
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -2874,19 +2918,48 @@ async function guardarPartidoEnNube(partido) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Guardando en la nube...");
     try {
-        await setDoc(doc(db, "provincial_partidos", String(partido.id)), {
+        await setDoc(doc(db, "provincial_partidos", id), {
             ...partido,
             actualizadoPor: usuarioGuardado,
             actualizadoEl: new Date().toISOString()
         });
-        actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
+        // No quitar de pendientes aquí: el listener puede haber recibido
+        // una foto anterior del fixture. Se quita cuando Firestore confirme
+        // que ese ID ya forma parte de una instantánea.
+        actualizarIndicadorGuardado("", "☁️ Partido enviado; sincronizando fixture...");
         return true;
     } catch (error) {
         console.error("Error guardando partido en Firestore:", error);
-        actualizarIndicadorGuardado("offline", "⚠️ Guardado local; no se pudo sincronizar");
+        actualizarIndicadorGuardado("offline", "⚠️ Guardado local; pendiente de sincronizar");
         return false;
     }
 }
+
+let reintentoPendientesActivo = false;
+async function reintentarPendientesNube() {
+    if (!nubeActiva || !db || !navigator.onLine || reintentoPendientesActivo) return;
+    reintentoPendientesActivo = true;
+    try {
+        for (const [id, pendiente] of [...partidosPendientesNube.entries()]) {
+            if (!partidosPendientesNube.has(id)) continue;
+            await setDoc(doc(db, "provincial_partidos", String(id)), {
+                ...pendiente,
+                actualizadoPor: usuarioGuardado,
+                actualizadoEl: new Date().toISOString()
+            });
+        }
+        for (const id of [...partidosEliminadosPendientesNube]) {
+            if (!partidosEliminadosPendientesNube.has(id)) continue;
+            await deleteDoc(doc(db, "provincial_partidos", String(id)));
+        }
+    } catch (error) {
+        console.error("PROV: quedaron cambios del fixture pendientes de sincronizar:", error);
+        actualizarIndicadorGuardado("offline", "⚠️ Hay cambios pendientes de sincronizar con la nube");
+    } finally {
+        reintentoPendientesActivo = false;
+    }
+}
+window.addEventListener("online", reintentarPendientesNube);
 
 async function eliminarPartidoEnNube(id) {
     respaldarEnLocalStorage();
@@ -2918,9 +2991,21 @@ function iniciarSincronizacionNube() {
         collection(db, "provincial_partidos"),
         async snapshot => {
             const listaNube = [];
+            const idsConfirmadosEnNube = new Set();
             snapshot.forEach(docSnap => {
+                idsConfirmadosEnNube.add(String(docSnap.id));
                 listaNube.push(normalizarObjetoPartido({ id: docSnap.id, ...docSnap.data() }));
             });
+
+            // Una instantánea vieja nunca debe borrar altas/modificaciones que
+            // el usuario acaba de hacer. Se conservan hasta ver su ID en Firestore.
+            idsConfirmadosEnNube.forEach(id => partidosPendientesNube.delete(id));
+            const eliminacionesConfirmadas = [];
+            partidosEliminadosPendientesNube.forEach(id => {
+                if (!idsConfirmadosEnNube.has(id)) eliminacionesConfirmadas.push(id);
+            });
+            eliminacionesConfirmadas.forEach(id => partidosEliminadosPendientesNube.delete(id));
+            persistirPendientesNube();
 
             // El respaldo local se combina una sola vez, al iniciar la sesión.
             // Después, Firestore es la fuente de verdad. Esto evita que un
@@ -2950,6 +3035,7 @@ function iniciarSincronizacionNube() {
                         actualizarIndicadorGuardado("offline", "⚠️ Hay partidos pendientes de sincronizar");
                     }
                 }
+                await reintentarPendientesNube();
                 return;
             }
 
@@ -2982,10 +3068,29 @@ function iniciarSincronizacionNube() {
                 }
             }
 
-            partidos = partidosFinales;
+            const mapaFinal = new Map(partidosFinales.map(p => [String(p.id), p]));
+            // Las escrituras locales pendientes prevalecen sobre una lectura
+            // atrasada; las bajas pendientes no deben reaparecer desde la nube.
+            partidosPendientesNube.forEach((pendiente, id) => {
+                mapaFinal.set(String(id), pendiente);
+            });
+            partidosEliminadosPendientesNube.forEach(id => {
+                mapaFinal.delete(String(id));
+            });
+
+            partidos = [...mapaFinal.values()];
             respaldarEnLocalStorage();
             renderizarFixture();
-            actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            if (snapshot.metadata?.fromCache) {
+                actualizarIndicadorGuardado("guardando", "⏳ Mostrando fixture guardado; verificando nube...");
+            } else if (partidosPendientesNube.size || partidosEliminadosPendientesNube.size) {
+                actualizarIndicadorGuardado("offline", "⚠️ Hay cambios pendientes de confirmar en la nube");
+            } else {
+                actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            }
+            if (partidosPendientesNube.size || partidosEliminadosPendientesNube.size) {
+                await reintentarPendientesNube();
+            }
         },
         error => {
             console.error("No se pudo cargar el fixture desde Firestore:", error);
