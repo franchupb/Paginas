@@ -2846,6 +2846,10 @@ function cargarPartidosLocales() {
 }
 
 let partidos = cargarPartidosLocales();
+// Mantiene las altas/modificaciones optimistas mientras Firestore confirma
+// cada escritura. Evita que una lectura inicial atrasada borre un segundo partido.
+const partidosPendientesNube = new Map();
+const partidosEliminadosPendientesNube = new Set();
 let idEditando = null;
 let modoEliminar = false;
 const CLAVE_MIGRACION_FIXTURE = "fixtureLUX_migracion_v2";
@@ -2866,6 +2870,9 @@ function respaldarEnLocalStorage() {
 }
 
 async function guardarPartidoEnNube(partido) {
+    const id = String(partido.id);
+    partidosPendientesNube.set(id, { ...partido });
+    partidosEliminadosPendientesNube.delete(id);
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -2875,16 +2882,19 @@ async function guardarPartidoEnNube(partido) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Guardando en la nube...");
     try {
-        await setDoc(doc(db, "social-lux_partidos", String(partido.id)), {
+        await setDoc(doc(db, "social-lux_partidos", id), {
             ...partido,
             actualizadoPor: usuarioGuardado,
             actualizadoEl: new Date().toISOString()
         });
-        actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
+        // No quitar de pendientes aquí: el listener puede haber recibido
+        // una foto anterior del fixture. Se quita cuando Firestore confirme
+        // que ese ID ya forma parte de una instantánea.
+        actualizarIndicadorGuardado("", "☁️ Partido enviado; sincronizando fixture...");
         return true;
     } catch (error) {
         console.error("Error guardando partido en Firestore:", error);
-        actualizarIndicadorGuardado("offline", "⚠️ Guardado local; no se pudo sincronizar");
+        actualizarIndicadorGuardado("offline", "⚠️ Guardado local; pendiente de sincronizar");
         return false;
     }
 }
@@ -2919,9 +2929,20 @@ function iniciarSincronizacionNube() {
         collection(db, "social-lux_partidos"),
         async snapshot => {
             const listaNube = [];
+            const idsConfirmadosEnNube = new Set();
             snapshot.forEach(docSnap => {
+                idsConfirmadosEnNube.add(String(docSnap.id));
                 listaNube.push(normalizarObjetoPartido({ id: docSnap.id, ...docSnap.data() }));
             });
+
+            // Una instantánea vieja nunca debe borrar altas/modificaciones que
+            // el usuario acaba de hacer. Se conservan hasta ver su ID en Firestore.
+            idsConfirmadosEnNube.forEach(id => partidosPendientesNube.delete(id));
+            const eliminacionesConfirmadas = [];
+            partidosEliminadosPendientesNube.forEach(id => {
+                if (!idsConfirmadosEnNube.has(id)) eliminacionesConfirmadas.push(id);
+            });
+            eliminacionesConfirmadas.forEach(id => partidosEliminadosPendientesNube.delete(id));
 
             // El respaldo local se combina una sola vez, al iniciar la sesión.
             // Después, Firestore es la fuente de verdad. Esto evita que un
@@ -2983,10 +3004,26 @@ function iniciarSincronizacionNube() {
                 }
             }
 
-            partidos = partidosFinales;
+            const mapaFinal = new Map(partidosFinales.map(p => [String(p.id), p]));
+            // Las escrituras locales pendientes prevalecen sobre una lectura
+            // atrasada; las bajas pendientes no deben reaparecer desde la nube.
+            partidosPendientesNube.forEach((pendiente, id) => {
+                mapaFinal.set(String(id), pendiente);
+            });
+            partidosEliminadosPendientesNube.forEach(id => {
+                mapaFinal.delete(String(id));
+            });
+
+            partidos = [...mapaFinal.values()];
             respaldarEnLocalStorage();
             renderizarFixture();
-            actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            if (snapshot.metadata?.fromCache) {
+                actualizarIndicadorGuardado("guardando", "⏳ Mostrando fixture guardado; verificando nube...");
+            } else if (partidosPendientesNube.size || partidosEliminadosPendientesNube.size) {
+                actualizarIndicadorGuardado("offline", "⚠️ Hay cambios pendientes de confirmar en la nube");
+            } else {
+                actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            }
         },
         error => {
             console.error("No se pudo cargar el fixture desde Firestore:", error);
@@ -3453,9 +3490,15 @@ async function eliminarPartido(id) {
     if (!confirmar) return;
 
     partidos = partidos.filter(p => String(p.id) !== String(id));
+    partidosPendientesNube.delete(String(id));
+    partidosEliminadosPendientesNube.add(String(id));
+    respaldarEnLocalStorage();
     renderizarFixture();
 
-    await eliminarPartidoEnNube(id);
+    const eliminado = await eliminarPartidoEnNube(id);
+    if (eliminado) {
+        actualizarIndicadorGuardado("guardando", "⏳ Eliminación enviada; verificando nube...");
+    }
 }
 
 /* =====================================================
