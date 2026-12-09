@@ -51,21 +51,59 @@ export function correoTecnicoPROV(usuario) {
   return correosEspeciales[limpio] || (limpio + "@provincial-9b2b6.firebaseapp.com");
 }
 
+function convertirValorFirestorePROV(valor) {
+  if (!valor || typeof valor !== "object") return null;
+  if (Object.prototype.hasOwnProperty.call(valor, "stringValue")) return valor.stringValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "booleanValue")) return valor.booleanValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "integerValue")) return Number(valor.integerValue);
+  if (Object.prototype.hasOwnProperty.call(valor, "doubleValue")) return Number(valor.doubleValue);
+  if (Object.prototype.hasOwnProperty.call(valor, "timestampValue")) return valor.timestampValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "nullValue")) return null;
+  if (Object.prototype.hasOwnProperty.call(valor, "arrayValue")) return (valor.arrayValue.values || []).map(convertirValorFirestorePROV);
+  if (Object.prototype.hasOwnProperty.call(valor, "mapValue")) return convertirCamposFirestorePROV(valor.mapValue.fields || {});
+  return null;
+}
+
+function convertirCamposFirestorePROV(campos) {
+  const salida = {};
+  Object.entries(campos || {}).forEach(([clave, valor]) => { salida[clave] = convertirValorFirestorePROV(valor); });
+  return salida;
+}
+
+async function obtenerPerfilRESTPROV(user) {
+  const token = await user.getIdToken();
+  const endpoint = "https://firestore.googleapis.com/v1/projects/provincial-9b2b6/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+  const respuesta = await fetch(endpoint, {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token },
+    cache: "no-store"
+  });
+  if (respuesta.status === 404) return null;
+  if (!respuesta.ok) {
+    const detalle = await respuesta.text();
+    throw new Error("Firestore REST HTTP " + respuesta.status + ": " + detalle.slice(0, 350));
+  }
+  const documento = await respuesta.json();
+  return convertirCamposFirestorePROV(documento.fields || {});
+}
+
 export async function obtenerPerfilPROV(user) {
   if (!user) return null;
-  const snapshot = await getDoc(doc(db, "usuarios", user.uid));
-  if (!snapshot.exists()) return null;
-  const perfil = snapshot.data();
-  if (perfil?.activo !== true) return null;
-
-  // Firestore utiliza exclusivamente el campo "categorias".
+  let perfil;
+  try {
+    const snapshot = await getDoc(doc(db, "usuarios", user.uid));
+    if (!snapshot.exists()) return null;
+    perfil = snapshot.data();
+  } catch (errorSDK) {
+    console.warn("PROV: el SDK de Firestore no respondió; se intenta lectura REST autenticada.", errorSDK);
+    perfil = await obtenerPerfilRESTPROV(user);
+  }
+  if (!perfil || perfil.activo !== true) return null;
   const categorias = Array.isArray(perfil.categorias)
     ? perfil.categorias
     : (perfil.categoria ? [perfil.categoria] : []);
-
   return { ...perfil, categorias };
 }
-
 async function diagnosticarFirestoreRESTPROV(user) {
   try {
     const token = await user.getIdToken();
