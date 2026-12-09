@@ -3167,7 +3167,9 @@ function abrirModal(id = null) {
             ? "Cargar partido"
             : "Modificar partido";
 
-    document.getElementById("btnGuardar").textContent =
+    const botonGuardarModal = document.getElementById("btnGuardar");
+    botonGuardarModal.disabled = false;
+    botonGuardarModal.textContent =
         id === null
             ? "Guardar partido"
             : "Guardar cambios";
@@ -3410,8 +3412,13 @@ async function guardarPartido(event) {
     cerrarModal();
     renderizarFixture();
 
-    await guardarPartidoEnNube(partido);
+    // No bloquear nuevas cargas esperando la respuesta de red de Firebase.
+    // El fixture local ya está actualizado; la sincronización continúa en segundo plano.
     btnGuardar.disabled = false;
+    guardarPartidoEnNube(partido).catch(error => {
+        console.error("Error inesperado al sincronizar el partido:", error);
+        actualizarIndicadorGuardado("offline", "⚠️ No se pudo sincronizar con la nube");
+    });
 }
 
 /* =====================================================
