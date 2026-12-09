@@ -66,8 +66,13 @@
     "leones-pruebas.html": "leones-testeos.html"
   };
 
-  const normalizarArchivo = nombre =>
-    (equivalencias[nombre] || nombre).toLowerCase();
+  const normalizarArchivo = nombre => {
+    const archivo = (equivalencias[nombre] || nombre).toLowerCase();
+    // Los archivos del club usan prefijos abreviados (PROV-/LEO-),
+    // mientras que las configuraciones internas conservan el nombre completo.
+    if (archivo.startsWith("leo-")) return "leones-" + archivo.slice(4);
+    return archivo;
+  };
 
   const estilo = document.createElement("style");
   estilo.id = "leones-layout-compartido";
