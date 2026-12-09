@@ -5510,6 +5510,12 @@ function esRivalLibre(sesion) {
 function cambiarCompeticionPartido(indice, valor) {
   const sesion = sesionesActuales[indice];
   if (!sesion) return;
+  const rivalEraLibre = esRivalLibre(sesion);
+  const rivalSeraLibre = categoriaActual === "Primera" &&
+    ["Copa Santa Fe", "Torneo Regional AFA"].includes(valor);
+  if (rivalEraLibre && !rivalSeraLibre && !obtenerClubPorNombre(sesion.rival)) {
+    sesion.rival = "";
+  }
   sesion.competicion = valor;
   sesion.activa = true;
   renderizarSemana();
