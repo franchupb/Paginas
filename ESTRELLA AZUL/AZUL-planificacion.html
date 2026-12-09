@@ -2502,9 +2502,9 @@ button:disabled {
 
   <img
     class="logo-superior"
-    src="CLUBES/AZUL.jpg"
+    src="AZUL-Logo.png"
     alt="Logo AZUL"
-    onerror="this.onerror=null;this.src='CLUBES/AZUL.jpg';"
+    onerror="this.onerror=null;this.src='AZUL-Logo.png';"
   >
 
   <div class="titulo-superior">
@@ -5437,10 +5437,20 @@ function renderizarContenidoSesion(sesion, indice) {
         </h5>
 
         <div class="campo" style="margin-bottom:12px">
+          <label for="campo-${indice}-competicion">COMPETICIÓN</label>
+          <select id="campo-${indice}-competicion" data-index="${indice}" onchange="cambiarCompeticionPartido(${indice}, this.value)">
+            ${crearOpcionesCompeticiones(sesion.competicion)}
+          </select>
+        </div>
+
+        <div class="campo" style="margin-bottom:12px">
           <label for="campo-${indice}-rival">NOMBRE DEL RIVAL</label>
-          <select id="campo-${indice}-rival" data-index="${indice}" data-field="rival" onchange="actualizarVistaRival(${indice})">
+          <select id="campo-${indice}-rival" data-index="${indice}" style="display:${esRivalLibre(sesion) ? 'none' : ''}" onchange="cambiarRivalPartido(${indice}, this.value)">
             ${crearOpcionesRivales(sesion.rival)}
           </select>
+          <input id="campo-${indice}-rival-texto" type="text" maxlength="100" placeholder="Escribí el nombre del rival"
+            value="${escaparHTML(sesion.rival)}" style="display:${esRivalLibre(sesion) ? '' : 'none'}"
+            onchange="cambiarRivalPartido(${indice}, this.value)">
         </div>
 
         <div class="preview-rival" id="previewRival-${indice}">
@@ -5494,15 +5504,42 @@ function renderizarContenidoSesion(sesion, indice) {
   `;
 }
 
+function esRivalLibre(sesion) {
+  return categoriaActual === "Primera" &&
+    ["Copa Santa Fe", "Torneo Regional AFA"].includes(sesion?.competicion || "");
+}
+
+function cambiarCompeticionPartido(indice, valor) {
+  const sesion = sesionesActuales[indice];
+  if (!sesion) return;
+  const rivalEraLibre = esRivalLibre(sesion);
+  const rivalSeraLibre = categoriaActual === "Primera" &&
+    ["Copa Santa Fe", "Torneo Regional AFA"].includes(valor);
+  if (rivalEraLibre && !rivalSeraLibre && !obtenerClubPorNombre(sesion.rival)) {
+    sesion.rival = "";
+  }
+  sesion.competicion = valor;
+  sesion.activa = true;
+  renderizarSemana();
+  guardarDatosAutomaticamente(false);
+}
+
+function cambiarRivalPartido(indice, valor) {
+  const sesion = sesionesActuales[indice];
+  if (!sesion) return;
+  sesion.rival = String(valor || "").trim();
+  sesion.activa = true;
+  renderizarSemana();
+  guardarDatosAutomaticamente(false);
+}
+
 function crearHTMLPreviewRival(nombre) {
   const club = obtenerClubPorNombre(nombre);
 
   if (!club) {
-    return `
-      <div class="placeholder-rival" aria-hidden="true">⚽</div>
-      <span class="nombre-preview-rival">${nombre ? escaparHTML(nombre) : "Seleccioná el rival"}</span>
-      <p class="aviso-imagen-rival">El escudo aparecerá al elegir un club del catálogo.</p>
-    `;
+    return nombre
+      ? `<span class="nombre-preview-rival">${escaparHTML(nombre)}</span>`
+      : `<span class="nombre-preview-rival">Seleccioná el rival</span>`;
   }
 
   return `
