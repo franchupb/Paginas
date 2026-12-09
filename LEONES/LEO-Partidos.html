@@ -2132,6 +2132,8 @@ body.eliminando .partido {
                         <select id="rival" required>
                             <option value="">Seleccioná un club...</option>
                         </select>
+                        <input type="text" id="rivalTexto" maxlength="100"
+                            placeholder="Escribí el nombre del rival" style="display:none">
                     </div>
 
                     <div class="field">
@@ -2670,6 +2672,8 @@ function rutaImagen(nombre) {
 ===================================================== */
 
 const selectorRival = document.getElementById("rival");
+const rivalTexto = document.getElementById("rivalTexto");
+const campoEscudos = document.querySelector(".escudos-form");
 const previewRival = document.getElementById("previewRival");
 const placeholderRival = document.getElementById("placeholderRival");
 const nombreEscudoRival = document.getElementById("nombreEscudoRival");
@@ -2697,7 +2701,8 @@ function completarSelectorRival(valorActual = "", rutaAntigua = "") {
         normalizarUsuario(club.nombre) === normalizarUsuario(valorActual)
     );
 
-    if (valorActual && !existe) {
+    const esElPropioClub = normalizarUsuario(valorActual) === normalizarUsuario("Leones");
+    if (valorActual && !existe && !esElPropioClub) {
         const opcionAntigua = document.createElement("option");
 
         opcionAntigua.value = valorActual;
@@ -3037,6 +3042,27 @@ function actualizarRequisitoFecha() {
     }
 }
 
+function actualizarTipoCampoRival() {
+    const esPrimera = document.getElementById("division").value === "Primera";
+    const selector = document.getElementById("competicion");
+    const competenciasConRivalLibre = ["Copa Santa Fe", "Torneo Regional AFA"];
+    const usarTexto = esPrimera && competenciasConRivalLibre.includes(selector.value);
+
+    selectorRival.style.display = usarTexto ? "none" : "";
+    selectorRival.required = !usarTexto;
+    rivalTexto.style.display = usarTexto ? "" : "none";
+    rivalTexto.required = usarTexto;
+    if (campoEscudos) campoEscudos.style.display = usarTexto ? "none" : "";
+    if (usarTexto && selectorRival.value && !rivalTexto.value) {
+        rivalTexto.value = selectorRival.value;
+    }
+    if (!usarTexto && rivalTexto.value && !selectorRival.value) {
+        completarSelectorRival(rivalTexto.value);
+        rivalTexto.value = "";
+        actualizarEscudoRival();
+    }
+}
+
 function actualizarCompeticionesFormulario(valorPreferido = "") {
     const division = document.getElementById("division").value;
     const selector = document.getElementById("competicion");
@@ -3060,6 +3086,7 @@ function actualizarCompeticionesFormulario(valorPreferido = "") {
         : opciones[0];
 
     actualizarRequisitoFecha();
+    actualizarTipoCampoRival();
 }
 
 document.getElementById("division").addEventListener("change", () => {
@@ -3068,6 +3095,7 @@ document.getElementById("division").addEventListener("change", () => {
 
 document.getElementById("competicion").addEventListener("change", () => {
     actualizarRequisitoFecha();
+    actualizarTipoCampoRival();
 });
 
 function actualizarFiltroCompeticion() {
@@ -3209,8 +3237,9 @@ function abrirModal(id = null) {
         );
 
         selectorRival.value = partido.rival;
+        if (rivalTexto.style.display !== "none") rivalTexto.value = partido.rival;
 
-        if (partido.rival) {
+        if (partido.rival && rivalTexto.style.display === "none") {
             const opcion = selectorRival.selectedOptions[0];
             const ruta = opcion?.dataset.ruta ||
                 partido.escudoRival ||
@@ -3279,7 +3308,7 @@ async function guardarPartido(event) {
 
     const jornada = parseInt(jornadaVal, 10);
 
-    const rival = selectorRival.value.trim();
+    const rival = (rivalTexto.style.display !== "none" ? rivalTexto.value : selectorRival.value).trim();
     const fechaPartido = document.getElementById("fechaPartido").value;
     const lugarPartido = document.getElementById("lugarPartido").value.trim();
     const golesAdiurIngresados = document.getElementById("golesAdiur").value;
