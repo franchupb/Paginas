@@ -1744,9 +1744,9 @@ function fechaFixture(partido) {
   return fechaISOValida(valor);
 }
 
-function obtenerGolesEstrella Azul(partido) {
-  return partido.golesazul ?? partido.golesEstrella Azul ??
-    partido.golesAdiur ?? partido.marcadorEstrella Azul ??
+function obtenerGolesAZUL(partido) {
+  return partido.golesazul ?? partido.golesAZUL ??
+    partido.golesAdiur ?? partido.marcadorEstrella ??
     partido.marcadorAdiur ?? partido.golesLocal ?? "";
 }
 
@@ -1756,12 +1756,12 @@ function obtenerGolesRival(partido) {
 }
 
 function partidoTieneMarcador(partido) {
-  const golesEstrella Azul = obtenerGolesEstrella Azul(partido);
+  const golesAZUL = obtenerGolesAZUL(partido);
   const golesRival = obtenerGolesRival(partido);
 
   const tieneGolesSeparados =
-    golesEstrella Azul !== undefined && golesEstrella Azul !== null &&
-    String(golesEstrella Azul).trim() !== "" &&
+    golesAZUL !== undefined && golesAZUL !== null &&
+    String(golesAZUL).trim() !== "" &&
     golesRival !== undefined && golesRival !== null &&
     String(golesRival).trim() !== "";
 
@@ -1847,18 +1847,18 @@ function crearPartidoJugadoCard(partido) {
   const marcador = document.createElement("div");
   marcador.className = "marcador";
 
-  const golesEstrella Azul = obtenerGolesEstrella Azul(partido);
+  const golesAZUL = obtenerGolesAZUL(partido);
   const golesRival = obtenerGolesRival(partido);
   const tieneGoles =
-    golesEstrella Azul !== undefined &&
-    golesEstrella Azul !== null &&
-    String(golesEstrella Azul).trim() !== "" &&
+    golesAZUL !== undefined &&
+    golesAZUL !== null &&
+    String(golesAZUL).trim() !== "" &&
     golesRival !== undefined &&
     golesRival !== null &&
     String(golesRival).trim() !== "";
 
   if (tieneGoles) {
-    marcador.textContent = `${golesEstrella Azul} - ${golesRival}`;
+    marcador.textContent = `${golesAZUL} - ${golesRival}`;
   } else if (partido.resultado) {
     marcador.textContent = String(partido.resultado).trim();
   } else {
