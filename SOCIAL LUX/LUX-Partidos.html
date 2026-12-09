@@ -2311,8 +2311,10 @@ function esToto() { return rolLUX === "cuerpo_tecnico"; }
 function esBianca() { return rolLUX === "jugadora"; }
 // Inicialización segura: el perfil central llega de forma asíncrona
 // mediante el evento de permisos; no debe leerse antes de existir.
-let puedeEditar = ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
-let puedeEliminar = ["admin", "coordinador", "coordinadora"].includes(rolLUX);
+let puedeEditar = localStorage.getItem("puedeEditarLUX") === "true" ||
+    ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
+let puedeEliminar = localStorage.getItem("puedeEliminarLUX") === "true" ||
+    ["admin", "coordinador", "coordinadora"].includes(rolLUX);
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
@@ -2321,8 +2323,12 @@ function sincronizarPerfilPartidos(evento) {
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
     rolLUX = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolLUX);
+    puedeEditar = typeof perfil.puedeEditar === "boolean"
+        ? perfil.puedeEditar
+        : ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolLUX);
+    puedeEliminar = typeof perfil.puedeEliminar === "boolean"
+        ? perfil.puedeEliminar
+        : ["admin", "coordinadora"].includes(rolLUX);
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
@@ -2848,8 +2854,34 @@ function cargarPartidosLocales() {
 let partidos = cargarPartidosLocales();
 // Mantiene las altas/modificaciones optimistas mientras Firestore confirma
 // cada escritura. Evita que una lectura inicial atrasada borre un segundo partido.
-const partidosPendientesNube = new Map();
-const partidosEliminadosPendientesNube = new Set();
+const CLAVE_PENDIENTES_NUBE = "fixtureLUX_pendientes_nube_v1";
+const pendientesGuardados = (() => {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_PENDIENTES_NUBE) || "{}");
+        return {
+            altas: Array.isArray(datos.altas) ? datos.altas : [],
+            bajas: Array.isArray(datos.bajas) ? datos.bajas.map(String) : []
+        };
+    } catch (_) {
+        return { altas: [], bajas: [] };
+    }
+})();
+const partidosPendientesNube = new Map(
+    pendientesGuardados.altas
+        .filter(p => p && p.id !== undefined && p.id !== null)
+        .map(p => [String(p.id), p])
+);
+const partidosEliminadosPendientesNube = new Set(pendientesGuardados.bajas);
+function persistirPendientesNube() {
+    try {
+        localStorage.setItem(CLAVE_PENDIENTES_NUBE, JSON.stringify({
+            altas: [...partidosPendientesNube.values()],
+            bajas: [...partidosEliminadosPendientesNube]
+        }));
+    } catch (error) {
+        console.warn("No se pudieron respaldar los cambios pendientes de LUX:", error);
+    }
+}
 let idEditando = null;
 let modoEliminar = false;
 const CLAVE_MIGRACION_FIXTURE = "fixtureLUX_migracion_v2";
@@ -2873,6 +2905,7 @@ async function guardarPartidoEnNube(partido) {
     const id = String(partido.id);
     partidosPendientesNube.set(id, { ...partido });
     partidosEliminadosPendientesNube.delete(id);
+    persistirPendientesNube();
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -2943,6 +2976,7 @@ function iniciarSincronizacionNube() {
                 if (!idsConfirmadosEnNube.has(id)) eliminacionesConfirmadas.push(id);
             });
             eliminacionesConfirmadas.forEach(id => partidosEliminadosPendientesNube.delete(id));
+            persistirPendientesNube();
 
             // El respaldo local se combina una sola vez, al iniciar la sesión.
             // Después, Firestore es la fuente de verdad. Esto evita que un
@@ -3492,6 +3526,7 @@ async function eliminarPartido(id) {
     partidos = partidos.filter(p => String(p.id) !== String(id));
     partidosPendientesNube.delete(String(id));
     partidosEliminadosPendientesNube.add(String(id));
+    persistirPendientesNube();
     respaldarEnLocalStorage();
     renderizarFixture();
 
