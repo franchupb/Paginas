@@ -66,8 +66,13 @@
     "provincial-pruebas.html": "provincial-testeos.html"
   };
 
-  const normalizarArchivo = nombre =>
-    (equivalencias[nombre] || nombre).toLowerCase();
+  const normalizarArchivo = nombre => {
+    const archivo = (equivalencias[nombre] || nombre).toLowerCase();
+    // Los archivos del club usan prefijos abreviados (PROV-/LEO-),
+    // mientras que las configuraciones internas conservan el nombre completo.
+    if (archivo.startsWith("prov-")) return "provincial-" + archivo.slice(5);
+    return archivo;
+  };
 
   const estilo = document.createElement("style");
   estilo.id = "provincial-layout-compartido";
