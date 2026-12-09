@@ -721,7 +721,7 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "CLUBES/PROV.jpg";
+    logo.src = "PROV-Logo.png?v=20261208-logo1";
     logo.alt = "Escudo oficial de PROV";
     logo.classList.add("logo-superior");
   }
