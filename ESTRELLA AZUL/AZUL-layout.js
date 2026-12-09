@@ -722,7 +722,7 @@
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
     logo.src = "AZUL-Logo.png?v=20261208-logo1";
-    logo.alt = "Escudo oficial de AZUL";
+    logo.alt = "Escudo oficial de ESTRELLA AZUL";
     logo.classList.add("logo-superior");
   }
 
@@ -847,7 +847,7 @@
     menuPerfil.addEventListener("click", event => event.stopPropagation());
     menuPerfil.querySelector("#cerrarSesionPerfil")?.addEventListener("click", event => {
       event.preventDefault();
-      if (window.confirm("¿Querés cerrar la sesión de AZUL?")) importarCerrarSesionAZUL();
+      if (window.confirm("¿Querés cerrar la sesión de ESTRELLA AZUL?")) importarCerrarSesionAZUL();
     });
     document.addEventListener("click", event => {
       if (!perfil.contains(event.target) && !menuPerfil.contains(event.target)) cerrarMenuPerfil();
