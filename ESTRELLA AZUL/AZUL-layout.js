@@ -721,7 +721,7 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "CLUBES/AZUL.jpg";
+    logo.src = "AZUL-Logo.png?v=20261208-logo1";
     logo.alt = "Escudo oficial de AZUL";
     logo.classList.add("logo-superior");
   }
@@ -906,7 +906,7 @@
   // La única excepción es Página Principal: allí el menú inicia abierto.
   // En todas las demás páginas inicia cerrado, siguiendo el estándar TORITO.
   const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
-  const esPaginaPrincipal = archivoActual === "azul-pagina principal.html";
+  const esPaginaPrincipal = normalizarArchivo(archivoActual) === normalizarArchivo(PRINCIPAL.toLowerCase());
 
   function ajustarPantalla() {
     if (esPaginaPrincipal) sidebar.classList.remove("oculto");
