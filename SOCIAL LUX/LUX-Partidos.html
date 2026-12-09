@@ -2592,12 +2592,12 @@ const LOGO_LUX_FIJO = "CLUBES/LUX.jpg";
 
 const ESCUDOS_CLUBES = [
     { nombre: "14 de Junio", ruta: "CLUBES/14 JUNIO.jpg" },
-    { nombre: "ADIUR", ruta: "CLUBES/ADIUR.jpeg" },
+    { nombre: "ADIUR", ruta: "../ADIUR/ADIUR-Logo ADIUR.jpg" },
     { nombre: "Alianza", ruta: "CLUBES/ALIANZA.png" },
     { nombre: "Argentino", ruta: "CLUBES/ARGENTINO.png" },
     { nombre: "Botafogo", ruta: "CLUBES/BOTAFOGO.jpg" },
     { nombre: "Central", ruta: "CLUBES/CENTRAL.png" },
-    { nombre: "CGR", ruta: "CLUBES/CGR.png" },
+    { nombre: "CGR", ruta: "../CGR/CGR-Logo.jpg" },
     { nombre: "Coronel Aguirre", ruta: "CLUBES/CORONEL AGUIRRE.png" },
     { nombre: "General Paz", ruta: "CLUBES/GRAL PAZ.jpg" },
     { nombre: "Lamadrid", ruta: "CLUBES/LAMADRID.jpg" },
@@ -2612,7 +2612,7 @@ const ESCUDOS_CLUBES = [
     { nombre: "San José", ruta: "CLUBES/SAN JOSE.jpg" },
     { nombre: "San Roque", ruta: "CLUBES/SAN ROQUE.jpg" },
     { nombre: "San Telmo", ruta: "../ADIUR/CLUBES/SAN TELMO.png" },
-    { nombre: "Social Lux", ruta: "CLUBES/SOCIAL LUX.jpg" },
+    ,
     { nombre: "Sparta", ruta: "CLUBES/SPARTA.jpg" },
     { nombre: "Tiro Federal", ruta: "CLUBES/TIRO FEDERAL.jpg" },
     { nombre: "Tiro Suizo", ruta: "CLUBES/TIRO SUIZO.jpg" },
@@ -2699,7 +2699,9 @@ function completarSelectorRival(valorActual = "", rutaAntigua = "") {
         normalizarUsuario(club.nombre) === normalizarUsuario(valorActual)
     );
 
-    if (valorActual && !existe) {
+    const esElPropioClub = normalizarUsuario(valorActual) === normalizarUsuario("Social Lux");
+
+    if (valorActual && !existe && !esElPropioClub) {
         const opcionAntigua = document.createElement("option");
 
         opcionAntigua.value = valorActual;
