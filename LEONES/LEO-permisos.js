@@ -494,7 +494,7 @@
               jugadora: String(perfil.jugadora || (rol === "jugadora" ? nombre : "")).trim() || null,
               puedeGestionarUsuarios: permiso("puedeGestionarUsuarios", rol === "admin"),
               puedeEditar: permiso("puedeEditar", ["admin", "editor", "coordinador", "coordinadora", "cuerpo_tecnico"].includes(rol)),
-              puedeEliminar: permiso("puedeEliminar", rol === "admin"),
+              puedeEliminar: permiso("puedeEliminar", ["admin", "coordinadora"].includes(rol)),
               paginasPermitidas: paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null
             };
           }
