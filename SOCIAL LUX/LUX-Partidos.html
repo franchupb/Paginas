@@ -2932,6 +2932,32 @@ async function guardarPartidoEnNube(partido) {
     }
 }
 
+let reintentoPendientesActivo = false;
+async function reintentarPendientesNube() {
+    if (!nubeActiva || !db || !navigator.onLine || reintentoPendientesActivo) return;
+    reintentoPendientesActivo = true;
+    try {
+        for (const [id, pendiente] of [...partidosPendientesNube.entries()]) {
+            if (!partidosPendientesNube.has(id)) continue;
+            await setDoc(doc(db, "social-lux_partidos", String(id)), {
+                ...pendiente,
+                actualizadoPor: usuarioGuardado,
+                actualizadoEl: new Date().toISOString()
+            });
+        }
+        for (const id of [...partidosEliminadosPendientesNube]) {
+            if (!partidosEliminadosPendientesNube.has(id)) continue;
+            await deleteDoc(doc(db, "social-lux_partidos", String(id)));
+        }
+    } catch (error) {
+        console.error("LUX: quedaron cambios del fixture pendientes de sincronizar:", error);
+        actualizarIndicadorGuardado("offline", "⚠️ Hay cambios pendientes de sincronizar con la nube");
+    } finally {
+        reintentoPendientesActivo = false;
+    }
+}
+window.addEventListener("online", reintentarPendientesNube);
+
 async function eliminarPartidoEnNube(id) {
     respaldarEnLocalStorage();
 
@@ -3006,6 +3032,7 @@ function iniciarSincronizacionNube() {
                         actualizarIndicadorGuardado("offline", "⚠️ Hay partidos pendientes de sincronizar");
                     }
                 }
+                await reintentarPendientesNube();
                 return;
             }
 
@@ -3057,6 +3084,9 @@ function iniciarSincronizacionNube() {
                 actualizarIndicadorGuardado("offline", "⚠️ Hay cambios pendientes de confirmar en la nube");
             } else {
                 actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            }
+            if (partidosPendientesNube.size || partidosEliminadosPendientesNube.size) {
+                await reintentarPendientesNube();
             }
         },
         error => {
