@@ -522,6 +522,14 @@
         descripcion: "Consultá el rendimiento general y la evolución de cada jugadora a partir de los registros de competencia, asistencia, testeos, tiempos y lesiones."
       },
 
+      "lux-pruebas.html": {
+        controlesCategoria: ["selectDivision"],
+        ocultarSelectores: [".controles-planilla .campo-filtro:first-child"],
+        selector: ".encabezado-seccion",
+        eyebrow: "RENDIMIENTOS · PLANILLA DE TESTEOS",
+        titulo: "Planilla de testeos físicos",
+        descripcion: "Seleccioná la división y el mes para cargar o consultar los resultados de evaluación."
+      },
       "lux-testeos.html": {
         controlesCategoria: ["selectDivision"],
         ocultarSelectores: [".selector-categoria"],
