@@ -449,7 +449,7 @@
   // la selección de categoría. La página principal queda expresamente excluida.
   if (ARCHIVO_ACTUAL !== PRINCIPAL.toLowerCase()) {
     const paginas = {
-      "social-lux-jugadoras.html": {
+      "lux-jugadoras.html": {
         controlesCategoria: ["categoriaPrincipal"],
         ocultarSelectores: [".selector-categoria-principal"],
         selector: ".encabezado-pagina",
