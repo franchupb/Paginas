@@ -1173,7 +1173,7 @@ a {
 
     <section class="banner">
       <div>
-        <h2>MI CLUB, MI BARRIO, MI ORGULLO</h2>
+        <h2>CLUB DE BARRIO, MÁS GRANDE DEL MUNDO</h2>
         <p>PASIÓN, COMPROMISO Y TRABAJO EN EQUIPO</p>
       </div>
     </section>
@@ -1689,7 +1689,7 @@ function listaDesdeDatosFixture(datos, divisionPadre = "") {
       "division",
       "competicion",
       "jornada",
-      "golessocial-lux",
+      "golesAdiur",
       "resultado"
     ].some(campo =>
       Object.prototype.hasOwnProperty.call(valor, campo)
@@ -1769,9 +1769,9 @@ function fechaFixture(partido) {
   return fechaISOValida(valor);
 }
 
-function obtenerGolesSocial Lux(partido) {
-  return partido.golessocial-lux ?? partido.golesSocial Lux ??
-    partido.golesAdiur ?? partido.marcadorSocial Lux ??
+function obtenerGolesLUX(partido) {
+  return partido.golesAdiur ?? partido.golesAdiur ??
+    partido.golesAdiur ?? partido.marcadorAdiur ??
     partido.marcadorAdiur ?? partido.golesLocal ?? "";
 }
 
@@ -1781,12 +1781,12 @@ function obtenerGolesRival(partido) {
 }
 
 function partidoTieneMarcador(partido) {
-  const golesSocial Lux = obtenerGolesSocial Lux(partido);
+  const golesLUX = obtenerGolesLUX(partido);
   const golesRival = obtenerGolesRival(partido);
 
   const tieneGolesSeparados =
-    golesSocial Lux !== undefined && golesSocial Lux !== null &&
-    String(golesSocial Lux).trim() !== "" &&
+    golesLUX !== undefined && golesLUX !== null &&
+    String(golesLUX).trim() !== "" &&
     golesRival !== undefined && golesRival !== null &&
     String(golesRival).trim() !== "";
 
@@ -1872,18 +1872,18 @@ function crearPartidoJugadoCard(partido) {
   const marcador = document.createElement("div");
   marcador.className = "marcador";
 
-  const golesSocial Lux = obtenerGolesSocial Lux(partido);
+  const golesLUX = obtenerGolesLUX(partido);
   const golesRival = obtenerGolesRival(partido);
   const tieneGoles =
-    golesSocial Lux !== undefined &&
-    golesSocial Lux !== null &&
-    String(golesSocial Lux).trim() !== "" &&
+    golesLUX !== undefined &&
+    golesLUX !== null &&
+    String(golesLUX).trim() !== "" &&
     golesRival !== undefined &&
     golesRival !== null &&
     String(golesRival).trim() !== "";
 
   if (tieneGoles) {
-    marcador.textContent = `${golesSocial Lux} - ${golesRival}`;
+    marcador.textContent = `${golesLUX} - ${golesRival}`;
   } else if (partido.resultado) {
     marcador.textContent = String(partido.resultado).trim();
   } else {
