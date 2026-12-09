@@ -1259,123 +1259,6 @@
       .puesto-mini { min-height: 58px; }
     }
   
-    /* CABECERA INTERNA · MODELO BANCO ADAPTADO A SOCIAL LUX */
-    .encabezado-pagina.lux-encabezado-plantel {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 28px;
-      flex-wrap: nowrap;
-      width: 100%;
-      min-height: 210px;
-      margin: 0 0 28px;
-      padding: 34px 42px;
-      overflow: hidden;
-      border: 0;
-      border-radius: 18px;
-      background: linear-gradient(112deg, #0b3f25 0%, #176b3a 52%, #23834b 100%);
-      box-shadow: 0 12px 28px rgba(15, 76, 41, .16);
-    }
-    .lux-encabezado-texto { min-width: 0; flex: 1 1 auto; }
-    .lux-encabezado-plantel .eyebrow-pagina {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 0 0 17px;
-      color: #d8f2df;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1.8px;
-    }
-    .lux-encabezado-plantel .eyebrow-pagina::before {
-      content: "";
-      display: inline-block;
-      width: 34px;
-      height: 4px;
-      flex: 0 0 34px;
-      border-radius: 5px;
-      background: #a8d9b5;
-    }
-    .lux-encabezado-plantel h2 {
-      margin: 0 0 10px;
-      color: #fff;
-      font-size: clamp(27px, 2.5vw, 36px);
-      line-height: 1.12;
-      font-weight: 900;
-      letter-spacing: -.7px;
-    }
-    .lux-encabezado-plantel p {
-      max-width: 620px;
-      color: rgba(255,255,255,.82);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .lux-encabezado-acciones {
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      gap: 18px;
-      flex: 0 0 auto;
-    }
-    .lux-selector-categoria { width: 210px; gap: 8px; }
-    .lux-selector-categoria label {
-      color: rgba(255,255,255,.82);
-      font-size: 10px;
-      font-weight: 850;
-      letter-spacing: .8px;
-    }
-    .lux-selector-categoria select {
-      min-height: 46px;
-      padding: 11px 14px;
-      border: 1px solid rgba(255,255,255,.55);
-      border-radius: 9px;
-      background: #fff;
-      color: #183b27;
-      font-size: 13px;
-      font-weight: 750;
-      box-shadow: 0 3px 10px rgba(0,0,0,.08);
-    }
-    .lux-selector-categoria select:focus {
-      border-color: #b9e5c5;
-      box-shadow: 0 0 0 3px rgba(216,242,223,.24);
-    }
-    .lux-encabezado-plantel .boton-principal {
-      min-height: 46px;
-      border: 1px solid #fff;
-      border-radius: 9px;
-      background: #fff;
-      color: #14552f;
-      box-shadow: none;
-    }
-    .lux-encabezado-plantel .boton-principal:hover {
-      background: #eaf6ee;
-      border-color: #eaf6ee;
-      color: #0b3f25;
-      transform: translateY(-1px);
-    }
-    @media (max-width: 900px) {
-      .encabezado-pagina.lux-encabezado-plantel {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 24px;
-        padding: 30px;
-      }
-      .lux-encabezado-acciones { width: 100%; justify-content: flex-start; }
-    }
-    @media (max-width: 600px) {
-      .encabezado-pagina.lux-encabezado-plantel {
-        min-height: 0;
-        padding: 25px 21px;
-        border-radius: 15px;
-      }
-      .lux-encabezado-acciones {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 13px;
-      }
-      .lux-selector-categoria { width: 100%; }
-      .lux-encabezado-plantel .boton-principal { width: 100%; }
-    }
 </style>
 <script src="LUX-permisos.js?v=20261127-permisos4"></script>
 </head>
@@ -1562,25 +1445,39 @@
       </div>
     </aside>
     <main>
-      <section class="encabezado-pagina lux-encabezado-plantel" aria-labelledby="tituloPlantel">
-        <div class="lux-encabezado-texto">
+      <div class="encabezado-pagina">
+        <div>
           <span class="eyebrow-pagina">PLANTEL · EQUIPO</span>
-          <h2 id="tituloPlantel">Plantel de jugadoras</h2>
-          <p>Administrá la información personal y deportiva de LUX.</p>
+          <h2>Plantel de jugadoras</h2>
+          <p>
+            Administrá la información personal y deportiva de LUX.
+          </p>
         </div>
-        <div class="lux-encabezado-acciones">
-          <div class="selector-categoria-campo lux-selector-categoria">
-            <label for="categoriaPrincipal">CATEGORÍA DEL PLANTEL</label>
-            <select id="categoriaPrincipal" aria-label="Seleccionar categoría del plantel">
-              <option value="">Seleccioná una categoría</option>
-              <option value="Sub 10">Sub 10</option>
-              <option value="Sub 12">Sub 12</option>
-              <option value="Sub 14">Sub 14</option>
-              <option value="Sub 16">Sub 16</option>
-              <option value="Primera">Primera</option>
-            </select>
-          </div>
-          <button class="boton-principal" id="botonAgregar" type="button">+ Agregar jugadora</button>
+        <button
+          class="boton-principal"
+          id="botonAgregar"
+          type="button"
+        >
+          + Agregar jugadora
+        </button>
+      </div>
+      <!-- SELECTOR PRINCIPAL DE CATEGORÍA -->
+      <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria">
+        <div class="selector-categoria-texto">
+          <span class="selector-eyebrow">PLANTEL POR CATEGORÍA</span>
+          <h3 id="tituloSelectorCategoria">Seleccioná una categoría</h3>
+          <p>Elegí el plantel que querés consultar. La lista y el resumen se actualizarán con las jugadoras de esa categoría.</p>
+        </div>
+        <div class="selector-categoria-campo">
+          <label for="categoriaPrincipal">Categoría del plantel</label>
+          <select id="categoriaPrincipal" aria-label="Seleccionar categoría del plantel">
+            <option value="">Seleccioná una categoría</option>
+            <option value="Sub 10">Sub 10</option>
+            <option value="Sub 12">Sub 12</option>
+            <option value="Sub 14">Sub 14</option>
+            <option value="Sub 16">Sub 16</option>
+            <option value="Primera">Primera</option>
+          </select>
         </div>
       </section>
       <!-- RESUMEN -->
