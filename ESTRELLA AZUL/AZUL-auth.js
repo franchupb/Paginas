@@ -92,16 +92,11 @@ async function obtenerPerfilRESTAZUL(user) {
 
 export async function obtenerPerfilAZUL(user) {
   if (!user) return null;
-  let perfil;
-  try {
-    const snapshot = await getDoc(doc(db, "usuarios", user.uid));
-    if (!snapshot.exists()) return null;
-    perfil = snapshot.data();
-  } catch (errorSDK) {
-    console.warn("AZUL: el SDK de Firestore no respondió; se intenta lectura REST autenticada.", errorSDK);
-    perfil = await obtenerPerfilRESTAZUL(user);
-  }
-  if (!perfil || perfil.activo !== true) return null;
+  // REST autenticado primero: evita que getDoc quede pendiente cuando WebChannel
+  // informa offline aunque la API REST de Firestore sí responda.
+  let perfil = await obtenerPerfilRESTAZUL(user);
+  if (!perfil) return null;
+  if (perfil.activo !== true) return null;
   const categorias = Array.isArray(perfil.categorias)
     ? perfil.categorias
     : (perfil.categoria ? [perfil.categoria] : []);
