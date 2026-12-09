@@ -2127,11 +2127,13 @@ body.eliminando .partido {
                         >
                     </div>
 
-                    <div class="field">
+                    <div class="field" id="campoRival">
                         <label for="rival">Rival *</label>
                         <select id="rival" required>
                             <option value="">Seleccioná un club...</option>
                         </select>
+                        <input type="text" id="rivalTexto" maxlength="100"
+                            placeholder="Escribí el nombre del rival" style="display:none">
                     </div>
 
                     <div class="field">
@@ -2671,6 +2673,8 @@ function rutaImagen(nombre) {
 ===================================================== */
 
 const selectorRival = document.getElementById("rival");
+const rivalTexto = document.getElementById("rivalTexto");
+const campoEscudos = document.querySelector(".escudos-form");
 const previewRival = document.getElementById("previewRival");
 const placeholderRival = document.getElementById("placeholderRival");
 const nombreEscudoRival = document.getElementById("nombreEscudoRival");
@@ -3040,6 +3044,27 @@ function actualizarRequisitoFecha() {
     }
 }
 
+function actualizarTipoCampoRival() {
+    const esPrimera = document.getElementById("division").value === "Primera";
+    const selector = document.getElementById("competicion");
+    const competenciaElegida = Boolean(selector.value);
+    const usarTexto = esPrimera && competenciaElegida;
+
+    selectorRival.style.display = usarTexto ? "none" : "";
+    selectorRival.required = !usarTexto;
+    rivalTexto.style.display = usarTexto ? "" : "none";
+    rivalTexto.required = usarTexto;
+    if (campoEscudos) campoEscudos.style.display = usarTexto ? "none" : "";
+    if (usarTexto && selectorRival.value && !rivalTexto.value) {
+        rivalTexto.value = selectorRival.value;
+    }
+    if (!usarTexto && rivalTexto.value && !selectorRival.value) {
+        completarSelectorRival(rivalTexto.value);
+        rivalTexto.value = "";
+        actualizarEscudoRival();
+    }
+}
+
 function actualizarCompeticionesFormulario(valorPreferido = "") {
     const division = document.getElementById("division").value;
     const selector = document.getElementById("competicion");
@@ -3063,6 +3088,7 @@ function actualizarCompeticionesFormulario(valorPreferido = "") {
         : opciones[0];
 
     actualizarRequisitoFecha();
+    actualizarTipoCampoRival();
 }
 
 document.getElementById("division").addEventListener("change", () => {
@@ -3071,6 +3097,7 @@ document.getElementById("division").addEventListener("change", () => {
 
 document.getElementById("competicion").addEventListener("change", () => {
     actualizarRequisitoFecha();
+    actualizarTipoCampoRival();
 });
 
 function actualizarFiltroCompeticion() {
@@ -3282,7 +3309,7 @@ async function guardarPartido(event) {
 
     const jornada = parseInt(jornadaVal, 10);
 
-    const rival = selectorRival.value.trim();
+    const rival = (rivalTexto.style.display !== "none" ? rivalTexto.value : selectorRival.value).trim();
     const fechaPartido = document.getElementById("fechaPartido").value;
     const lugarPartido = document.getElementById("lugarPartido").value.trim();
     const golesAdiurIngresados = document.getElementById("golesAdiur").value;
@@ -3338,12 +3365,12 @@ async function guardarPartido(event) {
     }
 
     if (!rival) {
-        alert("Seleccioná el rival.");
+        alert("Ingresá o seleccioná el rival.");
         return;
     }
 
     const opcionRival = selectorRival.selectedOptions[0];
-    const escudoRival = opcionRival ? (opcionRival.dataset.ruta || "") : "";
+    const escudoRival = rivalTexto.style.display !== "none" ? "" : (opcionRival ? (opcionRival.dataset.ruta || "") : "");
 
     const anterior = idEditando !== null
         ? partidos.find(p => String(p.id) === String(idEditando))
