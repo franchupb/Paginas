@@ -12,8 +12,12 @@ header{background:linear-gradient(110deg,var(--azul2),var(--azul));color:#fff;pa
 header img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}
 header h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:#d9e5f2;font-size:13px}
 main{width:min(1180px,calc(100% - 32px));margin:28px auto 60px}
-.barra{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.barra h2{font-size:20px;margin:0}.estado{font-size:12px;color:var(--suave);padding:9px 12px;border:1px solid var(--borde);background:#fff;border-radius:9px}
+.cabecera-interna{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px;padding:0 0 18px;border-bottom:1px solid var(--borde)}
+.cabecera-interna .sobretitulo{display:block;margin-bottom:8px;color:#176b3a;font-size:10px;font-weight:900;letter-spacing:1.7px;text-transform:uppercase}
+.cabecera-interna h2{margin:0 0 7px;font-size:clamp(23px,3vw,30px);line-height:1.15;color:#172033;letter-spacing:-.5px}
+.cabecera-interna p{margin:0;max-width:720px;color:#65748a;font-size:13px;line-height:1.6}
+.estado{font-size:12px;color:var(--suave);padding:9px 12px;border:1px solid var(--borde);background:#fff;border-radius:9px;white-space:nowrap}
+@media(max-width:480px){.cabecera-interna{align-items:flex-start;gap:12px;margin-bottom:17px;padding-bottom:15px}.cabecera-interna h2{font-size:23px}}
 .panel{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 5px 20px #102b4b08}
 .formulario{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:12px;align-items:end}
 label{display:block;font-size:11px;font-weight:800;color:#526176;margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px}
@@ -46,7 +50,7 @@ button:disabled{opacity:.55;cursor:wait}.volver{background:#eaf1f8;color:var(--a
 <div class="contenedor">
  <aside class="sidebar" id="sidebar"></aside>
  <main class="contenido">
-  <div class="barra"><h2>Biblioteca multimedia del club</h2><span class="estado" id="estadoConexion">Conectando con Firebase…</span></div>
+  <section class="cabecera-interna" aria-labelledby="tituloMultimedia"><div><span class="sobretitulo">CLUB · ARCHIVO AUDIOVISUAL</span><h2 id="tituloMultimedia">Biblioteca multimedia</h2><p>Reuní y consultá las fotos y los videos de entrenamientos, partidos y actividades de SOCIAL LUX.</p></div><span class="estado" id="estadoConexion">Conectando con Firebase…</span></section>
   <section class="panel" id="panelCarga">
    <form id="formMultimedia" class="formulario">
     <div><label for="categoria">Categoría</label><select id="categoria"><option>Entrenamientos</option><option>Partidos</option><option>Actividades</option><option>Institucional</option></select></div>
