@@ -51,21 +51,59 @@ export function correoTecnicoLEO(usuario) {
   return correosEspeciales[limpio] || (limpio + "@leones-bf42c.firebaseapp.com");
 }
 
+function convertirValorFirestoreLEO(valor) {
+  if (!valor || typeof valor !== "object") return null;
+  if (Object.prototype.hasOwnProperty.call(valor, "stringValue")) return valor.stringValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "booleanValue")) return valor.booleanValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "integerValue")) return Number(valor.integerValue);
+  if (Object.prototype.hasOwnProperty.call(valor, "doubleValue")) return Number(valor.doubleValue);
+  if (Object.prototype.hasOwnProperty.call(valor, "timestampValue")) return valor.timestampValue;
+  if (Object.prototype.hasOwnProperty.call(valor, "nullValue")) return null;
+  if (Object.prototype.hasOwnProperty.call(valor, "arrayValue")) return (valor.arrayValue.values || []).map(convertirValorFirestoreLEO);
+  if (Object.prototype.hasOwnProperty.call(valor, "mapValue")) return convertirCamposFirestoreLEO(valor.mapValue.fields || {});
+  return null;
+}
+
+function convertirCamposFirestoreLEO(campos) {
+  const salida = {};
+  Object.entries(campos || {}).forEach(([clave, valor]) => { salida[clave] = convertirValorFirestoreLEO(valor); });
+  return salida;
+}
+
+async function obtenerPerfilRESTLEO(user) {
+  const token = await user.getIdToken();
+  const endpoint = "https://firestore.googleapis.com/v1/projects/leones-bf42c/databases/(default)/documents/usuarios/" + encodeURIComponent(user.uid);
+  const respuesta = await fetch(endpoint, {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token },
+    cache: "no-store"
+  });
+  if (respuesta.status === 404) return null;
+  if (!respuesta.ok) {
+    const detalle = await respuesta.text();
+    throw new Error("Firestore REST HTTP " + respuesta.status + ": " + detalle.slice(0, 350));
+  }
+  const documento = await respuesta.json();
+  return convertirCamposFirestoreLEO(documento.fields || {});
+}
+
 export async function obtenerPerfilLEO(user) {
   if (!user) return null;
-  const snapshot = await getDoc(doc(db, "usuarios", user.uid));
-  if (!snapshot.exists()) return null;
-  const perfil = snapshot.data();
-  if (perfil?.activo !== true) return null;
-
-  // Firestore utiliza exclusivamente el campo "categorias".
+  let perfil;
+  try {
+    const snapshot = await getDoc(doc(db, "usuarios", user.uid));
+    if (!snapshot.exists()) return null;
+    perfil = snapshot.data();
+  } catch (errorSDK) {
+    console.warn("LEO: el SDK de Firestore no respondió; se intenta lectura REST autenticada.", errorSDK);
+    perfil = await obtenerPerfilRESTLEO(user);
+  }
+  if (!perfil || perfil.activo !== true) return null;
   const categorias = Array.isArray(perfil.categorias)
     ? perfil.categorias
     : (perfil.categoria ? [perfil.categoria] : []);
-
   return { ...perfil, categorias };
 }
-
 async function diagnosticarFirestoreRESTLEO(user) {
   try {
     const token = await user.getIdToken();
