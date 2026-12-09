@@ -3047,8 +3047,8 @@ function actualizarRequisitoFecha() {
 function actualizarTipoCampoRival() {
     const esPrimera = document.getElementById("division").value === "Primera";
     const selector = document.getElementById("competicion");
-    const competenciaElegida = Boolean(selector.value);
-    const usarTexto = esPrimera && competenciaElegida;
+    const competenciasConRivalLibre = ["Copa Santa Fe", "Torneo Regional AFA"];
+    const usarTexto = esPrimera && competenciasConRivalLibre.includes(selector.value);
 
     selectorRival.style.display = usarTexto ? "none" : "";
     selectorRival.required = !usarTexto;
