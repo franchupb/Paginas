@@ -13,6 +13,7 @@ import firebase_admin
 from firebase_admin import auth as firebase_auth, firestore
 from fastapi import FastAPI, Header, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from google.cloud import storage
 from google.api_core.exceptions import NotFound
 
@@ -154,8 +155,8 @@ def process_job(job_id: str, ref):
             mp4_blob = bucket.blob(prefix + "/replay.mp4")
             mp4_blob.upload_from_filename(str(replay), content_type="video/mp4")
             result = {
-                "stats_url": json_blob.generate_signed_url(version="v4", expiration=timedelta(minutes=30), method="GET"),
-                "replay_url": mp4_blob.generate_signed_url(version="v4", expiration=timedelta(minutes=30), method="GET"),
+                "stats_endpoint": f"/v1/jobs/{job_id}/stats",
+                "replay_endpoint": f"/v1/jobs/{job_id}/replay",
                 "stats_path": json_blob.name, "replay_path": mp4_blob.name,
                 "replay_bytes": replay.stat().st_size,
                 "engine": "pitch-replay",
@@ -243,3 +244,48 @@ def get_job(job_id: str, authorization: Optional[str] = Header(default=None)):
         raise HTTPException(403, "No tenés permiso para consultar este trabajo.")
     category_access(user["uid"], snap.get("category"), edit=False)
     return safe_job_snapshot(snap)
+
+
+def authorized_job(job_id: str, authorization: Optional[str]):
+    user = require_user(authorization)
+    ref = db.collection("torito_pitch_replay_jobs").document(job_id)
+    snap = ref.get()
+    if not snap.exists:
+        raise HTTPException(404, "No se encontró el trabajo.")
+    if snap.get("uid") != user["uid"]:
+        raise HTTPException(403, "No tenés permiso para consultar este trabajo.")
+    category_access(user["uid"], snap.get("category"), edit=False)
+    if snap.get("status") != "completed":
+        raise HTTPException(409, "El análisis todavía no está disponible.")
+    return snap.to_dict()
+
+@app.get("/v1/jobs/{job_id}/stats")
+def download_stats(job_id: str, authorization: Optional[str] = Header(default=None)):
+    job = authorized_job(job_id, authorization)
+    result = job.get("result") or {}
+    blob = bucket.blob(result.get("stats_path", ""))
+    if not blob.exists():
+        raise HTTPException(404, "No se encontró el archivo de estadísticas.")
+    try:
+        return json.loads(blob.download_as_text())
+    except Exception:
+        raise HTTPException(500, "No se pudieron leer las estadísticas.")
+
+@app.get("/v1/jobs/{job_id}/replay")
+def download_replay(job_id: str, authorization: Optional[str] = Header(default=None)):
+    job = authorized_job(job_id, authorization)
+    result = job.get("result") or {}
+    blob = bucket.blob(result.get("replay_path", ""))
+    if not blob.exists():
+        raise HTTPException(404, "No se encontró el replay.")
+    def stream():
+        with blob.open("rb") as source:
+            while True:
+                chunk = source.read(1024 * 1024)
+                if not chunk:
+                    break
+                yield chunk
+    return StreamingResponse(stream(), media_type="video/mp4",
+                             headers={"Content-Length": str(blob.size),
+                                      "Content-Disposition": 'inline; filename="torito-replay.mp4"',
+                                      "Cache-Control": "private, no-store"})
