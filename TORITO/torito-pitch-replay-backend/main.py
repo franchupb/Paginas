@@ -2,6 +2,8 @@ import os
 import json
 import time
 import uuid
+import re
+import unicodedata
 import tempfile
 import threading
 import subprocess
@@ -47,6 +49,32 @@ def require_user(authorization: Optional[str]):
     except Exception:
         raise HTTPException(401, "La sesión no es válida o venció.")
 
+def normalize_role(value):
+    raw = unicodedata.normalize("NFD", str(value or "").lower())
+    key = re.sub(r"[^a-z0-9]", "", "".join(c for c in raw if unicodedata.category(c) != "Mn"))
+    roles = {
+        "admin": "admin", "administrador": "admin",
+        "editor": "editor", "editora": "editor",
+        "coordinador": "editor", "coordinadora": "editor",
+        "cuerpotecnico": "cuerpo_tecnico", "tecnico": "cuerpo_tecnico",
+        "tecnica": "cuerpo_tecnico", "entrenador": "cuerpo_tecnico",
+        "entrenadora": "cuerpo_tecnico", "preparadorfisico": "cuerpo_tecnico",
+        "preparador": "cuerpo_tecnico"
+    }
+    return roles.get(key, key)
+
+def normalize_category(value):
+    raw = unicodedata.normalize("NFD", str(value or "").lower())
+    key = re.sub(r"[^a-z0-9]", "", "".join(c for c in raw if unicodedata.category(c) != "Mn"))
+    aliases = {
+        "sub10": "Sub 10", "s10": "Sub 10", "u10": "Sub 10",
+        "sub12": "Sub 12", "s12": "Sub 12", "u12": "Sub 12",
+        "sub14": "Sub 14", "s14": "Sub 14", "u14": "Sub 14",
+        "sub16": "Sub 16", "s16": "Sub 16", "u16": "Sub 16",
+        "primera": "Primera"
+    }
+    return aliases.get(key)
+
 def category_access(uid: str, category: str, edit: bool = False):
     if category not in ALLOWED_CATEGORIES:
         raise HTTPException(400, "Categoría no válida.")
@@ -54,17 +82,20 @@ def category_access(uid: str, category: str, edit: bool = False):
     if not snap.exists:
         raise HTTPException(403, "No existe un perfil de TORITO para esta cuenta.")
     profile = snap.to_dict() or {}
-    if profile.get("activo") is not True:
-        raise HTTPException(403, "El perfil de TORITO no está activo.")
-    role = str(profile.get("rol") or profile.get("tipo") or "").strip().lower()
-    cats = profile.get("categorias") if isinstance(profile.get("categorias"), list) else []
-    allowed = role == "admin" or category in cats or profile.get("categoria") == category
+    if profile.get("activo") is False:
+        raise HTTPException(403, "El perfil de TORITO está desactivado.")
+    role = normalize_role(profile.get("rol") or profile.get("tipo"))
+    raw_categories = profile.get("categorias", profile.get("categoria", []))
+    if not isinstance(raw_categories, list):
+        raw_categories = [raw_categories] if raw_categories else []
+    cats = {normalize_category(value) for value in raw_categories}
+    allowed = role == "admin" or category in cats
     if not allowed:
         raise HTTPException(403, "No tenés acceso a esta categoría.")
-    if edit and not (
-        role == "admin" or profile.get("puedeEditar") is True or
-        role in {"editor", "coordinadora", "coordinador", "cuerpo_tecnico"}
-    ):
+    can_edit = profile.get("puedeEditar") if isinstance(profile.get("puedeEditar"), bool) else (
+        role in {"admin", "editor", "cuerpo_tecnico"}
+    )
+    if edit and not can_edit:
         raise HTTPException(403, "Tu perfil no puede iniciar análisis.")
     return profile
 
@@ -118,7 +149,7 @@ def process_job(job_id: str, ref):
             raise FileNotFoundError("No se encontró el vídeo original en Firebase Storage.")
         with tempfile.TemporaryDirectory(prefix="torito-pr-") as temp:
             work = Path(temp)
-            source = work / "source-video"
+            source = work / ("source-video" + (Path(storage_path).suffix.lower() or ".mp4"))
             tracking = work / "tracking"
             replay = work / "replay.mp4"
             calibration = work / "calibration.json"
