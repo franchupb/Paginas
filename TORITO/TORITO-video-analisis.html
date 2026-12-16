@@ -365,6 +365,10 @@ function dibujarCancha(){
   [...grupos.entries()].forEach(([id,arr],idx)=>{arr.sort((a,b)=>a.segundo-b.segundo);if(arr.length>1){ctx.strokeStyle=colores[idx%colores.length];ctx.lineWidth=2.5;ctx.beginPath();arr.forEach((p,i)=>{const x=12+p.x*(w-24),y=12+p.y*(h-24);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}arr.forEach(p=>{const x=12+p.x*(w-24),y=12+p.y*(h-24);ctx.fillStyle=colores[idx%colores.length];ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();});});
   if($("estadoCampo"))$("estadoCampo").textContent=puntos.length+" detecciones proyectadas sobre la cancha mediante la calibración manual.";
  }
+ if(verHeatmap&&calibracionCanchaActual?.videoId===videoActual?.id){
+  const pts=puntosDeteccionEnCancha();
+  pts.forEach(p=>{const x=12+p.x*(w-24),y=12+p.y*(h-24),g=ctx.createRadialGradient(x,y,2,x,y,34);g.addColorStop(0,"rgba(255,65,45,.38)");g.addColorStop(1,"rgba(255,65,45,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,34,0,Math.PI*2);ctx.fill();});
+ }
  if(verHeatmap){
    const pts=[...mapasCampo.filter(m=>m.videoId===videoActual?.id).flatMap(m=>m.marcas||[]),...seguimientosCampo.filter(p=>p.videoId===videoActual?.id)].filter(m=>m.tipo==="jugadora"||m.tipo==="pelota"||m.tipoRegistro==="seguimiento_jugadora");
    pts.forEach(m=>{const g=ctx.createRadialGradient(m.x*w,m.y*h,2,m.x*w,m.y*h,42);g.addColorStop(0,"rgba(255,60,40,.32)");g.addColorStop(1,"rgba(255,60,40,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x*w,m.y*h,42,0,Math.PI*2);ctx.fill();});
