@@ -50,7 +50,7 @@ Invoke-GCloud @(
   "--max", "1",
   "--concurrency", "1",
   "--no-cpu-throttling",
-  "--set-env-vars", "FIREBASE_PROJECT_ID=$Project,FIREBASE_STORAGE_BUCKET=$Bucket,ALLOWED_ORIGINS=$OriginValue,MAX_VIDEO_SECONDS=3500,GEMINI_MODEL=gemini-2.5-flash,GEMINI_LOCATION=global"
+  "--set-env-vars", "FIREBASE_PROJECT_ID=$Project,FIREBASE_STORAGE_BUCKET=$Bucket,ALLOWED_ORIGINS=$OriginValue,MAX_VIDEO_SECONDS=3500,GEMINI_MODEL=gemini-4-hydrogen,GEMINI_LOCATION=global"
 )
 
 $ServiceUrl = (& gcloud run services describe $Service --project $Project --region $Region --format "value(status.url)").Trim()
