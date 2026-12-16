@@ -1,0 +1,33 @@
+name: TORITO Pitch Replay local checks
+on:
+  push:
+    paths:
+      - "TORITO/torito-pitch-replay-backend/main_local.py"
+      - "TORITO/torito-pitch-replay-backend/requirements-local.txt"
+      - "TORITO/TORITO-video-analisis.html"
+      - ".github/workflows/torito-pitch-replay-local.yml"
+  pull_request:
+    paths:
+      - "TORITO/torito-pitch-replay-backend/main_local.py"
+      - "TORITO/torito-pitch-replay-backend/requirements-local.txt"
+      - "TORITO/TORITO-video-analisis.html"
+      - ".github/workflows/torito-pitch-replay-local.yml"
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile local backend
+        run: python -m py_compile TORITO/torito-pitch-replay-backend/main_local.py
+      - name: Check local launcher and dependency manifest
+        run: |
+          test -s TORITO/torito-pitch-replay-backend/start-local.ps1
+          test -s TORITO/torito-pitch-replay-backend/requirements-local.txt
+          grep -q "pitch-replay" TORITO/torito-pitch-replay-backend/requirements-local.txt
+      - name: Ensure no paid cloud deployment is invoked by local config
+        run: |
+          grep -q '127.0.0.1:8765' TORITO/TORITO-pitch-replay-config.js
+          grep -q 'local-only' TORITO/torito-pitch-replay-backend/main_local.py
