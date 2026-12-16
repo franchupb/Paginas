@@ -80,7 +80,7 @@
 <section class="panel panel-pad" id="panelCampo">
   <div class="seccion-titulo"><div><h3>Pizarra táctica 2D</h3><p class="subtexto">Marcá posiciones, movimientos y zonas. Cada registro queda asociado al video y la categoría.</p></div><span class="etiqueta">REGISTRO MANUAL</span></div>
   <div class="drawing-tools">
-    <label for="tipoMarcaCampo">ELEMENTO</label>
+    <label for="jugadoraSeguimiento">JUGADORA</label><select id="jugadoraSeguimiento"><option value="">Elegí del plantel</option></select><button class="btn btn-primary" id="btnRegistrarPosicion">Registrar posición actual</button><button class="btn" id="btnVerRecorrido">Ver recorrido</button><label for="tipoMarcaCampo">ELEMENTO</label>
     <select id="tipoMarcaCampo"><option value="jugadora">Jugadora</option><option value="rival">Rival</option><option value="pelota">Pelota</option><option value="movimiento">Movimiento</option><option value="zona">Zona</option></select>
     <label for="nombreMarcaCampo">NOMBRE / NÚMERO</label><input id="nombreMarcaCampo" maxlength="24" placeholder="Ej. 7 / Ala derecha" style="max-width:170px">
     <button class="btn" id="btnModoCampo">＋ Marcar en cancha</button>
@@ -270,6 +270,17 @@ async function guardarMapaCampo(){
  const v=$("playerWrap").querySelector("video");
  const segundoActual=Number(v?.currentTime)||0;await addDoc(collection(db,COLECCION),{tipoRegistro:"mapa_tactico",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:segundoActual,fin:segundoActual,etiqueta:etiquetaActual,titulo:"Pizarra táctica",descripcion:"Posiciones y movimientos cargados manualmente",marcas:marcasCampo.map(m=>({...m})),metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
  estado("Pizarra táctica guardada en Firebase.","ok");marcasCampo=[];dibujarCancha();$("btnGuardarCampo").disabled=true;
+}
+async function registrarPosicionSeguimiento(){
+ asegurarAcceso();
+ if(!videoActual)throw new Error("Seleccioná un video.");
+ const id=$("jugadoraSeguimiento").value;
+ const j=jugadorasPlantel.find(x=>x.id===id);
+ if(!j)throw new Error("Elegí una jugadora válida del plantel.");
+ if(!ultimaPosicionCampo)throw new Error("Activá Marcar en cancha y tocá la posición.");
+ const v=$("playerWrap").querySelector("video"),segundo=Number(v?.currentTime)||0;
+ await addDoc(collection(db,COLECCION),{tipoRegistro:"seguimiento_jugadora",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,jugadoraId:j.id,jugadora:nombreJugadorAnalisis(j),jugadoraDorsal:dorsalJugadorAnalisis(j),segundo,x:ultimaPosicionCampo.x,y:ultimaPosicionCampo.y,metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+ ultimaPosicionCampo=null;estado("Posición registrada en "+formatoTiempo(segundo)+".","ok");
 }
 function enlazarCampo(){
  const canvas=$("canchaTactica");if(!canvas)return;
