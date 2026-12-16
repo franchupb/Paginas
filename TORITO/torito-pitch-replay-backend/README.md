@@ -15,7 +15,7 @@ El procesamiento se realiza en la computadora que abre TORITO:
 ## Requisitos en Windows
 
 1. Windows 10/11.
-2. Python 3.12 instalado y disponible como `py -3.12`.
+2. Python 3.11 o superior instalado y disponible con el comando `python` en PowerShell. Python 3.12 es la versión de referencia; se puede probar con Python 3.13 si las dependencias publican ruedas compatibles.
 3. FFmpeg instalado y su carpeta `bin` agregada al PATH (debe funcionar `ffprobe -version` en una nueva PowerShell).
 4. Conexión a Internet durante la primera instalación para descargar las dependencias open source y los pesos/modelos que el motor necesite. No hay pago por esas descargas, pero pueden ocupar varios GB.
 5. Espacio libre suficiente para el video original, archivos temporales, tracking y replay. El procesamiento exige memoria y CPU; el rendimiento depende de la computadora.
@@ -30,7 +30,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 .\start-local.ps1
 ```
 
-La primera ejecución crea `.venv-local` e instala el motor. Puede tardar bastante. Cuando aparezca:
+La primera ejecución detecta el comando `python` (no necesita `py.exe`), crea `.venv-local` con esa instalación e instala el motor. Puede tardar bastante. Si usás Python 3.13, la instalación de alguna dependencia podría fallar por compatibilidad; en ese caso, compartí el error completo para ajustar el entorno sin tocar la facturación. Cuando aparezca:
 
 ```
 API local: http://127.0.0.1:8765/health
@@ -66,7 +66,7 @@ El modelo debe estar descargado y disponible en el servicio local de Ollama (`ht
 - `stats.json`: estadísticas.
 - `informe.txt`: informe generado.
 
-Los trabajos se guardan localmente. El estado en memoria de la API se pierde si cerrás y reiniciás el servidor; los archivos permanecen en disco. No borres la carpeta mientras quieras conservar los resultados.
+Los trabajos se guardan localmente. El estado de los trabajos se recupera desde archivos JSON al reiniciar el servidor; los archivos permanecen en disco. No borres la carpeta mientras quieras conservar los resultados.
 
 ## Almacenamiento de videos y Firebase sin tarjeta
 
