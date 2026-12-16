@@ -80,7 +80,7 @@
 <section class="panel panel-pad" id="panelCampo">
   <div class="seccion-titulo"><div><h3>Pizarra táctica 2D</h3><p class="subtexto">Marcá posiciones, movimientos y zonas. Cada registro queda asociado al video y la categoría.</p></div><span class="etiqueta">REGISTRO MANUAL</span></div>
   <div class="drawing-tools">
-    <label for="jugadoraSeguimiento">JUGADORA</label><select id="jugadoraSeguimiento"><option value="">Elegí del plantel</option></select><button class="btn btn-primary" id="btnRegistrarPosicion">Registrar posición actual</button><button class="btn" id="btnVerRecorrido">Ver recorrido</button><label for="tipoMarcaCampo">ELEMENTO</label>
+    <label for="jugadoraSeguimiento">JUGADORA</label><select id="jugadoraSeguimiento"><option value="">Elegí del plantel</option></select><button class="btn btn-primary" id="btnRegistrarPosicion">Registrar posición actual</button><button class="btn" id="btnVerRecorrido">Ver recorrido</button><button class="btn" id="btnRecorridosEquipo">Recorridos del equipo</button><label for="tipoMarcaCampo">ELEMENTO</label>
     <select id="tipoMarcaCampo"><option value="jugadora">Jugadora</option><option value="rival">Rival</option><option value="pelota">Pelota</option><option value="movimiento">Movimiento</option><option value="zona">Zona</option></select>
     <label for="nombreMarcaCampo">NOMBRE / NÚMERO</label><input id="nombreMarcaCampo" maxlength="24" placeholder="Ej. 7 / Ala derecha" style="max-width:170px">
     <button class="btn" id="btnModoCampo">＋ Marcar en cancha</button>
@@ -184,7 +184,7 @@ const archivosLocales=new Map();
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
-let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, ultimaPosicionCampo=null;
+let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, verRecorridosEquipo=false, ultimaPosicionCampo=null;
 
 const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoria=()=> $("selectorCategoria").value||"";
@@ -250,8 +250,14 @@ function dibujarCancha(){
  [[12,h*.28],[w-12,h*.28],[12,h*.72],[w-12,h*.72]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();});
  ctx.strokeRect(12,h*.32,w*.14,h*.36);ctx.strokeRect(w*.86,h*.32,w*.14,h*.36);
  if(verHeatmap){
-   const pts=mapasCampo.flatMap(m=>m.marcas||[]).filter(m=>m.tipo==="jugadora"||m.tipo==="pelota");
+   const pts=[...mapasCampo.filter(m=>m.videoId===videoActual?.id).flatMap(m=>m.marcas||[]),...seguimientosCampo.filter(p=>p.videoId===videoActual?.id)].filter(m=>m.tipo==="jugadora"||m.tipo==="pelota"||m.tipoRegistro==="seguimiento_jugadora");
    pts.forEach(m=>{const g=ctx.createRadialGradient(m.x*w,m.y*h,2,m.x*w,m.y*h,42);g.addColorStop(0,"rgba(255,60,40,.32)");g.addColorStop(1,"rgba(255,60,40,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x*w,m.y*h,42,0,Math.PI*2);ctx.fill();});
+ }
+ if(verRecorridosEquipo){
+  const delVideo=seguimientosCampo.filter(p=>p.videoId===videoActual?.id);
+  const grupos=new Map();delVideo.forEach(p=>{const k=p.jugadoraId||p.jugadora||"sin-id";if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);});
+  const paleta=["#ffe36e","#72d6ff","#ff8b8b","#d6a4ff","#8ff0b0","#ffb86b","#f5f5f5"];
+  [...grupos.entries()].forEach(([id,arr],idx)=>{arr.sort((a,b)=>(Number(a.segundo)||0)-(Number(b.segundo)||0));if(arr.length<2)return;ctx.strokeStyle=paleta[idx%paleta.length];ctx.lineWidth=2.8;ctx.beginPath();arr.forEach((p,i)=>{const x=p.x*w,y=p.y*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();const p=arr[arr.length-1];ctx.fillStyle=paleta[idx%paleta.length];ctx.beginPath();ctx.arc(p.x*w,p.y*h,5,0,Math.PI*2);ctx.fill();ctx.font="bold 10px Arial";ctx.fillText((jugadorasPlantel.find(j=>j.id===id)?nombreJugadorAnalisis(jugadorasPlantel.find(j=>j.id===id)):arr[0].jugadora||"Jugadora").slice(0,16),p.x*w+7,p.y*h-7);});
  }
  if(verRecorrido&&puntosSeguimiento.length){ctx.strokeStyle="#ffe36e";ctx.lineWidth=4;ctx.beginPath();puntosSeguimiento.forEach((p,i)=>{const x=p.x*w,y=p.y*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();puntosSeguimiento.forEach((p,i)=>{const x=p.x*w,y=p.y*h;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle="#ffe36e";ctx.fill();ctx.fillStyle="#17221b";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText(String(i+1),x,y+3);});}
  [...marcasCampo].forEach(m=>{
@@ -295,6 +301,7 @@ function enlazarCampo(){
  $("btnGuardarCampo").addEventListener("click",()=>guardarMapaCampo().catch(e=>estado(e.message,"error")));
  $("btnRegistrarPosicion").addEventListener("click",()=>registrarPosicionSeguimiento().catch(e=>estado(e.message,"error")));
  $("btnVerRecorrido").addEventListener("click",()=>{const id=$("jugadoraSeguimiento").value;if(!id){estado("Elegí una jugadora del plantel.","error");return;}puntosSeguimiento=seguimientosCampo.filter(p=>p.videoId===videoActual?.id&&p.jugadoraId===id).sort((a,b)=>(Number(a.segundo)||0)-(Number(b.segundo)||0));verRecorrido=true;dibujarCancha();$("estadoCampo").textContent=puntosSeguimiento.length?"Recorrido manual: "+puntosSeguimiento.length+" posiciones.":"Todavía no hay posiciones registradas."});
+ $("btnRecorridosEquipo").addEventListener("click",()=>{verRecorridosEquipo=!verRecorridosEquipo;$("btnRecorridosEquipo").classList.toggle("btn-primary",verRecorridosEquipo);$("btnRecorridosEquipo").textContent=verRecorridosEquipo?"Ocultar recorridos del equipo":"Recorridos del equipo";dibujarCancha();const total=seguimientosCampo.filter(p=>p.videoId===videoActual?.id).length;const distintas=new Set(seguimientosCampo.filter(p=>p.videoId===videoActual?.id).map(p=>p.jugadoraId||p.jugadora)).size;$("estadoCampo").textContent=verRecorridosEquipo?"Vista colectiva: "+distintas+" jugadoras · "+total+" posiciones registradas.":"Vista colectiva desactivada.";});
  $("btnHeatmapCampo").addEventListener("click",()=>{verHeatmap=!verHeatmap;$("btnHeatmapCampo").classList.toggle("btn-primary",verHeatmap);$("btnHeatmapCampo").textContent=verHeatmap?"Ocultar mapa de calor":"Ver mapa de calor";dibujarCancha();$("estadoCampo").textContent=verHeatmap?"Mapa de calor orientativo generado con las marcas manuales guardadas. No representa tracking automático.":"Vista de pizarra táctica.";});
  $("listaMapasGuardados").addEventListener("click",e=>{const b=e.target.closest("[data-cargar-mapa]");if(!b)return;const m=mapasCampo.find(x=>x.id===b.dataset.cargarMapa);if(m){marcasCampo=[...(m.marcas||[])];dibujarCancha();$("btnGuardarCampo").disabled=true;const v=$("playerWrap").querySelector("video");if(v&&Number.isFinite(Number(m.inicio))){v.currentTime=Math.max(0,Number(m.inicio));$("estadoCampo").textContent="Pizarra cargada. Video ubicado en "+formatoTiempo(m.inicio)+". Podés reproducir desde ese instante y comparar la disposición."; }else{$("estadoCampo").textContent="Pizarra cargada para consulta en "+formatoTiempo(m.inicio||0)+". En videos externos, ubicá manualmente ese instante en el reproductor del proveedor.";} }});
  window.addEventListener("resize",dibujarCancha);dibujarCancha();
