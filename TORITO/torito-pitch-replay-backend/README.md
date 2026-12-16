@@ -1,72 +1,100 @@
-# TORITO · Servicio Pitch Replay
+# TORITO · Pitch Replay sin facturación
 
-Servicio FastAPI para procesar en segundo plano vídeos de Firebase Storage con [pitch-replay](https://github.com/Sujar-Henry/pitch-replay). Genera replay MP4 H.264 y estadísticas JSON; los resultados se guardan en el bucket del club y el estado del trabajo en Firestore.
+## Arquitectura elegida: procesamiento local
 
-## Requisitos de despliegue
+Pitch Replay ya no necesita Cloud Run, Cloud Build, Artifact Registry, Vertex AI ni una cuenta de facturación de Google Cloud. **No ejecutes los antiguos despliegues de nube ni vincules una tarjeta.** Los scripts de nube quedaron desactivados como protección.
 
-- Google Cloud Run con CPU/memoria suficientes para PyTorch/RF-DETR; para extracción de vídeo se recomienda una instancia con al menos 4 vCPU y 16 GiB RAM. GPU es opcional y depende del adaptador/modelo configurado.
-- Cuenta de servicio del runtime con permisos mínimos para leer/escribir el bucket `torito-56078` y leer/escribir Firestore.
-- Variables `FIREBASE_PROJECT_ID=torito-56078`, `FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app`, `ALLOWED_ORIGINS` con el dominio web real y `MAX_VIDEO_SECONDS`, `GEMINI_MODEL` (por defecto `gemini-4-hydrogen`) y `GEMINI_LOCATION` (por defecto `global`).
-- Una instancia/worker como mínimo mientras haya trabajos; el backend usa Firestore como cola persistente y procesa un trabajo a la vez por instancia.
+El procesamiento se realiza en la computadora que abre TORITO:
+- El navegador descarga el video seleccionado (o usa el archivo local) y lo envía a `127.0.0.1`.
+- FastAPI local ejecuta el motor open source Pitch Replay.
+- El MP4, las estadísticas y el informe quedan en `%USERPROFILE%\TORITO-Pitch-Replay\`.
+- El video no se envía a Gemini, Vertex AI ni a un servicio externo de análisis.
+- Los videos nuevos de esta sección se guardan en IndexedDB del navegador, no en Firebase Storage. Firestore conserva únicamente la ficha/metadatos de la biblioteca y los registros tácticos.
+- El informe funciona sin IA generativa mediante una síntesis estadística local. Opcionalmente puede conectarse a un modelo Ollama instalado en la misma computadora; no es obligatorio.
 
-## Despliegue desde Windows
+## Requisitos en Windows
 
-1. Instalá Google Cloud CLI y Docker Desktop (Docker solo es necesario para pruebas locales).
-2. Abrí PowerShell e iniciá sesión con una cuenta que tenga permisos de administración en el proyecto Firebase/Google Cloud `torito-56078`:
-   ```powershell
-   gcloud auth login
-   gcloud auth application-default login
-   ```
-3. Descargá/cloná el repositorio `franchupb/Paginas` y entrá a `TORITO/torito-pitch-replay-backend`.
-4. Ejecutá el script preparado:
-   ```powershell
-   Set-ExecutionPolicy -Scope Process Bypass
-   .\deploy-cloud-run.ps1
-   ```
-   El script habilita APIs necesarias, crea la cuenta de servicio, asigna permisos al bucket y Firestore, aplica CORS y despliega el contenedor en Cloud Run. Luego actualiza automáticamente `TORITO-pitch-replay-config.js` con la URL real y ejecuta `firebase.cmd deploy --only hosting` si Firebase CLI está instalado. La primera compilación puede tardar varios minutos.
-5. Al finalizar, PowerShell muestra la URL HTTPS del servicio. Copiala en `TORITO/TORITO-pitch-replay-config.js`, reemplazando la cadena vacía:
-   ```js
-   window.TORITO_PITCH_REPLAY_API = "https://URL-REAL-DEVUELTA-POR-CLOUD-RUN";
-   ```
-6. Confirmá que `https://URL-REAL-DEVUELTA-POR-CLOUD-RUN/health` responda con `ok: true`. Después publicá los cambios de TORITO Hosting para que la página cargue la configuración nueva.
+1. Windows 10/11.
+2. Python 3.12 instalado y disponible como `py -3.12`.
+3. FFmpeg instalado y su carpeta `bin` agregada al PATH (debe funcionar `ffprobe -version` en una nueva PowerShell).
+4. Conexión a Internet durante la primera instalación para descargar las dependencias open source y los pesos/modelos que el motor necesite. No hay pago por esas descargas, pero pueden ocupar varios GB.
+5. Espacio libre suficiente para el video original, archivos temporales, tracking y replay. El procesamiento exige memoria y CPU; el rendimiento depende de la computadora.
 
-El despliegue mantiene una instancia activa y una sola tarea concurrente para que el worker de fondo no se detenga entre consultas. Esto genera costos de Cloud Run y de procesamiento mientras la instancia esté activa. El directorio `torito-pitch-replay-backend` está excluido de Firebase Hosting para que el código Python y los scripts de administración no queden publicados como archivos web. Para reducir costos, después de verificar el funcionamiento se puede pasar a una arquitectura de worker activado por cola/eventos y escalar a cero.
+## Instalación y arranque
 
-Para usar un dominio web personalizado, agregalo tanto a `$Origins` en `deploy-cloud-run.ps1` como a `origin` en `storage-cors.json` antes de ejecutar el script. No agregues dominios que no controles.
+Desde PowerShell:
 
-## Contrato de API
+```powershell
+cd "$HOME\Documents\Paginas\TORITO\torito-pitch-replay-backend"
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\start-local.ps1
+```
 
-- `POST /v1/jobs` multipart: `storage_path`, `video_id`, `category`, `calibration` (JSON generado por la calibración web o archivo oficial), `Authorization: Bearer <Firebase ID token>`.
-- `GET /v1/jobs/{job_id}`: estado del trabajo y endpoints privados cuando finaliza.
-- `GET /v1/jobs/{job_id}/stats` y `GET /v1/jobs/{job_id}/replay`: entregan estadísticas y MP4 solo al usuario autenticado y autorizado.
-- `POST /v1/jobs/{job_id}/ai-report`: Gemini interpreta el JSON de estadísticas con Vertex AI y devuelve un informe táctico en español. Solo el propietario autenticado del trabajo y los perfiles autorizados pueden generarlo.
-- `GET /health`: estado del servicio.
+La primera ejecución crea `.venv-local` e instala el motor. Puede tardar bastante. Cuando aparezca:
 
-El backend valida el ID token, perfil, rol y categoría antes de crear o consultar trabajos. Solo procesa rutas `torito-videos/{categoría}/{uid}/...` y verifica que el objeto exista en el bucket del club. No acepta URLs arbitrarias ni rutas de otros usuarios.
+```
+API local: http://127.0.0.1:8765/health
+```
 
-## Calibración
+dejá esa ventana abierta mientras usás Pitch Replay. No es un servidor público: escucha exclusivamente en la interfaz de loopback de tu propia computadora.
 
-La interfaz de TORITO permite pausar el vídeo y marcar cuatro esquinas visibles del campo. El backend consulta los FPS y la resolución reales con ffprobe y construye el JSON que consume Pitch Replay. El cálculo usa como referencia 105 × 68 m: si la cancha o el encuadre difieren, las métricas pueden tener error. La calibración debe realizarse en un plano general continuo y representativo; no es válida si el campo está parcialmente oculto o hay un cambio de cámara.
+Comprobá en el navegador de esa misma computadora:
+`http://127.0.0.1:8765/health`.
+Debe devolver `ok: true`, `mode: local-only` y `cloud_billing_required: false`.
 
-## Pipeline
+Después abrí TORITO en el mismo navegador, iniciá sesión, entrá a Vídeo Análisis, elegí un video propio, marcá las cuatro esquinas del campo y ejecutá Pitch Replay. El video se procesa localmente. No cierres la ventana PowerShell ni apagues la computadora durante el trabajo.
 
-1. Descargar el objeto autorizado desde Firebase Storage.
-2. Ejecutar `pitch-replay extract` con el JSON de calibración.
-3. Ejecutar `pitch-replay stats` y conservar el JSON de métricas.
-4. Ejecutar `pitch-replay render` para exportar el replay MP4.
-5. Subir ambos resultados a `torito-pitch-replay/...` y actualizar el trabajo en Firestore.
+## Informes tácticos
 
-Se utiliza `render` (comando vigente del repositorio), no `export`. La extracción requiere una toma general continua; no identifica nombres de jugadoras ni reconoce goles, faltas o fuera de juego. Los pases y la posesión derivados son estimaciones y deben revisarse por el cuerpo técnico.
+El botón de informe genera una síntesis local sin depender de Gemini ni de una API paga. No es un modelo generativo: resume métricas numéricas disponibles, explica limitaciones y propone puntos de revisión y ejercicios colectivos prudentes.
 
-## Licencias y privacidad
+Opcionalmente se puede instalar y ejecutar Ollama en la misma computadora y configurar antes de iniciar el backend:
 
-El repositorio pitch-replay declara licencia MIT; su exportación usa FFmpeg distribuido por imageio-ffmpeg con obligaciones propias de su binario. Revisar esos términos antes de ofrecer el servicio comercialmente. Los vídeos son material privado del club: el servicio no genera enlaces públicos y entrega URLs firmadas de corta duración solo al usuario autorizado.
+```powershell
+$env:TORITO_OLLAMA_MODEL = "nombre-del-modelo-local"
+.\start-local.ps1
+```
 
+El modelo debe estar descargado y disponible en el servicio local de Ollama (`http://127.0.0.1:11434`). Esto es opcional y puede requerir bastante RAM, espacio y tiempo de descarga. No se envían estadísticas a proveedores externos. Si Ollama no está disponible, el sistema vuelve al informe estadístico local.
 
-## Informe táctico con Gemini
+## Dónde quedan los archivos
 
-Una vez finalizado Pitch Replay, la interfaz ofrece **Generar informe táctico con Gemini**. El backend envía a Vertex AI únicamente el JSON de estadísticas calculado por Pitch Replay y la categoría; no vuelve a subir ni transmite el vídeo, imágenes, nombres ni identificadores del plantel al modelo. La respuesta se guarda en el documento privado del trabajo y se muestra en TORITO.
+`%USERPROFILE%\TORITO-Pitch-Replay\<id-del-trabajo>\`
+- `source.mp4` (o la extensión original): copia local temporal/permanente del video recibido.
+- `tracking\`: datos de seguimiento.
+- `replay.mp4`: replay táctico.
+- `stats.json`: estadísticas.
+- `informe.txt`: informe generado.
 
-El informe separa mediciones, estimaciones e interpretaciones; señala datos insuficientes y propone puntos de revisión y tareas de entrenamiento. No detecta por sí mismo goles, faltas, offsides, identidades ni eventos que no estén presentes en las estadísticas. La IA puede equivocarse: el cuerpo técnico debe contrastar sus conclusiones con el video.
+Los trabajos se guardan localmente. El estado en memoria de la API se pierde si cerrás y reiniciás el servidor; los archivos permanecen en disco. No borres la carpeta mientras quieras conservar los resultados.
 
-El script de despliegue habilita aiplatform.googleapis.com y asigna roles/aiplatform.user a la cuenta de servicio. Vertex AI factura el uso del modelo según el modelo y los tokens consumidos; revisar precios y límites del proyecto antes de procesar muchos partidos. La integración usa autenticación de la cuenta de servicio de Cloud Run, sin API key en el navegador.
+## Almacenamiento de videos y Firebase sin tarjeta
+
+Los nuevos videos de Vídeo Análisis se guardan en IndexedDB del navegador. La ficha y los registros se sincronizan en Firestore, que dispone de cuotas gratuitas en Spark. Los archivos de video locales solo están disponibles en el navegador y dispositivo donde se guardaron; si cambiás de navegador, perfil o computadora, deberás volver a seleccionar el archivo original.
+
+Los videos antiguos que dependían de Firebase Storage pueden no estar disponibles si el proyecto está en Spark. Firebase anunció que Cloud Storage for Firebase requiere el plan Blaze desde el 3 de febrero de 2026; en Spark se bloquea el acceso a los buckets. No se debe cambiar a Blaze para este proyecto: para reutilizar un video antiguo, seleccioná el archivo original desde la computadora y guardalo nuevamente con el modo local.
+
+Firebase Authentication, Firestore y Hosting siguen sujetos a sus límites gratuitos del plan Spark. Si se alcanza una cuota, Firebase puede detener temporalmente ese producto hasta el siguiente ciclo; no habilites facturación para resolverlo. Revisá siempre el plan actual del proyecto y evitá funciones que pidan vincular una cuenta de facturación.
+
+## Límites y seguridad
+
+- La API local solo escucha en `127.0.0.1`; no está pensada para acceso desde otros dispositivos.
+- El control de acceso de la aplicación se realiza en el frontend autenticado de TORITO. El backend local no sustituye una API multiusuario expuesta a Internet.
+- El tamaño máximo por video es 2 GB; el límite puede ajustarse con `TORITO_MAX_VIDEO_BYTES`.
+- La calibración toma como referencia 105 × 68 m. Si las dimensiones reales difieren, las distancias pueden tener error.
+- Se necesita una toma general suficientemente estable. No reconoce identidades, goles, faltas ni offsides; pases y posesión son estimaciones.
+- Revisá las métricas y el replay antes de sacar conclusiones. El informe automático no reemplaza el criterio del cuerpo técnico.
+- Si los videos incluyen menores, el club y las personas adultas responsables deben gestionar permisos, consentimiento y tratamiento de datos de acuerdo con sus reglas.
+
+## API local
+
+- `GET /health`
+- `POST /v1/jobs` multipart: `video`, `video_id`, `category`, `calibration`, con sesión Firebase en Authorization.
+- `GET /v1/jobs/{job_id}`
+- `GET /v1/jobs/{job_id}/stats`
+- `GET /v1/jobs/{job_id}/replay`
+- `POST /v1/jobs/{job_id}/ai-report` (informe local; Ollama opcional).
+
+## Despliegues anteriores
+
+`main.py`, `Dockerfile`, `deploy-cloud-run.ps1` y `deploy-cloud-run.sh` corresponden a la arquitectura Cloud Run anterior y no se usan en el modo gratuito. Los scripts de despliegue se han bloqueado para evitar habilitar APIs facturables por accidente.
