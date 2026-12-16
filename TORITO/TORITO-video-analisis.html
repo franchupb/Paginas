@@ -85,7 +85,7 @@
 <div class="campo"><label>REPLAY TÁCTICO GENERADO</label><video id="pitchReplayVideo" controls playsinline style="width:100%;max-height:440px;background:#111;border-radius:12px"></video></div>
 <div class="campo" style="margin-top:12px"><label>ESTADÍSTICAS DEL MOTOR</label><pre id="pitchReplayStats" style="white-space:pre-wrap;overflow:auto;max-height:360px;padding:12px;background:var(--gris);border:1px solid var(--borde);border-radius:10px;font:12px/1.5 ui-monospace,monospace"></pre></div>
 <p class="subtexto" id="pitchReplayLimitaciones"></p>
-<div class="acciones" style="margin-top:12px"><button class="btn btn-primary" id="btnGenerarInformeIA" type="button">✦ Generar informe táctico con Gemini</button><span class="subtexto" id="pitchReplayIAEstado" role="status">La IA interpreta las estadísticas del motor; no vuelve a analizar el video.</span></div>
+<div class="acciones" style="margin-top:12px"><button class="btn btn-primary" id="btnGenerarInformeIA" type="button">✦ Generar informe táctico con Gemini</button><span class="subtexto" id="pitchReplayIAEstado" role="status">El informe se genera localmente; opcionalmente puede usar un modelo Ollama instalado en esta computadora.</span></div>
 <section id="pitchReplayIAResultado" class="oculto" style="margin-top:12px"><div class="seccion-titulo"><div><h3>Informe táctico asistido por IA</h3><p class="subtexto" id="pitchReplayIAModelo"></p></div></div><div id="pitchReplayIAContenido" style="white-space:pre-wrap;line-height:1.65;font-size:12px;padding:14px;border:1px solid var(--borde);border-radius:10px;background:#fff"></div><p class="subtexto">Informe orientativo basado en las estadísticas disponibles. Revisá cada interpretación con el video y el criterio del cuerpo técnico.</p></section>
 </div>
 </div>
@@ -349,8 +349,8 @@ function registrarPuntoCalibracionPitchReplay(event){
 async function ejecutarPitchReplay(){
  asegurarAcceso();
  if(!puedeEditar)throw new Error("Tu perfil no puede iniciar análisis.");
- if(!videoActual?.storagePath)throw new Error("Seleccioná un vídeo propio guardado en Firebase Storage; los enlaces externos no se pueden procesar.");
- if(!PITCH_REPLAY_API)throw new Error("El backend Pitch Replay todavía no está desplegado o configurado. La integración web ya está preparada.");
+ if(!videoActual?.downloadURL&&!videoActual?.localURL)throw new Error("Para procesar el partido necesitás un video propio disponible en esta computadora o en la biblioteca de TORITO. Los enlaces externos no se pueden descargar automáticamente.");
+ if(!PITCH_REPLAY_API)throw new Error("No está configurado el servidor local. Iniciá start-local.ps1 en tu computadora.");
  let calibration=$("pitchCalibrationFile").files?.[0];
  if(Object.keys(pitchReplayCalibrationPoints).length===4){
   const webCalibration={torito_web_calibration:true,time_seconds:pitchReplayCalibrationTime,points:pitchReplayCalibrationPoints};
@@ -359,30 +359,39 @@ async function ejecutarPitchReplay(){
  if(!calibration)throw new Error("Capturá un fotograma y marcá las cuatro esquinas, o adjuntá un calibration.json existente.");
  if(calibration.size>256*1024)throw new Error("El archivo de calibración supera 256 KB.");
  const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;
- $("pitchReplayResultados").classList.add("oculto");status.textContent="Validando sesión y enviando el trabajo…";
+ $("pitchReplayResultados").classList.add("oculto");status.textContent="Descargando el video a esta computadora para procesarlo localmente…";
  try{
-  const token=await auth.currentUser.getIdToken(true),form=new FormData();
-  form.append("storage_path",videoActual.storagePath);form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
+  const token=await auth.currentUser.getIdToken(true);
+  const sourceUrl=videoActual.localURL||videoActual.downloadURL;
+  const videoResponse=await fetch(sourceUrl);
+  if(!videoResponse.ok)throw new Error("No se pudo descargar el video. Comprobá tu conexión y los permisos de Firebase Storage.");
+  const videoBlob=await videoResponse.blob();
+  if(!videoBlob.size)throw new Error("El video descargado está vacío.");
+  if(videoBlob.size>2*1024*1024*1024)throw new Error("El video supera el máximo local de 2 GB.");
+  const fileName=(videoActual.archivoNombre||videoActual.titulo||"partido.mp4").replace(/[^a-zA-Z0-9._-]/g,"_");
+  const form=new FormData();
+  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv)$/i)?fileName:fileName+".mp4");
+  form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
+  status.textContent="Enviando video al procesador local…";
   const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
   const payload=await created.json().catch(()=>({}));
   if(!created.ok)throw new Error(payload.detail||"No se pudo iniciar el análisis ("+created.status+").");
-  const jobId=payload.job_id;if(!jobId)throw new Error("El servidor no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
-  status.textContent="Trabajo "+jobId.slice(0,8)+" en cola…";
+  const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
+  status.textContent="Trabajo "+jobId.slice(0,8)+" en cola local…";
   const limite=Date.now()+3*60*60*1000;
   while(Date.now()<limite){
-   await new Promise(resolve=>setTimeout(resolve,4000));
+   await new Promise(resolve=>setTimeout(resolve,3000));
    const currentToken=await auth.currentUser.getIdToken();
    const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
    const job=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(job.detail||"No se pudo consultar el estado del análisis.");
+   if(!response.ok)throw new Error(job.detail||"No se pudo consultar el estado del análisis local.");
    status.textContent=(job.stage||job.status)+" · "+(Number(job.progress)||0)+"%"+(job.message?" · "+job.message:"");
-   if(job.status==="failed")throw new Error(job.error||"El procesamiento falló.");
+   if(job.status==="failed")throw new Error(job.error||"El procesamiento local falló.");
    if(job.status==="completed"){
     if(!job.result?.replay_endpoint||!job.result?.stats_endpoint)throw new Error("El servidor finalizó sin devolver todos los archivos.");
-    const resultToken=await auth.currentUser.getIdToken();
-    const headers={Authorization:"Bearer "+resultToken};
+    const headers={Authorization:"Bearer "+(await auth.currentUser.getIdToken())};
     const replayResponse=await fetch(PITCH_REPLAY_API+job.result.replay_endpoint,{headers});
-    if(!replayResponse.ok)throw new Error("No se pudo descargar el replay táctico.");
+    if(!replayResponse.ok)throw new Error("No se pudo descargar el replay táctico local.");
     const replayBlob=await replayResponse.blob();
     if(pitchReplayObjectUrl)URL.revokeObjectURL(pitchReplayObjectUrl);
     pitchReplayObjectUrl=URL.createObjectURL(replayBlob);
@@ -393,11 +402,11 @@ async function ejecutarPitchReplay(){
     $("pitchReplayStats").textContent=JSON.stringify(stats,null,2);
     $("pitchReplayLimitaciones").textContent=(job.result.limitations||[]).join(" · ");
     $("pitchReplayResultados").classList.remove("oculto");
-    status.textContent="Análisis completado. Los enlaces de resultados vencen a los 30 minutos.";
+    status.textContent="Análisis completado. Replay y estadísticas guardados en esta computadora.";
     return;
    }
   }
-  throw new Error("El análisis sigue en curso. Consultá el trabajo nuevamente más tarde.");
+  throw new Error("El análisis sigue en curso. Dejá abierto el servidor local y consultá nuevamente.");
  }finally{btn.disabled=false;}
 }
 
@@ -406,16 +415,16 @@ async function generarInformePitchReplayIA(){
  if(!pitchReplayJobId)throw new Error("Primero completá un análisis Pitch Replay.");
  if(!PITCH_REPLAY_API)throw new Error("El backend Pitch Replay no está configurado.");
  const btn=$("btnGenerarInformeIA"),status=$("pitchReplayIAEstado");
- btn.disabled=true;status.textContent="Gemini está interpretando las estadísticas…";
+ btn.disabled=true;status.textContent="Generando informe táctico sin servicios pagos…";
  try{
   const token=await auth.currentUser.getIdToken(true);
   const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(pitchReplayJobId)+"/ai-report",{method:"POST",headers:{Authorization:"Bearer "+token}});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.detail||"No se pudo generar el informe ("+response.status+").");
   $("pitchReplayIAModelo").textContent="Modelo: "+payload.model;
-  $("pitchReplayIAContenido").textContent=payload.report||"Gemini no devolvió un informe.";
+  $("pitchReplayIAContenido").textContent=payload.report||"El generador local no devolvió un informe.";
   $("pitchReplayIAResultado").classList.remove("oculto");
-  status.textContent="Informe generado. Revisá sus interpretaciones con el video.";
+  status.textContent="Informe generado localmente. Revisá sus interpretaciones con el video.";
  }finally{btn.disabled=false;}
 }
 async function guardarEnlace(url,metadata){asegurarAcceso();const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("El enlace debe comenzar con http o https.");await addDoc(collection(db,COLECCION),{...metadata,tipoRegistro:"video",categoria:categoria(),url:parsed.href,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}
