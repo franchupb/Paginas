@@ -262,13 +262,13 @@ function dibujarCancha(){
 function renderizarMapasCampo(){
  const lista=$("listaMapasGuardados");if(!lista)return;
  const propios=mapasCampo.filter(x=>x.videoId===videoActual?.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
- lista.innerHTML=propios.length?propios.map(m=>'<article class="evento"><time>'+formatoTiempo(m.inicio||0)+'</time><div><strong>'+escapar(m.titulo||"Pizarra táctica")+'</strong><p>'+escapar(m.descripcion||"")+' · '+(m.marcas||[]).length+' marcas</p></div><button class="icon-btn" data-cargar-mapa="'+escapar(m.id)+'">Ver</button></article>').join(""):'<div class="vacio">Todavía no hay pizarras guardadas para este video.</div>';
+ lista.innerHTML=propios.length?propios.sort((a,b)=>(Number(a.inicio)||0)-(Number(b.inicio)||0)).map(m=>'<article class="evento"><time>'+formatoTiempo(m.inicio||0)+'</time><div><strong>'+escapar(m.titulo||"Pizarra táctica")+'</strong><p>'+escapar(m.descripcion||"")+' · '+(m.marcas||[]).length+' marcas · posición guardada</p></div><button class="icon-btn" data-cargar-mapa="'+escapar(m.id)+'">Ir al momento</button></article>').join(""):'<div class="vacio">Todavía no hay pizarras guardadas para este video.</div>';
 }
-async function guardarMapaCampo(){
+async async function guardarMapaCampo(){
  asegurarAcceso();if(!videoActual)throw new Error("Seleccioná un video antes de guardar la pizarra.");
  if(!marcasCampo.length)throw new Error("Agregá al menos una marca en la cancha.");
  const v=$("playerWrap").querySelector("video");
- await addDoc(collection(db,COLECCION),{tipoRegistro:"mapa_tactico",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:v?.currentTime||0,fin:v?.currentTime||0,etiqueta:etiquetaActual,titulo:"Pizarra táctica",descripcion:"Posiciones y movimientos cargados manualmente",marcas:marcasCampo,metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+ const segundoActual=Number(v?.currentTime)||0;await addDoc(collection(db,COLECCION),{tipoRegistro:"mapa_tactico",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:segundoActual,fin:segundoActual,etiqueta:etiquetaActual,titulo:"Pizarra táctica",descripcion:"Posiciones y movimientos cargados manualmente",marcas:marcasCampo.map(m=>({...m})),metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
  estado("Pizarra táctica guardada en Firebase.","ok");marcasCampo=[];dibujarCancha();$("btnGuardarCampo").disabled=true;
 }
 function enlazarCampo(){
@@ -281,7 +281,7 @@ function enlazarCampo(){
  $("btnLimpiarCampo").addEventListener("click",()=>{marcasCampo=[];$("btnGuardarCampo").disabled=true;$("btnDeshacerCampo").disabled=true;dibujarCancha();});
  $("btnGuardarCampo").addEventListener("click",()=>guardarMapaCampo().catch(e=>estado(e.message,"error")));
  $("btnHeatmapCampo").addEventListener("click",()=>{verHeatmap=!verHeatmap;$("btnHeatmapCampo").classList.toggle("btn-primary",verHeatmap);$("btnHeatmapCampo").textContent=verHeatmap?"Ocultar mapa de calor":"Ver mapa de calor";dibujarCancha();$("estadoCampo").textContent=verHeatmap?"Mapa de calor orientativo generado con las marcas manuales guardadas. No representa tracking automático.":"Vista de pizarra táctica.";});
- $("listaMapasGuardados").addEventListener("click",e=>{const b=e.target.closest("[data-cargar-mapa]");if(!b)return;const m=mapasCampo.find(x=>x.id===b.dataset.cargarMapa);if(m){marcasCampo=[...(m.marcas||[])];dibujarCancha();$("btnGuardarCampo").disabled=true;$("estadoCampo").textContent="Pizarra cargada para consulta. Modificá y guardá si querés crear una nueva versión."; }});
+ $("listaMapasGuardados").addEventListener("click",e=>{const b=e.target.closest("[data-cargar-mapa]");if(!b)return;const m=mapasCampo.find(x=>x.id===b.dataset.cargarMapa);if(m){marcasCampo=[...(m.marcas||[])];dibujarCancha();$("btnGuardarCampo").disabled=true;const v=$("playerWrap").querySelector("video");if(v&&Number.isFinite(Number(m.inicio))){v.currentTime=Math.max(0,Number(m.inicio));$("estadoCampo").textContent="Pizarra cargada. Video ubicado en "+formatoTiempo(m.inicio)+". Podés reproducir desde ese instante y comparar la disposición."; }else{$("estadoCampo").textContent="Pizarra cargada para consulta en "+formatoTiempo(m.inicio||0)+". En videos externos, ubicá manualmente ese instante en el reproductor del proveedor.";} }});
  window.addEventListener("resize",dibujarCancha);dibujarCancha();
 }
 
