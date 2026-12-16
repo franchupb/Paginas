@@ -304,13 +304,57 @@ async function guardarArchivo(file,metadata){
     videos.unshift(registro);renderizarVideos();reproducirVideo(registro);
     estado("Video subido y guardado en Firebase. Ya está disponible en la biblioteca de TORITO.","ok");
   }catch(error){try{await deleteObject(referencia);}catch(limpieza){console.warn("No se pudo limpiar el archivo sin registro Firestore",limpieza);}throw error;}
-}async function ejecutarPitchReplay(){
+}const pitchReplayLandmarks=[
+ ["left_corner_far","Esquina izquierda lejana"],
+ ["right_corner_far","Esquina derecha lejana"],
+ ["left_corner_near","Esquina izquierda cercana"],
+ ["right_corner_near","Esquina derecha cercana"]
+];
+function dibujarPuntosCalibracionPitchReplay(){
+ const canvas=$("pitchReplayCalibrationCanvas");if(!canvas||!pitchReplayCalibrationBase)return;
+ const ctx=canvas.getContext("2d");ctx.putImageData(pitchReplayCalibrationBase,0,0);
+ pitchReplayLandmarks.forEach(([key,label],i)=>{
+  const point=pitchReplayCalibrationPoints[key];if(!point)return;
+  ctx.beginPath();ctx.arc(point[0],point[1],Math.max(12,canvas.width/100),0,Math.PI*2);
+  ctx.fillStyle="#f47721";ctx.fill();ctx.lineWidth=Math.max(3,canvas.width/500);ctx.strokeStyle="#fff";ctx.stroke();
+  ctx.font="bold "+Math.max(18,canvas.width/45)+"px Arial";ctx.fillStyle="#fff";ctx.strokeStyle="#171717";ctx.lineWidth=4;
+  ctx.strokeText(String(i+1),point[0]+canvas.width/100,point[1]-canvas.width/100);ctx.fillText(String(i+1),point[0]+canvas.width/100,point[1]-canvas.width/100);
+ });
+ const count=Object.keys(pitchReplayCalibrationPoints).length;
+ $("pitchReplayCalibrationStatus").textContent=count===4
+  ?"Calibración lista: 4 esquinas marcadas. Fotograma "+formatoTiempo(pitchReplayCalibrationTime)+"."
+  :"Punto "+(count+1)+" de 4: "+pitchReplayLandmarks[count][1]+".";
+}
+function capturarFotogramaCalibracionPitchReplay(){
+ const video=$("playerWrap").querySelector("video");
+ if(!video||!video.videoWidth||!video.videoHeight)throw new Error("Seleccioná un vídeo propio y esperá a que el reproductor termine de cargar.");
+ video.pause();const canvas=$("pitchReplayCalibrationCanvas");
+ canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ pitchReplayCalibrationBase=ctx.getImageData(0,0,canvas.width,canvas.height);
+ pitchReplayCalibrationTime=Number(video.currentTime)||0;pitchReplayCalibrationPoints={};
+ $("pitchReplayCalibrationWrap").classList.remove("oculto");dibujarPuntosCalibracionPitchReplay();
+}
+function registrarPuntoCalibracionPitchReplay(event){
+ if(!pitchReplayCalibrationBase)return;
+ const keys=pitchReplayLandmarks.map(x=>x[0]),next=keys.find(k=>!pitchReplayCalibrationPoints[k]);
+ if(!next)return;
+ const canvas=$("pitchReplayCalibrationCanvas"),rect=canvas.getBoundingClientRect();
+ const x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;
+ pitchReplayCalibrationPoints[next]=[Number(x.toFixed(2)),Number(y.toFixed(2))];
+ dibujarPuntosCalibracionPitchReplay();
+}
+async function ejecutarPitchReplay(){
  asegurarAcceso();
  if(!puedeEditar)throw new Error("Tu perfil no puede iniciar análisis.");
  if(!videoActual?.storagePath)throw new Error("Seleccioná un vídeo propio guardado en Firebase Storage; los enlaces externos no se pueden procesar.");
  if(!PITCH_REPLAY_API)throw new Error("El backend Pitch Replay todavía no está desplegado o configurado. La integración web ya está preparada.");
- const calibration=$("pitchCalibrationFile").files?.[0];
- if(!calibration)throw new Error("Adjuntá el calibration.json compatible con Pitch Replay.");
+ let calibration=$("pitchCalibrationFile").files?.[0];
+ if(Object.keys(pitchReplayCalibrationPoints).length===4){
+  const webCalibration={torito_web_calibration:true,time_seconds:pitchReplayCalibrationTime,points:pitchReplayCalibrationPoints};
+  calibration=new File([JSON.stringify(webCalibration)],"torito-calibration.json",{type:"application/json"});
+ }
+ if(!calibration)throw new Error("Capturá un fotograma y marcá las cuatro esquinas, o adjuntá un calibration.json existente.");
  if(calibration.size>256*1024)throw new Error("El archivo de calibración supera 256 KB.");
  const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;
  $("pitchReplayResultados").classList.add("oculto");status.textContent="Validando sesión y enviando el trabajo…";
@@ -1342,6 +1386,9 @@ $("selectorCategoria").addEventListener("change",()=>{suscribirCategoria();$("st
 $("btnAgregarVideo").addEventListener("click",()=>{if(!puedeEditar)return;seleccionarTipoCarga("archivo");$("formVideo").reset();$("fechaVideoInput").value=new Date().toISOString().slice(0,10);mostrarModal("modalVideo");});
 document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>seleccionarTipoCarga(b.dataset.tipo)));
 document.querySelectorAll("[data-cerrar]").forEach(b=>b.addEventListener("click",()=>cerrarModal(b.dataset.cerrar)));
+$("btnCapturarCalibracionPitchReplay").addEventListener("click",()=>{try{capturarFotogramaCalibracionPitchReplay();}catch(e){$("pitchReplayCalibrationStatus").textContent=e.message;}});
+$("btnReiniciarCalibracionPitchReplay").addEventListener("click",()=>{pitchReplayCalibrationPoints={};if(pitchReplayCalibrationBase)dibujarPuntosCalibracionPitchReplay();});
+$("pitchReplayCalibrationCanvas").addEventListener("click",registrarPuntoCalibracionPitchReplay);
 $("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));
 $("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
 $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{const editando=!!registroEditando;await guardarEvento(e);cerrarModal("modalEvento");$("eventoTipo").disabled=false;estado(editando?"Análisis actualizado correctamente.":"Análisis guardado.","ok");}catch(err){estado(err.message,"error");alert(err.message);}});
