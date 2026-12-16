@@ -819,7 +819,18 @@ function metricasColectivas(videoId){
  const jugadoras=new Set(ts.map(p=>p.jugadoraId||p.jugadora).filter(Boolean));
  const movimientos=marcas.filter(m=>m.tipo==="movimiento"&&m.fin&&Number.isFinite(Number(m.x))&&Number.isFinite(Number(m.fin.x)));
  const avance=movimientos.filter(m=>Math.abs(Number(m.fin.x)-Number(m.x))>.025).length;
- return {clips:cs.length,pizarras:ms.length,posiciones:ts.length,jugadoras:jugadoras.size,marcas:marcas.length,balon:contar("pelota"),jugadorasMarcadas:contar("jugadora"),rivales:contar("rival"),movimientos:movimientos.length,progresiones:avance,ataque:porEtiqueta("ataque"),defensa:porEtiqueta("defensa"),transicion:porEtiqueta("transición"),pelotaParada:porEtiqueta("pelota parada")};
+ const calibracion=calibracionesCancha.filter(x=>x.videoId===videoId).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")))[0];
+ const largo=Number($("largoCanchaMetros")?.value)||40,ancho=Number($("anchoCanchaMetros")?.value)||20,ventana=Number($("ventanaFormaEquipoIA")?.value)||5;
+ let forma={ancho:null,profundidad:null,dispersion:null,separacion:null,bloque:null,ventanas:0,jugadorasIA:0};
+ const detecciones=deteccionesAsistidas.filter(d=>d.videoId===videoId&&d.clase==="person"&&d.caja&&Number(d.confianza)>=.5&&d.jugadoraId);
+ if(calibracion?.homografia&&detecciones.length){
+  const ventanas=new Map();
+  detecciones.forEach(d=>{const c=d.caja,p=transformarCancha(Number(c.x)+Number(c.ancho)/2,Number(c.y)+Number(c.alto),calibracion.homografia);if(!p)return;const k=Math.floor((Number(d.segundo)||0)/ventana);if(!ventanas.has(k))ventanas.set(k,new Map());const m=ventanas.get(k),id=d.jugadoraId,prev=m.get(id);if(!prev||Number(d.confianza)>Number(prev.confianza))m.set(id,{...p,confianza:Number(d.confianza)||0});});
+  const medidas=[];
+  for(const mapa of ventanas.values()){const ps=[...mapa.values()];if(ps.length<3)continue;const xs=ps.map(p=>p.x*largo),ys=ps.map(p=>p.y*ancho),cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=ys.reduce((a,b)=>a+b,0)/ys.length;const orden=xs.slice().sort((a,b)=>a-b),grupos=[];for(const x of orden){let g=grupos[grupos.length-1];if(!g||x-g.ultimo>3.5)grupos.push(g={valores:[],ultimo:x});g.valores.push(x);g.ultimo=x;}const centros=grupos.map(g=>g.valores.reduce((a,b)=>a+b,0)/g.valores.length);const separaciones=centros.slice(1).map((x,i)=>x-centros[i]);medidas.push({ancho:Math.max(...xs)-Math.min(...xs),profundidad:Math.max(...ys)-Math.min(...ys),dispersion:ps.reduce((a,p)=>a+Math.hypot(p.x*largo-cx,p.y*ancho-cy),0)/ps.length,separacion:separaciones.length?separaciones.reduce((a,b)=>a+b,0)/separaciones.length:null,bloque:Math.max(...xs)-Math.min(...xs),n:ps.length});}
+  if(medidas.length){for(const k of ["ancho","profundidad","dispersion","bloque"]){forma[k]=medidas.reduce((a,m)=>a+m[k],0)/medidas.length;}const sep=medidas.filter(m=>m.separacion!==null);forma.separacion=sep.length?sep.reduce((a,m)=>a+m.separacion,0)/sep.length:null;forma.ventanas=medidas.length;forma.jugadorasIA=Math.max(...medidas.map(m=>m.n));}
+ }
+ return {clips:cs.length,pizarras:ms.length,posiciones:ts.length,jugadoras:jugadoras.size,marcas:marcas.length,balon:contar("pelota"),jugadorasMarcadas:contar("jugadora"),rivales:contar("rival"),movimientos:movimientos.length,progresiones:avance,ataque:porEtiqueta("ataque"),defensa:porEtiqueta("defensa"),transicion:porEtiqueta("transición"),pelotaParada:porEtiqueta("pelota parada"),deteccionesIA:detecciones.length,pasesConfirmados:pasesConfirmadosIA.filter(p=>p.videoId===videoId).length,forma};
 }
 function poblarComparadorEquipo(){
  const sel=$("videoCompararEquipo");if(!sel)return;const actual=sel.value;
@@ -837,9 +848,11 @@ function analizarRendimientoColectivo(comparar=false){
  if(comparar){
   const id=$("videoCompararEquipo").value,v=videos.find(x=>x.id===id);
   if(!v)throw new Error("Elegí otro partido de esta categoría.");
-  const otro=metricasColectivas(v.id),nombres=[["Clips","clips"],["Posiciones individuales","posiciones"],["Jugadoras seguidas","jugadoras"],["Marcas de pelota","balon"],["Movimientos","movimientos"],["Ataque","ataque"],["Defensa","defensa"],["Transición","transicion"],["Pelota parada","pelotaParada"]];
-  html+='<h4>Comparación · '+escapar(v.titulo||"Video")+'</h4><div class="tabla-responsive"><table><thead><tr><th>Indicador</th><th>Partido actual</th><th>Otro partido</th><th>Diferencia</th></tr></thead><tbody>'+nombres.map(([n,k])=>'<tr><td>'+n+'</td><td>'+actual[k]+'</td><td>'+otro[k]+'</td><td>'+(actual[k]-otro[k]>0?"+":"")+(actual[k]-otro[k])+'</td></tr>').join("")+'</tbody></table></div>';
-  html+='<p class="subtexto">Comparación de cantidades registradas. Para que sea justa, considerá la duración de cada video, cantidad de anotaciones y criterios de registro.</p>';
+  const otro=metricasColectivas(v.id),nombres=[["Clips etiquetados","clips"],["Pizarras tácticas","pizarras"],["Seguimientos manuales","posiciones"],["Jugadoras seguidas manualmente","jugadoras"],["Marcas de pelota","balon"],["Movimientos dibujados","movimientos"],["Clips de ataque","ataque"],["Clips de defensa","defensa"],["Clips de transición","transicion"],["Clips de pelota parada","pelotaParada"],["Detecciones IA de personas","deteccionesIA"],["Pases confirmados manualmente","pasesConfirmados"]];
+  const espaciales=[["Ancho medio del equipo (m)","ancho"],["Profundidad media (m)","profundidad"],["Dispersión media al centro (m)","dispersion"],["Separación media entre sectores (m)","separacion"],["Extensión longitudinal media (m)","bloque"]];
+  const fmt=x=>x===null||!Number.isFinite(Number(x))?"N/D":Number(x).toFixed(1);
+  html+='<h4>Comparación · '+escapar(v.titulo||"Video")+'</h4><div class="tabla-responsive"><table><thead><tr><th>Indicador</th><th>Partido actual</th><th>Otro partido</th><th>Diferencia</th></tr></thead><tbody>'+nombres.map(([n,k])=>'<tr><td>'+n+'</td><td>'+actual[k]+'</td><td>'+otro[k]+'</td><td>'+(actual[k]-otro[k]>0?"+":"")+(actual[k]-otro[k])+'</td></tr>').join("")+espaciales.map(([n,k])=>{const a=actual.forma[k],b=otro.forma[k],ok=a!==null&&b!==null;return '<tr><td>'+n+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>'+(ok?fmt(a-b):"N/D")+'</td></tr>';}).join("")+'</tbody></table></div>';
+  html+='<p class="subtexto">La comparación espacial usa detecciones de personas identificadas manualmente, calibración propia de cada partido y ventanas temporales iguales. Se excluyen ventanas con menos de tres jugadoras. N/D significa que no hay datos suficientes o falta calibración. Las cantidades registradas dependen del volumen de anotaciones y no deben interpretarse como rendimiento por sí solas.</p>';
  }
  dest.innerHTML=html+'<p class="subtexto">No son métricas automáticas de posesión, distancia, velocidad ni recuperaciones. Las marcas de pelota cuentan anotaciones, no toques reales; los vectores solo cuentan movimientos dibujados manualmente.</p>';
 }
