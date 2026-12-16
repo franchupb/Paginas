@@ -27,7 +27,7 @@ PROJECT = os.getenv("FIREBASE_PROJECT_ID", "torito-56078")
 BUCKET_NAME = os.getenv("FIREBASE_STORAGE_BUCKET", "torito-56078.firebasestorage.app")
 MAX_SECONDS = int(os.getenv("MAX_VIDEO_SECONDS", "7200"))
 MAX_CALIBRATION_BYTES = 256 * 1024
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
 GEMINI_LOCATION = os.getenv("GEMINI_LOCATION", "global")
 ALLOWED_CATEGORIES = {"Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"}
 
