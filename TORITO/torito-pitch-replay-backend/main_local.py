@@ -38,6 +38,12 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
+@app.middleware("http")
+async def private_network_preflight_header(request, call_next):
+    response = await call_next(request)
+    response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
+
 def require_local_session(authorization: Optional[str]):
     # The API binds only to loopback. Firebase authentication is enforced by
     # the hosted frontend before requests are sent; no service account/key is used.
