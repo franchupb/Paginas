@@ -78,6 +78,14 @@
 <section class="panel panel-pad" style="margin-top:12px">
 <div class="seccion-titulo"><div><h3>Detección asistida</h3><p class="subtexto">Analiza el fotograma actual para localizar personas y pelota. Requiere conexión para cargar el modelo.</p></div><span class="etiqueta">EXPERIMENTAL</span></div>
 <div class="drawing-tools"><button class="btn" id="btnCargarModelo">Cargar modelo de detección</button><button class="btn btn-primary" id="btnDetectarFotograma" disabled>Analizar fotograma actual</button><button class="btn" id="btnLimpiarDetecciones">Limpiar resultados</button></div>
+<div class="drawing-tools" style="margin-top:10px">
+ <label for="seguimientoDesde">DESDE (SEG)</label><input id="seguimientoDesde" type="number" min="0" step="1" value="0" style="width:85px">
+ <label for="seguimientoHasta">HASTA (SEG)</label><input id="seguimientoHasta" type="number" min="1" step="1" value="10" style="width:85px">
+ <label for="seguimientoPaso">CADA (SEG)</label><select id="seguimientoPaso"><option value="0.5">0,5</option><option value="1" selected>1</option><option value="2">2</option></select>
+ <button class="btn btn-primary" id="btnSeguirSecuencia" disabled>Analizar secuencia</button>
+</div>
+<p class="subtexto" id="progresoSeguimiento" aria-live="polite">Límite experimental: 60 segundos por análisis.</p>
+<div id="resultadosSeguimiento" class="lista-eventos"></div>
 <p class="subtexto" id="estadoDeteccion" aria-live="polite">Seleccioná un video propio y cargá el modelo para comenzar. Los enlaces externos no son compatibles con esta función.</p>
 <div id="resultadosDeteccion" class="lista-eventos"></div>
 </section>
@@ -208,7 +216,7 @@ function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.r
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
 let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, verRecorridosEquipo=false, ultimaPosicionCampo=null, comparacionEspacial=null;
-let modeloDeteccion=null, deteccionesFotograma=[], deteccionesAsistidas=[];
+let modeloDeteccion=null, deteccionesFotograma=[], deteccionesAsistidas=[];let secuenciaDetecciones=[], seguimientoEnCurso=false;
 
 const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoria=()=> $("selectorCategoria").value||"";
@@ -335,7 +343,7 @@ async function cargarModeloDeteccion(){
   const coco=await import("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/+esm");
   await tf.ready();
   modeloDeteccion=await coco.load({base:"lite_mobilenet_v2"});
-  $("btnDetectarFotograma").disabled=false;
+  $("btnDetectarFotograma").disabled=false;$("btnSeguirSecuencia").disabled=false;
   estadoUI.textContent="Modelo cargado. Pausá el video en el fotograma que quieras analizar.";
  }catch(e){
   console.error("Modelo de detección:",e);
@@ -359,6 +367,74 @@ async function detectarFotogramaActual(){
   $("estadoDeteccion").textContent="No se pudo analizar este video. Puede ser un problema de compatibilidad o permisos de lectura del fotograma.";
   throw new Error("El navegador no pudo procesar el fotograma. Probá con un video cargado directamente en TORITO.");
  }
+}
+
+function iouDetecciones(a,b){
+ const ax=a.caja[0],ay=a.caja[1],aw=a.caja[2],ah=a.caja[3],bx=b.caja[0],by=b.caja[1],bw=b.caja[2],bh=b.caja[3];
+ const x=Math.max(0,Math.min(ax+aw,bx+bw)-Math.max(ax,bx)),y=Math.max(0,Math.min(ay+ah,by+bh)-Math.max(ay,by));
+ const inter=x*y,union=aw*ah+bw*bh-inter;return union>0?inter/union:0;
+}
+function esperarFotograma(video){
+ return new Promise((resolve,reject)=>{
+  if(video.readyState>=2){resolve();return;}
+  const fin=()=>{limpiar();resolve();},error=()=>{limpiar();reject(new Error("No se pudo leer el fotograma."));};
+  const limpiar=()=>{video.removeEventListener("seeked",fin);video.removeEventListener("loadeddata",fin);video.removeEventListener("error",error);};
+  video.addEventListener("seeked",fin,{once:true});video.addEventListener("loadeddata",fin,{once:true});video.addEventListener("error",error,{once:true});
+  setTimeout(()=>{limpiar();reject(new Error("Tiempo de espera agotado al cambiar de fotograma."));},5000);
+ });
+}
+async function analizarSecuenciaTemporal(){
+ const video=$("playerWrap").querySelector("video");
+ if(!video||!video.videoWidth)throw new Error("Seleccioná un video propio.");
+ if(!modeloDeteccion)throw new Error("Primero cargá el modelo.");
+ const desde=Math.max(0,Number($("seguimientoDesde").value)||0),hasta=Math.max(0,Number($("seguimientoHasta").value)||0),paso=Number($("seguimientoPaso").value)||1;
+ if(hasta<=desde||hasta-desde>60)throw new Error("Elegí un intervalo de hasta 60 segundos, con final posterior al inicio.");
+ if(Number.isFinite(video.duration)&&hasta>video.duration)throw new Error("El final supera la duración del video.");
+ const boton=$("btnSeguirSecuencia"),estadoUI=$("progresoSeguimiento"),posicionOriginal=video.currentTime,estabaReproduciendo=!video.paused;
+ seguimientoEnCurso=true;boton.disabled=true;video.pause();secuenciaDetecciones=[];
+ const tracks=[];let siguienteId=1,frames=0;
+ try{
+  for(let t=desde;t<=hasta+.001;t+=paso){
+   if(!seguimientoEnCurso)break;
+   video.currentTime=t;await esperarFotograma(video);
+   const pred=await modeloDeteccion.detect(video,20,.35);
+   const actuales=pred.filter(p=>p.class==="person"||p.class==="sports ball").map(p=>({clase:p.class,confianza:p.score,caja:p.bbox.map(Number),segundo:t,ancho:video.videoWidth,alto:video.videoHeight}));
+   const candidatos=[];
+   for(const d of actuales)for(const tr of tracks){if(tr.clase!==d.clase||t-tr.ultimoSegundo>paso*2.1)continue;const anterior=tr.muestras[tr.muestras.length-1],iou=iouDetecciones(anterior,d);if(iou>=.15)candidatos.push({tr,d,iou});}
+   candidatos.sort((a,b)=>b.iou-a.iou);const usadosT=new Set(),usadosD=new Set();
+   for(const c of candidatos){if(usadosT.has(c.tr.id)||usadosD.has(c.d))continue;c.tr.muestras.push(c.d);c.tr.ultimoSegundo=t;usadosT.add(c.tr.id);usadosD.add(c.d);}
+   for(const d of actuales)if(!usadosD.has(d)){tracks.push({id:"trk-"+(siguienteId++),clase:d.clase,ultimoSegundo:t,muestras:[d]});}
+   frames++;estadoUI.textContent="Analizando "+formatoTiempo(t)+" · "+frames+" fotogramas · "+tracks.length+" trayectorias provisionales.";
+  }
+  secuenciaDetecciones=tracks.filter(t=>t.muestras.length>1);
+  renderizarSeguimientoTemporal();
+  estadoUI.textContent="Análisis terminado: "+frames+" fotogramas, "+secuenciaDetecciones.length+" trayectorias con más de una detección.";
+ }finally{
+  seguimientoEnCurso=false;boton.disabled=false;
+  try{video.currentTime=posicionOriginal;await esperarFotograma(video);}catch(_){}
+  if(estabaReproduciendo)video.play().catch(()=>{});
+ }
+}
+function renderizarSeguimientoTemporal(){
+ const cont=$("resultadosSeguimiento");
+ if(!secuenciaDetecciones.length){cont.innerHTML='<div class="vacio">No se pudieron enlazar detecciones entre fotogramas. Probá otro tramo o revisá la calidad del video.</div>';return;}
+ cont.innerHTML=secuenciaDetecciones.map(tr=>{
+  const opciones='<option value="">Sin identificar</option>'+jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+escapar(nombreJugadorAnalisis(j))+'</option>').join("");
+  return '<article class="evento"><div><strong>'+ (tr.clase==="person"?"Persona":"Pelota")+' · '+tr.muestras.length+' muestras</strong><p>'+formatoTiempo(tr.muestras[0].segundo)+'–'+formatoTiempo(tr.muestras[tr.muestras.length-1].segundo)+' · ID '+tr.id+'</p></div>'+(tr.clase==="person"?'<select data-track-jugadora="'+tr.id+'" aria-label="Identificar trayectoria">'+opciones+'</select>':'<span class="etiqueta">OBJETO</span>')+'</article>';
+ }).join("")+'<button class="btn btn-primary" id="btnGuardarSeguimientoTemporal">Guardar trayectorias</button>';
+ $("btnGuardarSeguimientoTemporal").addEventListener("click",()=>guardarSeguimientoTemporal().catch(e=>estado(e.message,"error")));
+}
+async function guardarSeguimientoTemporal(){
+ asegurarAcceso();if(!videoActual||!secuenciaDetecciones.length)throw new Error("No hay trayectorias para guardar.");
+ const selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")];
+ for(const tr of secuenciaDetecciones){
+  const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
+  for(const d of tr.muestras){
+   await addDoc(collection(db,COLECCION),{tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+  }
+ }
+ $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
+ estado("Seguimiento temporal guardado.","ok");
 }
 function renderizarDetecciones(){
  const cont=$("resultadosDeteccion");
@@ -475,7 +551,7 @@ $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{await
 $("listaVideos").addEventListener("click",e=>{const ver=e.target.closest("[data-ver]"),del=e.target.closest("[data-borrar-video]");if(ver){const v=videos.find(x=>x.id===ver.dataset.ver);if(v)reproducirVideo(v);}if(del)eliminarRegistro(del.dataset.borrarVideo).catch(err=>estado(err.message,"error"));});
 $("listaClips").addEventListener("click",e=>{const b=e.target.closest("[data-ir-clip]");if(!b)return;const clip=clips.find(x=>x.id===b.dataset.irClip),v=$("playerWrap").querySelector("video");if(v&&clip){clipActivo={fin:clip.fin};v.currentTime=clip.inicio;v.play();}});
 $("listaNotas").addEventListener("click",e=>{const b=e.target.closest("[data-borrar-evento]"),ir=e.target.closest("[data-ir-nota]");if(ir){const item=notas.find(x=>x.id===ir.dataset.irNota),v=$("playerWrap").querySelector("video");if(item&&v){v.currentTime=item.inicio||0;if(item.tipoRegistro==="dibujo"&&item.trazos){trazosDibujo=item.trazos;redibujarLienzo();}}}if(b)eliminarRegistro(b.dataset.borrarEvento).catch(err=>estado(err.message,"error"));});
-$("btnDibujar").addEventListener("click",()=>{modoDibujo=!modoDibujo;const c=$("lienzoAnalisis");c?.classList.toggle("dibujando",modoDibujo);$("btnDibujar").classList.toggle("btn-primary",modoDibujo);});$("btnDeshacerDibujo").addEventListener("click",()=>{trazosDibujo.pop();redibujarLienzo();$("btnDeshacerDibujo").disabled=!trazosDibujo.length;$("btnGuardarDibujo").disabled=!trazosDibujo.length;});$("btnLimpiarDibujo").addEventListener("click",()=>{trazosDibujo=[];redibujarLienzo();$("btnDeshacerDibujo").disabled=true;$("btnGuardarDibujo").disabled=true;});$("btnGuardarDibujo").addEventListener("click",()=>guardarDibujo().catch(e=>estado(e.message,"error")));$("btnImprimirInforme").addEventListener("click",generarInforme);$("btnCargarModelo").addEventListener("click",()=>cargarModeloDeteccion().catch(e=>estado(e.message,"error")));$("btnDetectarFotograma").addEventListener("click",()=>detectarFotogramaActual().catch(e=>estado(e.message,"error")));$("btnLimpiarDetecciones").addEventListener("click",()=>{deteccionesFotograma=[];$("resultadosDeteccion").innerHTML="";$("estadoDeteccion").textContent="Resultados limpiados.";});enlazarCampo();$("filtroEtiqueta").addEventListener("change",renderizarEventos);$("btnNuevoClip").addEventListener("click",()=>abrirModalEvento("clip"));$("btnNuevaNota").addEventListener("click",()=>abrirModalEvento("nota"));
+$("btnDibujar").addEventListener("click",()=>{modoDibujo=!modoDibujo;const c=$("lienzoAnalisis");c?.classList.toggle("dibujando",modoDibujo);$("btnDibujar").classList.toggle("btn-primary",modoDibujo);});$("btnDeshacerDibujo").addEventListener("click",()=>{trazosDibujo.pop();redibujarLienzo();$("btnDeshacerDibujo").disabled=!trazosDibujo.length;$("btnGuardarDibujo").disabled=!trazosDibujo.length;});$("btnLimpiarDibujo").addEventListener("click",()=>{trazosDibujo=[];redibujarLienzo();$("btnDeshacerDibujo").disabled=true;$("btnGuardarDibujo").disabled=true;});$("btnGuardarDibujo").addEventListener("click",()=>guardarDibujo().catch(e=>estado(e.message,"error")));$("btnImprimirInforme").addEventListener("click",generarInforme);$("btnCargarModelo").addEventListener("click",()=>cargarModeloDeteccion().catch(e=>estado(e.message,"error")));$("btnSeguirSecuencia").addEventListener("click",()=>analizarSecuenciaTemporal().catch(e=>estado(e.message,"error")));$("btnDetectarFotograma").addEventListener("click",()=>detectarFotogramaActual().catch(e=>estado(e.message,"error")));$("btnLimpiarDetecciones").addEventListener("click",()=>{deteccionesFotograma=[];$("resultadosDeteccion").innerHTML="";$("estadoDeteccion").textContent="Resultados limpiados.";});enlazarCampo();$("filtroEtiqueta").addEventListener("change",renderizarEventos);$("btnNuevoClip").addEventListener("click",()=>abrirModalEvento("clip"));$("btnNuevaNota").addEventListener("click",()=>abrirModalEvento("nota"));
 $("btnPlay").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){if(v.paused)v.play();else v.pause();}});$("btnBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.max(0,v.currentTime-5);});$("btnFrameBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.max(0,v.currentTime-(1/30));}});$("btnFrameForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.min(v.duration||Infinity,v.currentTime+(1/30));}});$("btnForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.min(v.duration||Infinity,v.currentTime+5);});$("btnSlow").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=.5;});$("btnNormal").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=1;});$("btnFullscreen").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v?.requestFullscreen)v.requestFullscreen();else $("playerWrap").requestFullscreen?.();});$("timeline").addEventListener("input",e=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Number(e.target.value);});
 [["Ataque","Atacar"],["Defensa","Defender"],["Transición","Transicion"],["Pelota parada","ABP"],["Presión","Presion"],["Salida","Salida"]].forEach(([t,id])=>$("btn"+id).addEventListener("click",()=>{etiquetaActual=t;if(videoActual)abrirModalEvento("clip");else estado("Seleccioná un video antes de marcar una jugada.");}));
 }
