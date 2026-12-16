@@ -264,7 +264,7 @@ function renderizarMapasCampo(){
  const propios=mapasCampo.filter(x=>x.videoId===videoActual?.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
  lista.innerHTML=propios.length?propios.sort((a,b)=>(Number(a.inicio)||0)-(Number(b.inicio)||0)).map(m=>'<article class="evento"><time>'+formatoTiempo(m.inicio||0)+'</time><div><strong>'+escapar(m.titulo||"Pizarra táctica")+'</strong><p>'+escapar(m.descripcion||"")+' · '+(m.marcas||[]).length+' marcas · posición guardada</p></div><button class="icon-btn" data-cargar-mapa="'+escapar(m.id)+'">Ir al momento</button></article>').join(""):'<div class="vacio">Todavía no hay pizarras guardadas para este video.</div>';
 }
-async async function guardarMapaCampo(){
+async function guardarMapaCampo(){
  asegurarAcceso();if(!videoActual)throw new Error("Seleccioná un video antes de guardar la pizarra.");
  if(!marcasCampo.length)throw new Error("Agregá al menos una marca en la cancha.");
  const v=$("playerWrap").querySelector("video");
