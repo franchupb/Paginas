@@ -178,7 +178,7 @@ async function guardarArchivo(file,metadata){
   if(file.size>2*1024*1024*1024)throw new Error("El video supera el máximo permitido de 2 GB.");
   const uid=auth.currentUser.uid,id="video-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
   const nombreSeguro=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const ruta="torito-videos/"+normalizarCategoria(categoria())+"/"+uid+"/"+id+"-"+nombreSeguro;
+  const ruta="torito-videos/"+categoria()+"/"+uid+"/"+id+"-"+nombreSeguro;
   const referencia=storageRef(storage,ruta),tarea=uploadBytesResumable(referencia,file,{contentType:file.type||"video/mp4",customMetadata:{categoria:categoria(),subidoPor:uid,club:"TORITO"}});
   const progreso=$("progresoSubida");progreso.classList.remove("oculto");
   await new Promise((resolve,reject)=>tarea.on("state_changed",snap=>{const pct=Math.round(snap.bytesTransferred/snap.totalBytes*100);progreso.className="estado";progreso.textContent="Subiendo video a Firebase Storage… "+pct+"%";},reject,resolve));
