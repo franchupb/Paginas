@@ -74,6 +74,18 @@
 <input class="timeline" type="range" id="timeline" min="0" max="100" value="0" step=".1" aria-label="Línea de tiempo">
 <div class="tiempo"><span id="tiempoActual">00:00</span><span id="tiempoTotal">00:00</span></div>
 </div>
+<div class="panel panel-pad" id="panelPitchReplay" style="margin-top:12px">
+<div class="seccion-titulo"><div><h3>Análisis automatizado · Pitch Replay</h3><p class="subtexto">Procesamiento Python en segundo plano. Genera un replay táctico MP4 y estadísticas de seguimiento.</p></div><span class="etiqueta">BETA</span></div>
+<div class="form-grid" style="margin-top:10px">
+<div class="campo full"><label for="pitchCalibrationFile">CALIBRACIÓN DE CANCHA · JSON</label><input id="pitchCalibrationFile" type="file" accept=".json,application/json"><small>Adjuntá el calibration.json compatible con Pitch Replay. La homografía manual guardada por TORITO no es intercambiable con ese formato.</small></div>
+</div>
+<div class="acciones" style="margin-top:10px"><button class="btn btn-primary" id="btnRunPitchReplay" type="button">Procesar con Pitch Replay</button><span class="subtexto" id="pitchReplayEstado" role="status">Seleccioná un video propio de Firebase para habilitar el análisis.</span></div>
+<div id="pitchReplayResultados" class="oculto" style="margin-top:14px">
+<div class="campo"><label>REPLAY TÁCTICO GENERADO</label><video id="pitchReplayVideo" controls playsinline style="width:100%;max-height:440px;background:#111;border-radius:12px"></video></div>
+<div class="campo" style="margin-top:12px"><label>ESTADÍSTICAS DEL MOTOR</label><pre id="pitchReplayStats" style="white-space:pre-wrap;overflow:auto;max-height:360px;padding:12px;background:var(--gris);border:1px solid var(--borde);border-radius:10px;font:12px/1.5 ui-monospace,monospace"></pre></div>
+<p class="subtexto" id="pitchReplayLimitaciones"></p>
+</div>
+</div>
 <div class="player-meta"><div><h3 id="videoTitulo">Ningún video seleccionado</h3><p id="videoDetalle">Elegí un partido de la biblioteca o cargá un enlace de Veo.</p><a id="abrirVideoExterno" class="btn oculto" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:9px">Abrir video original ↗</a></div></div>
 <section class="panel panel-pad" style="margin-top:12px">
 <div class="seccion-titulo"><div><h3>Detección asistida</h3><p class="subtexto">Analiza el fotograma actual para localizar personas y pelota. Requiere conexión para cargar el modelo.</p></div><span class="etiqueta">EXPERIMENTAL</span></div>
@@ -220,6 +232,7 @@ const app=getApps().find(a=>a.options?.projectId===firebaseConfig.projectId)||in
 const db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
+const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"").replace(/\/+$/,"");
 let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, jugadorasPlantel=[];
 const archivosLocales=new Map();
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
@@ -287,7 +300,50 @@ async function guardarArchivo(file,metadata){
     videos.unshift(registro);renderizarVideos();reproducirVideo(registro);
     estado("Video subido y guardado en Firebase. Ya está disponible en la biblioteca de TORITO.","ok");
   }catch(error){try{await deleteObject(referencia);}catch(limpieza){console.warn("No se pudo limpiar el archivo sin registro Firestore",limpieza);}throw error;}
-}async function guardarEnlace(url,metadata){asegurarAcceso();const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("El enlace debe comenzar con http o https.");await addDoc(collection(db,COLECCION),{...metadata,tipoRegistro:"video",categoria:categoria(),url:parsed.href,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}
+}async function ejecutarPitchReplay(){
+ asegurarAcceso();
+ if(!puedeEditar)throw new Error("Tu perfil no puede iniciar análisis.");
+ if(!videoActual?.storagePath)throw new Error("Seleccioná un vídeo propio guardado en Firebase Storage; los enlaces externos no se pueden procesar.");
+ if(!PITCH_REPLAY_API)throw new Error("El backend Pitch Replay todavía no está desplegado o configurado. La integración web ya está preparada.");
+ const calibration=$("pitchCalibrationFile").files?.[0];
+ if(!calibration)throw new Error("Adjuntá el calibration.json compatible con Pitch Replay.");
+ if(calibration.size>256*1024)throw new Error("El archivo de calibración supera 256 KB.");
+ const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;
+ $("pitchReplayResultados").classList.add("oculto");status.textContent="Validando sesión y enviando el trabajo…";
+ try{
+  const token=await auth.currentUser.getIdToken(true),form=new FormData();
+  form.append("storage_path",videoActual.storagePath);form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
+  const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
+  const payload=await created.json().catch(()=>({}));
+  if(!created.ok)throw new Error(payload.detail||"No se pudo iniciar el análisis ("+created.status+").");
+  const jobId=payload.job_id;if(!jobId)throw new Error("El servidor no devolvió un identificador de trabajo.");
+  status.textContent="Trabajo "+jobId.slice(0,8)+" en cola…";
+  const limite=Date.now()+3*60*60*1000;
+  while(Date.now()<limite){
+   await new Promise(resolve=>setTimeout(resolve,4000));
+   const currentToken=await auth.currentUser.getIdToken();
+   const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
+   const job=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(job.detail||"No se pudo consultar el estado del análisis.");
+   status.textContent=(job.stage||job.status)+" · "+(Number(job.progress)||0)+"%"+(job.message?" · "+job.message:"");
+   if(job.status==="failed")throw new Error(job.error||"El procesamiento falló.");
+   if(job.status==="completed"){
+    if(!job.result?.replay_url||!job.result?.stats_url)throw new Error("El servidor finalizó sin devolver todos los archivos.");
+    $("pitchReplayVideo").src=job.result.replay_url;
+    const statsResponse=await fetch(job.result.stats_url);
+    if(!statsResponse.ok)throw new Error("No se pudieron descargar las estadísticas.");
+    const stats=await statsResponse.json();
+    $("pitchReplayStats").textContent=JSON.stringify(stats,null,2);
+    $("pitchReplayLimitaciones").textContent=(job.result.limitations||[]).join(" · ");
+    $("pitchReplayResultados").classList.remove("oculto");
+    status.textContent="Análisis completado. Los enlaces de resultados vencen a los 30 minutos.";
+    return;
+   }
+  }
+  throw new Error("El análisis sigue en curso. Consultá el trabajo nuevamente más tarde.");
+ }finally{btn.disabled=false;}
+}
+async function guardarEnlace(url,metadata){asegurarAcceso();const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("El enlace debe comenzar con http o https.");await addDoc(collection(db,COLECCION),{...metadata,tipoRegistro:"video",categoria:categoria(),url:parsed.href,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}
 async function guardarEvento(e){asegurarAcceso();const tipo=registroEditando?.tipoRegistro||$("eventoTipo").value,video=registroEditando?videos.find(v=>v.id===registroEditando.videoId):videoActual;if(!video)throw new Error("Seleccioná un video.");if(registroEditando&&!puedeEditar)throw new Error("Tu perfil no tiene permiso para editar análisis.");const inicio=Number($("eventoInicio").value),fin=tipo==="clip"?Number($("eventoFin").value):inicio;if(!Number.isFinite(inicio)||inicio<0||!Number.isFinite(fin)||fin<inicio)throw new Error("Revisá los tiempos: deben ser números válidos y el final no puede ser anterior al inicio.");if(tipo==="clip"&&!(video.localURL||video.downloadURL))throw new Error("Para crear clips con inicio y final necesitás un archivo de video abierto desde tu computadora o guardado en la biblioteca. En enlaces externos podés guardar observaciones con marca de tiempo.");const opcionJugadora=$("eventoJugadora").selectedOptions[0],jugadoraId=$("eventoJugadora").value||"",jugadoraNombre=opcionJugadora?.dataset.nombre||"",jugadoraDorsal=opcionJugadora?.dataset.dorsal||"",datos={tipoRegistro:tipo,categoria:categoria(),videoId:video.id,videoTitulo:video.titulo,inicio,fin,etiqueta:$("eventoCategoria").value,jugadora:jugadoraNombre,jugadoraId,jugadoraDorsal,fase:$("eventoFase").value,titulo:$("eventoTitulo").value.trim(),descripcion:$("eventoDescripcion").value.trim()};if(!datos.titulo)throw new Error("Escribí un título para el registro.");if(registroEditando){await setDoc(doc(db,COLECCION,registroEditando.id),{...datos,creadoEn:registroEditando.creadoEn||new Date().toISOString(),creadoPor:registroEditando.creadoPor||permisos.usuario||permisos.nombre||"usuario",modificadoEn:new Date().toISOString(),modificadoPor:permisos.usuario||permisos.nombre||"usuario"},{merge:true});registroEditando=null;}else{await addDoc(collection(db,COLECCION),{...datos,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}}
 async function eliminarRegistro(id){asegurarAcceso();if(!puedeEliminar)throw new Error('Tu perfil no tiene permiso para eliminar material.');const item=[...videos,...clips,...notas].find(x=>x.id===id);if(!item||!confirm("¿Eliminar este elemento de la biblioteca?"))return;if(item.tipoRegistro==="video"){const relacionados=[...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA].filter(x=>x.videoId===id);for(const relacionado of relacionados){await deleteDoc(doc(db,COLECCION,relacionado.id));}if(item.localFile){liberarArchivoLocal(item.id);}}if(item.storagePath)await deleteObject(storageRef(storage,item.storagePath));if(!item.localFile)await deleteDoc(doc(db,COLECCION,id));videos=videos.filter(v=>v.id!==id);videosLocales=videosLocales.filter(v=>v.id!==id);if(videoActual?.id===id){videoActual=null;limpiarReproductor();}renderizarVideos();}
 
@@ -1275,6 +1331,7 @@ $("selectorCategoria").addEventListener("change",()=>{suscribirCategoria();$("st
 $("btnAgregarVideo").addEventListener("click",()=>{if(!puedeEditar)return;seleccionarTipoCarga("archivo");$("formVideo").reset();$("fechaVideoInput").value=new Date().toISOString().slice(0,10);mostrarModal("modalVideo");});
 document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>seleccionarTipoCarga(b.dataset.tipo)));
 document.querySelectorAll("[data-cerrar]").forEach(b=>b.addEventListener("click",()=>cerrarModal(b.dataset.cerrar)));
+$("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));
 $("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
 $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{const editando=!!registroEditando;await guardarEvento(e);cerrarModal("modalEvento");$("eventoTipo").disabled=false;estado(editando?"Análisis actualizado correctamente.":"Análisis guardado.","ok");}catch(err){estado(err.message,"error");alert(err.message);}});
 $("listaVideos").addEventListener("click",e=>{const ver=e.target.closest("[data-ver]"),del=e.target.closest("[data-borrar-video]");if(ver){const v=videos.find(x=>x.id===ver.dataset.ver);if(v)reproducirVideo(v);}if(del)eliminarRegistro(del.dataset.borrarVideo).catch(err=>estado(err.message,"error"));});
