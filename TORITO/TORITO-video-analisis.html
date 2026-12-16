@@ -301,10 +301,10 @@ async function guardarArchivo(file,metadata){
   if(file.size>2*1024*1024*1024)throw new Error("El video supera el máximo permitido de 2 GB.");
   const uid=auth.currentUser.uid,progreso=$("progresoSubida");
   progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando el video en esta computadora…";
-  let registro=null;
+  let registro=null,idGuardado=null;
   try{
     const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
-    const guardado=await addDoc(collection(db,COLECCION),datos);
+    const guardado=await addDoc(collection(db,COLECCION),datos);idGuardado=guardado.id;
     await guardarBlobLocal(guardado.id,file);
     const localURL=URL.createObjectURL(file);archivosLocales.set(guardado.id,localURL);
     registro={...datos,id:guardado.id,localURL};
@@ -312,7 +312,7 @@ async function guardarArchivo(file,metadata){
     progreso.textContent="Video guardado localmente. No se subió a Firebase Storage.";
     estado("Video guardado en esta computadora. La ficha se sincroniza con Firebase; el archivo no sale de este dispositivo.","ok");
   }catch(error){
-    if(registro?.id){try{await borrarBlobLocal(registro.id);await deleteDoc(doc(db,COLECCION,registro.id));}catch(limpieza){console.warn("No se pudo limpiar el registro local",limpieza);}}
+    if(idGuardado){try{await borrarBlobLocal(idGuardado);await deleteDoc(doc(db,COLECCION,idGuardado));}catch(limpieza){console.warn("No se pudo limpiar el registro local",limpieza);}}
     throw error;
   }
 }
