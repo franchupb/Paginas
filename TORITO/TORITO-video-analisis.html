@@ -233,6 +233,7 @@ const db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
 const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"").replace(/\/+$/,"");
+let pitchReplayObjectUrl=null;
 let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, jugadorasPlantel=[];
 const archivosLocales=new Map();
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
@@ -328,9 +329,16 @@ async function guardarArchivo(file,metadata){
    status.textContent=(job.stage||job.status)+" · "+(Number(job.progress)||0)+"%"+(job.message?" · "+job.message:"");
    if(job.status==="failed")throw new Error(job.error||"El procesamiento falló.");
    if(job.status==="completed"){
-    if(!job.result?.replay_url||!job.result?.stats_url)throw new Error("El servidor finalizó sin devolver todos los archivos.");
-    $("pitchReplayVideo").src=job.result.replay_url;
-    const statsResponse=await fetch(job.result.stats_url);
+    if(!job.result?.replay_endpoint||!job.result?.stats_endpoint)throw new Error("El servidor finalizó sin devolver todos los archivos.");
+    const resultToken=await auth.currentUser.getIdToken();
+    const headers={Authorization:"Bearer "+resultToken};
+    const replayResponse=await fetch(PITCH_REPLAY_API+job.result.replay_endpoint,{headers});
+    if(!replayResponse.ok)throw new Error("No se pudo descargar el replay táctico.");
+    const replayBlob=await replayResponse.blob();
+    if(pitchReplayObjectUrl)URL.revokeObjectURL(pitchReplayObjectUrl);
+    pitchReplayObjectUrl=URL.createObjectURL(replayBlob);
+    $("pitchReplayVideo").src=pitchReplayObjectUrl;
+    const statsResponse=await fetch(PITCH_REPLAY_API+job.result.stats_endpoint,{headers});
     if(!statsResponse.ok)throw new Error("No se pudieron descargar las estadísticas.");
     const stats=await statsResponse.json();
     $("pitchReplayStats").textContent=JSON.stringify(stats,null,2);
