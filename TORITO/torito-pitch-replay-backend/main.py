@@ -16,6 +16,8 @@ from typing import Optional
 import firebase_admin
 from firebase_admin import auth as firebase_auth, firestore
 from fastapi import FastAPI, Header, HTTPException, UploadFile, File, Form
+from google.auth import default as google_auth_default
+from google.auth.transport.requests import AuthorizedSession
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from google.cloud import storage
@@ -25,6 +27,8 @@ PROJECT = os.getenv("FIREBASE_PROJECT_ID", "torito-56078")
 BUCKET_NAME = os.getenv("FIREBASE_STORAGE_BUCKET", "torito-56078.firebasestorage.app")
 MAX_SECONDS = int(os.getenv("MAX_VIDEO_SECONDS", "7200"))
 MAX_CALIBRATION_BYTES = 256 * 1024
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_LOCATION = os.getenv("GEMINI_LOCATION", "global")
 ALLOWED_CATEGORIES = {"Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"}
 
 if not firebase_admin._apps:
@@ -342,6 +346,72 @@ def authorized_job(job_id: str, authorization: Optional[str]):
     if snap.get("status") != "completed":
         raise HTTPException(409, "El análisis todavía no está disponible.")
     return snap.to_dict()
+
+
+@app.post("/v1/jobs/{job_id}/ai-report")
+def generate_ai_report(job_id: str, authorization: Optional[str] = Header(default=None)):
+    """Genera un informe táctico en español usando estadísticas ya calculadas."""
+    job = authorized_job(job_id, authorization)
+    result = job.get("result") or {}
+    stats_path = result.get("stats_path")
+    if not stats_path:
+        raise HTTPException(409, "Este análisis no contiene estadísticas para interpretar.")
+    stats_blob = bucket.blob(stats_path)
+    if not stats_blob.exists():
+        raise HTTPException(404, "No se encontraron las estadísticas del análisis.")
+    try:
+        stats = json.loads(stats_blob.download_as_text())
+    except Exception:
+        raise HTTPException(500, "No se pudieron leer las estadísticas del análisis.")
+    stats_text = json.dumps(stats, ensure_ascii=False, separators=(",", ":"))
+    if len(stats_text) > 45000:
+        stats_text = stats_text[:45000] + " [contenido truncado]"
+    prompt = (
+        "Actuás como analista táctico de fútbol/futsal formativo. Redactá en español claro un informe "
+        "útil para el cuerpo técnico. No identifiques personas, no infieras edad, identidad, emociones "
+        "ni atributos personales. No inventes eventos, goles, pases, posesión, faltas, posiciones ni "
+        "causas que no estén en los datos. Separá explícitamente: datos observados por el motor, "
+        "estimaciones y posibles interpretaciones. Si faltan datos, decilo. No conviertas ausencia "
+        "de registros en evidencia de que algo no ocurrió. Incluí: 1) síntesis; 2) indicadores y qué "
+        "permiten afirmar; 3) patrones tácticos posibles con nivel de confianza; 4) aspectos a revisar "
+        "manualmente en el video; 5) tres propuestas concretas de entrenamiento vinculadas a los "
+        "hallazgos, sin prescribir cargas físicas individuales. Evitá conclusiones definitivas cuando "
+        "la muestra sea pequeña o la calibración limitada. Terminá con las limitaciones del análisis.\n\n"
+        "Categoría: " + str(job.get("category", "No indicada")) + "\n"
+        "Motor: Pitch Replay.\n"
+        "Estadísticas JSON (fuente primaria):\n" + stats_text
+    )
+    try:
+        credentials, _ = google_auth_default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        session = AuthorizedSession(credentials)
+        url = (
+            f"https://aiplatform.googleapis.com/v1/projects/{PROJECT}/locations/{GEMINI_LOCATION}"
+            f"/publishers/google/models/{GEMINI_MODEL}:generateContent"
+        )
+        response = session.post(url, json={
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2200}
+        }, timeout=120)
+        if response.status_code >= 400:
+            detail = response.text[:1200]
+            raise RuntimeError(f"Vertex AI respondió {response.status_code}: {detail}")
+        payload = response.json()
+        parts = payload.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        report = "\n".join(part.get("text", "") for part in parts if part.get("text")).strip()
+        if not report:
+            raise RuntimeError("Gemini no devolvió contenido de texto.")
+    except Exception as exc:
+        raise HTTPException(502, "No se pudo generar el informe con Gemini. " + str(exc)[:1200])
+    ref = db.collection("torito_pitch_replay_jobs").document(job_id)
+    ref.update({
+        "ai_report": {
+            "model": GEMINI_MODEL,
+            "content": report,
+            "created_at": firestore.SERVER_TIMESTAMP
+        }
+    })
+    return {"job_id": job_id, "model": GEMINI_MODEL, "report": report}
+
 
 @app.get("/v1/jobs/{job_id}/stats")
 def download_stats(job_id: str, authorization: Optional[str] = Header(default=None)):
