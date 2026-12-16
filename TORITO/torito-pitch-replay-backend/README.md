@@ -28,7 +28,7 @@ Después del despliegue, copiar la URL HTTPS que informa Cloud Run en `TORITO/TO
 
 ## Contrato
 
-- `POST /v1/jobs` multipart: `storage_path`, `video_id`, `category`, `calibration` (archivo JSON obligatorio), `Authorization: Bearer <Firebase ID token>`.
+- `POST /v1/jobs` multipart: `storage_path`, `video_id`, `category`, `calibration` (JSON generado por la calibración web o archivo oficial), `Authorization: Bearer <Firebase ID token>`.
 - `GET /v1/jobs/{job_id}`: estado y enlaces temporales firmados del MP4/JSON al terminar.
 - `GET /health`: estado de salud.
 
