@@ -23,14 +23,14 @@ Servicio FastAPI para procesar en segundo plano vídeos de Firebase Storage con 
    Set-ExecutionPolicy -Scope Process Bypass
    .\deploy-cloud-run.ps1
    ```
-   El script habilita APIs necesarias, crea la cuenta de servicio, asigna permisos limitados al bucket y Firestore, aplica CORS y despliega el contenedor en Cloud Run. La primera compilación puede tardar varios minutos.
+   El script habilita APIs necesarias, crea la cuenta de servicio, asigna permisos al bucket y Firestore, aplica CORS y despliega el contenedor en Cloud Run. Luego actualiza automáticamente `TORITO-pitch-replay-config.js` con la URL real y ejecuta `firebase.cmd deploy --only hosting` si Firebase CLI está instalado. La primera compilación puede tardar varios minutos.
 5. Al finalizar, PowerShell muestra la URL HTTPS del servicio. Copiala en `TORITO/TORITO-pitch-replay-config.js`, reemplazando la cadena vacía:
    ```js
    window.TORITO_PITCH_REPLAY_API = "https://URL-REAL-DEVUELTA-POR-CLOUD-RUN";
    ```
 6. Confirmá que `https://URL-REAL-DEVUELTA-POR-CLOUD-RUN/health` responda con `ok: true`. Después publicá los cambios de TORITO Hosting para que la página cargue la configuración nueva.
 
-El despliegue mantiene una instancia activa y una sola tarea concurrente para que el worker de fondo no se detenga entre consultas. Esto genera costos de Cloud Run y de procesamiento mientras la instancia esté activa. Para reducir costos, después de verificar el funcionamiento se puede pasar a una arquitectura de worker activado por cola/eventos y escalar a cero.
+El despliegue mantiene una instancia activa y una sola tarea concurrente para que el worker de fondo no se detenga entre consultas. Esto genera costos de Cloud Run y de procesamiento mientras la instancia esté activa. El directorio `torito-pitch-replay-backend` está excluido de Firebase Hosting para que el código Python y los scripts de administración no queden publicados como archivos web. Para reducir costos, después de verificar el funcionamiento se puede pasar a una arquitectura de worker activado por cola/eventos y escalar a cero.
 
 Para usar un dominio web personalizado, agregalo tanto a `$Origins` en `deploy-cloud-run.ps1` como a `origin` en `storage-cors.json` antes de ejecutar el script. No agregues dominios que no controles.
 
@@ -45,7 +45,7 @@ El backend valida el ID token, perfil, rol y categoría antes de crear o consult
 
 ## Calibración
 
-La interfaz de TORITO permite pausar el vídeo y marcar cuatro esquinas visibles del campo. El backend consulta los FPS y la resolución reales con ffprobe y construye el JSON que consume Pitch Replay. El cálculo usa como referencia 105 × 68 m: si la cancha o el encuadre difieren, las métricas métricas pueden tener error. La calibración debe realizarse en un plano general continuo y representativo; no es válida si el campo está parcialmente oculto o hay un cambio de cámara.
+La interfaz de TORITO permite pausar el vídeo y marcar cuatro esquinas visibles del campo. El backend consulta los FPS y la resolución reales con ffprobe y construye el JSON que consume Pitch Replay. El cálculo usa como referencia 105 × 68 m: si la cancha o el encuadre difieren, las métricas pueden tener error. La calibración debe realizarse en un plano general continuo y representativo; no es válida si el campo está parcialmente oculto o hay un cambio de cámara.
 
 ## Pipeline
 
