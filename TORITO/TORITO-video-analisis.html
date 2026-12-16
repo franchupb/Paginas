@@ -374,13 +374,15 @@ function iouDetecciones(a,b){
  const x=Math.max(0,Math.min(ax+aw,bx+bw)-Math.max(ax,bx)),y=Math.max(0,Math.min(ay+ah,by+bh)-Math.max(ay,by));
  const inter=x*y,union=aw*ah+bw*bh-inter;return union>0?inter/union:0;
 }
-function esperarFotograma(video){
+function irAFotograma(video,tiempo){
  return new Promise((resolve,reject)=>{
-  if(video.readyState>=2){resolve();return;}
-  const fin=()=>{limpiar();resolve();},error=()=>{limpiar();reject(new Error("No se pudo leer el fotograma."));};
-  const limpiar=()=>{video.removeEventListener("seeked",fin);video.removeEventListener("loadeddata",fin);video.removeEventListener("error",error);};
-  video.addEventListener("seeked",fin,{once:true});video.addEventListener("loadeddata",fin,{once:true});video.addEventListener("error",error,{once:true});
-  setTimeout(()=>{limpiar();reject(new Error("Tiempo de espera agotado al cambiar de fotograma."));},5000);
+  if(Math.abs(video.currentTime-tiempo)<.02&&!video.seeking){resolve();return;}
+  let terminado=false;
+  const cerrar=()=>{if(terminado)return;terminado=true;clearTimeout(limite);video.removeEventListener("seeked",fin);video.removeEventListener("error",error);};
+  const fin=()=>{cerrar();resolve();},error=()=>{cerrar();reject(new Error("No se pudo leer el fotograma."));};
+  const limite=setTimeout(()=>{cerrar();reject(new Error("Tiempo de espera agotado al cambiar de fotograma."));},7000);
+  video.addEventListener("seeked",fin,{once:true});video.addEventListener("error",error,{once:true});
+  try{video.currentTime=tiempo;}catch(e){cerrar();reject(e);}
  });
 }
 async function analizarSecuenciaTemporal(){
@@ -396,7 +398,7 @@ async function analizarSecuenciaTemporal(){
  try{
   for(let t=desde;t<=hasta+.001;t+=paso){
    if(!seguimientoEnCurso)break;
-   video.currentTime=t;await esperarFotograma(video);
+   await irAFotograma(video,t);
    const pred=await modeloDeteccion.detect(video,20,.35);
    const actuales=pred.filter(p=>p.class==="person"||p.class==="sports ball").map(p=>({clase:p.class,confianza:p.score,caja:p.bbox.map(Number),segundo:t,ancho:video.videoWidth,alto:video.videoHeight}));
    const candidatos=[];
@@ -411,7 +413,7 @@ async function analizarSecuenciaTemporal(){
   estadoUI.textContent="Análisis terminado: "+frames+" fotogramas, "+secuenciaDetecciones.length+" trayectorias con más de una detección.";
  }finally{
   seguimientoEnCurso=false;boton.disabled=false;
-  try{video.currentTime=posicionOriginal;await esperarFotograma(video);}catch(_){}
+  try{await irAFotograma(video,posicionOriginal);}catch(_){}
   if(estabaReproduciendo)video.play().catch(()=>{});
  }
 }
