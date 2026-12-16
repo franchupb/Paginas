@@ -21,7 +21,7 @@ function Invoke-GCloud {
 
 Write-Host "Proyecto: $Project" -ForegroundColor Cyan
 Invoke-GCloud @("config", "set", "project", $Project)
-Invoke-GCloud @("services", "enable", "run.googleapis.com", "cloudbuild.googleapis.com", "artifactregistry.googleapis.com", "firestore.googleapis.com", "storage.googleapis.com", "--project", $Project)
+Invoke-GCloud @("services", "enable", "run.googleapis.com", "cloudbuild.googleapis.com", "artifactregistry.googleapis.com", "firestore.googleapis.com", "storage.googleapis.com", "aiplatform.googleapis.com", "--project", $Project)
 
 $existing = & gcloud iam service-accounts describe $ServiceAccount --project $Project 2>$null
 if ($LASTEXITCODE -ne 0) {
@@ -29,6 +29,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Invoke-GCloud @("projects", "add-iam-policy-binding", $Project, "--member", "serviceAccount:$ServiceAccount", "--role", "roles/datastore.user")
+Invoke-GCloud @("projects", "add-iam-policy-binding", $Project, "--member", "serviceAccount:$ServiceAccount", "--role", "roles/aiplatform.user")
 Invoke-GCloud @("storage", "buckets", "add-iam-policy-binding", "gs://$Bucket", "--member", "serviceAccount:$ServiceAccount", "--role", "roles/storage.objectAdmin")
 
 $CorsFile = Join-Path $PSScriptRoot "storage-cors.json"
@@ -49,7 +50,7 @@ Invoke-GCloud @(
   "--max", "1",
   "--concurrency", "1",
   "--no-cpu-throttling",
-  "--set-env-vars", "FIREBASE_PROJECT_ID=$Project,FIREBASE_STORAGE_BUCKET=$Bucket,ALLOWED_ORIGINS=$OriginValue,MAX_VIDEO_SECONDS=3500"
+  "--set-env-vars", "FIREBASE_PROJECT_ID=$Project,FIREBASE_STORAGE_BUCKET=$Bucket,ALLOWED_ORIGINS=$OriginValue,MAX_VIDEO_SECONDS=3500,GEMINI_MODEL=gemini-2.5-flash,GEMINI_LOCATION=global"
 )
 
 $ServiceUrl = (& gcloud run services describe $Service --project $Project --region $Region --format "value(status.url)").Trim()
