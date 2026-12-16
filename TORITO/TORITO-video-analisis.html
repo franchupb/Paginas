@@ -88,6 +88,14 @@
     <button class="btn" id="btnLimpiarCampo">Limpiar</button>
     <button class="btn" id="btnGuardarCampo" disabled>Guardar pizarra</button>
     <button class="btn" id="btnHeatmapCampo">Ver mapa de calor</button>
+    <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;width:100%;padding:10px 0;border-top:1px solid var(--borde,#ddd)">
+      <div class="campo"><label for="momentoEspacialA">MOMENTO A (SEGUNDOS)</label><input id="momentoEspacialA" type="number" min="0" step="1" value="0" style="max-width:125px"></div>
+      <div class="campo"><label for="momentoEspacialB">MOMENTO B (SEGUNDOS)</label><input id="momentoEspacialB" type="number" min="0" step="1" value="60" style="max-width:125px"></div>
+      <button class="btn btn-primary" id="btnCompararEspacios">Comparar ocupación</button>
+      <button class="btn" id="btnLimpiarComparacion">Limpiar comparación</button>
+      <p class="subtexto" style="width:100%;margin:0">Compara las posiciones registradas en ventanas de ±30 segundos. Cada celda representa una zona de la cancha.</p>
+    </div>
+    <div id="resumenEspacial" class="lista-eventos" aria-live="polite"></div>
   </div>
   <div style="position:relative;width:100%;max-width:760px;margin:12px auto 0;aspect-ratio:16/10;background:#27764c;border-radius:12px;overflow:hidden">
     <canvas id="canchaTactica" style="display:block;width:100%;height:100%;touch-action:none;cursor:crosshair"></canvas>
@@ -184,7 +192,7 @@ const archivosLocales=new Map();
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
-let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, verRecorridosEquipo=false, ultimaPosicionCampo=null;
+let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, verRecorridosEquipo=false, ultimaPosicionCampo=null, comparacionEspacial=null;
 
 const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoria=()=> $("selectorCategoria").value||"";
@@ -253,6 +261,17 @@ function dibujarCancha(){
    const pts=[...mapasCampo.filter(m=>m.videoId===videoActual?.id).flatMap(m=>m.marcas||[]),...seguimientosCampo.filter(p=>p.videoId===videoActual?.id)].filter(m=>m.tipo==="jugadora"||m.tipo==="pelota"||m.tipoRegistro==="seguimiento_jugadora");
    pts.forEach(m=>{const g=ctx.createRadialGradient(m.x*w,m.y*h,2,m.x*w,m.y*h,42);g.addColorStop(0,"rgba(255,60,40,.32)");g.addColorStop(1,"rgba(255,60,40,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x*w,m.y*h,42,0,Math.PI*2);ctx.fill();});
  }
+ if(comparacionEspacial){
+  const cols=5,rows=3,cw=(w-24)/cols,ch=(h-24)/rows;
+  comparacionEspacial.celdas.forEach((c,i)=>{const col=i%cols,row=Math.floor(i/cols),x=12+col*cw,y=12+row*ch;
+   const max=Math.max(1,...comparacionEspacial.celdas.flatMap(z=>[z.a,z.b]));
+   const intensity=Math.max(c.a,c.b)/max;
+   ctx.fillStyle="rgba(70,210,170,"+(.08+intensity*.26)+")";ctx.fillRect(x+1,y+1,cw-2,ch-2);
+   ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,cw-2,ch-2);
+   ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("A "+c.a+" / B "+c.b,x+cw/2,y+ch/2-3);
+   ctx.font="10px Arial";ctx.fillText((c.delta>0?"+":"")+c.delta+" B−A",x+cw/2,y+ch/2+12);
+  });
+ }
  if(verRecorridosEquipo){
   const delVideo=seguimientosCampo.filter(p=>p.videoId===videoActual?.id);
   const grupos=new Map();delVideo.forEach(p=>{const k=p.jugadoraId||p.jugadora||"sin-id";if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(p);});
@@ -290,6 +309,19 @@ async function registrarPosicionSeguimiento(){
  await addDoc(collection(db,COLECCION),{tipoRegistro:"seguimiento_jugadora",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,jugadoraId:j.id,jugadora:nombreJugadorAnalisis(j),jugadoraDorsal:dorsalJugadorAnalisis(j),segundo,x:ultimaPosicionCampo.x,y:ultimaPosicionCampo.y,metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
  ultimaPosicionCampo=null;estado("Posición registrada en "+formatoTiempo(segundo)+".","ok");
 }
+function calcularComparacionEspacial(){
+ if(!videoActual)throw new Error("Seleccioná un video.");
+ const a=Math.max(0,Number($("momentoEspacialA").value)||0),b=Math.max(0,Number($("momentoEspacialB").value)||0);
+ if(Math.abs(a-b)<1)throw new Error("Elegí dos momentos distintos.");
+ const datos=seguimientosCampo.filter(p=>p.videoId===videoActual.id&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y)));
+ const ventana=30,cuenta=(t)=>{const celdas=Array.from({length:15},()=>0);datos.filter(p=>Math.abs((Number(p.segundo)||0)-t)<=ventana).forEach(p=>{const col=Math.min(4,Math.max(0,Math.floor(Number(p.x)*5))),row=Math.min(2,Math.max(0,Math.floor(Number(p.y)*3)));celdas[row*5+col]++;});return celdas;};
+ const ca=cuenta(a),cb=cuenta(b),ta=ca.reduce((x,y)=>x+y,0),tb=cb.reduce((x,y)=>x+y,0);
+ comparacionEspacial={a,b,celdas:ca.map((v,i)=>({a:v,b:cb[i],delta:cb[i]-v})),ta,tb};
+ const ranking=[...comparacionEspacial.celdas].map((c,i)=>({zona:i+1,...c})).sort((x,y)=>y.delta-x.delta);
+ const resumen=$("resumenEspacial");
+ resumen.innerHTML='<article class="evento"><div><strong>Momento A · '+formatoTiempo(a)+'</strong><p>'+ta+' posiciones en ±30 s</p></div><span class="etiqueta">BASE</span></article><article class="evento"><div><strong>Momento B · '+formatoTiempo(b)+'</strong><p>'+tb+' posiciones en ±30 s</p></div><span class="etiqueta">COMPARACIÓN</span></article><p class="subtexto">Zonas con mayor aumento: '+(ranking.filter(x=>x.delta>0).slice(0,3).map(x=>'Zona '+x.zona+' (+'+x.delta+')').join(' · ')||'Sin aumentos')+'. Zonas con mayor descenso: '+(ranking.filter(x=>x.delta<0).slice(-3).reverse().map(x=>'Zona '+x.zona+' ('+x.delta+')').join(' · ')||'Sin descensos')+'.</p>';
+ dibujarCancha();
+}
 function enlazarCampo(){
  const canvas=$("canchaTactica");if(!canvas)return;
  const pos=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
@@ -302,6 +334,8 @@ function enlazarCampo(){
  $("btnRegistrarPosicion").addEventListener("click",()=>registrarPosicionSeguimiento().catch(e=>estado(e.message,"error")));
  $("btnVerRecorrido").addEventListener("click",()=>{const id=$("jugadoraSeguimiento").value;if(!id){estado("Elegí una jugadora del plantel.","error");return;}puntosSeguimiento=seguimientosCampo.filter(p=>p.videoId===videoActual?.id&&p.jugadoraId===id).sort((a,b)=>(Number(a.segundo)||0)-(Number(b.segundo)||0));verRecorrido=true;dibujarCancha();$("estadoCampo").textContent=puntosSeguimiento.length?"Recorrido manual: "+puntosSeguimiento.length+" posiciones.":"Todavía no hay posiciones registradas."});
  $("btnRecorridosEquipo").addEventListener("click",()=>{verRecorridosEquipo=!verRecorridosEquipo;$("btnRecorridosEquipo").classList.toggle("btn-primary",verRecorridosEquipo);$("btnRecorridosEquipo").textContent=verRecorridosEquipo?"Ocultar recorridos del equipo":"Recorridos del equipo";dibujarCancha();const total=seguimientosCampo.filter(p=>p.videoId===videoActual?.id).length;const distintas=new Set(seguimientosCampo.filter(p=>p.videoId===videoActual?.id).map(p=>p.jugadoraId||p.jugadora)).size;$("estadoCampo").textContent=verRecorridosEquipo?"Vista colectiva: "+distintas+" jugadoras · "+total+" posiciones registradas.":"Vista colectiva desactivada.";});
+ $("btnCompararEspacios").addEventListener("click",()=>{try{calcularComparacionEspacial();}catch(e){estado(e.message,"error");}});
+ $("btnLimpiarComparacion").addEventListener("click",()=>{comparacionEspacial=null;$("resumenEspacial").innerHTML="";dibujarCancha();});
  $("btnHeatmapCampo").addEventListener("click",()=>{verHeatmap=!verHeatmap;$("btnHeatmapCampo").classList.toggle("btn-primary",verHeatmap);$("btnHeatmapCampo").textContent=verHeatmap?"Ocultar mapa de calor":"Ver mapa de calor";dibujarCancha();$("estadoCampo").textContent=verHeatmap?"Mapa de calor orientativo generado con las marcas manuales guardadas. No representa tracking automático.":"Vista de pizarra táctica.";});
  $("listaMapasGuardados").addEventListener("click",e=>{const b=e.target.closest("[data-cargar-mapa]");if(!b)return;const m=mapasCampo.find(x=>x.id===b.dataset.cargarMapa);if(m){marcasCampo=[...(m.marcas||[])];dibujarCancha();$("btnGuardarCampo").disabled=true;const v=$("playerWrap").querySelector("video");if(v&&Number.isFinite(Number(m.inicio))){v.currentTime=Math.max(0,Number(m.inicio));$("estadoCampo").textContent="Pizarra cargada. Video ubicado en "+formatoTiempo(m.inicio)+". Podés reproducir desde ese instante y comparar la disposición."; }else{$("estadoCampo").textContent="Pizarra cargada para consulta en "+formatoTiempo(m.inicio||0)+". En videos externos, ubicá manualmente ese instante en el reproductor del proveedor.";} }});
  window.addEventListener("resize",dibujarCancha);dibujarCancha();
