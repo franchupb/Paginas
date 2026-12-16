@@ -75,6 +75,12 @@
 <div class="tiempo"><span id="tiempoActual">00:00</span><span id="tiempoTotal">00:00</span></div>
 </div>
 <div class="player-meta"><div><h3 id="videoTitulo">Ningún video seleccionado</h3><p id="videoDetalle">Elegí un partido de la biblioteca o cargá un enlace de Veo.</p><a id="abrirVideoExterno" class="btn oculto" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:9px">Abrir video original ↗</a></div></div>
+<section class="panel panel-pad" style="margin-top:12px">
+<div class="seccion-titulo"><div><h3>Detección asistida</h3><p class="subtexto">Analiza el fotograma actual para localizar personas y pelota. Requiere conexión para cargar el modelo.</p></div><span class="etiqueta">EXPERIMENTAL</span></div>
+<div class="drawing-tools"><button class="btn" id="btnCargarModelo">Cargar modelo de detección</button><button class="btn btn-primary" id="btnDetectarFotograma" disabled>Analizar fotograma actual</button><button class="btn" id="btnLimpiarDetecciones">Limpiar resultados</button></div>
+<p class="subtexto" id="estadoDeteccion" aria-live="polite">Seleccioná un video propio y cargá el modelo para comenzar. Los enlaces externos no son compatibles con esta función.</p>
+<div id="resultadosDeteccion" class="lista-eventos"></div>
+</section>
 <div class="controles-video" id="accionesVideo"><button class="btn btn-primary" id="btnNuevoClip" disabled>＋ Crear clip desde el momento actual</button><button class="btn" id="btnNuevaNota" disabled>✎ Agregar observación</button><button class="btn" id="btnImprimirInforme">▤ Generar informe</button></div><div class="drawing-tools"><label>ANÁLISIS SOBRE VIDEO</label><button class="btn" id="btnDibujar" disabled>✎ Dibujar</button><label for="colorDibujo">Color</label><select id="colorDibujo"><option value="#58b9d6">Rojo</option><option value="#f47721">Naranja</option><option value="#ffffff">Blanco</option><option value="#171717">Negro</option><option value="#00a3ff">Azul</option></select><label for="grosorDibujo">Trazo</label><select id="grosorDibujo"><option value="2">Fino</option><option value="4" selected>Medio</option><option value="7">Grueso</option></select><button class="btn" id="btnDeshacerDibujo" disabled>↶ Deshacer</button><button class="btn" id="btnLimpiarDibujo" disabled>Limpiar</button><button class="btn btn-primary" id="btnGuardarDibujo" disabled>Guardar dibujo</button></div>
 </section> 
 <section class="panel panel-pad" id="panelCampo">
@@ -202,6 +208,7 @@ function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.r
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
 let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, verRecorridosEquipo=false, ultimaPosicionCampo=null, comparacionEspacial=null;
+let modeloDeteccion=null, deteccionesFotograma=[];
 
 const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoria=()=> $("selectorCategoria").value||"";
@@ -318,6 +325,64 @@ async function registrarPosicionSeguimiento(){
  await addDoc(collection(db,COLECCION),{tipoRegistro:"seguimiento_jugadora",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,jugadoraId:j.id,jugadora:nombreJugadorAnalisis(j),jugadoraDorsal:dorsalJugadorAnalisis(j),segundo,x:ultimaPosicionCampo.x,y:ultimaPosicionCampo.y,metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
  ultimaPosicionCampo=null;estado("Posición registrada en "+formatoTiempo(segundo)+".","ok");
 }
+
+async function cargarModeloDeteccion(){
+ const estadoUI=$("estadoDeteccion");
+ if(modeloDeteccion){estadoUI.textContent="Modelo listo. Podés analizar el fotograma actual.";return;}
+ estadoUI.textContent="Cargando TensorFlow.js y el modelo COCO-SSD…";
+ try{
+  const tf=await import("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/+esm");
+  const coco=await import("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/+esm");
+  await tf.ready();
+  modeloDeteccion=await coco.load({base:"lite_mobilenet_v2"});
+  $("btnDetectarFotograma").disabled=false;
+  estadoUI.textContent="Modelo cargado. Pausá el video en el fotograma que quieras analizar.";
+ }catch(e){
+  console.error("Modelo de detección:",e);
+  estadoUI.textContent="No se pudo cargar el modelo. Revisá la conexión e intentá nuevamente.";
+  throw new Error("No se pudo cargar el modelo de detección.");
+ }
+}
+async function detectarFotogramaActual(){
+ const video=$("playerWrap").querySelector("video");
+ if(!video||!video.videoWidth||!video.videoHeight)throw new Error("Seleccioná un video propio y esperá a que cargue.");
+ if(!modeloDeteccion)throw new Error("Primero cargá el modelo de detección.");
+ if(video.readyState<2)throw new Error("Esperá a que el video tenga un fotograma disponible.");
+ $("estadoDeteccion").textContent="Analizando fotograma…";
+ try{
+  const predicciones=await modeloDeteccion.detect(video,20,.35);
+  deteccionesFotograma=predicciones.filter(p=>p.class==="person"||p.class==="sports ball").map((p,i)=>({id:"det-"+i,clase:p.class,confianza:p.score,caja:p.bbox.map(Number),segundo:Number(video.currentTime)||0,ancho:video.videoWidth,alto:video.videoHeight}));
+  renderizarDetecciones();
+  $("estadoDeteccion").textContent=deteccionesFotograma.length+" detecciones en "+formatoTiempo(video.currentTime)+". Revisá y asociá manualmente las personas.";
+ }catch(e){
+  console.error("Inferencia de fotograma:",e);
+  $("estadoDeteccion").textContent="No se pudo analizar este video. Puede ser un problema de compatibilidad o permisos de lectura del fotograma.";
+  throw new Error("El navegador no pudo procesar el fotograma. Probá con un video cargado directamente en TORITO.");
+ }
+}
+function renderizarDetecciones(){
+ const cont=$("resultadosDeteccion");
+ if(!deteccionesFotograma.length){cont.innerHTML='<div class="vacio">No se detectaron personas ni pelota en este fotograma.</div>';return;}
+ cont.innerHTML=deteccionesFotograma.map(d=>{
+  const persona=d.clase==="person";
+  const opciones='<option value="">Sin identificar</option>'+jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+(dorsalJugadorAnalisis(j)?"#"+escapar(dorsalJugadorAnalisis(j))+" · ":"")+escapar(nombreJugadorAnalisis(j))+'</option>').join("");
+  return '<article class="evento"><div><strong>'+(persona?"Persona":"Pelota")+' · '+Math.round(d.confianza*100)+'%</strong><p>'+formatoTiempo(d.segundo)+' · recuadro '+Math.round(d.caja[2])+'×'+Math.round(d.caja[3])+' px</p></div>'+(persona?'<select data-deteccion-jugadora="'+d.id+'" aria-label="Identificar jugadora">'+opciones+'</select>':'<span class="etiqueta">OBJETO</span>')+'</article>';
+ }).join("")+'<button class="btn btn-primary" id="btnGuardarDetecciones">Guardar detecciones revisadas</button>';
+ $("btnGuardarDetecciones").addEventListener("click",()=>guardarDetecciones().catch(e=>estado(e.message,"error")));
+}
+async function guardarDetecciones(){
+ asegurarAcceso();
+ if(!videoActual||!deteccionesFotograma.length)throw new Error("No hay detecciones para guardar.");
+ const selects=[...$("resultadosDeteccion").querySelectorAll("[data-deteccion-jugadora]")];
+ const lote=deteccionesFotograma.map(d=>{
+  const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
+  const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
+  return {tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+ });
+ for(const item of lote)await addDoc(collection(db,COLECCION),item);
+ $("estadoDeteccion").textContent=lote.length+" detecciones guardadas en Firebase.";
+ estado(lote.length+" detecciones asistidas guardadas.","ok");
+}
 function metricasColectivas(videoId){
  const cs=clips.filter(x=>x.videoId===videoId),ms=mapasCampo.filter(x=>x.videoId===videoId),ts=seguimientosCampo.filter(x=>x.videoId===videoId);
  const marcas=ms.flatMap(m=>Array.isArray(m.marcas)?m.marcas:[]);
@@ -410,7 +475,7 @@ $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{await
 $("listaVideos").addEventListener("click",e=>{const ver=e.target.closest("[data-ver]"),del=e.target.closest("[data-borrar-video]");if(ver){const v=videos.find(x=>x.id===ver.dataset.ver);if(v)reproducirVideo(v);}if(del)eliminarRegistro(del.dataset.borrarVideo).catch(err=>estado(err.message,"error"));});
 $("listaClips").addEventListener("click",e=>{const b=e.target.closest("[data-ir-clip]");if(!b)return;const clip=clips.find(x=>x.id===b.dataset.irClip),v=$("playerWrap").querySelector("video");if(v&&clip){clipActivo={fin:clip.fin};v.currentTime=clip.inicio;v.play();}});
 $("listaNotas").addEventListener("click",e=>{const b=e.target.closest("[data-borrar-evento]"),ir=e.target.closest("[data-ir-nota]");if(ir){const item=notas.find(x=>x.id===ir.dataset.irNota),v=$("playerWrap").querySelector("video");if(item&&v){v.currentTime=item.inicio||0;if(item.tipoRegistro==="dibujo"&&item.trazos){trazosDibujo=item.trazos;redibujarLienzo();}}}if(b)eliminarRegistro(b.dataset.borrarEvento).catch(err=>estado(err.message,"error"));});
-$("btnDibujar").addEventListener("click",()=>{modoDibujo=!modoDibujo;const c=$("lienzoAnalisis");c?.classList.toggle("dibujando",modoDibujo);$("btnDibujar").classList.toggle("btn-primary",modoDibujo);});$("btnDeshacerDibujo").addEventListener("click",()=>{trazosDibujo.pop();redibujarLienzo();$("btnDeshacerDibujo").disabled=!trazosDibujo.length;$("btnGuardarDibujo").disabled=!trazosDibujo.length;});$("btnLimpiarDibujo").addEventListener("click",()=>{trazosDibujo=[];redibujarLienzo();$("btnDeshacerDibujo").disabled=true;$("btnGuardarDibujo").disabled=true;});$("btnGuardarDibujo").addEventListener("click",()=>guardarDibujo().catch(e=>estado(e.message,"error")));$("btnImprimirInforme").addEventListener("click",generarInforme);enlazarCampo();$("filtroEtiqueta").addEventListener("change",renderizarEventos);$("btnNuevoClip").addEventListener("click",()=>abrirModalEvento("clip"));$("btnNuevaNota").addEventListener("click",()=>abrirModalEvento("nota"));
+$("btnDibujar").addEventListener("click",()=>{modoDibujo=!modoDibujo;const c=$("lienzoAnalisis");c?.classList.toggle("dibujando",modoDibujo);$("btnDibujar").classList.toggle("btn-primary",modoDibujo);});$("btnDeshacerDibujo").addEventListener("click",()=>{trazosDibujo.pop();redibujarLienzo();$("btnDeshacerDibujo").disabled=!trazosDibujo.length;$("btnGuardarDibujo").disabled=!trazosDibujo.length;});$("btnLimpiarDibujo").addEventListener("click",()=>{trazosDibujo=[];redibujarLienzo();$("btnDeshacerDibujo").disabled=true;$("btnGuardarDibujo").disabled=true;});$("btnGuardarDibujo").addEventListener("click",()=>guardarDibujo().catch(e=>estado(e.message,"error")));$("btnImprimirInforme").addEventListener("click",generarInforme);$("btnCargarModelo").addEventListener("click",()=>cargarModeloDeteccion().catch(e=>estado(e.message,"error")));$("btnDetectarFotograma").addEventListener("click",()=>detectarFotogramaActual().catch(e=>estado(e.message,"error")));$("btnLimpiarDetecciones").addEventListener("click",()=>{deteccionesFotograma=[];$("resultadosDeteccion").innerHTML="";$("estadoDeteccion").textContent="Resultados limpiados.";});enlazarCampo();$("filtroEtiqueta").addEventListener("change",renderizarEventos);$("btnNuevoClip").addEventListener("click",()=>abrirModalEvento("clip"));$("btnNuevaNota").addEventListener("click",()=>abrirModalEvento("nota"));
 $("btnPlay").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){if(v.paused)v.play();else v.pause();}});$("btnBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.max(0,v.currentTime-5);});$("btnFrameBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.max(0,v.currentTime-(1/30));}});$("btnFrameForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.min(v.duration||Infinity,v.currentTime+(1/30));}});$("btnForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.min(v.duration||Infinity,v.currentTime+5);});$("btnSlow").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=.5;});$("btnNormal").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=1;});$("btnFullscreen").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v?.requestFullscreen)v.requestFullscreen();else $("playerWrap").requestFullscreen?.();});$("timeline").addEventListener("input",e=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Number(e.target.value);});
 [["Ataque","Atacar"],["Defensa","Defender"],["Transición","Transicion"],["Pelota parada","ABP"],["Presión","Presion"],["Salida","Salida"]].forEach(([t,id])=>$("btn"+id).addEventListener("click",()=>{etiquetaActual=t;if(videoActual)abrirModalEvento("clip");else estado("Seleccioná un video antes de marcar una jugada.");}));
 }
