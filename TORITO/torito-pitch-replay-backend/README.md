@@ -9,34 +9,43 @@ Servicio FastAPI para procesar en segundo plano vídeos de Firebase Storage con 
 - Variables `FIREBASE_PROJECT_ID=torito-56078`, `FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app`, `ALLOWED_ORIGINS` con el dominio web real y `MAX_VIDEO_SECONDS`.
 - Una instancia/worker como mínimo mientras haya trabajos; el backend usa Firestore como cola persistente y procesa un trabajo a la vez por instancia.
 
-## Construcción y ejecución
+## Despliegue desde Windows
 
-Desde esta carpeta:
+1. Instalá Google Cloud CLI y Docker Desktop (Docker solo es necesario para pruebas locales).
+2. Abrí PowerShell e iniciá sesión con una cuenta que tenga permisos de administración en el proyecto Firebase/Google Cloud `torito-56078`:
+   ```powershell
+   gcloud auth login
+   gcloud auth application-default login
+   ```
+3. Descargá/cloná el repositorio `franchupb/Paginas` y entrá a `TORITO/torito-pitch-replay-backend`.
+4. Ejecutá el script preparado:
+   ```powershell
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\deploy-cloud-run.ps1
+   ```
+   El script habilita APIs necesarias, crea la cuenta de servicio, asigna permisos limitados al bucket y Firestore, aplica CORS y despliega el contenedor en Cloud Run. La primera compilación puede tardar varios minutos.
+5. Al finalizar, PowerShell muestra la URL HTTPS del servicio. Copiala en `TORITO/TORITO-pitch-replay-config.js`, reemplazando la cadena vacía:
+   ```js
+   window.TORITO_PITCH_REPLAY_API = "https://URL-REAL-DEVUELTA-POR-CLOUD-RUN";
+   ```
+6. Confirmá que `https://URL-REAL-DEVUELTA-POR-CLOUD-RUN/health` responda con `ok: true`. Después publicá los cambios de TORITO Hosting para que la página cargue la configuración nueva.
 
-```bash
-docker build -t torito-pitch-replay .
-docker run --rm -p 8080:8080 \
-  -e FIREBASE_PROJECT_ID=torito-56078 \
-  -e FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app \
-  -e ALLOWED_ORIGINS=https://torito-56078.web.app \
-  -v "$HOME/.config/gcloud:/root/.config/gcloud:ro" torito-pitch-replay
-```
+El despliegue mantiene una instancia activa y una sola tarea concurrente para que el worker de fondo no se detenga entre consultas. Esto genera costos de Cloud Run y de procesamiento mientras la instancia esté activa. Para reducir costos, después de verificar el funcionamiento se puede pasar a una arquitectura de worker activado por cola/eventos y escalar a cero.
 
-En Cloud Run, usar identidad de servicio (ADC), no descargar claves JSON. La cuenta de servicio necesita permisos de lectura/escritura en el bucket y acceso de lectura/escritura a Firestore (por ejemplo, Storage Object Admin y Datastore User). Ejecutar `deploy-cloud-run.sh` con `SERVICE_ACCOUNT` y `ALLOWED_ORIGINS` definidos. El script configura una instancia mínima activa, CPU siempre asignada y una instancia máxima; Firestore reclama los trabajos mediante transacción.
+Para usar un dominio web personalizado, agregalo tanto a `$Origins` en `deploy-cloud-run.ps1` como a `origin` en `storage-cors.json` antes de ejecutar el script. No agregues dominios que no controles.
 
-El script también aplica `storage-cors.json` para que el navegador pueda leer fotogramas del vídeo al calibrar. Si TORITO usa un dominio personalizado, agregarlo a `origin` en ese archivo y a `ALLOWED_ORIGINS`. Después del despliegue, copiar la URL HTTPS que informa Cloud Run en `TORITO/TORITO-pitch-replay-config.js`, asignándola a `window.TORITO_PITCH_REPLAY_API`. Hasta configurar esa URL, la interfaz muestra que el servicio no está conectado. No se debe publicar una URL inventada ni habilitar CORS para dominios ajenos.
-
-## Contrato
+## Contrato de API
 
 - `POST /v1/jobs` multipart: `storage_path`, `video_id`, `category`, `calibration` (JSON generado por la calibración web o archivo oficial), `Authorization: Bearer <Firebase ID token>`.
-- `GET /v1/jobs/{job_id}`: estado y enlaces temporales firmados del MP4/JSON al terminar.
-- `GET /health`: estado de salud.
+- `GET /v1/jobs/{job_id}`: estado del trabajo y endpoints privados cuando finaliza.
+- `GET /v1/jobs/{job_id}/stats` y `GET /v1/jobs/{job_id}/replay`: entregan estadísticas y MP4 solo al usuario autenticado y autorizado.
+- `GET /health`: estado del servicio.
 
-El backend valida el ID token, perfil activo, rol y categoría antes de crear o consultar trabajos. Solo procesa rutas `torito-videos/{categoría}/{uid}/...` y verifica que el objeto exista en el bucket del club. No acepta URLs arbitrarias ni rutas de otros usuarios.
+El backend valida el ID token, perfil, rol y categoría antes de crear o consultar trabajos. Solo procesa rutas `torito-videos/{categoría}/{uid}/...` y verifica que el objeto exista en el bucket del club. No acepta URLs arbitrarias ni rutas de otros usuarios.
 
 ## Calibración
 
-`pitch-replay extract` necesita un `calibration.json` compatible con su propio esquema. La calibración manual guardada por el módulo web de TORITO usa una homografía distinta y **no se convierte automáticamente** a ese esquema. Adjuntar el JSON generado por la herramienta de calibración compatible. El backend no inventa medidas de cancha ni ejecuta una calibración falsa.
+La interfaz de TORITO permite pausar el vídeo y marcar cuatro esquinas visibles del campo. El backend consulta los FPS y la resolución reales con ffprobe y construye el JSON que consume Pitch Replay. El cálculo usa como referencia 105 × 68 m: si la cancha o el encuadre difieren, las métricas métricas pueden tener error. La calibración debe realizarse en un plano general continuo y representativo; no es válida si el campo está parcialmente oculto o hay un cambio de cámara.
 
 ## Pipeline
 
