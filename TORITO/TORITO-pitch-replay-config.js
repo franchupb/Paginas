@@ -1,3 +1,1 @@
-// URL pública del servicio Cloud Run después del despliegue.
-// Ejemplo: https://torito-pitch-replay-xxxxx-uc.a.run.app
-window.TORITO_PITCH_REPLAY_API = window.TORITO_PITCH_REPLAY_API || "";
+// Servidor local: iniciar TORITO/torito-pitch-replay-backend/start-local.ps1 en la computadora que procesa el video.\nwindow.TORITO_PITCH_REPLAY_API = "http://127.0.0.1:8765";\n
