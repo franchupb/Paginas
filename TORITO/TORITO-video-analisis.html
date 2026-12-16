@@ -441,7 +441,7 @@ function puntosDeteccionEnCancha(){
  const confianzaMinima=Number($("filtroConfianzaIA")?.value)||0,trayectoria=$("filtroTrayectoriaIA")?.value||"";
  return deteccionesAsistidas.filter(d=>d.videoId===videoActual.id&&d.clase==="person"&&d.caja&&Number(d.confianza)>=confianzaMinima&&(!trayectoria||(d.trackId||d.jugadoraId||"sin-id")===trayectoria)).map(d=>{
   const c=d.caja,baseX=Number(c.x)+Number(c.ancho)/2,baseY=Number(c.y)+Number(c.alto),p=transformarCancha(baseX,baseY,calibracionCanchaActual.homografia);
-  return p?{...p,segundo:Number(d.segundo)||0,jugadora:d.jugadora||"Sin identificar",jugadoraId:d.jugadoraId||d.trackId||"sin-id",trackId:d.trackId||d.jugadoraId||"sin-id",confianza:Number(d.confianza)||0}:null;
+  return p?{...p,segundo:Number(d.segundo)||0,jugadora:d.jugadora||"Sin identificar",jugadoraId:d.jugadoraId||d.trackId||"sin-id",identificada:!!d.jugadoraId,trackId:d.trackId||d.jugadoraId||"sin-id",confianza:Number(d.confianza)||0}:null;
  }).filter(Boolean).sort((a,b)=>a.segundo-b.segundo);
 }
 function actualizarFiltrosEspacialesIA(){
@@ -481,7 +481,7 @@ function analizarFormaEquipoIA(){
  if(!videoActual||!calibracionCanchaActual?.homografia)throw new Error("Seleccioná un partido y calibrá la cancha.");
  const largo=Number($("largoCanchaMetros")?.value),ancho=Number($("anchoCanchaMetros")?.value),ventana=Number($("ventanaFormaEquipoIA")?.value)||5;
  if(!Number.isFinite(largo)||largo<10||largo>120||!Number.isFinite(ancho)||ancho<5||ancho>80)throw new Error("Revisá las dimensiones de la cancha.");
- const pts=puntosDeteccionEnCancha().filter(p=>p.jugadoraId&&p.jugadoraId!=="sin-id");
+ const pts=puntosDeteccionEnCancha().filter(p=>p.identificada&&p.jugadoraId&&p.jugadoraId!=="sin-id");
  if(!pts.length){$("resumenFormaEquipoIA").innerHTML='<div class="vacio">No hay posiciones válidas. Identificá manualmente a las jugadoras en las detecciones.</div>';return;}
  const grupos=new Map();
  pts.forEach(p=>{const bloque=Math.floor(p.segundo/ventana);if(!grupos.has(bloque))grupos.set(bloque,[]);grupos.get(bloque).push(p);});
