@@ -978,10 +978,10 @@ function exportarRegistrosPartidoCSV(){
  seguimientosCampo.filter(x=>x.videoId===id).forEach(x=>agregar("seguimiento",x));
  filas.splice(1,filas.length-1,...filas.slice(1).sort((a,b)=>Number(a[1])-Number(b[1])));
  const csv=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- const contenido="\\uFEFF"+filas.map(f=>f.map(csv).join(";")).join("\\r\\n");
+ const contenido="\uFEFF"+filas.map(f=>f.map(csv).join(";")).join("\r\n");
  const blob=new Blob([contenido],{type:"text/csv;charset=utf-8;"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- const nombre=String(videoActual.titulo||"partido").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"partido";
+ const nombre=String(videoActual.titulo||"partido").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"partido";
  a.href=url;a.download="torito-registros-"+nombre+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
  estado("Exportación preparada: "+(filas.length-1)+" registros del partido.");
 }
@@ -1013,7 +1013,7 @@ function obtenerDatosComparacionPeriodos(){
  if(rangos.some(r=>!r.desde||!r.hasta)){alert('Completá las fechas inicial y final de ambos períodos.');return null;}
  if(rangos.some(r=>r.desde>r.hasta)){alert('En cada período, la fecha inicial debe ser anterior o igual a la final.');return null;}
  if(rangos[0].desde<=rangos[1].hasta&&rangos[1].desde<=rangos[0].hasta){alert('Los períodos se superponen. Elegí dos rangos sin fechas compartidas.');return null;}
- const todos=videos.filter(v=>v.tipoRegistro==='video'||v.titulo),partidos=rangos.map(r=>todos.filter(v=>{const f=String(v.fecha||v.creadoEn||'').slice(0,10);return /^\\d{4}-\\d{2}-\\d{2}$/.test(f)&&f>=r.desde&&f<=r.hasta;}));
+ const todos=videos.filter(v=>v.tipoRegistro==='video'||v.titulo),partidos=rangos.map(r=>todos.filter(v=>{const f=String(v.fecha||v.creadoEn||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(f)&&f>=r.desde&&f<=r.hasta;}));
  return {rangos,partidos,resumen:partidos.map(obtenerResumenPeriodoCategoria)};
 }
 function compararPeriodosCategoria(){
@@ -1038,7 +1038,7 @@ function exportarComparacionPeriodosCSV(){
  const r=construirInformeComparacionPeriodos(false);if(!r)return;const {datos,campos}=r,filas=[['tipo','indicador','periodo_A','periodo_B','diferencia_B_menos_A']];
  campos.forEach(([nombre,k])=>filas.push(['RESUMEN',nombre,datos.resumen[0][k],datos.resumen[1][k],datos.resumen[1][k]-datos.resumen[0][k]]));
  jugadorasPlantel.forEach(j=>{const suma=arr=>arr.reduce((n,v)=>n+datosJugadoraPartido(j,v.id).total,0),a=suma(datos.partidos[0]),b=suma(datos.partidos[1]);if(a||b)filas.push(['JUGADORA',nombreJugadorAnalisis(j)+' · '+dorsalJugadorAnalisis(j),a,b,b-a]);});
- const csv=v=>'"'+String(v??'').replace(/"/g,'""')+'"',blob=new Blob(['\\uFEFF'+filas.map(f=>f.map(csv).join(';')).join('\\r\\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download='torito-comparacion-periodos-'+String(categoria()).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const csv=v=>'"'+String(v??'').replace(/"/g,'""')+'"',blob=new Blob(['\uFEFF'+filas.map(f=>f.map(csv).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download='torito-comparacion-periodos-'+String(categoria()).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function informeComparacionPeriodos(){construirInformeComparacionPeriodos(true);}
 
@@ -1047,7 +1047,7 @@ function filtrarPartidosPorPeriodo(partidos){
  if(desde&&hasta&&desde>hasta){return null;}
  return partidos.filter(v=>{
   const fecha=String(v.fecha||v.creadoEn||'').slice(0,10);
-  if((desde||hasta)&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(fecha))return false;
+  if((desde||hasta)&&!/^\d{4}-\d{2}-\d{2}$/.test(fecha))return false;
   return (!desde||fecha>=desde)&&(!hasta||fecha<=hasta);
  });
 }
@@ -1104,8 +1104,8 @@ function exportarHistorialIndividualCSV(){
  if(!partidos.length){alert('No hay registros para exportar con los filtros actuales.');return;}
  const cols=['categoria','jugadora','dorsal','fecha','partido','clips','observaciones','ataque','defensa','transiciones','posiciones_manuales','total_registros'],csv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[cols,...partidos.map(({v,m})=>[categoria(),nombreJugadorAnalisis(j),dorsalJugadorAnalisis(j),String(v.fecha||v.creadoEn||'').slice(0,10),v.titulo||'Partido',m.clips,m.observaciones,m.ataque,m.defensa,m.transicion,m.posiciones,m.total])];
- const blob=new Blob(['\\uFEFF'+rows.map(row=>row.map(csv).join(';')).join('\\r\\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- const nombre=String(nombreJugadorAnalisis(j)).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jugadora';
+ const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(csv).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const nombre=String(nombreJugadorAnalisis(j)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jugadora';
  a.href=url;a.download='torito-historial-'+nombre+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function generarInformeIndividualJugadora(){
