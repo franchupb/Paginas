@@ -55,7 +55,26 @@ Invoke-GCloud @(
 $ServiceUrl = (& gcloud run services describe $Service --project $Project --region $Region --format "value(status.url)").Trim()
 if (-not $ServiceUrl) { throw "Cloud Run no devolvió la URL del servicio." }
 
+$ConfigPath = Join-Path $PSScriptRoot "..\TORITO-pitch-replay-config.js"
+$ConfigContent = '// URL del backend TORITO Pitch Replay desplegado en Cloud Run.' + [Environment]::NewLine +
+  'window.TORITO_PITCH_REPLAY_API = "' + $ServiceUrl + '";' + [Environment]::NewLine
+[System.IO.File]::WriteAllText($ConfigPath, $ConfigContent, [System.Text.UTF8Encoding]::new($false))
+
 Write-Host ""
 Write-Host "Backend desplegado: $ServiceUrl" -ForegroundColor Green
-Write-Host "Actualizá TORITO-pitch-replay-config.js con esta línea:" -ForegroundColor Yellow
-Write-Host ('window.TORITO_PITCH_REPLAY_API = "' + $ServiceUrl + '";') -ForegroundColor White
+Write-Host "Configuración web actualizada: $ConfigPath" -ForegroundColor Green
+
+$FirebaseCli = Get-Command firebase.cmd -ErrorAction SilentlyContinue
+if ($FirebaseCli) {
+  Push-Location (Join-Path $PSScriptRoot "..")
+  try {
+    & firebase.cmd deploy --only hosting --project $Project
+    if ($LASTEXITCODE -ne 0) { throw "Falló el despliegue de Firebase Hosting." }
+    Write-Host "TORITO Hosting actualizado correctamente." -ForegroundColor Green
+  }
+  finally {
+    Pop-Location
+  }
+} else {
+  Write-Warning "No se encontró firebase.cmd. Ejecutá desde la carpeta TORITO: firebase.cmd deploy --only hosting --project $Project"
+}
