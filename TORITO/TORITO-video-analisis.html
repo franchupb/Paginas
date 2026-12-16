@@ -223,7 +223,7 @@
 
 <script src="TORITO-permisos.js?v=20261128-modulos1"></script>
 <script src="TORITO-layout.js?v=20261128-modulos1"></script>
-<script src="TORITO-pitch-replay-config.js?v=1"></script>
+<script src="TORITO-pitch-replay-config.js?v=2"></script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, orderBy, serverTimestamp, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -236,7 +236,7 @@ const app=getApps().find(a=>a.options?.projectId===firebaseConfig.projectId)||in
 const db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
-const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"").replace(/\/+$/,"");
+const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
 let pitchReplayObjectUrl=null,pitchReplayJobId=null;
 let pitchReplayCalibrationPoints=[],pitchReplayCalibrationTime=0,pitchReplayCalibrationBase=null;
 let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, jugadorasPlantel=[];
