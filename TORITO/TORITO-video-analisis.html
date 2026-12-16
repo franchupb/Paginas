@@ -374,6 +374,21 @@ function iouDetecciones(a,b){
  const x=Math.max(0,Math.min(ax+aw,bx+bw)-Math.max(ax,bx)),y=Math.max(0,Math.min(ay+ah,by+bh)-Math.max(ay,by));
  const inter=x*y,union=aw*ah+bw*bh-inter;return union>0?inter/union:0;
 }
+function centroDeteccion(d){return{x:(d.caja[0]+d.caja[2]/2)/d.ancho,y:(d.caja[1]+d.caja[3]/2)/d.alto};}
+function evaluarCoincidenciaTemporal(track,d,paso){
+ const muestras=track.muestras,ultima=muestras[muestras.length-1],anterior=muestras.length>1?muestras[muestras.length-2]:null;
+ const c=centroDeteccion(d),u=centroDeteccion(ultima),dt=Math.max(.001,d.segundo-ultima.segundo);
+ let px=u.x,py=u.y;
+ if(anterior){const p=centroDeteccion(anterior),base=Math.max(.001,ultima.segundo-anterior.segundo),factor=Math.min(2,dt/base);px+=(u.x-p.x)*factor;py+=(u.y-p.y)*factor;}
+ const distancia=Math.hypot(c.x-px,c.y-py);
+ const iou=iouDetecciones(ultima,d);
+ const areaA=Math.max(1,ultima.caja[2]*ultima.caja[3]),areaB=Math.max(1,d.caja[2]*d.caja[3]);
+ const escala=Math.min(areaA,areaB)/Math.max(areaA,areaB);
+ const cercania=Math.max(0,1-distancia/.20);
+ const score=iou*.55+cercania*.35+escala*.10;
+ const valido=distancia<=.20||iou>=.08;
+ return {score,distancia,iou,escala,valido};
+}
 function irAFotograma(video,tiempo){
  return new Promise((resolve,reject)=>{
   if(Math.abs(video.currentTime-tiempo)<.02&&!video.seeking){resolve();return;}
@@ -402,10 +417,21 @@ async function analizarSecuenciaTemporal(){
    const pred=await modeloDeteccion.detect(video,20,.35);
    const actuales=pred.filter(p=>p.class==="person"||p.class==="sports ball").map(p=>({clase:p.class,confianza:p.score,caja:p.bbox.map(Number),segundo:t,ancho:video.videoWidth,alto:video.videoHeight}));
    const candidatos=[];
-   for(const d of actuales)for(const tr of tracks){if(tr.clase!==d.clase||t-tr.ultimoSegundo>paso*2.1)continue;const anterior=tr.muestras[tr.muestras.length-1],iou=iouDetecciones(anterior,d);if(iou>=.15)candidatos.push({tr,d,iou});}
-   candidatos.sort((a,b)=>b.iou-a.iou);const usadosT=new Set(),usadosD=new Set();
-   for(const c of candidatos){if(usadosT.has(c.tr.id)||usadosD.has(c.d))continue;c.tr.muestras.push(c.d);c.tr.ultimoSegundo=t;usadosT.add(c.tr.id);usadosD.add(c.d);}
-   for(const d of actuales)if(!usadosD.has(d)){tracks.push({id:"trk-"+(siguienteId++),clase:d.clase,ultimoSegundo:t,muestras:[d]});}
+   for(const d of actuales)for(const tr of tracks){
+    if(tr.clase!==d.clase||t-tr.ultimoSegundo>paso*3.1)continue;
+    const match=evaluarCoincidenciaTemporal(tr,d,paso);
+    if(match.valido)candidatos.push({tr,d,...match});
+   }
+   candidatos.sort((a,b)=>b.score-a.score);const usadosT=new Set(),usadosD=new Set();
+   for(const c of candidatos){
+    if(usadosT.has(c.tr.id)||usadosD.has(c.d))continue;
+    c.d.puntuacionEnlace=c.score;c.d.distanciaEnlace=c.distancia;
+    c.tr.muestras.push(c.d);c.tr.ultimoSegundo=t;c.tr.ultimaPuntuacion=c.score;
+    usadosT.add(c.tr.id);usadosD.add(c.d);
+   }
+   for(const d of actuales)if(!usadosD.has(d)){
+    tracks.push({id:"trk-"+(siguienteId++),clase:d.clase,ultimoSegundo:t,ultimaPuntuacion:0,muestras:[d]});
+   }
    frames++;estadoUI.textContent="Analizando "+formatoTiempo(t)+" · "+frames+" fotogramas · "+tracks.length+" trayectorias provisionales.";
   }
   secuenciaDetecciones=tracks.filter(t=>t.muestras.length>1);
@@ -422,7 +448,9 @@ function renderizarSeguimientoTemporal(){
  if(!secuenciaDetecciones.length){cont.innerHTML='<div class="vacio">No se pudieron enlazar detecciones entre fotogramas. Probá otro tramo o revisá la calidad del video.</div>';return;}
  cont.innerHTML=secuenciaDetecciones.map(tr=>{
   const opciones='<option value="">Sin identificar</option>'+jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+escapar(nombreJugadorAnalisis(j))+'</option>').join("");
-  return '<article class="evento"><div><strong>'+ (tr.clase==="person"?"Persona":"Pelota")+' · '+tr.muestras.length+' muestras</strong><p>'+formatoTiempo(tr.muestras[0].segundo)+'–'+formatoTiempo(tr.muestras[tr.muestras.length-1].segundo)+' · ID '+tr.id+'</p></div>'+(tr.clase==="person"?'<select data-track-jugadora="'+tr.id+'" aria-label="Identificar trayectoria">'+opciones+'</select>':'<span class="etiqueta">OBJETO</span>')+'</article>';
+  const enlaces=tr.muestras.slice(1).map(x=>Number(x.puntuacionEnlace)||0),promedio=enlaces.length?Math.round(enlaces.reduce((a,b)=>a+b,0)/enlaces.length*100):0;
+  const calidad=promedio>=65?"Continuidad alta":promedio>=40?"Continuidad media":"Revisar trayectoria";
+  return '<article class="evento"><div><strong>'+ (tr.clase==="person"?"Persona":"Pelota")+' · '+tr.muestras.length+' muestras</strong><p>'+formatoTiempo(tr.muestras[0].segundo)+'–'+formatoTiempo(tr.muestras[tr.muestras.length-1].segundo)+' · ID '+tr.id+' · '+calidad+' ('+promedio+'%)</p></div>'+(tr.clase==="person"?'<select data-track-jugadora="'+tr.id+'" aria-label="Identificar trayectoria">'+opciones+'</select>':'<span class="etiqueta">OBJETO</span>')+'</article>';
  }).join("")+'<button class="btn btn-primary" id="btnGuardarSeguimientoTemporal">Guardar trayectorias</button>';
  $("btnGuardarSeguimientoTemporal").addEventListener("click",()=>guardarSeguimientoTemporal().catch(e=>estado(e.message,"error")));
 }
@@ -432,7 +460,7 @@ async function guardarSeguimientoTemporal(){
  for(const tr of secuenciaDetecciones){
   const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
   for(const d of tr.muestras){
-   await addDoc(collection(db,COLECCION),{tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+   await addDoc(collection(db,COLECCION),{tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,puntuacionEnlace:Number(d.puntuacionEnlace)||0,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
   }
  }
  $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
