@@ -1,0 +1,292 @@
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import threading
+import uuid
+from pathlib import Path
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+ROOT = Path(os.getenv("TORITO_LOCAL_DATA", Path.home() / "TORITO-Pitch-Replay"))
+ROOT.mkdir(parents=True, exist_ok=True)
+MAX_BYTES = int(os.getenv("TORITO_MAX_VIDEO_BYTES", str(2 * 1024 * 1024 * 1024)))
+MAX_SECONDS = int(os.getenv("TORITO_MAX_VIDEO_SECONDS", "7200"))
+ALLOWED_CATEGORIES = {"Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"}
+JOBS = {}
+LOCK = threading.RLock()
+app = FastAPI(title="TORITO Pitch Replay Local", version="2.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://torito-56078.web.app",
+        "https://torito-56078.firebaseapp.com",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+def require_local_session(authorization: Optional[str]):
+    # The API binds only to loopback. Firebase authentication is enforced by
+    # the hosted frontend before requests are sent; no service account/key is used.
+    if not authorization or not authorization.startswith("Bearer ") or len(authorization) < 20:
+        raise HTTPException(401, "Iniciá sesión en TORITO antes de usar Pitch Replay.")
+    return True
+
+def update(job_id, **values):
+    with LOCK:
+        if job_id in JOBS:
+            JOBS[job_id].update(values)
+
+def run(command, timeout):
+    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    if result.returncode:
+        raise RuntimeError((result.stderr or result.stdout or "El motor Pitch Replay devolvió un error.")[-3500:])
+    return result.stdout
+
+def process(job_id):
+    with LOCK:
+        job = JOBS[job_id]
+        folder = Path(job["folder"])
+    try:
+        source = folder / job["filename"]
+        calibration_path = folder / "calibration.json"
+        tracking = folder / "tracking"
+        replay = folder / "replay.mp4"
+        calibration = job["calibration"]
+        if calibration.get("torito_web_calibration") is True:
+            ffprobe = shutil.which("ffprobe")
+            if not ffprobe:
+                raise RuntimeError("No se encontró ffprobe. Instalá FFmpeg y agregá su carpeta bin al PATH; después reiniciá PowerShell.")
+            probe = json.loads(run([
+                ffprobe, "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=avg_frame_rate,r_frame_rate,width,height",
+                "-of", "json", str(source)
+            ], 60))
+            streams = probe.get("streams") or []
+            if not streams:
+                raise RuntimeError("No se pudo leer la información del video.")
+            stream = streams[0]
+            from fractions import Fraction
+            try:
+                fps = float(Fraction(stream.get("avg_frame_rate") or "0/0"))
+            except (ValueError, ZeroDivisionError):
+                fps = float(Fraction(stream.get("r_frame_rate") or "0/0"))
+            width, height = int(stream["width"]), int(stream["height"])
+            points = calibration.get("points") or {}
+            expected = {"left_corner_far", "right_corner_far", "left_corner_near", "right_corner_near"}
+            seconds = float(calibration.get("time_seconds", -1))
+            if fps <= 0 or seconds < 0 or set(points) != expected:
+                raise RuntimeError("La calibración no es válida.")
+            for point in points.values():
+                if len(point) != 2 or not (0 <= float(point[0]) < width and 0 <= float(point[1]) < height):
+                    raise RuntimeError("Un punto de calibración está fuera del fotograma.")
+            calibration = {
+                "format_version": 1, "video": str(source), "fps": fps,
+                "pitch_length": 105.0, "pitch_width": 68.0,
+                "keyframes": [{"frame": round(seconds * fps), "points": points, "confirmed": list(expected)}]
+            }
+        calibration_path.write_text(json.dumps(calibration), encoding="utf-8")
+        update(job_id, status="processing", stage="Extrayendo posiciones y trayectorias", progress=8,
+               message="El motor está analizando el video en esta computadora.")
+        run(["pitch-replay", "extract", str(source), "-o", str(tracking), "--calibration", str(calibration_path)], MAX_SECONDS)
+        update(job_id, stage="Calculando estadísticas", progress=68, message="Calculando métricas del seguimiento.")
+        stats_raw = run(["pitch-replay", "stats", str(tracking)], 900)
+        stats = json.loads(stats_raw)
+        update(job_id, stage="Renderizando replay MP4", progress=82, message="Generando el video táctico.")
+        run(["pitch-replay", "render", str(tracking), "-o", str(replay),
+             "--trails", "--shape", "--control", "--lines", "--labels", "speed"], MAX_SECONDS)
+        if not replay.exists() or replay.stat().st_size == 0:
+            raise RuntimeError("El motor no generó el archivo replay.mp4.")
+        (folder / "stats.json").write_text(json.dumps(stats, ensure_ascii=False), encoding="utf-8")
+        result = {
+            "stats_endpoint": f"/v1/jobs/{job_id}/stats",
+            "replay_endpoint": f"/v1/jobs/{job_id}/replay",
+            "replay_bytes": replay.stat().st_size,
+            "engine": "pitch-replay-local",
+            "storage": "local",
+            "limitations": [
+                "El procesamiento y los resultados permanecen en esta computadora.",
+                "Las métricas cubren solo lo visible y calibrado.",
+                "Los pases y la posesión son estimaciones, no eventos confirmados.",
+                "No identifica nombres ni reconoce goles, faltas u offsides."
+            ]
+        }
+        update(job_id, status="completed", stage="Listo", progress=100,
+               message="Análisis completado. Resultados guardados localmente.", result=result,
+               finished_at=datetime.now(timezone.utc).isoformat())
+    except subprocess.TimeoutExpired:
+        update(job_id, status="failed", stage="Error", progress=0,
+               error="El procesamiento superó el tiempo máximo. Probá con un video más corto.")
+    except Exception as exc:
+        update(job_id, status="failed", stage="Error", progress=0, error=str(exc)[:3500])
+
+@app.get("/health")
+def health():
+    return {"ok": True, "service": "torito-pitch-replay-local", "engine": "pitch-replay",
+            "mode": "local-only", "cloud_billing_required": False}
+
+@app.post("/v1/jobs")
+async def create_job(
+    video: UploadFile = File(...),
+    video_id: str = Form(...),
+    category: str = Form(...),
+    calibration: UploadFile = File(...),
+    authorization: Optional[str] = Header(default=None),
+):
+    require_local_session(authorization)
+    if category not in ALLOWED_CATEGORIES:
+        raise HTTPException(400, "Categoría TORITO no válida.")
+    if not video.filename or not re.search(r"\.(mp4|mov|m4v|webm|avi|mkv)$", video.filename, re.I):
+        raise HTTPException(400, "Formato de video no compatible.")
+    raw_calibration = await calibration.read(256 * 1024 + 1)
+    if not raw_calibration or len(raw_calibration) > 256 * 1024:
+        raise HTTPException(400, "El archivo de calibración está vacío o supera 256 KB.")
+    try:
+        calibration_data = json.loads(raw_calibration.decode("utf-8"))
+    except Exception:
+        raise HTTPException(400, "La calibración no contiene JSON válido.")
+    job_id = uuid.uuid4().hex
+    folder = ROOT / job_id
+    folder.mkdir(parents=True, exist_ok=True)
+    suffix = Path(video.filename).suffix.lower()
+    source = folder / ("source" + suffix)
+    size = 0
+    try:
+        with source.open("wb") as out:
+            while True:
+                chunk = await video.read(8 * 1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX_BYTES:
+                    raise HTTPException(413, "El video supera el límite local de 2 GB.")
+                out.write(chunk)
+    except Exception:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    if size == 0:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise HTTPException(400, "El archivo de video está vacío.")
+    job = {
+        "id": job_id, "folder": str(folder), "filename": source.name,
+        "video_id": video_id[:180], "category": category, "calibration": calibration_data,
+        "status": "queued", "stage": "En cola", "progress": 0,
+        "message": "Video recibido en esta computadora.", "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    with LOCK:
+        JOBS[job_id] = job
+    threading.Thread(target=process, args=(job_id,), daemon=True, name="torito-local-" + job_id[:8]).start()
+    return {"job_id": job_id, "status": "queued"}
+
+@app.get("/v1/jobs/{job_id}")
+def get_job(job_id: str, authorization: Optional[str] = Header(default=None)):
+    require_local_session(authorization)
+    with LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            raise HTTPException(404, "No se encontró el trabajo en esta sesión local. No reinicies el servidor mientras procesa.")
+        return {k: job.get(k) for k in ("id", "status", "stage", "progress", "message", "created_at", "finished_at", "result", "error") if k in job}
+
+@app.get("/v1/jobs/{job_id}/stats")
+def get_stats(job_id: str, authorization: Optional[str] = Header(default=None)):
+    require_local_session(authorization)
+    with LOCK:
+        job = JOBS.get(job_id)
+    if not job or job.get("status") != "completed":
+        raise HTTPException(409, "Las estadísticas todavía no están disponibles.")
+    return json.loads((Path(job["folder"]) / "stats.json").read_text(encoding="utf-8"))
+
+@app.get("/v1/jobs/{job_id}/replay")
+def get_replay(job_id: str, authorization: Optional[str] = Header(default=None)):
+    require_local_session(authorization)
+    with LOCK:
+        job = JOBS.get(job_id)
+    if not job or job.get("status") != "completed":
+        raise HTTPException(409, "El replay todavía no está disponible.")
+    return FileResponse(Path(job["folder"]) / "replay.mp4", media_type="video/mp4",
+                        filename="torito-replay.mp4", content_disposition_type="inline")
+
+def fallback_report(stats, category):
+    def walk(obj, prefix=""):
+        found = []
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+                path = f"{prefix}.{key}" if prefix else str(key)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    found.append((path, value))
+                elif isinstance(value, (dict, list)):
+                    found.extend(walk(value, path))
+        elif isinstance(obj, list):
+            for i, value in enumerate(obj[:100]):
+                found.extend(walk(value, f"{prefix}[{i}]"))
+        return found
+    metrics = walk(stats)
+    lines = ["INFORME TÁCTICO AUTOMÁTICO — TORITO", f"Categoría: {category}",
+             "", "1. Alcance", "Informe generado localmente a partir de las estadísticas exportadas por Pitch Replay. No se envió el video ni los datos a un proveedor de IA.",
+             "", "2. Indicadores numéricos disponibles"]
+    if metrics:
+        for key, value in metrics[:35]:
+            lines.append(f"• {key}: {value}")
+    else:
+        lines.append("El archivo de estadísticas no contiene campos numéricos reconocibles para resumir. Revisá el JSON y el replay.")
+    lines += ["", "3. Lectura táctica prudente",
+              "Los valores describen únicamente las detecciones y estimaciones del motor. No permiten confirmar por sí solos pases, posesión, goles, faltas, offsides ni causas tácticas.",
+              "", "4. Revisión manual recomendada",
+              "• Contrastar los momentos relevantes con el video original.",
+              "• Verificar visualmente las trayectorias y la calibración del campo.",
+              "• Registrar manualmente los eventos que el motor no reconoce.",
+              "", "5. Propuestas de entrenamiento para evaluar",
+              "• Juego reducido con consignas de amplitud y ocupación racional de espacios.",
+              "• Secuencias de circulación y apoyos con oposición progresiva.",
+              "• Transiciones ataque-defensa con recuperación de posición y comunicación.",
+              "", "6. Limitaciones",
+              "Este informe es una síntesis automática de métricas, no una evaluación de rendimiento individual ni un diagnóstico. Debe ser revisado por el cuerpo técnico."]
+    return "\n".join(lines)
+
+@app.post("/v1/jobs/{job_id}/ai-report")
+def ai_report(job_id: str, authorization: Optional[str] = Header(default=None)):
+    require_local_session(authorization)
+    with LOCK:
+        job = JOBS.get(job_id)
+    if not job or job.get("status") != "completed":
+        raise HTTPException(409, "Primero completá el análisis.")
+    stats = json.loads((Path(job["folder"]) / "stats.json").read_text(encoding="utf-8"))
+    model = os.getenv("TORITO_OLLAMA_MODEL", "").strip()
+    report = None
+    if model:
+        try:
+            import urllib.request
+            payload = json.dumps({
+                "model": model, "stream": False,
+                "messages": [{"role": "system", "content": "Sos analista táctico de fútbol formativo. Respondé en español. No inventes eventos ni identifiques personas. Diferenciá métricas, estimaciones e hipótesis; señalá incertidumbre y proponé ejercicios colectivos prudentes."},
+                             {"role": "user", "content": "Analizá estas estadísticas de Pitch Replay para la categoría " + job["category"] + ". No recibís el video, solo métricas: " + json.dumps(stats, ensure_ascii=False)[:45000]}]
+            }).encode("utf-8")
+            req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload,
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=180) as response:
+                answer = json.loads(response.read().decode("utf-8"))
+            report = answer.get("message", {}).get("content", "").strip()
+            if not report:
+                raise RuntimeError("Ollama no devolvió texto.")
+            model_name = "Ollama local · " + model
+        except Exception as exc:
+            report = fallback_report(stats, job["category"]) + "\n\nNo se pudo contactar el modelo local configurado: " + str(exc)[:300]
+            model_name = "Informe local de respaldo"
+    else:
+        report = fallback_report(stats, job["category"])
+        model_name = "Informe estadístico local (sin modelo generativo)"
+    (Path(job["folder"]) / "informe.txt").write_text(report, encoding="utf-8")
+    return {"job_id": job_id, "model": model_name, "report": report}
