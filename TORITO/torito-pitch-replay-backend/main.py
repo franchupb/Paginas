@@ -92,7 +92,11 @@ def category_access(uid: str, category: str, edit: bool = False):
     allowed = role == "admin" or category in cats
     if not allowed:
         raise HTTPException(403, "No tenés acceso a esta categoría.")
-    can_edit = profile.get("puedeEditar") if isinstance(profile.get("puedeEditar"), bool) else (
+    nested_permissions = profile.get("permisos") if isinstance(profile.get("permisos"), dict) else {}
+    configured_edit = profile.get("puedeEditar")
+    if not isinstance(configured_edit, bool):
+        configured_edit = nested_permissions.get("puedeEditar")
+    can_edit = configured_edit if isinstance(configured_edit, bool) else (
         role in {"admin", "editor", "cuerpo_tecnico"}
     )
     if edit and not can_edit:
@@ -147,6 +151,9 @@ def process_job(job_id: str, ref):
         source_blob = bucket.blob(storage_path)
         if not source_blob.exists():
             raise FileNotFoundError("No se encontró el vídeo original en Firebase Storage.")
+        source_blob.reload()
+        if source_blob.size and source_blob.size > 2 * 1024 * 1024 * 1024:
+            raise ValueError("El vídeo supera el límite de 2 GB admitido por TORITO.")
         with tempfile.TemporaryDirectory(prefix="torito-pr-") as temp:
             work = Path(temp)
             source = work / ("source-video" + (Path(storage_path).suffix.lower() or ".mp4"))
