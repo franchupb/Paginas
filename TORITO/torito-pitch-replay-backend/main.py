@@ -172,8 +172,11 @@ def process_job(job_id: str, ref):
                     capture_output=True, text=True, timeout=60, check=True
                 )
                 stream = json.loads(probe.stdout)["streams"][0]
-                rate = stream.get("avg_frame_rate") or stream.get("r_frame_rate")
-                fps = float(Fraction(rate))
+                rate = stream.get("avg_frame_rate") or "0/0"
+                try:
+                    fps = float(Fraction(rate))
+                except (ValueError, ZeroDivisionError):
+                    fps = float(Fraction(stream.get("r_frame_rate") or "0/0"))
                 width, height = int(stream["width"]), int(stream["height"])
                 seconds = float(calibration_data["time_seconds"])
                 points = calibration_data["points"]
