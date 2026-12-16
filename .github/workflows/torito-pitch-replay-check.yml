@@ -1,0 +1,65 @@
+name: TORITO Pitch Replay checks
+
+on:
+  push:
+    paths:
+      - "TORITO/torito-pitch-replay-backend/**"
+      - "TORITO/TORITO-video-analisis.html"
+      - "TORITO/TORITO-pitch-replay-config.js"
+      - ".github/workflows/torito-pitch-replay-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Python backend syntax
+        run: python -m py_compile TORITO/torito-pitch-replay-backend/main.py
+      - name: Validate frontend module syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("TORITO/TORITO-video-analisis.html").read_text(encoding="utf-8")
+          start = html.rfind('<script type="module">')
+          if start < 0:
+              raise SystemExit("No module script found")
+          start += len('<script type="module">')
+          end = html.find("</script>", start)
+          if end < 0:
+              raise SystemExit("Unclosed module script")
+          js = html[start:end]
+          import re
+          js = re.sub(r"^import .*?;\s*$", "", js, flags=re.M)
+          Path("/tmp/torito-video-analysis.mjs").write_text(js, encoding="utf-8")
+          PY
+          node --check /tmp/torito-video-analysis.mjs
+      - name: Check unique HTML IDs
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Ids(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.seen=set()
+                  self.duplicates=set()
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key == "id":
+                          if value in self.seen: self.duplicates.add(value)
+                          self.seen.add(value)
+          parser=Ids()
+          parser.feed(Path("TORITO/TORITO-video-analisis.html").read_text(encoding="utf-8"))
+          if parser.duplicates:
+              raise SystemExit("Duplicate IDs: " + ", ".join(sorted(parser.duplicates)))
+          PY
