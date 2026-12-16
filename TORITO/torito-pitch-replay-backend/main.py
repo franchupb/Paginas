@@ -4,6 +4,8 @@ import time
 import uuid
 import re
 import unicodedata
+from fractions import Fraction
+import math
 import tempfile
 import threading
 import subprocess
@@ -161,7 +163,39 @@ def process_job(job_id: str, ref):
             replay = work / "replay.mp4"
             calibration = work / "calibration.json"
             source_blob.download_to_filename(str(source))
-            calibration.write_text(calibration_text, encoding="utf-8")
+            calibration_data = json.loads(calibration_text)
+            if calibration_data.get("torito_web_calibration") is True:
+                probe = subprocess.run(
+                    ["ffprobe", "-v", "error", "-select_streams", "v:0",
+                     "-show_entries", "stream=avg_frame_rate,r_frame_rate,width,height",
+                     "-of", "json", str(source)],
+                    capture_output=True, text=True, timeout=60, check=True
+                )
+                stream = json.loads(probe.stdout)["streams"][0]
+                rate = stream.get("avg_frame_rate") or stream.get("r_frame_rate")
+                fps = float(Fraction(rate))
+                width, height = int(stream["width"]), int(stream["height"])
+                seconds = float(calibration_data["time_seconds"])
+                points = calibration_data["points"]
+                names = {"left_corner_far", "right_corner_far", "left_corner_near", "right_corner_near"}
+                if not math.isfinite(fps) or fps <= 0 or not math.isfinite(seconds) or seconds < 0:
+                    raise ValueError("No se pudo determinar una frecuencia de fotogramas válida.")
+                if set(points) != names:
+                    raise ValueError("La calibración web debe contener las cuatro esquinas del campo.")
+                for name, point in points.items():
+                    if (not isinstance(point, list) or len(point) != 2 or
+                        not all(math.isfinite(float(v)) for v in point) or
+                        not (0 <= float(point[0]) < width and 0 <= float(point[1]) < height)):
+                        raise ValueError("Uno de los puntos de calibración está fuera del fotograma.")
+                calibration_data = {
+                    "format_version": 1, "video": str(source), "fps": fps,
+                    "pitch_length": 105.0, "pitch_width": 68.0,
+                    "keyframes": [{
+                        "frame": int(round(seconds * fps)),
+                        "points": points, "confirmed": list(names)
+                    }]
+                }
+            calibration.write_text(json.dumps(calibration_data), encoding="utf-8")
             update_job(ref, stage="Extrayendo posiciones y trayectorias", progress=12,
                        message="Ejecutando detector y seguimiento de jugadoras y balón.")
             cmd = ["pitch-replay", "extract", str(source), "-o", str(tracking),
@@ -258,6 +292,15 @@ async def create_job(
         raise HTTPException(400, "El archivo de calibración no contiene JSON válido.")
     if not isinstance(calibration_data, dict):
         raise HTTPException(400, "El JSON de calibración debe ser un objeto.")
+    if calibration_data.get("torito_web_calibration") is True:
+        points = calibration_data.get("points")
+        names = {"left_corner_far", "right_corner_far", "left_corner_near", "right_corner_near"}
+        try:
+            valid_points = set(points) == names and math.isfinite(float(calibration_data.get("time_seconds", -1))) and float(calibration_data.get("time_seconds", -1)) >= 0
+        except (TypeError, ValueError):
+            valid_points = False
+        if not valid_points:
+            raise HTTPException(400, "La calibración web necesita cuatro puntos y un tiempo válido.")
     blob = bucket.blob(storage_path)
     if not blob.exists():
         raise HTTPException(404, "No se encontró el vídeo original en Firebase Storage.")
