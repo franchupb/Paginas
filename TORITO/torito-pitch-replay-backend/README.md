@@ -6,7 +6,7 @@ Servicio FastAPI para procesar en segundo plano vídeos de Firebase Storage con 
 
 - Google Cloud Run con CPU/memoria suficientes para PyTorch/RF-DETR; para extracción de vídeo se recomienda una instancia con al menos 4 vCPU y 16 GiB RAM. GPU es opcional y depende del adaptador/modelo configurado.
 - Cuenta de servicio del runtime con permisos mínimos para leer/escribir el bucket `torito-56078` y leer/escribir Firestore.
-- Variables `FIREBASE_PROJECT_ID=torito-56078`, `FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app`, `ALLOWED_ORIGINS` con el dominio web real y `MAX_VIDEO_SECONDS`.
+- Variables `FIREBASE_PROJECT_ID=torito-56078`, `FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app`, `ALLOWED_ORIGINS` con el dominio web real y `MAX_VIDEO_SECONDS`, `GEMINI_MODEL` (por defecto `gemini-2.5-flash`) y `GEMINI_LOCATION` (por defecto `global`).
 - Una instancia/worker como mínimo mientras haya trabajos; el backend usa Firestore como cola persistente y procesa un trabajo a la vez por instancia.
 
 ## Despliegue desde Windows
@@ -39,6 +39,7 @@ Para usar un dominio web personalizado, agregalo tanto a `$Origins` en `deploy-c
 - `POST /v1/jobs` multipart: `storage_path`, `video_id`, `category`, `calibration` (JSON generado por la calibración web o archivo oficial), `Authorization: Bearer <Firebase ID token>`.
 - `GET /v1/jobs/{job_id}`: estado del trabajo y endpoints privados cuando finaliza.
 - `GET /v1/jobs/{job_id}/stats` y `GET /v1/jobs/{job_id}/replay`: entregan estadísticas y MP4 solo al usuario autenticado y autorizado.
+- `POST /v1/jobs/{job_id}/ai-report`: Gemini interpreta el JSON de estadísticas con Vertex AI y devuelve un informe táctico en español. Solo el propietario autenticado del trabajo y los perfiles autorizados pueden generarlo.
 - `GET /health`: estado del servicio.
 
 El backend valida el ID token, perfil, rol y categoría antes de crear o consultar trabajos. Solo procesa rutas `torito-videos/{categoría}/{uid}/...` y verifica que el objeto exista en el bucket del club. No acepta URLs arbitrarias ni rutas de otros usuarios.
@@ -60,3 +61,12 @@ Se utiliza `render` (comando vigente del repositorio), no `export`. La extracci�
 ## Licencias y privacidad
 
 El repositorio pitch-replay declara licencia MIT; su exportación usa FFmpeg distribuido por imageio-ffmpeg con obligaciones propias de su binario. Revisar esos términos antes de ofrecer el servicio comercialmente. Los vídeos son material privado del club: el servicio no genera enlaces públicos y entrega URLs firmadas de corta duración solo al usuario autorizado.
+
+
+## Informe táctico con Gemini
+
+Una vez finalizado Pitch Replay, la interfaz ofrece **Generar informe táctico con Gemini**. El backend envía a Vertex AI únicamente el JSON de estadísticas calculado por Pitch Replay y la categoría; no vuelve a subir ni transmite el vídeo, imágenes, nombres ni identificadores del plantel al modelo. La respuesta se guarda en el documento privado del trabajo y se muestra en TORITO.
+
+El informe separa mediciones, estimaciones e interpretaciones; señala datos insuficientes y propone puntos de revisión y tareas de entrenamiento. No detecta por sí mismo goles, faltas, offsides, identidades ni eventos que no estén presentes en las estadísticas. La IA puede equivocarse: el cuerpo técnico debe contrastar sus conclusiones con el video.
+
+El script de despliegue habilita aiplatform.googleapis.com y asigna roles/aiplatform.user a la cuenta de servicio. Vertex AI factura el uso del modelo según el modelo y los tokens consumidos; revisar precios y límites del proyecto antes de procesar muchos partidos. La integración usa autenticación de la cuenta de servicio de Cloud Run, sin API key en el navegador.
