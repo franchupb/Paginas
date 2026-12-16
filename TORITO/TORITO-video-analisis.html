@@ -331,6 +331,54 @@ async function guardarCalibracionCancha(){
  calibracionCanchaActual={...registro,id:ref.id};calibracionCanchaModo=false;actualizarUIcalibracion();actualizarFiltrosEspacialesIA();dibujarCancha();
  estado("Calibración de cancha guardada para este video.","ok");
 }
+
+function puntosJugadorasParaPasesIA(){
+ if(!calibracionCanchaActual?.homografia||!videoActual)return[];
+ return deteccionesAsistidas.filter(d=>d.videoId===videoActual.id&&d.clase==="person"&&d.caja&&d.jugadoraId&&Number(d.confianza)>=(Number($("filtroConfianzaIA")?.value)||0)).map(d=>{
+  const c=d.caja,p=transformarCancha(Number(c.x)+Number(c.ancho)/2,Number(c.y)+Number(c.alto),calibracionCanchaActual.homografia);
+  return p?{...p,segundo:Number(d.segundo)||0,jugadoraId:d.jugadoraId,jugadora:d.jugadora||"Jugadora"}:null;
+ }).filter(Boolean);
+}
+function buscarPosiblesPasesIA(){
+ if(!videoActual||!calibracionCanchaActual?.homografia)throw new Error("Seleccioná un partido y calibrá la cancha.");
+ const largo=Number($("largoCanchaMetros").value),ancho=Number($("anchoCanchaMetros").value);
+ if(!Number.isFinite(largo)||largo<10||largo>120||!Number.isFinite(ancho)||ancho<5||ancho>80)throw new Error("Revisá las dimensiones de la cancha.");
+ const pelota=puntosPelotaEnCancha(),jugadoras=puntosJugadorasParaPasesIA();
+ if(pelota.length<2||jugadoras.length<2){$("resumenPasesIA").innerHTML='<div class="vacio">Se necesitan detecciones temporales de pelota y jugadoras identificadas manualmente.</div>';return;}
+ const distancia=(a,b)=>Math.hypot((a.x-b.x)*largo,(a.y-b.y)*ancho),porTrack=new Map();
+ pelota.forEach(p=>{const id=p.trackId||"pelota";if(!porTrack.has(id))porTrack.set(id,[]);porTrack.get(id).push(p);});
+ const candidatos=[];
+ for(const [track,arr] of porTrack){
+  arr.sort((a,b)=>a.segundo-b.segundo);let anterior=null;
+  for(const b of arr){
+   const cercanas=jugadoras.filter(j=>Math.abs(j.segundo-b.segundo)<=Math.max(.75,Number($("seguimientoPaso")?.value)||1)).map(j=>({...j,distancia:distancia(b,j)})).sort((x,y)=>x.distancia-y.distancia);
+   const actual=cercanas[0];if(!actual||actual.distancia>2.5)continue;
+   if(anterior&&anterior.jugadoraId!==actual.jugadoraId){
+    const dt=b.segundo-anterior.segundo,recorrido=distancia(anterior.pelota,b);
+    if(dt>0&&dt<=3&&recorrido>=.5&&recorrido<=15){
+     const avance=(b.x-anterior.pelota.x)*largo*($("direccionAtaqueIA").value==="derecha"?1:-1);
+     candidatos.push({trackId:track,segundo:b.segundo,segundoOrigen:anterior.segundo,origenId:anterior.jugadoraId,origen:anterior.jugadora,destinoId:actual.jugadoraId,destino:actual.jugadora,distancia:recorrido,distanciaOrigen:anterior.distancia,distanciaDestino:actual.distancia,avance,progresivo:avance>1.5});
+    }
+   }
+   anterior={jugadoraId:actual.jugadoraId,jugadora:actual.jugadora,segundo:b.segundo,pelota:b,distancia:actual.distancia};
+  }
+ }
+ candidatosPaseIA=candidatos.filter((c,i,a)=>a.findIndex(x=>x.trackId===c.trackId&&x.segundo===c.segundo&&x.origenId===c.origenId&&x.destinoId===c.destinoId)===i).sort((a,b)=>a.segundo-b.segundo);
+ if(!candidatosPaseIA.length){$("resumenPasesIA").innerHTML='<div class="vacio">No aparecieron posibles cambios de jugadora en las muestras disponibles. Esto no significa que no haya habido pases.</div>';return;}
+ $("resumenPasesIA").innerHTML='<p class="subtexto">'+candidatosPaseIA.length+' conexiones candidatas. Son hipótesis basadas en proximidad temporal y espacial, no pases confirmados.</p>'+candidatosPaseIA.map((c,i)=>'<article class="evento"><div><strong>'+escapar(c.origen)+' → '+escapar(c.destino)+'</strong><p>'+formatoTiempo(c.segundoOrigen)+'–'+formatoTiempo(c.segundo)+' · '+c.distancia.toFixed(1)+' m estimados · '+(c.progresivo?'posible progresión':'sin progresión clara')+'</p><p class="subtexto">Pelota a '+c.distanciaOrigen.toFixed(1)+' m del origen y '+c.distanciaDestino.toFixed(1)+' m del destino.</p></div><button class="btn btn-primary" data-confirmar-pase="'+i+'">Confirmar pase</button></article>').join("");
+ $("resumenPasesIA").querySelectorAll("[data-confirmar-pase]").forEach(btn=>btn.addEventListener("click",()=>confirmarPaseIA(Number(btn.dataset.confirmarPase)).catch(e=>estado(e.message,"error"))));
+}
+async function confirmarPaseIA(indice){
+ asegurarAcceso();const c=candidatosPaseIA[indice];if(!c||!videoActual)throw new Error("La conexión seleccionada ya no está disponible.");
+ if(!confirm("¿Confirmás que "+c.origen+" realizó un pase hacia "+c.destino+"?"))return;
+ const registro={tipoRegistro:"pase_confirmado",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:c.segundo,segundoOrigen:c.segundoOrigen,jugadoraOrigen:c.origen,jugadoraOrigenId:c.origenId,jugadoraDestino:c.destino,jugadoraDestinoId:c.destinoId,distancia:Number(c.distancia.toFixed(2)),progresion:Number(c.avance.toFixed(2)),trackIdPelota:c.trackId,metodo:"confirmacion_cuerpo_tecnico",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+ const ref=await addDoc(collection(db,COLECCION),registro);pasesConfirmadosIA.push({...registro,id:ref.id});renderizarPasesConfirmadosIA();
+}
+function renderizarPasesConfirmadosIA(){
+ const cont=$("listaPasesConfirmadosIA");if(!cont)return;const lista=pasesConfirmadosIA.filter(p=>p.videoId===videoActual?.id).sort((a,b)=>(Number(a.segundo)||0)-(Number(b.segundo)||0));
+ cont.innerHTML=lista.length?lista.map(p=>'<article class="evento"><div><strong>'+formatoTiempo(p.segundo)+' · '+escapar(p.jugadoraOrigen||"Origen")+' → '+escapar(p.jugadoraDestino||"Destino")+'</strong><p>'+Number(p.distancia||0).toFixed(1)+' m estimados · '+(Number(p.progresion)>1.5?'Progresivo':'No progresivo')+'</p></div><span class="etiqueta">CONFIRMADO</span></article>').join(""):'<div class="vacio">Todavía no hay pases confirmados para este partido.</div>';
+}
+
 function puntosPelotaEnCancha(){
  if(!calibracionCanchaActual?.homografia||!videoActual)return[];
  const minimo=Number($("filtroConfianzaIA")?.value)||0;
