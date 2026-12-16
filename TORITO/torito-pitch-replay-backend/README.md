@@ -6,7 +6,7 @@ Servicio FastAPI para procesar en segundo plano vídeos de Firebase Storage con 
 
 - Google Cloud Run con CPU/memoria suficientes para PyTorch/RF-DETR; para extracción de vídeo se recomienda una instancia con al menos 4 vCPU y 16 GiB RAM. GPU es opcional y depende del adaptador/modelo configurado.
 - Cuenta de servicio del runtime con permisos mínimos para leer/escribir el bucket `torito-56078` y leer/escribir Firestore.
-- Variables `FIREBASE_PROJECT_ID=torito-56078`, `FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app`, `ALLOWED_ORIGINS` con el dominio web real y `MAX_VIDEO_SECONDS`, `GEMINI_MODEL` (por defecto `gemini-2.5-flash`) y `GEMINI_LOCATION` (por defecto `global`).
+- Variables `FIREBASE_PROJECT_ID=torito-56078`, `FIREBASE_STORAGE_BUCKET=torito-56078.firebasestorage.app`, `ALLOWED_ORIGINS` con el dominio web real y `MAX_VIDEO_SECONDS`, `GEMINI_MODEL` (por defecto `gemini-4-hydrogen`) y `GEMINI_LOCATION` (por defecto `global`).
 - Una instancia/worker como mínimo mientras haya trabajos; el backend usa Firestore como cola persistente y procesa un trabajo a la vez por instancia.
 
 ## Despliegue desde Windows
