@@ -51,10 +51,29 @@ def require_local_session(authorization: Optional[str]):
         raise HTTPException(401, "Iniciá sesión en TORITO antes de usar Pitch Replay.")
     return True
 
+def persist_job(job):
+    folder = Path(job["folder"])
+    temp = folder / "job.json.tmp"
+    temp.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+    temp.replace(folder / "job.json")
+
 def update(job_id, **values):
     with LOCK:
         if job_id in JOBS:
             JOBS[job_id].update(values)
+            persist_job(JOBS[job_id])
+
+# Recupera los trabajos finalizados si el servidor local se reinicia.
+for job_file in ROOT.glob("*/job.json"):
+    try:
+        recovered = json.loads(job_file.read_text(encoding="utf-8"))
+        if recovered.get("status") in {"queued", "processing"}:
+            recovered.update(status="failed", stage="Interrumpido", progress=0,
+                             error="El servidor local se reinició durante el procesamiento. Iniciá un nuevo análisis.")
+            persist_job(recovered)
+        JOBS[recovered["id"]] = recovered
+    except Exception:
+        continue
 
 def run(command, timeout):
     result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
@@ -194,6 +213,7 @@ async def create_job(
     }
     with LOCK:
         JOBS[job_id] = job
+        persist_job(job)
     threading.Thread(target=process, args=(job_id,), daemon=True, name="torito-local-" + job_id[:8]).start()
     return {"job_id": job_id, "status": "queued"}
 
