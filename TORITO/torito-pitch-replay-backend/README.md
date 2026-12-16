@@ -22,7 +22,9 @@ docker run --rm -p 8080:8080 \
   -v "$HOME/.config/gcloud:/root/.config/gcloud:ro" torito-pitch-replay
 ```
 
-En Cloud Run, usar identidad de servicio (ADC), no descargar claves JSON. Limitar instancias máximas a 1 para evitar que dos workers reclamen simultáneamente; el documento de trabajo se reclama mediante transacción Firestore igualmente.
+En Cloud Run, usar identidad de servicio (ADC), no descargar claves JSON. La cuenta de servicio necesita permisos de lectura/escritura en el bucket y acceso de lectura/escritura a Firestore (por ejemplo, Storage Object Admin y Datastore User). Ejecutar `deploy-cloud-run.sh` con `SERVICE_ACCOUNT` y `ALLOWED_ORIGINS` definidos. El script configura una instancia mínima activa, CPU siempre asignada y una instancia máxima; Firestore reclama los trabajos mediante transacción.
+
+Después del despliegue, copiar la URL HTTPS que informa Cloud Run en `TORITO/TORITO-pitch-replay-config.js`, asignándola a `window.TORITO_PITCH_REPLAY_API`. Hasta configurar esa URL, la interfaz muestra que el servicio no está conectado. No se debe publicar una URL inventada ni habilitar CORS para dominios ajenos.
 
 ## Contrato
 
