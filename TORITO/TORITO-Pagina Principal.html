@@ -2655,7 +2655,7 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
     const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(fechaInicio || ""))) return "";
+      if (!/^\d{4}-\\d{2}-\\d{2}$/.test(String(fechaInicio || ""))) return "";
       const fecha = new Date(fechaInicio + "T12:00:00");
       const dia = Number(diaSemana);
       if (!Number.isInteger(dia) || dia < 0 || dia > 6 || Number.isNaN(fecha.getTime())) return "";
@@ -2693,7 +2693,7 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
             let texto = "";
             let estado = intensidad;
             if (partido) {
-              texto = "Partido · " + categoria + "\\n" + tipo + " · " + competicion;
+              texto = "Partido · " + categoria + "\n" + tipo + " · " + competicion;
               estado = "libre";
             } else if (suspendido) {
               texto = "Sesión suspendida · " + categoria;
@@ -2704,7 +2704,7 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
               if (sesion.activacionEjercicioBiblioteca?.nombre) lineas.push("Activación: " + sesion.activacionEjercicioBiblioteca.nombre);
               (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(b => { if (b?.contenido) lineas.push(String(b.contenido)); });
               if (sesion.ttt && !sesion.tttBloques?.length) lineas.push(String(sesion.ttt));
-              texto = lineas.join("\\n");
+              texto = lineas.join("\n");
             }
             const rival = rivales[0] || String(sesion.rival || "");
             const actividad = {
