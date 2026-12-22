@@ -714,9 +714,22 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "ADIUR-Logo ADIUR.jpg";
-    logo.alt = "Logo ADIUR";
+    // Priorizar el escudo oficial sin espacios en la ruta. El JPG queda como
+    // alternativa por compatibilidad con despliegues que aún no incluyan CLUBES/.
+    const rutasLogo = ["CLUBES/ADIUR.jpeg", "ADIUR-Logo ADIUR.jpg"];
+    let intentoLogo = 0;
+    logo.alt = "Escudo oficial de ADIUR FEMENINO";
     logo.classList.add("logo-superior");
+    logo.onerror = function () {
+      intentoLogo += 1;
+      if (intentoLogo < rutasLogo.length) {
+        this.src = encodeURI(rutasLogo[intentoLogo]);
+      } else {
+        this.hidden = true;
+        console.error("ADIUR: no se pudo cargar el escudo. Verificá que CLUBES/ADIUR.jpeg y ADIUR-Logo ADIUR.jpg estén publicados junto a las páginas.");
+      }
+    };
+    logo.src = encodeURI(rutasLogo[0]);
   }
 
   // Unifica las clases visuales conservando el nodo y los listeners existentes.
