@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -19,7 +19,7 @@ a{color:inherit;text-decoration:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid rgba(244,119,33,.25);outline-offset:2px}
 .oculto{display:none!important}
 
-/* Barra superior y navegaciÃ³n */
+/* Barra superior y navegación */
 .barra-superior{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:15px;min-height:84px;padding:12px 25px;background:#fff;border-bottom:1px solid var(--borde)}
 .barra-superior *,.sidebar *{font-family:Arial,Helvetica,sans-serif}
 .boton-menu{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border:0;border-radius:9px;background:#fff;color:var(--negro);font-size:27px}
@@ -150,7 +150,7 @@ main{flex:1;min-width:0;width:100%;max-width:1650px;margin:28px auto;padding:0 2
 .resumen-tabla-final{margin-top:12px;line-height:1.7}
 .acciones-fila{display:flex;flex-wrap:wrap;gap:5px}
 
-/* Comparativa general por Ã¡reas */
+/* Comparativa general por áreas */
 .panel-comparativa-general{margin-top:20px}
 .comparativa-area-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .comparativa-area-card{position:relative;min-width:0;padding:16px;border:1px solid var(--borde);border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.025);transition:border-color .18s,transform .18s,box-shadow .18s}
@@ -169,7 +169,7 @@ main{flex:1;min-width:0;width:100%;max-width:1650px;margin:28px auto;padding:0 2
 .comparativa-vacia{grid-column:1/-1;display:grid;place-items:center;min-height:125px;padding:24px;border:1px dashed #d4d8de;border-radius:11px;background:#fcfcfd;color:#777d86;font-size:12px;line-height:1.8;text-align:center}
 .badge-cantidad{display:inline-flex;align-items:center;padding:7px 10px;border-radius:99px;background:#fff0e6;color:var(--naranja-oscuro);font-size:10px;font-weight:900;white-space:nowrap}
 
-/* Modal de detalle con grÃ¡ficos */
+/* Modal de detalle con gráficos */
 .modal-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto;background:rgba(19,21,24,.58);backdrop-filter:blur(4px)}
 .modal-overlay.visible{display:flex}
 .modal-card{width:100%;max-width:760px;max-height:92vh;margin:auto;padding:22px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:15px;background:#fff;box-shadow:0 22px 70px rgba(0,0,0,.24)}
@@ -258,7 +258,7 @@ main{padding:20px 10px 28px}
 *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
-/* CronÃ³metro de campo: captura directa de cada pasada */
+/* Cronómetro de campo: captura directa de cada pasada */
 .cronometro-panel{display:grid;grid-template-columns:minmax(180px,1fr) minmax(170px,.8fr);align-items:center;gap:14px;padding:16px;margin:14px 12px;border:1px solid #f0d4c1;border-radius:12px;background:linear-gradient(135deg,#fffaf6 0%,#fff 72%)}
 .cronometro-intro{min-width:0}
 .cronometro-etiqueta{color:var(--naranja-oscuro);font-size:9px;font-weight:900;letter-spacing:1.1px}
@@ -284,106 +284,108 @@ main{padding:20px 10px 28px}
 </style>
 <script src="TORITO-permisos.js?v=20261125-categorias1"></script>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f47721"><meta name="apple-mobile-web-app-title" content="TORITO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+
 <link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./torito-apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f47721">
+<meta name="application-name" content="TORITO">
 <meta name="apple-mobile-web-app-title" content="TORITO">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
 </head>
 <body>
 <header class="barra-superior">
-    <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menÃº" aria-controls="sidebar" aria-expanded="true">â˜°</button>
+    <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
     <div class="identidad-club">
         <img class="logo-club" src="TORITO-Logo TORITO.jpg" alt="Logo TORITO" onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='TORITO-Logo TORITO.jpg'}else{this.style.display='none'}">
-        <div class="textos-club"><h1>TORITO FEMENINO</h1><p>Tiempos y rendimiento fÃ­sico</p></div>
+        <div class="textos-club"><h1>TORITO FEMENINO</h1><p>Tiempos y rendimiento físico</p></div>
     </div>
     <button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">Club TORITO</span></span></button>
 </header>
 <div class="fondo-sidebar" id="fondoSidebar"></div>
 <div class="contenedor">
 <aside class="sidebar" id="sidebar">
-    <a href="TORITO-Pagina Principal.html" class="menu-inicio"><span class="icono-inicio" aria-hidden="true">âŒ‚</span> INICIO</a>
-    <div class="grupo-menu cerrado" id="grupoPlantel"><button class="titulo-grupo" type="button" data-grupo="grupoPlantel" aria-expanded="false"><span>PLANTEL</span><span class="flecha">â€º</span></button><div class="submenu"><a href="TORITO-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a><a href="TORITO-asistencia.html"><span class="nav-punto"></span>Asistencia</a></div></div>
-    <div class="grupo-menu cerrado" id="grupoEntrenamiento"><button class="titulo-grupo" type="button" data-grupo="grupoEntrenamiento" aria-expanded="false"><span>ENTRENAMIENTO</span><span class="flecha">â€º</span></button><div class="submenu"><a href="TORITO-calendario.html"><span class="nav-punto"></span>Calendario</a><a href="TORITO-planificacion.html"><span class="nav-punto"></span>PlanificaciÃ³n</a><a href="biblioteca.html"><span class="nav-punto"></span>Biblioteca de ejercicios</a><a href="TORITO-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a><a href="TORITO-calculadora.html"><span class="nav-punto"></span>Calculadora</a></div></div>
-    <div class="grupo-menu cerrado" id="grupoCompetencia"><button class="titulo-grupo" type="button" data-grupo="grupoCompetencia" aria-expanded="false"><span>COMPETENCIA</span><span class="flecha">â€º</span></button><div class="submenu"><a href="TORITO-Partidos.html"><span class="nav-punto"></span>Partidos</a><a href="TORITO-informes.html"><span class="nav-punto"></span>Informes</a><a href="TORITO-estadisticas.html"><span class="nav-punto"></span>EstadÃ­sticas</a><a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra tÃ¡ctica</a></div></div>
-    <div class="grupo-menu" id="grupoRendimientos"><button class="titulo-grupo" type="button" data-grupo="grupoRendimientos" aria-expanded="true"><span>RENDIMIENTOS</span><span class="flecha">â€º</span></button><div class="submenu"><a href="TORITO-testeos.html"><span class="nav-punto"></span>Planilla de testeos</a><a href="TORITO-tiempos.html" class="actual" aria-current="page"><span class="nav-punto"></span>Tiempos</a><a href="multimedia.html"><span class="nav-punto"></span>Multimedia</a><a href="TORITO-encuestas.html"><span class="nav-punto"></span>Encuestas</a><a href="lesiones.html"><span class="nav-punto"></span>Lesiones</a></div></div>
-    <div class="separador-sesion"><a href="#" class="enlace-cerrar-sesion" id="cerrarSesion"><span aria-hidden="true">â†ª</span>Cerrar sesiÃ³n</a></div>
+    <a href="TORITO-Pagina Principal.html" class="menu-inicio"><span class="icono-inicio" aria-hidden="true">⌂</span> INICIO</a>
+    <div class="grupo-menu cerrado" id="grupoPlantel"><button class="titulo-grupo" type="button" data-grupo="grupoPlantel" aria-expanded="false"><span>PLANTEL</span><span class="flecha">›</span></button><div class="submenu"><a href="TORITO-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a><a href="TORITO-asistencia.html"><span class="nav-punto"></span>Asistencia</a></div></div>
+    <div class="grupo-menu cerrado" id="grupoEntrenamiento"><button class="titulo-grupo" type="button" data-grupo="grupoEntrenamiento" aria-expanded="false"><span>ENTRENAMIENTO</span><span class="flecha">›</span></button><div class="submenu"><a href="TORITO-calendario.html"><span class="nav-punto"></span>Calendario</a><a href="TORITO-planificacion.html"><span class="nav-punto"></span>Planificación</a><a href="biblioteca.html"><span class="nav-punto"></span>Biblioteca de ejercicios</a><a href="TORITO-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a><a href="TORITO-calculadora.html"><span class="nav-punto"></span>Calculadora</a></div></div>
+    <div class="grupo-menu cerrado" id="grupoCompetencia"><button class="titulo-grupo" type="button" data-grupo="grupoCompetencia" aria-expanded="false"><span>COMPETENCIA</span><span class="flecha">›</span></button><div class="submenu"><a href="TORITO-Partidos.html"><span class="nav-punto"></span>Partidos</a><a href="TORITO-informes.html"><span class="nav-punto"></span>Informes</a><a href="TORITO-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a><a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a></div></div>
+    <div class="grupo-menu" id="grupoRendimientos"><button class="titulo-grupo" type="button" data-grupo="grupoRendimientos" aria-expanded="true"><span>RENDIMIENTOS</span><span class="flecha">›</span></button><div class="submenu"><a href="TORITO-testeos.html"><span class="nav-punto"></span>Planilla de testeos</a><a href="TORITO-tiempos.html" class="actual" aria-current="page"><span class="nav-punto"></span>Tiempos</a><a href="multimedia.html"><span class="nav-punto"></span>Multimedia</a><a href="TORITO-encuestas.html"><span class="nav-punto"></span>Encuestas</a><a href="lesiones.html"><span class="nav-punto"></span>Lesiones</a></div></div>
+    <div class="separador-sesion"><a href="#" class="enlace-cerrar-sesion" id="cerrarSesion"><span aria-hidden="true">↪</span>Cerrar sesión</a></div>
 </aside>
 <main>
-    <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS Â· TIEMPOS</span><h2>Tiempos y rendimiento fÃ­sico</h2><p>ConsultÃ¡ las pasadas, analizÃ¡ los resultados y registrÃ¡ la evoluciÃ³n fÃ­sica de cada jugadora en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>ï¼‹ Registrar evaluaciÃ³n</button></div></header>
-    <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria"><div class="selector-categoria-icono">â—Ž</div><div class="selector-categoria-texto"><span class="selector-kicker">SELECCIÃ“N PRINCIPAL</span><label id="tituloSelectorCategoria" for="selectorCategoriaGlobal">CategorÃ­a del plantel</label><p>Antes de cargar o consultar datos, seleccionÃ¡ la categorÃ­a del plantel con la que vas a trabajar.</p></div><select id="selectorCategoriaGlobal" aria-label="Seleccionar categorÃ­a del plantel" required><option value="" selected disabled>SeleccionÃ¡ una categorÃ­a para continuar</option></select></section>
-    <div id="avisoCategoria" class="aviso-categoria oculto" role="status">Primero seleccionÃ¡ una categorÃ­a del plantel. Si no aparece ninguna opciÃ³n, revisÃ¡ que Jugadoras.html tenga categorÃ­as cargadas y que ambas pÃ¡ginas se abran desde el mismo sitio.</div>
+    <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS · TIEMPOS</span><h2>Tiempos y rendimiento físico</h2><p>Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>＋ Registrar evaluación</button></div></header>
+    <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria"><div class="selector-categoria-icono">◎</div><div class="selector-categoria-texto"><span class="selector-kicker">SELECCIÓN PRINCIPAL</span><label id="tituloSelectorCategoria" for="selectorCategoriaGlobal">Categoría del plantel</label><p>Antes de cargar o consultar datos, seleccioná la categoría del plantel con la que vas a trabajar.</p></div><select id="selectorCategoriaGlobal" aria-label="Seleccionar categoría del plantel" required><option value="" selected disabled>Seleccioná una categoría para continuar</option></select></section>
+    <div id="avisoCategoria" class="aviso-categoria oculto" role="status">Primero seleccioná una categoría del plantel. Si no aparece ninguna opción, revisá que Jugadoras.html tenga categorías cargadas y que ambas páginas se abran desde el mismo sitio.</div>
     <div id="contenidoCategoria" class="oculto">
     <section class="metricas" aria-label="Resumen de rendimiento">
-        <article class="metrica"><div class="metrica-icono">ðŸ‘Ÿ</div><div class="metrica-texto"><div class="metrica-etiqueta">Jugadoras evaluadas</div><div class="metrica-valor" id="lblTotalJugadoras">0</div><div class="metrica-detalle">Jugadoras con registros</div></div></article>
-        <article class="metrica"><div class="metrica-icono">â±</div><div class="metrica-texto"><div class="metrica-etiqueta">Mejor tiempo registrado</div><div class="metrica-valor" id="lblMejorTiempo">â€”</div><div class="metrica-detalle" id="lblMejorTiempoJugadora">Sin registros</div></div></article>
-        <article class="metrica"><div class="metrica-icono">â†—</div><div class="metrica-texto"><div class="metrica-etiqueta">Ritmo promedio</div><div class="metrica-valor" id="lblRitmoPromedio">â€”</div><div class="metrica-detalle">Segundos cada 100 metros</div></div></article>
-        <article class="metrica"><div class="metrica-icono">â™¥</div><div class="metrica-texto"><div class="metrica-etiqueta">FC mÃ¡s alta por minuto</div><div class="metrica-valor" id="lblFCPromedio">â€”</div><div class="metrica-detalle" id="lblFCMasAltaJugadora">Sin registros</div></div></article>
+        <article class="metrica"><div class="metrica-icono">👟</div><div class="metrica-texto"><div class="metrica-etiqueta">Jugadoras evaluadas</div><div class="metrica-valor" id="lblTotalJugadoras">0</div><div class="metrica-detalle">Jugadoras con registros</div></div></article>
+        <article class="metrica"><div class="metrica-icono">⏱</div><div class="metrica-texto"><div class="metrica-etiqueta">Mejor tiempo registrado</div><div class="metrica-valor" id="lblMejorTiempo">—</div><div class="metrica-detalle" id="lblMejorTiempoJugadora">Sin registros</div></div></article>
+        <article class="metrica"><div class="metrica-icono">↗</div><div class="metrica-texto"><div class="metrica-etiqueta">Ritmo promedio</div><div class="metrica-valor" id="lblRitmoPromedio">—</div><div class="metrica-detalle">Segundos cada 100 metros</div></div></article>
+        <article class="metrica"><div class="metrica-icono">♥</div><div class="metrica-texto"><div class="metrica-etiqueta">FC más alta por minuto</div><div class="metrica-valor" id="lblFCPromedio">—</div><div class="metrica-detalle" id="lblFCMasAltaJugadora">Sin registros</div></div></article>
     </section>
 
     <section class="panel oculto" id="panelFormulario">
-        <div class="panel-cabecera"><div><h3 id="tituloFormulario">Registrar evaluaciÃ³n</h3><p>CompletÃ¡ una pasada por fila. La velocidad y las pulsaciones por minuto se calculan automÃ¡ticamente.</p></div><span class="badge badge-naranja" id="estadoFormulario">NUEVO REGISTRO</span></div>
+        <div class="panel-cabecera"><div><h3 id="tituloFormulario">Registrar evaluación</h3><p>Completá una pasada por fila. La velocidad y las pulsaciones por minuto se calculan automáticamente.</p></div><span class="badge badge-naranja" id="estadoFormulario">NUEVO REGISTRO</span></div>
         <form id="formNuevaEvaluacion" novalidate>
             <div class="registro-datos-grid">
-                <div class="filtro-item"><label for="addJugadora">Jugadora *</label><select id="addJugadora" required><option value="">SeleccionÃ¡ una jugadora</option></select><span class="ayuda-campo" id="ayudaJugadoras">Las jugadoras se cargan desde Jugadoras.html.</span></div>
-                <div class="filtro-item"><label for="addArea">Ãrea trabajada *</label><select id="addArea" required><option value="POTENCIA ANAEROBICA">POTENCIA ANAEROBICA</option><option value="TOLERANCIA ANAEROBICA">TOLERANCIA ANAEROBICA</option><option value="RESISTENCIA ANAEROBICA">RESISTENCIA ANAEROBICA</option><option value="VO2 MÃ€X">VO2 MÃ€X</option><option value="SUPERAEROBICO">SUPERAEROBICO</option><option value="SUBAEROBICO">SUBAEROBICO</option><option value="VELOCIDAD">VELOCIDAD</option><option value="REGENERATIVO">REGENERATIVO</option></select></div>
-                <div class="filtro-item"><label for="addMetros">Metros por pasada *</label><input type="number" id="addMetros" min="1" max="10000" step="1" placeholder="Ej. 200" required><span class="ayuda-campo">Distancia de cada repeticiÃ³n.</span></div>
+                <div class="filtro-item"><label for="addJugadora">Jugadora *</label><select id="addJugadora" required><option value="">Seleccioná una jugadora</option></select><span class="ayuda-campo" id="ayudaJugadoras">Las jugadoras se cargan desde Jugadoras.html.</span></div>
+                <div class="filtro-item"><label for="addArea">Área trabajada *</label><select id="addArea" required><option value="POTENCIA ANAEROBICA">POTENCIA ANAEROBICA</option><option value="TOLERANCIA ANAEROBICA">TOLERANCIA ANAEROBICA</option><option value="RESISTENCIA ANAEROBICA">RESISTENCIA ANAEROBICA</option><option value="VO2 MÀX">VO2 MÀX</option><option value="SUPERAEROBICO">SUPERAEROBICO</option><option value="SUBAEROBICO">SUBAEROBICO</option><option value="VELOCIDAD">VELOCIDAD</option><option value="REGENERATIVO">REGENERATIVO</option></select></div>
+                <div class="filtro-item"><label for="addMetros">Metros por pasada *</label><input type="number" id="addMetros" min="1" max="10000" step="1" placeholder="Ej. 200" required><span class="ayuda-campo">Distancia de cada repetición.</span></div>
                 <div class="filtro-item"><label for="addFecha">Fecha *</label><input type="date" id="addFecha" required></div>
             </div>
-            <div class="pasadas-editor-panel"><div class="pasadas-editor-cabecera"><div><h4>Tiempos y frecuencia cardÃ­aca por pasada</h4><p>IngresÃ¡ el tiempo y las pulsaciones contadas durante 10 segundos en la misma fila.</p></div><button type="button" class="btn btn-secondary" id="btnAgregarPasada">ï¼‹ Agregar pasada</button></div><section class="cronometro-panel" id="panelCronometro" aria-label="CronÃ³metro para registrar pasadas">
+            <div class="pasadas-editor-panel"><div class="pasadas-editor-cabecera"><div><h4>Tiempos y frecuencia cardíaca por pasada</h4><p>Ingresá el tiempo y las pulsaciones contadas durante 10 segundos en la misma fila.</p></div><button type="button" class="btn btn-secondary" id="btnAgregarPasada">＋ Agregar pasada</button></div><section class="cronometro-panel" id="panelCronometro" aria-label="Cronómetro para registrar pasadas">
     <div class="cronometro-intro">
-        <span class="cronometro-etiqueta">CRONÃ“METRO DE CAMPO</span>
-        <h4>CronometrÃ¡ cada pasada</h4>
-        <p>IniciÃ¡ al largar y tocÃ¡ <strong>â€œPausar y cargarâ€</strong> al terminar. El tiempo se completa automÃ¡ticamente en la siguiente pasada vacÃ­a.</p>
+        <span class="cronometro-etiqueta">CRONÓMETRO DE CAMPO</span>
+        <h4>Cronometrá cada pasada</h4>
+        <p>Iniciá al largar y tocá <strong>“Pausar y cargar”</strong> al terminar. El tiempo se completa automáticamente en la siguiente pasada vacía.</p>
     </div>
     <div class="cronometro-reloj-area">
         <div class="cronometro-display" id="cronometroDisplay" role="timer" aria-live="off">00:00.00</div>
         <div class="cronometro-estado" id="cronometroEstado" role="status" aria-live="polite">Listo para iniciar</div>
     </div>
     <div class="cronometro-controles">
-        <button class="btn btn-primary" type="button" id="btnCronometroIniciar">â–¶ Iniciar pasada</button>
-        <button class="btn btn-secondary" type="button" id="btnCronometroPausar" disabled>â…¡ Pausar y cargar</button>
-        <button class="btn btn-secondary" type="button" id="btnCronometroReiniciar">â†º Reiniciar reloj</button>
+        <button class="btn btn-primary" type="button" id="btnCronometroIniciar">▶ Iniciar pasada</button>
+        <button class="btn btn-secondary" type="button" id="btnCronometroPausar" disabled>Ⅱ Pausar y cargar</button>
+        <button class="btn btn-secondary" type="button" id="btnCronometroReiniciar">↺ Reiniciar reloj</button>
     </div>
-    <div class="cronometro-siguiente" id="cronometroProxima">Se cargarÃ¡ automÃ¡ticamente en la pasada P1.</div>
+    <div class="cronometro-siguiente" id="cronometroProxima">Se cargará automáticamente en la pasada P1.</div>
 </section>
-<div class="pasadas-tabla-wrap"><div class="pasada-grid pasada-grid-encabezado"><span>Pasada</span><span>Tiempo (s)</span><span>FC en 10 s</span><span>Velocidad</span><span>FC por minuto</span><span></span></div><div id="contenedorPasadas"></div></div><div class="pasadas-resumen" id="resumenPasadasEnVivo">CompletÃ¡ metros, tiempos y frecuencia cardÃ­aca para ver el resumen.</div></div>
-            <div class="filtro-item" style="margin-top:16px"><label for="addObservaciones">Observaciones (opcional)</label><textarea id="addObservaciones" rows="2" maxlength="1500" placeholder="Sensaciones, descansos, condiciones de la prueba o comentarios del cuerpo tÃ©cnico"></textarea></div>
+<div class="pasadas-tabla-wrap"><div class="pasada-grid pasada-grid-encabezado"><span>Pasada</span><span>Tiempo (s)</span><span>FC en 10 s</span><span>Velocidad</span><span>FC por minuto</span><span></span></div><div id="contenedorPasadas"></div></div><div class="pasadas-resumen" id="resumenPasadasEnVivo">Completá metros, tiempos y frecuencia cardíaca para ver el resumen.</div></div>
+            <div class="filtro-item" style="margin-top:16px"><label for="addObservaciones">Observaciones (opcional)</label><textarea id="addObservaciones" rows="2" maxlength="1500" placeholder="Sensaciones, descansos, condiciones de la prueba o comentarios del cuerpo técnico"></textarea></div>
             <div id="avisoFormulario" class="aviso-formulario oculto" role="alert"></div>
-            <div class="formulario-acciones"><button type="button" class="btn btn-secondary" id="btnCancelarEdicion">Cancelar</button><button type="button" class="btn btn-secondary" id="btnLimpiarFormulario">Limpiar campos</button><button type="submit" class="btn btn-primary" id="btnGuardarEvaluacion">Guardar evaluaciÃ³n</button></div>
+            <div class="formulario-acciones"><button type="button" class="btn btn-secondary" id="btnCancelarEdicion">Cancelar</button><button type="button" class="btn btn-secondary" id="btnLimpiarFormulario">Limpiar campos</button><button type="submit" class="btn btn-primary" id="btnGuardarEvaluacion">Guardar evaluación</button></div>
         </form>
     </section>
 
     <section class="panel" id="panelRegistros">
-        <div class="panel-cabecera"><div><h3>Registros de pasadas</h3><p>ConsultÃ¡ los grÃ¡ficos de cada evaluaciÃ³n con Â«Ver grÃ¡ficosÂ», o editÃ¡ y eliminÃ¡ registros desde las acciones.</p></div></div>
+        <div class="panel-cabecera"><div><h3>Registros de pasadas</h3><p>Consultá los gráficos de cada evaluación con «Ver gráficos», o editá y eliminá registros desde las acciones.</p></div></div>
         <div class="filtros-registros">
             <div class="filtro-item"><label for="filtroJugadora">Jugadora</label><select id="filtroJugadora"><option value="TODAS">Todas las jugadoras</option></select></div>
-            <div class="filtro-item"><label for="filtroArea">Ãrea trabajada</label><select id="filtroArea"><option value="TODAS">Todas las Ã¡reas</option><option value="POTENCIA ANAEROBICA">POTENCIA ANAEROBICA</option><option value="TOLERANCIA ANAEROBICA">TOLERANCIA ANAEROBICA</option><option value="RESISTENCIA ANAEROBICA">RESISTENCIA ANAEROBICA</option><option value="VO2 MÃ€X">VO2 MÃ€X</option><option value="SUPERAEROBICO">SUPERAEROBICO</option><option value="SUBAEROBICO">SUBAEROBICO</option><option value="VELOCIDAD">VELOCIDAD</option><option value="REGENERATIVO">REGENERATIVO</option></select></div>
+            <div class="filtro-item"><label for="filtroArea">Área trabajada</label><select id="filtroArea"><option value="TODAS">Todas las áreas</option><option value="POTENCIA ANAEROBICA">POTENCIA ANAEROBICA</option><option value="TOLERANCIA ANAEROBICA">TOLERANCIA ANAEROBICA</option><option value="RESISTENCIA ANAEROBICA">RESISTENCIA ANAEROBICA</option><option value="VO2 MÀX">VO2 MÀX</option><option value="SUPERAEROBICO">SUPERAEROBICO</option><option value="SUBAEROBICO">SUBAEROBICO</option><option value="VELOCIDAD">VELOCIDAD</option><option value="REGENERATIVO">REGENERATIVO</option></select></div>
             <div class="filtro-item"><label for="filtroTexto">Buscar jugadora</label><input type="search" id="filtroTexto" placeholder="Nombre o apellido"></div>
             <div class="filtro-item filtro-limpiar"><label>&nbsp;</label><button class="btn btn-secondary" id="btnLimpiarFiltros" type="button">Limpiar filtros</button></div>
         </div>
-        <div class="tabla-contenedor"><table class="tabla-rendimiento"><thead><tr><th>Jugadora</th><th>Ãrea y distancia</th><th>Mejor tiempo</th><th>Promedio</th><th>FC media</th><th>Acciones</th></tr></thead><tbody id="tbodyRendimientos"></tbody></table></div>
+        <div class="tabla-contenedor"><table class="tabla-rendimiento"><thead><tr><th>Jugadora</th><th>Área y distancia</th><th>Mejor tiempo</th><th>Promedio</th><th>FC media</th><th>Acciones</th></tr></thead><tbody id="tbodyRendimientos"></tbody></table></div>
         <div class="ayuda-campo" id="resumenTabla" style="margin-top:12px;line-height:1.7"></div>
     </section>
 
-    <section class="panel panel-comparativa-general" aria-labelledby="tituloComparativaGeneral"><div class="panel-cabecera"><div><h3 id="tituloComparativaGeneral">Comparativa general por Ã¡rea</h3><p>Resumen de las evaluaciones de la categorÃ­a seleccionada. Se completa Ãºnicamente con datos reales guardados.</p></div><span class="badge-cantidad" id="cantidadAreasComparativa">0 Ã¡reas con datos</span></div><div class="comparativa-area-grid" id="comparativaGeneralAreas"></div></section>
+    <section class="panel panel-comparativa-general" aria-labelledby="tituloComparativaGeneral"><div class="panel-cabecera"><div><h3 id="tituloComparativaGeneral">Comparativa general por área</h3><p>Resumen de las evaluaciones de la categoría seleccionada. Se completa únicamente con datos reales guardados.</p></div><span class="badge-cantidad" id="cantidadAreasComparativa">0 áreas con datos</span></div><div class="comparativa-area-grid" id="comparativaGeneralAreas"></div></section>
     </div>
 </main>
 </div>
 
-<div class="modal-overlay" id="modalDetalle" role="dialog" aria-modal="true" aria-labelledby="modalNombreJugadora"><section class="modal-card"><div class="modal-header"><h3 id="modalNombreJugadora">Detalle de evaluaciÃ³n</h3><button class="modal-close" id="cerrarModalDetalle" type="button" aria-label="Cerrar">Ã—</button></div><div id="modalBody"></div></section></div>
-<div class="modal-overlay" id="modalPerfil" role="dialog" aria-modal="true" aria-labelledby="nombrePerfilModal"><section class="modal-card" style="max-width:380px;text-align:center"><div class="modal-header"><h3 id="nombrePerfilModal">Perfil de usuario</h3><button class="modal-close" id="cerrarModalPerfil" type="button" aria-label="Cerrar">Ã—</button></div><div style="padding:8px 0 16px"><div class="avatar" id="avatarPerfilModal" style="width:62px;height:62px;margin:0 auto 13px;font-size:23px">U</div><strong id="nombrePerfilDetalle" style="display:block;font-size:16px"></strong><p id="rolPerfilDetalle" style="margin:7px 0 0;color:var(--gris-texto);font-size:12px"></p></div><button class="btn btn-secondary" id="cerrarPerfilBoton" type="button">Cerrar</button></section></div>
+<div class="modal-overlay" id="modalDetalle" role="dialog" aria-modal="true" aria-labelledby="modalNombreJugadora"><section class="modal-card"><div class="modal-header"><h3 id="modalNombreJugadora">Detalle de evaluación</h3><button class="modal-close" id="cerrarModalDetalle" type="button" aria-label="Cerrar">×</button></div><div id="modalBody"></div></section></div>
+<div class="modal-overlay" id="modalPerfil" role="dialog" aria-modal="true" aria-labelledby="nombrePerfilModal"><section class="modal-card" style="max-width:380px;text-align:center"><div class="modal-header"><h3 id="nombrePerfilModal">Perfil de usuario</h3><button class="modal-close" id="cerrarModalPerfil" type="button" aria-label="Cerrar">×</button></div><div style="padding:8px 0 16px"><div class="avatar" id="avatarPerfilModal" style="width:62px;height:62px;margin:0 auto 13px;font-size:23px">U</div><strong id="nombrePerfilDetalle" style="display:block;font-size:16px"></strong><p id="rolPerfilDetalle" style="margin:7px 0 0;color:var(--gris-texto);font-size:12px"></p></div><button class="btn btn-secondary" id="cerrarPerfilBoton" type="button">Cerrar</button></section></div>
 <div class="mensaje-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 
 const STORAGE_KEY="tiemposRendimientoTORITO_v3";
-const AREAS=["POTENCIA ANAEROBICA","TOLERANCIA ANAEROBICA","RESISTENCIA ANAEROBICA","VO2 MÃ€X","SUPERAEROBICO","SUBAEROBICO","VELOCIDAD","REGENERATIVO"];
+const AREAS=["POTENCIA ANAEROBICA","TOLERANCIA ANAEROBICA","RESISTENCIA ANAEROBICA","VO2 MÀX","SUPERAEROBICO","SUBAEROBICO","VELOCIDAD","REGENERATIVO"];
 const $=id=>document.getElementById(id);
 let datasetRendimiento=[],baseJugadoras=[],idEvaluacionEditando=null,toastTimer=null;
 
@@ -416,7 +418,7 @@ function fechaBonita(f){
     return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:f;
 }
 function numero(n,d=2){
-    return Number.isFinite(Number(n))?Number(n).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d}):"â€”";
+    return Number.isFinite(Number(n))?Number(n).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
 }
 
 function normalizarRegistro(r,i=0){
@@ -459,15 +461,15 @@ function guardarRegistros(){
         localStorage.setItem(STORAGE_KEY,JSON.stringify(datasetRendimiento));
         return true;
     }catch(e){
-        mostrarToast("No se pudieron guardar los registros. RevisÃ¡ el almacenamiento del navegador.",true);
+        mostrarToast("No se pudieron guardar los registros. Revisá el almacenamiento del navegador.",true);
         return false;
     }
 }
 
-// Puente entre la pÃ¡gina de tiempos y Firebase.
+// Puente entre la página de tiempos y Firebase.
 window.aplicarRegistrosTiemposNube = async function(lista){
     // La nube y el navegador se combinan por ID. Nunca se reemplaza la copia
-    // local completa por una respuesta vacÃ­a o parcial de Firestore.
+    // local completa por una respuesta vacía o parcial de Firestore.
     const locales = cargarRegistros();
     const remotos = Array.isArray(lista)
         ? lista.map(normalizarRegistro).filter(r => r && r.jugadora && r.pasadas.length)
@@ -502,8 +504,8 @@ window.aplicarRegistrosTiemposNube = async function(lista){
         console.warn("No se pudo guardar la copia local combinada de los tiempos.", e);
     }
 
-    // Recupera en Firestore los registros que solo existÃ­an en este navegador
-    // o que tenÃ­an una versiÃ³n local mÃ¡s reciente.
+    // Recupera en Firestore los registros que solo existían en este navegador
+    // o que tenían una versión local más reciente.
     for (const registro of pendientesDeSubir) {
         try {
             await setDoc(doc(db, "torito_tiemposRendimiento", String(registro.id)), registro);
@@ -566,14 +568,14 @@ function leerBaseJugadoras(){
             return;
         }
         if(!v||typeof v!=="object")return;
-        const categoria=String(v.categoria||v.categorÃ­a||v.division||v.divisiÃ³n||v.equipo||v.categoriaNombre||catHeredada||"").trim();
+        const categoria=String(v.categoria||v.categoría||v.division||v.división||v.equipo||v.categoriaNombre||catHeredada||"").trim();
         const nombre=v.nombreCompleto||v.nombreYApellido||v.nombre_apellido||v.apellidoNombre||v.apellido_nombre||v.jugadora||([v.apellido,v.nombre].filter(Boolean).join(", "))||v.nombre;
         if(typeof nombre==="string"&&nombre.trim()){
             encontrados.push({nombre:nombre.trim(),categoria});
             return;
         }
         Object.entries(v).forEach(([k,x])=>{
-            if(x&&typeof x==="object")visitar(x,/categor[iÃ­]a|division|equipo/i.test(k)?String(k):categoria);
+            if(x&&typeof x==="object")visitar(x,/categor[ií]a|division|equipo/i.test(k)?String(k):categoria);
         });
     };
     try{
@@ -627,7 +629,7 @@ function cargarCategorias(){
 
     // No sobrescribir baseJugadoras: puede venir desde Firebase.
     select.replaceChildren(
-        new Option("SeleccionÃ¡ una categorÃ­a para continuar","")
+        new Option("Seleccioná una categoría para continuar","")
     );
 
     select.options[0].disabled=true;
@@ -651,7 +653,7 @@ function cargarCategorias(){
 }
 function poblarJugadorasFormulario(nombrePreferido="",catPreferida=""){
     const ops=jugadorasDeCategoria(),select=$("addJugadora");
-    select.replaceChildren(new Option(!categoriaSeleccionada()?"Primero seleccionÃ¡ una categorÃ­a":ops.length?"SeleccionÃ¡ una jugadora":"No hay jugadoras en esta categorÃ­a",""));
+    select.replaceChildren(new Option(!categoriaSeleccionada()?"Primero seleccioná una categoría":ops.length?"Seleccioná una jugadora":"No hay jugadoras en esta categoría",""));
     ops.forEach(j=>{
         const o=new Option(j.nombre,j.id);
         o.dataset.nombre=j.nombre;
@@ -660,7 +662,7 @@ function poblarJugadorasFormulario(nombrePreferido="",catPreferida=""){
     });
     const j=ops.find(x=>x.nombre===nombrePreferido&&(!catPreferida||x.categoria===catPreferida))||ops.find(x=>x.nombre===nombrePreferido);
     if(j)select.value=j.id;
-    $("ayudaJugadoras").textContent=!categoriaSeleccionada()?"La selecciÃ³n de jugadora se habilita despuÃ©s de elegir una categorÃ­a.":baseJugadoras.length?`${ops.length} jugadoras disponibles en ${categoriaSeleccionada()}.`:"No se detectÃ³ la base de Jugadoras.html en este navegador. VerificÃ¡ que ambas pÃ¡ginas compartan origen y almacenamiento.";
+    $("ayudaJugadoras").textContent=!categoriaSeleccionada()?"La selección de jugadora se habilita después de elegir una categoría.":baseJugadoras.length?`${ops.length} jugadoras disponibles en ${categoriaSeleccionada()}.`:"No se detectó la base de Jugadoras.html en este navegador. Verificá que ambas páginas compartan origen y almacenamiento.";
 }
 function jugadoraFormulario(){
     const opt=$("addJugadora").selectedOptions[0];
@@ -702,12 +704,12 @@ function claseArea(a){
 function actualizarMetricas(){
     const datos=registrosCategoria();
     if(!categoriaSeleccionada()){
-        $("lblTotalJugadoras").textContent="â€”";
-        $("lblMejorTiempo").textContent="â€”";
-        $("lblMejorTiempoJugadora").textContent="SeleccionÃ¡ categorÃ­a";
-        $("lblRitmoPromedio").textContent="â€”";
-        $("lblFCPromedio").textContent="â€”";
-        $("lblFCMasAltaJugadora").textContent="SeleccionÃ¡ categorÃ­a";
+        $("lblTotalJugadoras").textContent="—";
+        $("lblMejorTiempo").textContent="—";
+        $("lblMejorTiempoJugadora").textContent="Seleccioná categoría";
+        $("lblRitmoPromedio").textContent="—";
+        $("lblFCPromedio").textContent="—";
+        $("lblFCMasAltaJugadora").textContent="Seleccioná categoría";
         return;
     }
     const nombres=new Set(datos.map(r=>r.jugadora));
@@ -733,18 +735,18 @@ function actualizarMetricas(){
             }
         });
     });
-    $("lblMejorTiempo").textContent=mejor?numero(mejorTiempo)+" s":"â€”";
+    $("lblMejorTiempo").textContent=mejor?numero(mejorTiempo)+" s":"—";
     $("lblMejorTiempoJugadora").textContent=mejor?mejor.jugadora:"Sin registros";
-    $("lblRitmoPromedio").textContent=ritmos.length?numero(ritmos.reduce((a,b)=>a+b,0)/ritmos.length)+" s":"â€”";
-    $("lblFCPromedio").textContent=fcMaxima===null?"â€”":Math.round(fcMaxima)+" ppm";
+    $("lblRitmoPromedio").textContent=ritmos.length?numero(ritmos.reduce((a,b)=>a+b,0)/ritmos.length)+" s":"—";
+    $("lblFCPromedio").textContent=fcMaxima===null?"—":Math.round(fcMaxima)+" ppm";
     $("lblFCMasAltaJugadora").textContent=registroFCMaxima?registroFCMaxima.jugadora:"Sin registros";
 }
 function renderizarTabla(){
     const tbody=$("tbodyRendimientos");
     const categoria=categoriaSeleccionada();
     if(!categoria){
-        tbody.innerHTML='<tr><td colspan="6" class="tabla-vacia">Primero seleccionÃ¡ una categorÃ­a para consultar o cargar registros.</td></tr>';
-        $("resumenTabla").textContent="SeleccionÃ¡ una categorÃ­a para continuar.";
+        tbody.innerHTML='<tr><td colspan="6" class="tabla-vacia">Primero seleccioná una categoría para consultar o cargar registros.</td></tr>';
+        $("resumenTabla").textContent="Seleccioná una categoría para continuar.";
         return;
     }
     const cat=registrosCategoria();
@@ -753,36 +755,36 @@ function renderizarTabla(){
     const texto=normalizarTexto($("filtroTexto").value);
     const datos=cat.filter(r=>(j==="TODAS"||r.jugadora===j)&&(a==="TODAS"||r.areaFuncional===a)&&(!texto||normalizarTexto(r.jugadora).includes(texto))).sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha)));
     if(!datos.length){
-        const mensaje=cat.length===0?`TodavÃ­a no cargaste registros para ${escaparHTML(categoria)}. UsÃ¡ Â«Registrar evaluaciÃ³nÂ» para comenzar desde cero.`:"No hay registros con estos filtros. ProbÃ¡ cambiar la bÃºsqueda o los criterios.";
+        const mensaje=cat.length===0?`Todavía no cargaste registros para ${escaparHTML(categoria)}. Usá «Registrar evaluación» para comenzar desde cero.`:"No hay registros con estos filtros. Probá cambiar la búsqueda o los criterios.";
         tbody.innerHTML=`<tr><td colspan="6" class="tabla-vacia">${mensaje}</td></tr>`;
-        $("resumenTabla").textContent=`0 registros Â· ${escaparHTML(categoria)}`;
+        $("resumenTabla").textContent=`0 registros · ${escaparHTML(categoria)}`;
         return;
     }
     tbody.innerHTML=datos.map(r=>{
         const st=estadisticas(r);
         const categoriaRegistro=categoriaDeJugadora(r.jugadora,r)||categoria;
         return `<tr>
-            <td><span class="jugadora-tabla-nombre">${escaparHTML(r.jugadora)}</span><span class="jugadora-tabla-categoria">${escaparHTML(categoriaRegistro)} Â· ${fechaBonita(r.fecha)}</span></td>
-            <td><span class="area-tabla-nombre"><span class="badge ${claseArea(r.areaFuncional)}">${escaparHTML(r.areaFuncional)}</span></span><span class="area-tabla-distancia">${r.exigenciaMetros} metros por pasada Â· ${st.cantidad} pasadas</span></td>
+            <td><span class="jugadora-tabla-nombre">${escaparHTML(r.jugadora)}</span><span class="jugadora-tabla-categoria">${escaparHTML(categoriaRegistro)} · ${fechaBonita(r.fecha)}</span></td>
+            <td><span class="area-tabla-nombre"><span class="badge ${claseArea(r.areaFuncional)}">${escaparHTML(r.areaFuncional)}</span></span><span class="area-tabla-distancia">${r.exigenciaMetros} metros por pasada · ${st.cantidad} pasadas</span></td>
             <td><span class="celda-mejor">${numero(st.mejor)} s</span></td>
             <td><span class="celda-promedio">${numero(st.promedio)} s</span></td>
-            <td><span class="celda-fc">${st.fcMedia==null?"â€”":Math.round(st.fcMedia)+" ppm"}</span></td>
-            <td><div class="acciones-fila"><button class="btn btn-secondary btn-small" type="button" data-accion="ver" data-id="${escaparHTML(r.id)}">Ver grÃ¡ficos</button><button class="btn btn-secondary btn-small" type="button" data-accion="editar" data-id="${escaparHTML(r.id)}">Editar</button><button class="btn btn-danger btn-small" type="button" data-accion="eliminar" data-id="${escaparHTML(r.id)}" aria-label="Eliminar registro">Ã—</button></div></td>
+            <td><span class="celda-fc">${st.fcMedia==null?"—":Math.round(st.fcMedia)+" ppm"}</span></td>
+            <td><div class="acciones-fila"><button class="btn btn-secondary btn-small" type="button" data-accion="ver" data-id="${escaparHTML(r.id)}">Ver gráficos</button><button class="btn btn-secondary btn-small" type="button" data-accion="editar" data-id="${escaparHTML(r.id)}">Editar</button><button class="btn btn-danger btn-small" type="button" data-accion="eliminar" data-id="${escaparHTML(r.id)}" aria-label="Eliminar registro">×</button></div></td>
         </tr>`;
     }).join("");
     $("resumenTabla").textContent=`Mostrando ${datos.length} ${datos.length===1?"registro":"registros"} de ${escaparHTML(categoria)}.`;
 }
 
-function renderizarComparativa(){const cont=$("comparativaGeneralAreas");if(!categoriaSeleccionada()){cont.innerHTML='<div class="comparativa-vacia">SeleccionÃ¡ una categorÃ­a para consultar la comparativa.</div>';$("cantidadAreasComparativa").textContent="0 Ã¡reas con datos";return;}const datos=registrosCategoria(),areas=AREAS.filter(area=>datos.some(r=>normalizarTexto(r.areaFuncional)===normalizarTexto(area)));$("cantidadAreasComparativa").textContent=`${areas.length} ${areas.length===1?"Ã¡rea con datos":"Ã¡reas con datos"}`;if(!areas.length){cont.innerHTML=`<div class="comparativa-vacia">La comparativa aparecerÃ¡ cuando guardes evaluaciones para ${categoriaSeleccionada()==="TODAS"?"alguna categorÃ­a":"la categorÃ­a "+escaparHTML(categoriaSeleccionada())}.<br>Por ahora no hay datos de ejemplo ni registros previos.</div>`;return;}cont.innerHTML=areas.map(area=>{const regs=datos.filter(r=>normalizarTexto(r.areaFuncional)===normalizarTexto(area)),ps=regs.flatMap(r=>r.pasadas.map((t,i)=>({t:Number(t),m:Number(r.exigenciaMetros),fc:r.fc10Pasadas?.[i]}))).filter(p=>p.t>0&&p.m>0),vels=ps.map(p=>p.m/p.t),fcs=ps.map(p=>p.fc).filter(v=>v!=null&&Number.isFinite(Number(v))).map(v=>Number(v)*6),players=new Set(regs.map(r=>r.jugadora)),vm=vels.length?vels.reduce((a,b)=>a+b,0)/vels.length:null,mv=vels.length?Math.max(...vels):null,fcm=fcs.length?fcs.reduce((a,b)=>a+b,0)/fcs.length:null,mt=ps.length?Math.min(...ps.map(p=>p.t)):null;return `<article class="comparativa-area-card"><h4><span class="badge ${claseArea(area)}">${escaparHTML(area)}</span></h4><div class="comparativa-area-registros"><strong>${regs.length}</strong><span>${regs.length===1?"evaluaciÃ³n guardada":"evaluaciones guardadas"}</span></div><div class="comparativa-area-metricas"><div class="comparativa-area-metrica"><span>Jugadoras</span><strong>${players.size}</strong></div><div class="comparativa-area-metrica"><span>Pasadas medidas</span><strong>${ps.length}</strong></div><div class="comparativa-area-metrica destacada"><span>Velocidad promedio</span><strong>${vm==null?"â€”":numero(vm)+" m/s"}</strong></div><div class="comparativa-area-metrica"><span>Mejor velocidad</span><strong>${mv==null?"â€”":numero(mv)+" m/s"}</strong></div><div class="comparativa-area-metrica"><span>Mejor tiempo</span><strong>${mt==null?"â€”":numero(mt)+" s"}</strong></div><div class="comparativa-area-metrica"><span>FC media estimada</span><strong>${fcm==null?"â€”":Math.round(fcm)+" ppm"}</strong></div></div></article>`;}).join("");}
+function renderizarComparativa(){const cont=$("comparativaGeneralAreas");if(!categoriaSeleccionada()){cont.innerHTML='<div class="comparativa-vacia">Seleccioná una categoría para consultar la comparativa.</div>';$("cantidadAreasComparativa").textContent="0 áreas con datos";return;}const datos=registrosCategoria(),areas=AREAS.filter(area=>datos.some(r=>normalizarTexto(r.areaFuncional)===normalizarTexto(area)));$("cantidadAreasComparativa").textContent=`${areas.length} ${areas.length===1?"área con datos":"áreas con datos"}`;if(!areas.length){cont.innerHTML=`<div class="comparativa-vacia">La comparativa aparecerá cuando guardes evaluaciones para ${categoriaSeleccionada()==="TODAS"?"alguna categoría":"la categoría "+escaparHTML(categoriaSeleccionada())}.<br>Por ahora no hay datos de ejemplo ni registros previos.</div>`;return;}cont.innerHTML=areas.map(area=>{const regs=datos.filter(r=>normalizarTexto(r.areaFuncional)===normalizarTexto(area)),ps=regs.flatMap(r=>r.pasadas.map((t,i)=>({t:Number(t),m:Number(r.exigenciaMetros),fc:r.fc10Pasadas?.[i]}))).filter(p=>p.t>0&&p.m>0),vels=ps.map(p=>p.m/p.t),fcs=ps.map(p=>p.fc).filter(v=>v!=null&&Number.isFinite(Number(v))).map(v=>Number(v)*6),players=new Set(regs.map(r=>r.jugadora)),vm=vels.length?vels.reduce((a,b)=>a+b,0)/vels.length:null,mv=vels.length?Math.max(...vels):null,fcm=fcs.length?fcs.reduce((a,b)=>a+b,0)/fcs.length:null,mt=ps.length?Math.min(...ps.map(p=>p.t)):null;return `<article class="comparativa-area-card"><h4><span class="badge ${claseArea(area)}">${escaparHTML(area)}</span></h4><div class="comparativa-area-registros"><strong>${regs.length}</strong><span>${regs.length===1?"evaluación guardada":"evaluaciones guardadas"}</span></div><div class="comparativa-area-metricas"><div class="comparativa-area-metrica"><span>Jugadoras</span><strong>${players.size}</strong></div><div class="comparativa-area-metrica"><span>Pasadas medidas</span><strong>${ps.length}</strong></div><div class="comparativa-area-metrica destacada"><span>Velocidad promedio</span><strong>${vm==null?"—":numero(vm)+" m/s"}</strong></div><div class="comparativa-area-metrica"><span>Mejor velocidad</span><strong>${mv==null?"—":numero(mv)+" m/s"}</strong></div><div class="comparativa-area-metrica"><span>Mejor tiempo</span><strong>${mt==null?"—":numero(mt)+" s"}</strong></div><div class="comparativa-area-metrica"><span>FC media estimada</span><strong>${fcm==null?"—":Math.round(fcm)+" ppm"}</strong></div></div></article>`;}).join("");}
 function actualizarTodo(){poblarFiltroJugadoras();actualizarMetricas();renderizarTabla();renderizarComparativa();}
 
-function construirGrafico(valores,{titulo="EvoluciÃ³n por pasada",color="#f47721",unidad="s",decimales=2}={}){const serie=(valores||[]).map((v,i)=>({i,v:v==null||v===""?null:Number(v)})),validos=serie.filter(p=>p.v!==null&&Number.isFinite(p.v)&&p.v>=0);if(!validos.length)return `<div class="grafico-bloque"><h4>${escaparHTML(titulo)}</h4><div class="grafico-sin-datos">TodavÃ­a no hay datos por pasada para graficar.</div></div>`;const w=620,h=245,pl=52,pr=24,pt=27,pb=37;let min=Math.min(...validos.map(p=>p.v)),max=Math.max(...validos.map(p=>p.v));if(min===max){const m=Math.max(Math.abs(min)*.03,1);min-=m;max+=m;}const range=max-min,total=Math.max(serie.length,1),x=i=>total===1?(w-pl-pr)/2+pl:pl+i*(w-pl-pr)/(total-1),y=v=>pt+(max-v)/range*(h-pt-pb);let grid="";for(let i=0;i<5;i++){const v=max-range*i/4,yy=y(v);grid+=`<line x1="${pl}" y1="${yy}" x2="${w-pr}" y2="${yy}" stroke="#e8ebef" stroke-dasharray="4 4"/><text x="${pl-8}" y="${yy+4}" font-size="10" text-anchor="end" fill="#7a818b">${v.toFixed(decimales)}</text>`;}let lines="",previous=null;serie.forEach(p=>{if(p.v===null||!Number.isFinite(p.v)||p.v<0){previous=null;return;}if(previous)lines+=`<line x1="${x(previous.i)}" y1="${y(previous.v)}" x2="${x(p.i)}" y2="${y(p.v)}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;previous=p;});const dots=validos.map(p=>`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="5" fill="${color}" stroke="#fff" stroke-width="2"><title>Pasada ${p.i+1}: ${p.v.toFixed(decimales)} ${unidad}</title></circle>`).join("");const labels=serie.map((p,i)=>`<text x="${x(i)}" y="${h-12}" font-size="10" text-anchor="middle" fill="#777d86">P${i+1}</text>`).join("");return `<div class="grafico-bloque"><h4>${escaparHTML(titulo)}</h4><svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escaparHTML(titulo)}">${grid}${lines}${dots}${labels}</svg></div>`;}
-function mostrarDetalle(id){const r=datasetRendimiento.find(x=>String(x.id)===String(id));if(!r)return;const st=estadisticas(r);if(!st)return;const fcs=(r.fc10Pasadas||[]).map(v=>v==null?null:Number(v)*6);$("modalNombreJugadora").textContent=r.jugadora;$("modalBody").innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px"><span class="badge ${claseArea(r.areaFuncional)}">${escaparHTML(r.areaFuncional)}</span><span class="badge badge-naranja">${r.exigenciaMetros} metros</span><span class="badge badge-verde">${st.cantidad} pasadas</span><span class="badge">${fechaBonita(r.fecha)}</span></div><div class="metricas-detalle-modal"><div class="dato-modal principal"><small>MEJOR PASADA</small><strong>${numero(st.mejor)} s</strong></div><div class="dato-modal"><small>TIEMPO PROMEDIO</small><strong>${numero(st.promedio)} s</strong></div><div class="dato-modal"><small>DELTA</small><strong>+${numero(st.delta)} s</strong></div></div>${construirGrafico(r.pasadas,{titulo:"Curva de tiempos por pasada",color:"#f47721",unidad:"s",decimales:2})}${construirGrafico(fcs,{titulo:"Frecuencia cardÃ­aca por pasada",color:"#7c3aed",unidad:"ppm",decimales:0})}<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><span class="badge badge-morado">FC media: ${st.fcMedia==null?"Sin dato":Math.round(st.fcMedia)+" ppm"}</span><span class="badge badge-verde">Velocidad media: ${st.velocidadPromedio==null?"â€”":numero(st.velocidadPromedio)+" m/s"}</span></div>${r.observaciones?`<div style="padding:12px;border:1px solid var(--borde);border-radius:9px;background:#fafbfc;color:#555;font-size:11px;line-height:1.7"><strong>Observaciones</strong><br>${escaparHTML(r.observaciones)}</div>`:""}`;$("modalDetalle").classList.add("visible");}
+function construirGrafico(valores,{titulo="Evolución por pasada",color="#f47721",unidad="s",decimales=2}={}){const serie=(valores||[]).map((v,i)=>({i,v:v==null||v===""?null:Number(v)})),validos=serie.filter(p=>p.v!==null&&Number.isFinite(p.v)&&p.v>=0);if(!validos.length)return `<div class="grafico-bloque"><h4>${escaparHTML(titulo)}</h4><div class="grafico-sin-datos">Todavía no hay datos por pasada para graficar.</div></div>`;const w=620,h=245,pl=52,pr=24,pt=27,pb=37;let min=Math.min(...validos.map(p=>p.v)),max=Math.max(...validos.map(p=>p.v));if(min===max){const m=Math.max(Math.abs(min)*.03,1);min-=m;max+=m;}const range=max-min,total=Math.max(serie.length,1),x=i=>total===1?(w-pl-pr)/2+pl:pl+i*(w-pl-pr)/(total-1),y=v=>pt+(max-v)/range*(h-pt-pb);let grid="";for(let i=0;i<5;i++){const v=max-range*i/4,yy=y(v);grid+=`<line x1="${pl}" y1="${yy}" x2="${w-pr}" y2="${yy}" stroke="#e8ebef" stroke-dasharray="4 4"/><text x="${pl-8}" y="${yy+4}" font-size="10" text-anchor="end" fill="#7a818b">${v.toFixed(decimales)}</text>`;}let lines="",previous=null;serie.forEach(p=>{if(p.v===null||!Number.isFinite(p.v)||p.v<0){previous=null;return;}if(previous)lines+=`<line x1="${x(previous.i)}" y1="${y(previous.v)}" x2="${x(p.i)}" y2="${y(p.v)}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;previous=p;});const dots=validos.map(p=>`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="5" fill="${color}" stroke="#fff" stroke-width="2"><title>Pasada ${p.i+1}: ${p.v.toFixed(decimales)} ${unidad}</title></circle>`).join("");const labels=serie.map((p,i)=>`<text x="${x(i)}" y="${h-12}" font-size="10" text-anchor="middle" fill="#777d86">P${i+1}</text>`).join("");return `<div class="grafico-bloque"><h4>${escaparHTML(titulo)}</h4><svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escaparHTML(titulo)}">${grid}${lines}${dots}${labels}</svg></div>`;}
+function mostrarDetalle(id){const r=datasetRendimiento.find(x=>String(x.id)===String(id));if(!r)return;const st=estadisticas(r);if(!st)return;const fcs=(r.fc10Pasadas||[]).map(v=>v==null?null:Number(v)*6);$("modalNombreJugadora").textContent=r.jugadora;$("modalBody").innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px"><span class="badge ${claseArea(r.areaFuncional)}">${escaparHTML(r.areaFuncional)}</span><span class="badge badge-naranja">${r.exigenciaMetros} metros</span><span class="badge badge-verde">${st.cantidad} pasadas</span><span class="badge">${fechaBonita(r.fecha)}</span></div><div class="metricas-detalle-modal"><div class="dato-modal principal"><small>MEJOR PASADA</small><strong>${numero(st.mejor)} s</strong></div><div class="dato-modal"><small>TIEMPO PROMEDIO</small><strong>${numero(st.promedio)} s</strong></div><div class="dato-modal"><small>DELTA</small><strong>+${numero(st.delta)} s</strong></div></div>${construirGrafico(r.pasadas,{titulo:"Curva de tiempos por pasada",color:"#f47721",unidad:"s",decimales:2})}${construirGrafico(fcs,{titulo:"Frecuencia cardíaca por pasada",color:"#7c3aed",unidad:"ppm",decimales:0})}<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><span class="badge badge-morado">FC media: ${st.fcMedia==null?"Sin dato":Math.round(st.fcMedia)+" ppm"}</span><span class="badge badge-verde">Velocidad media: ${st.velocidadPromedio==null?"—":numero(st.velocidadPromedio)+" m/s"}</span></div>${r.observaciones?`<div style="padding:12px;border:1px solid var(--borde);border-radius:9px;background:#fafbfc;color:#555;font-size:11px;line-height:1.7"><strong>Observaciones</strong><br>${escaparHTML(r.observaciones)}</div>`:""}`;$("modalDetalle").classList.add("visible");}
 function cerrarModal(){$("modalDetalle").classList.remove("visible");}$("cerrarModalDetalle").addEventListener("click",cerrarModal);$("modalDetalle").addEventListener("click",e=>{if(e.target.id==="modalDetalle")cerrarModal();});
 
 
 /* =====================================================
-   CRONÃ“METRO: INICIAR, PAUSAR Y CARGAR CADA PASADA
+   CRONÓMETRO: INICIAR, PAUSAR Y CARGAR CADA PASADA
 ===================================================== */
 let cronometroCorriendo=false;
 let cronometroInicio=null;
@@ -812,8 +814,8 @@ function actualizarObjetivoCronometro(){
     const cantidad=$("contenedorPasadas").children.length;
     const numeroFila=vacia?([...$("contenedorPasadas").querySelectorAll(".campo-tiempo")].indexOf(vacia)+1):cantidad+1;
     $("cronometroProxima").textContent=vacia
-        ? `Se cargarÃ¡ automÃ¡ticamente en la pasada P${numeroFila}.`
-        : `Las filas actuales estÃ¡n completas: al pausar se agregarÃ¡ la pasada P${numeroFila}.`;
+        ? `Se cargará automáticamente en la pasada P${numeroFila}.`
+        : `Las filas actuales están completas: al pausar se agregará la pasada P${numeroFila}.`;
 }
 function detenerIntervaloCronometro(){
     if(cronometroIntervalo!==null){clearInterval(cronometroIntervalo);cronometroIntervalo=null;}
@@ -826,8 +828,8 @@ function iniciarCronometro(){
     $("panelCronometro").classList.add("cronometro-corriendo");
     $("btnCronometroIniciar").disabled=true;
     $("btnCronometroPausar").disabled=false;
-    $("btnCronometroIniciar").textContent="â— CronÃ³metro en marcha";
-    $("cronometroEstado").textContent="En marcha Â· pausÃ¡ al finalizar la pasada";
+    $("btnCronometroIniciar").textContent="● Cronómetro en marcha";
+    $("cronometroEstado").textContent="En marcha · pausá al finalizar la pasada";
     detenerIntervaloCronometro();
     pintarCronometro();
     cronometroIntervalo=setInterval(pintarCronometro,25);
@@ -843,7 +845,7 @@ function pausarYCargarCronometro(){
     cronometroPasadaGuardada=true;
     $("panelCronometro").classList.remove("cronometro-corriendo");
     $("btnCronometroIniciar").disabled=false;
-    $("btnCronometroIniciar").textContent="â–¶ Iniciar siguiente pasada";
+    $("btnCronometroIniciar").textContent="▶ Iniciar siguiente pasada";
     $("btnCronometroPausar").disabled=true;
     pintarCronometro();
 
@@ -864,17 +866,17 @@ function pausarYCargarCronometro(){
     actualizarObjetivoCronometro();
     const fila=input.closest(".pasada-fila");
     const numero=fila?([...$("contenedorPasadas").children].indexOf(fila)+1):0;
-    $("cronometroEstado").textContent=`Pasada P${numero} cargada: ${tiempo.toFixed(2)} s. CompletÃ¡ la FC de esa fila.`;
+    $("cronometroEstado").textContent=`Pasada P${numero} cargada: ${tiempo.toFixed(2)} s. Completá la FC de esa fila.`;
     const fc=fila?.querySelector(".campo-fc");
     if(fc)fc.focus({preventScroll:true});
-    mostrarToast(`Tiempo ${tiempo.toFixed(2)} s cargado automÃ¡ticamente en la pasada P${numero}.`);
+    mostrarToast(`Tiempo ${tiempo.toFixed(2)} s cargado automáticamente en la pasada P${numero}.`);
 }
 function reiniciarCronometro(){
     if(cronometroCorriendo){
         cronometroAcumulado=0;
         cronometroInicio=performance.now();
         pintarCronometro();
-        $("cronometroEstado").textContent="CronÃ³metro reiniciado Â· en marcha";
+        $("cronometroEstado").textContent="Cronómetro reiniciado · en marcha";
         return;
     }
     cronometroAcumulado=0;
@@ -882,7 +884,7 @@ function reiniciarCronometro(){
     cronometroPasadaGuardada=false;
     $("cronometroDisplay").textContent="00:00.00";
     $("btnCronometroIniciar").disabled=false;
-    $("btnCronometroIniciar").textContent="â–¶ Iniciar pasada";
+    $("btnCronometroIniciar").textContent="▶ Iniciar pasada";
     $("btnCronometroPausar").disabled=true;
     $("cronometroEstado").textContent="Listo para iniciar";
 }
@@ -896,7 +898,7 @@ function detenerCronometroParaCambioFormulario(){
     $("cronometroDisplay").textContent="00:00.00";
     $("cronometroEstado").textContent="Listo para iniciar";
     $("btnCronometroIniciar").disabled=false;
-    $("btnCronometroIniciar").textContent="â–¶ Iniciar pasada";
+    $("btnCronometroIniciar").textContent="▶ Iniciar pasada";
     $("btnCronometroPausar").disabled=true;
 }
 $("btnCronometroIniciar").addEventListener("click",iniciarCronometro);
@@ -904,18 +906,18 @@ $("btnCronometroPausar").addEventListener("click",pausarYCargarCronometro);
 $("btnCronometroReiniciar").addEventListener("click",reiniciarCronometro);
 window.addEventListener("beforeunload",detenerIntervaloCronometro);
 
-function renderizarPasadaFormulario(tiempo="",fc10=""){const fila=document.createElement("div");fila.className="pasada-grid pasada-fila";fila.innerHTML=`<span class="pasada-numero"></span><input class="campo-tiempo" type="number" min="0.01" max="3600" step="0.01" placeholder="Ej. 15.20" aria-label="Tiempo de pasada" value="${escaparHTML(tiempo)}"><input class="campo-fc" type="number" min="0" max="60" step="1" placeholder="Ej. 25" aria-label="Pulsaciones en 10 segundos" value="${escaparHTML(fc10)}"><div class="pasada-calculo calculo-velocidad">â€” m/s</div><div class="pasada-calculo calculo-fc">â€” ppm</div><button type="button" class="pasada-borrar" title="Quitar pasada" aria-label="Quitar pasada">Ã—</button>`;$("contenedorPasadas").appendChild(fila);fila.querySelectorAll("input").forEach(el=>el.addEventListener("input",actualizarCalculosFormulario));fila.querySelector(".pasada-borrar").addEventListener("click",()=>{if($("contenedorPasadas").children.length<=1)fila.querySelectorAll("input").forEach(el=>el.value="");else fila.remove();renumerarFilas();actualizarCalculosFormulario();});renumerarFilas();actualizarCalculosFormulario();}
+function renderizarPasadaFormulario(tiempo="",fc10=""){const fila=document.createElement("div");fila.className="pasada-grid pasada-fila";fila.innerHTML=`<span class="pasada-numero"></span><input class="campo-tiempo" type="number" min="0.01" max="3600" step="0.01" placeholder="Ej. 15.20" aria-label="Tiempo de pasada" value="${escaparHTML(tiempo)}"><input class="campo-fc" type="number" min="0" max="60" step="1" placeholder="Ej. 25" aria-label="Pulsaciones en 10 segundos" value="${escaparHTML(fc10)}"><div class="pasada-calculo calculo-velocidad">— m/s</div><div class="pasada-calculo calculo-fc">— ppm</div><button type="button" class="pasada-borrar" title="Quitar pasada" aria-label="Quitar pasada">×</button>`;$("contenedorPasadas").appendChild(fila);fila.querySelectorAll("input").forEach(el=>el.addEventListener("input",actualizarCalculosFormulario));fila.querySelector(".pasada-borrar").addEventListener("click",()=>{if($("contenedorPasadas").children.length<=1)fila.querySelectorAll("input").forEach(el=>el.value="");else fila.remove();renumerarFilas();actualizarCalculosFormulario();});renumerarFilas();actualizarCalculosFormulario();}
 function renumerarFilas(){[...$("contenedorPasadas").children].forEach((f,i)=>{const n=i+1;f.querySelector(".pasada-numero").textContent="P"+n;f.querySelector(".campo-tiempo").setAttribute("aria-label",`Tiempo de pasada ${n}`);f.querySelector(".campo-fc").setAttribute("aria-label",`Pulsaciones en 10 segundos de pasada ${n}`);f.querySelector(".pasada-borrar").setAttribute("aria-label",`Quitar pasada ${n}`);});if(typeof actualizarObjetivoCronometro==="function")actualizarObjetivoCronometro();}
 function leerPasadasFormulario(){return[...$("contenedorPasadas").children].map(f=>({tiempo:f.querySelector(".campo-tiempo").value.trim()===""?null:Number(f.querySelector(".campo-tiempo").value),fc10:f.querySelector(".campo-fc").value.trim()===""?null:Number(f.querySelector(".campo-fc").value)}));}
-function actualizarCalculosFormulario(){const metros=Number($("addMetros").value);[...$("contenedorPasadas").children].forEach(f=>{const t=Number(f.querySelector(".campo-tiempo").value),raw=f.querySelector(".campo-fc").value.trim(),fc=raw===""?null:Number(raw);f.querySelector(".calculo-velocidad").textContent=metros>0&&t>0?numero(metros/t)+" m/s":"â€” m/s";f.querySelector(".calculo-fc").textContent=fc!==null&&Number.isInteger(fc)&&fc>=0?fc*6+" ppm":"â€” ppm";});const ps=leerPasadasFormulario().filter(p=>p.tiempo!==null&&Number.isFinite(p.tiempo)&&p.tiempo>0),ts=ps.map(p=>p.tiempo),fcs=leerPasadasFormulario().filter(p=>p.fc10!==null&&Number.isInteger(p.fc10)&&p.fc10>=0).map(p=>p.fc10*6);$("resumenPasadasEnVivo").textContent=ts.length?`${ts.length} pasadas Â· Mejor ${numero(Math.min(...ts))} s Â· Promedio ${numero(ts.reduce((a,b)=>a+b,0)/ts.length)} s Â· Velocidad media ${metros>0?numero(metros/(ts.reduce((a,b)=>a+b,0)/ts.length))+" m/s":"â€”"}${fcs.length?" Â· FC media "+Math.round(fcs.reduce((a,b)=>a+b,0)/fcs.length)+" ppm":" Â· FC todavÃ­a sin cargar"}`:"CompletÃ¡ metros, tiempos y frecuencia cardÃ­aca para ver el resumen.";}
+function actualizarCalculosFormulario(){const metros=Number($("addMetros").value);[...$("contenedorPasadas").children].forEach(f=>{const t=Number(f.querySelector(".campo-tiempo").value),raw=f.querySelector(".campo-fc").value.trim(),fc=raw===""?null:Number(raw);f.querySelector(".calculo-velocidad").textContent=metros>0&&t>0?numero(metros/t)+" m/s":"— m/s";f.querySelector(".calculo-fc").textContent=fc!==null&&Number.isInteger(fc)&&fc>=0?fc*6+" ppm":"— ppm";});const ps=leerPasadasFormulario().filter(p=>p.tiempo!==null&&Number.isFinite(p.tiempo)&&p.tiempo>0),ts=ps.map(p=>p.tiempo),fcs=leerPasadasFormulario().filter(p=>p.fc10!==null&&Number.isInteger(p.fc10)&&p.fc10>=0).map(p=>p.fc10*6);$("resumenPasadasEnVivo").textContent=ts.length?`${ts.length} pasadas · Mejor ${numero(Math.min(...ts))} s · Promedio ${numero(ts.reduce((a,b)=>a+b,0)/ts.length)} s · Velocidad media ${metros>0?numero(metros/(ts.reduce((a,b)=>a+b,0)/ts.length))+" m/s":"—"}${fcs.length?" · FC media "+Math.round(fcs.reduce((a,b)=>a+b,0)/fcs.length)+" ppm":" · FC todavía sin cargar"}`:"Completá metros, tiempos y frecuencia cardíaca para ver el resumen.";}
 function mostrarAviso(m){$("avisoFormulario").textContent=m;$("avisoFormulario").classList.remove("oculto");}
-function resetearFormulario(){detenerCronometroParaCambioFormulario();idEvaluacionEditando=null;$("formNuevaEvaluacion").reset();$("tituloFormulario").textContent="Registrar evaluaciÃ³n";$("btnGuardarEvaluacion").textContent="Guardar evaluaciÃ³n";$("estadoFormulario").textContent="NUEVO REGISTRO";$("avisoFormulario").classList.add("oculto");$("addFecha").value=hoyLocal();$("contenedorPasadas").replaceChildren();poblarJugadorasFormulario();renderizarPasadaFormulario();renderizarPasadaFormulario();renderizarPasadaFormulario();actualizarObjetivoCronometro();}
-function abrirFormulario(){if(!categoriaSeleccionada()){mostrarToast("Primero seleccionÃ¡ una categorÃ­a del plantel.",true);$("selectorCategoriaGlobal").focus();return;}if(idEvaluacionEditando===null)resetearFormulario();$("panelFormulario").classList.remove("oculto");$("panelFormulario").scrollIntoView({behavior:"smooth",block:"start"});$("addJugadora").focus({preventScroll:true});}
-function editarRegistro(id){const r=datasetRendimiento.find(x=>String(x.id)===String(id));if(!r)return;const catRegistro=categoriaDeJugadora(r.jugadora,r);if(!catRegistro){mostrarToast("No se puede editar este registro porque no tiene una categorÃ­a identificable.",true);return;}detenerCronometroParaCambioFormulario();const cat=categoriaDeJugadora(r.jugadora,r);if(cat&&[...$("selectorCategoriaGlobal").options].some(o=>o.value===cat)){$("selectorCategoriaGlobal").value=cat;actualizarAccesoCategoria();}poblarJugadorasFormulario(r.jugadora,cat);const found=[...$("addJugadora").options].find(o=>o.dataset.nombre===r.jugadora&&(!cat||o.dataset.categoria===cat));if(found)$("addJugadora").value=found.value;idEvaluacionEditando=r.id;$("addArea").value=r.areaFuncional;$("addMetros").value=r.exigenciaMetros;$("addFecha").value=r.fecha||hoyLocal();$("addObservaciones").value=r.observaciones||"";$("contenedorPasadas").replaceChildren();r.pasadas.forEach((t,i)=>renderizarPasadaFormulario(t,r.fc10Pasadas?.[i]??""));if(!r.pasadas.length)renderizarPasadaFormulario();$("tituloFormulario").textContent="Editar evaluaciÃ³n";$("btnGuardarEvaluacion").textContent="Guardar cambios";$("estadoFormulario").textContent="EDITANDO";$("panelFormulario").classList.remove("oculto");$("avisoFormulario").classList.add("oculto");actualizarTodo();$("panelFormulario").scrollIntoView({behavior:"smooth",block:"start"});}
+function resetearFormulario(){detenerCronometroParaCambioFormulario();idEvaluacionEditando=null;$("formNuevaEvaluacion").reset();$("tituloFormulario").textContent="Registrar evaluación";$("btnGuardarEvaluacion").textContent="Guardar evaluación";$("estadoFormulario").textContent="NUEVO REGISTRO";$("avisoFormulario").classList.add("oculto");$("addFecha").value=hoyLocal();$("contenedorPasadas").replaceChildren();poblarJugadorasFormulario();renderizarPasadaFormulario();renderizarPasadaFormulario();renderizarPasadaFormulario();actualizarObjetivoCronometro();}
+function abrirFormulario(){if(!categoriaSeleccionada()){mostrarToast("Primero seleccioná una categoría del plantel.",true);$("selectorCategoriaGlobal").focus();return;}if(idEvaluacionEditando===null)resetearFormulario();$("panelFormulario").classList.remove("oculto");$("panelFormulario").scrollIntoView({behavior:"smooth",block:"start"});$("addJugadora").focus({preventScroll:true});}
+function editarRegistro(id){const r=datasetRendimiento.find(x=>String(x.id)===String(id));if(!r)return;const catRegistro=categoriaDeJugadora(r.jugadora,r);if(!catRegistro){mostrarToast("No se puede editar este registro porque no tiene una categoría identificable.",true);return;}detenerCronometroParaCambioFormulario();const cat=categoriaDeJugadora(r.jugadora,r);if(cat&&[...$("selectorCategoriaGlobal").options].some(o=>o.value===cat)){$("selectorCategoriaGlobal").value=cat;actualizarAccesoCategoria();}poblarJugadorasFormulario(r.jugadora,cat);const found=[...$("addJugadora").options].find(o=>o.dataset.nombre===r.jugadora&&(!cat||o.dataset.categoria===cat));if(found)$("addJugadora").value=found.value;idEvaluacionEditando=r.id;$("addArea").value=r.areaFuncional;$("addMetros").value=r.exigenciaMetros;$("addFecha").value=r.fecha||hoyLocal();$("addObservaciones").value=r.observaciones||"";$("contenedorPasadas").replaceChildren();r.pasadas.forEach((t,i)=>renderizarPasadaFormulario(t,r.fc10Pasadas?.[i]??""));if(!r.pasadas.length)renderizarPasadaFormulario();$("tituloFormulario").textContent="Editar evaluación";$("btnGuardarEvaluacion").textContent="Guardar cambios";$("estadoFormulario").textContent="EDITANDO";$("panelFormulario").classList.remove("oculto");$("avisoFormulario").classList.add("oculto");actualizarTodo();$("panelFormulario").scrollIntoView({behavior:"smooth",block:"start"});}
 
 function eliminarRegistro(id){
     const r=datasetRendimiento.find(x=>String(x.id)===String(id));
-    if(!r||!confirm(`Â¿Eliminar el registro de ${r.jugadora} del ${fechaBonita(r.fecha)}? Esta acciÃ³n no se puede deshacer.`))return;
+    if(!r||!confirm(`¿Eliminar el registro de ${r.jugadora} del ${fechaBonita(r.fecha)}? Esta acción no se puede deshacer.`))return;
     const anterior=datasetRendimiento;
     datasetRendimiento=datasetRendimiento.filter(x=>String(x.id)!==String(id));
     if(!guardarRegistros()){
@@ -928,7 +930,7 @@ function eliminarRegistro(id){
     if(typeof window.eliminarRegistroTiemposNube==="function"){
         Promise.resolve(window.eliminarRegistroTiemposNube(id)).catch(error=>{
             console.error("Error al eliminar el registro en Firestore:",error);
-            mostrarToast("El registro se eliminÃ³ localmente, pero no se pudo eliminar de la nube.",true);
+            mostrarToast("El registro se eliminó localmente, pero no se pudo eliminar de la nube.",true);
         });
     }
 }
@@ -936,42 +938,42 @@ function eliminarRegistro(id){
 $("formNuevaEvaluacion").addEventListener("submit",e=>{
     e.preventDefault();
     if(!categoriaSeleccionada()){
-        mostrarAviso("Primero seleccionÃ¡ una categorÃ­a del plantel.");
+        mostrarAviso("Primero seleccioná una categoría del plantel.");
         $("selectorCategoriaGlobal").focus();
         return;
     }
     if(cronometroCorriendo){
         pausarYCargarCronometro();
-        mostrarAviso("El cronÃ³metro se pausÃ³ y cargÃ³ la pasada. CompletÃ¡ su frecuencia cardÃ­aca y volvÃ© a guardar la evaluaciÃ³n.");
+        mostrarAviso("El cronómetro se pausó y cargó la pasada. Completá su frecuencia cardíaca y volvé a guardar la evaluación.");
         return;
     }
     $("avisoFormulario").classList.add("oculto");
     const jugadora=jugadoraFormulario(),areaFuncional=$("addArea").value,metros=Number($("addMetros").value),fecha=$("addFecha").value,filas=leerPasadasFormulario();
     if(!jugadora?.nombre){
-        mostrarAviso("SeleccionÃ¡ una jugadora de la categorÃ­a elegida.");
+        mostrarAviso("Seleccioná una jugadora de la categoría elegida.");
         $("addJugadora").focus();
         return;
     }
     if(!jugadora.categoria||jugadora.categoria!==categoriaSeleccionada()){
-        mostrarAviso("La jugadora no pertenece a la categorÃ­a seleccionada.");
+        mostrarAviso("La jugadora no pertenece a la categoría seleccionada.");
         return;
     }
     if(!AREAS.includes(areaFuncional)){
-        mostrarAviso("SeleccionÃ¡ un Ã¡rea trabajada vÃ¡lida.");
+        mostrarAviso("Seleccioná un área trabajada válida.");
         return;
     }
     if(!Number.isFinite(metros)||metros<=0||metros>10000){
-        mostrarAviso("IngresÃ¡ una distancia vÃ¡lida entre 1 y 10.000 metros.");
+        mostrarAviso("Ingresá una distancia válida entre 1 y 10.000 metros.");
         $("addMetros").focus();
         return;
     }
     if(!fecha){
-        mostrarAviso("SeleccionÃ¡ la fecha de la evaluaciÃ³n.");
+        mostrarAviso("Seleccioná la fecha de la evaluación.");
         $("addFecha").focus();
         return;
     }
     if(filas.some(p=>p.tiempo!==null&&(!Number.isFinite(p.tiempo)||p.tiempo<=0||p.tiempo>3600))){
-        mostrarAviso("RevisÃ¡ los tiempos. Deben ser mayores que cero y expresarse en segundos.");
+        mostrarAviso("Revisá los tiempos. Deben ser mayores que cero y expresarse en segundos.");
         return;
     }
     if(filas.some(p=>p.fc10!==null&&(!Number.isInteger(p.fc10)||p.fc10<0||p.fc10>60))){
@@ -980,7 +982,7 @@ $("formNuevaEvaluacion").addEventListener("submit",e=>{
     }
     const validas=filas.filter(p=>p.tiempo!==null&&Number.isFinite(p.tiempo)&&p.tiempo>0);
     if(!validas.length){
-        mostrarAviso("CargÃ¡ al menos un tiempo de pasada.");
+        mostrarAviso("Cargá al menos un tiempo de pasada.");
         return;
     }
 
@@ -1011,7 +1013,7 @@ $("formNuevaEvaluacion").addEventListener("submit",e=>{
     if(typeof window.guardarRegistroTiemposNube==="function"){
         Promise.resolve(window.guardarRegistroTiemposNube(registro)).catch(error=>{
             console.error("Error al guardar el registro en Firestore:",error);
-            mostrarToast("El registro se guardÃ³ localmente, pero no se pudo sincronizar con la nube.",true);
+            mostrarToast("El registro se guardó localmente, pero no se pudo sincronizar con la nube.",true);
         });
     }
 
@@ -1025,8 +1027,8 @@ $("formNuevaEvaluacion").addEventListener("submit",e=>{
 $("btnNuevaEvaluacion").addEventListener("click",abrirFormulario);
 $("btnAgregarPasada").addEventListener("click",()=>{renderizarPasadaFormulario();const a=$("contenedorPasadas").querySelectorAll(".campo-tiempo");a[a.length-1]?.focus();});
 $("addMetros").addEventListener("input",actualizarCalculosFormulario);
-$("btnLimpiarFormulario").addEventListener("click",()=>{if(idEvaluacionEditando!==null&&!confirm("Â¿Descartar los cambios de esta evaluaciÃ³n?"))return;resetearFormulario();mostrarToast("Formulario limpio.");});
-$("btnCancelarEdicion").addEventListener("click",()=>{if(idEvaluacionEditando!==null&&!confirm("Â¿Cancelar la ediciÃ³n de este registro?"))return;$("panelFormulario").classList.add("oculto");resetearFormulario();mostrarToast("Formulario cerrado.");});
+$("btnLimpiarFormulario").addEventListener("click",()=>{if(idEvaluacionEditando!==null&&!confirm("¿Descartar los cambios de esta evaluación?"))return;resetearFormulario();mostrarToast("Formulario limpio.");});
+$("btnCancelarEdicion").addEventListener("click",()=>{if(idEvaluacionEditando!==null&&!confirm("¿Cancelar la edición de este registro?"))return;$("panelFormulario").classList.add("oculto");resetearFormulario();mostrarToast("Formulario cerrado.");});
 
 $("selectorCategoriaGlobal").addEventListener("change",()=>{
     if(idEvaluacionEditando!==null||!$("panelFormulario").classList.contains("oculto")){
@@ -1053,7 +1055,7 @@ $("tbodyRendimientos").addEventListener("click",e=>{
     if(b.dataset.accion==="eliminar")eliminarRegistro(b.dataset.id);
 });
 
-/* Perfil, navegaciÃ³n, sesiÃ³n y sincronizaciÃ³n */
+/* Perfil, navegación, sesión y sincronización */
 function obtenerUsuario(){try{const raw=localStorage.getItem("usuarioTORITO");if(!raw)return"Usuario";try{const d=JSON.parse(raw);if(typeof d==="string")return d;return d.nombreCompleto||d.nombre||d.usuario||d.username||"Usuario";}catch(_){return raw;}}catch(_){return"Usuario";}}
 function actualizarPerfil(){const nombre=obtenerUsuario(),ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"U";$("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=ini;$("rolUsuario").textContent="Club TORITO";$("nombrePerfilDetalle").textContent=nombre;$("avatarPerfilModal").textContent=ini;$("rolPerfilDetalle").textContent="Club TORITO";}
 function abrirPerfil(){$("modalPerfil").classList.add("visible");}
@@ -1072,7 +1074,7 @@ botonMenu.addEventListener("click",()=>{sidebar.classList.toggle("oculto");actua
 fondoSidebar.addEventListener("click",cerrarMenu);
 window.addEventListener("resize",ajustarMenu);
 document.querySelectorAll(".titulo-grupo[data-grupo]").forEach(b=>b.addEventListener("click",()=>{const g=$(b.dataset.grupo);if(!g)return;g.classList.toggle("cerrado");b.setAttribute("aria-expanded",String(!g.classList.contains("cerrado")));}));
-$("cerrarSesion").addEventListener("click",e=>{e.preventDefault();if(confirm("Â¿QuerÃ©s cerrar la sesiÃ³n de TORITO?"))window.location.href="TORITO-Loing.html";});
+$("cerrarSesion").addEventListener("click",e=>{e.preventDefault();if(confirm("¿Querés cerrar la sesión de TORITO?"))window.location.href="TORITO-Loing.html";});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){cerrarModal();cerrarPerfil();if(esMovil())cerrarMenu();}});
 
 window.addEventListener("storage",e=>{
@@ -1180,7 +1182,7 @@ onSnapshot(
 );
 
 // ======================================
-// GUARDAR O ACTUALIZAR UNA EVALUACIÃ“N
+// GUARDAR O ACTUALIZAR UNA EVALUACIÓN
 // ======================================
 
 window.guardarRegistroTiemposNube = async function(registro) {
@@ -1191,7 +1193,7 @@ window.guardarRegistroTiemposNube = async function(registro) {
 };
 
 // ======================================
-// ELIMINAR UNA EVALUACIÃ“N
+// ELIMINAR UNA EVALUACIÓN
 // ======================================
 
 window.eliminarRegistroTiemposNube = async function(id) {
@@ -1209,4 +1211,3 @@ console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
 <script type="module" src="TORITO-layout.js?v=20261124-layout1"></script>
 </body>
 </html>
-
