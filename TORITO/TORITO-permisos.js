@@ -132,8 +132,31 @@
     return select && select.tagName === "SELECT" &&
       Array.from(select.options || []).some(o => categoriaDeTexto(o.value) || categoriaDeTexto(o.textContent));
   }
+  // Fran conserva permisos de administrador y acceso a todas las categorías.
+  // Primera es solamente la selección inicial de sus filtros; puede cambiarla libremente.
+  const selectoresFranInicializados = new WeakSet();
   function aplicarCategorias(root = document) {
-    if (!configActiva || configActiva.rol === "admin") return;
+    if (!configActiva) return;
+    const identidadFran = ["fran", "francisco", "franciscoperezbasla"]
+      .includes(normalizar(configActiva.usuario || ""));
+    if (configActiva.rol === "admin") {
+      if (!identidadFran) return;
+      const selectoresFran = root.querySelectorAll
+        ? [...(root.matches?.("select") ? [root] : []), ...root.querySelectorAll("select")]
+        : [];
+      selectoresFran.forEach(select => {
+        if (!esSelectorCategoria(select) || selectoresFranInicializados.has(select)) return;
+        const opcionPrimera = Array.from(select.options || []).find(option =>
+          normalizarDivision(option.value) === "Primera" ||
+          normalizarDivision(option.textContent) === "Primera"
+        );
+        if (!opcionPrimera) return;
+        selectoresFranInicializados.add(select);
+        select.value = opcionPrimera.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      return;
+    }
     const categoriasPermitidas = new Set(
       (configActiva.categorias || []).map(normalizarDivision).filter(Boolean)
     );
