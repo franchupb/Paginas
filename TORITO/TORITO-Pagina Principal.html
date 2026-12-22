@@ -2648,8 +2648,9 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
 
 (async () => {
   try {
-    const [{ initializeApp, getApps }, { getFirestore, doc, onSnapshot }] = await Promise.all([
+    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, onSnapshot }] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
       import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
     ]);
     const firebaseConfig = {
@@ -2663,11 +2664,13 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
     };
     const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId)
       || initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    if (typeof auth.authStateReady === "function") await auth.authStateReady();
     const dbNube = getFirestore(app);
     const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
-      if (!/^\d{4}-\\d{2}-\\d{2}$/.test(String(fechaInicio || ""))) return "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaInicio || ""))) return "";
       const fecha = new Date(fechaInicio + "T12:00:00");
       const dia = Number(diaSemana);
       if (!Number.isInteger(dia) || dia < 0 || dia > 6 || Number.isNaN(fecha.getTime())) return "";
