@@ -2244,12 +2244,20 @@ function obtenerActividadesDivision(division) {
 }
 
 function obtenerActividadFecha(division, fecha) {
+  // Igual que TORITO-calendario.html: la planificación publicada en Firestore
+  // es la fuente principal y se actualiza en tiempo real.
+  const actividadNube = window.actividadesPlanificacionNube?.[division]?.[fecha];
+  if (actividadNube) return actividadNube;
+
   const actividades = obtenerActividadesDivision(division);
-
   if (Object.prototype.hasOwnProperty.call(actividades, fecha)) {
-    return actividades[fecha];
+    const local = actividades[fecha];
+    // No mostrar copias locales antiguas de microciclos que ya no están
+    // publicados en la planificación compartida.
+    if (local && typeof local === "object" &&
+        local.origen === "planificacionMicrocicloTORITO") return null;
+    return local;
   }
-
   return null;
 }
 
@@ -2616,6 +2624,111 @@ function obtenerClubPorNombre(nombre) {
 
   renderizarFixture();
   renderizarCumpleanos();
+})();
+</script>
+
+<script type="module">
+"use strict";
+
+// El calendario del Inicio utiliza exactamente la misma fuente publicada
+// que TORITO-calendario.html: el documento principal de planificación.
+window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
+
+(async () => {
+  try {
+    const [{ initializeApp, getApps }, { getFirestore, doc, onSnapshot }] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]);
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
+      authDomain: "torito-56078.firebaseapp.com",
+      projectId: "torito-56078",
+      storageBucket: "torito-56078.firebasestorage.app",
+      messagingSenderId: "497702302753",
+      appId: "1:497702302753:web:04d419e13ded4b59371f60",
+      measurementId: "G-32VFQHWP5Y"
+    };
+    const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId)
+      || initializeApp(firebaseConfig);
+    const dbNube = getFirestore(app);
+    const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
+
+    const fechaDeSesion = (fechaInicio, diaSemana) => {
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(fechaInicio || ""))) return "";
+      const fecha = new Date(fechaInicio + "T12:00:00");
+      const dia = Number(diaSemana);
+      if (!Number.isInteger(dia) || dia < 0 || dia > 6 || Number.isNaN(fecha.getTime())) return "";
+      fecha.setDate(fecha.getDate() + dia);
+      return [fecha.getFullYear(), String(fecha.getMonth()+1).padStart(2,"0"), String(fecha.getDate()).padStart(2,"0")].join("-");
+    };
+    const normalizarIntensidad = valor => {
+      const intensidad = String(valor || "").toLowerCase().trim();
+      if (["baja","bajo","verde"].includes(intensidad)) return "bajo";
+      if (["media","medio","amarillo"].includes(intensidad)) return "medio";
+      if (["alta","alto","rojo"].includes(intensidad)) return "alto";
+      if (["suspendido","gris"].includes(intensidad)) return "suspendido";
+      if (intensidad === "partido") return "partido";
+      return "medio";
+    };
+    const construirActividades = datos => {
+      const resultado = {};
+      Object.entries(datos || {}).forEach(([categoria, semanas]) => {
+        if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
+        Object.values(semanas).forEach(registro => {
+          if (!registro || typeof registro !== "object" || registro.guardada !== true ||
+              !Array.isArray(registro.sesiones)) return;
+          registro.sesiones.forEach(sesion => {
+            if (!sesion || sesion.activa === false) return;
+            const fecha = fechaDeSesion(registro.fechaInicio, sesion.diaSemana);
+            if (!fecha) return;
+            const intensidad = normalizarIntensidad(sesion.intensidad);
+            const partido = intensidad === "partido";
+            const suspendido = intensidad === "suspendido";
+            const rivales = Array.isArray(sesion.rivales)
+              ? sesion.rivales.map(x => String(x || "").trim()).filter(Boolean)
+              : (sesion.rival ? [String(sesion.rival).trim()] : []);
+            const competicion = String(sesion.competicion || "Competición a confirmar");
+            const tipo = sesion.tipoPartido === "torneo" ? "Torneo" : "Partido";
+            let texto = "";
+            let estado = intensidad;
+            if (partido) {
+              texto = "Partido · " + categoria + "\\n" + tipo + " · " + competicion;
+              estado = "libre";
+            } else if (suspendido) {
+              texto = "Sesión suspendida · " + categoria;
+            } else {
+              const lineas = ["Entrenamiento · " + categoria,
+                "Intensidad: " + (intensidad === "bajo" ? "Bajo" : intensidad === "alto" ? "Alto" : "Medio")];
+              if (sesion.ec) lineas.push("Entrada en calor: " + sesion.ec);
+              if (sesion.activacionEjercicioBiblioteca?.nombre) lineas.push("Activación: " + sesion.activacionEjercicioBiblioteca.nombre);
+              (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(b => { if (b?.contenido) lineas.push(String(b.contenido)); });
+              if (sesion.ttt && !sesion.tttBloques?.length) lineas.push(String(sesion.ttt));
+              texto = lineas.join("\\n");
+            }
+            const rival = rivales[0] || String(sesion.rival || "");
+            const actividad = {
+              texto, estado, color: estado,
+              imagen: partido ? (sesion.escudoRival || "") : "",
+              origen: "planificacionMicrocicloTORITO",
+              tipoPartido: sesion.tipoPartido === "torneo" ? "torneo" : "partido",
+              rival, rivales, competicion
+            };
+            if (!resultado[categoria]) resultado[categoria] = {};
+            resultado[categoria][fecha] = actividad;
+          });
+        });
+      });
+      return resultado;
+    };
+    onSnapshot(referencia, snapshot => {
+      const datos = snapshot.exists() ? (snapshot.data()?.datos || {}) : {};
+      window.actividadesPlanificacionNube = construirActividades(datos);
+      if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
+    }, error => console.error("No se pudo sincronizar el calendario de Inicio:", error));
+  } catch (error) {
+    console.error("No se pudo iniciar la sincronización del calendario de Inicio:", error);
+  }
 })();
 </script>
 
