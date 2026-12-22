@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Encuestas y Estadísticas - TORITO</title>
+<title>Encuestas y EstadÃ­sticas - TORITO</title>
 
 <style>
 :root {
@@ -376,7 +376,7 @@ a {
   border-color: var(--naranja);
 }
 
-/* CALENDARIO DE DÍAS AGREGADOS */
+/* CALENDARIO DE DÃAS AGREGADOS */
 .semana-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -436,7 +436,7 @@ a {
   text-align: center;
 }
 
-/* Tarjeta de encuesta dentro del día */
+/* Tarjeta de encuesta dentro del dÃ­a */
 .encuesta-card {
   background: white;
   border: 1px solid var(--borde);
@@ -536,7 +536,7 @@ a {
   border: 1px dashed var(--borde);
 }
 
-/* Grids de checkboxes para múltiple choice */
+/* Grids de checkboxes para mÃºltiple choice */
 .opciones-checkbox-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -561,7 +561,7 @@ a {
 }
 
 /* =====================================================
-   PANEL DE ESTADÍSTICAS PARA CUERPO TÉCNICO
+   PANEL DE ESTADÃSTICAS PARA CUERPO TÃ‰CNICO
 ===================================================== */
 .panel-estadisticas-tecnico {
   background: #fff;
@@ -767,18 +767,26 @@ a {
 </style>
 <script src="TORITO-permisos.js?v=20261125-categorias1"></script>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f47721"><meta name="apple-mobile-web-app-title" content="TORITO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" sizes="180x180" href="TORITO%20-%20Logo.png"><link rel="icon" type="image/png" href="TORITO%20-%20Logo.png"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f47721"><meta name="apple-mobile-web-app-title" content="TORITO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./torito-apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#f47721">
+<meta name="apple-mobile-web-app-title" content="TORITO">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 
 <body>
 
 <!-- BARRA SUPERIOR -->
 <header class="barra-superior">
-  <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" onclick="alternarSidebar()">☰</button>
+  <button class="boton-menu" id="botonMenu" aria-label="Abrir menÃº" onclick="alternarSidebar()">â˜°</button>
   <img class="logo-superior" src="TORITO%20-%20Logo.png" alt="Logo TORITO" onerror="this.style.display='none'">
   <div class="titulo-superior">
     <h1>TORITO</h1>
-    <p>Gestión de Encuestas Semanales</p>
+    <p>GestiÃ³n de Encuestas Semanales</p>
   </div>
   <div class="perfil">
     <div class="avatar" id="avatarUsuario">U</div>
@@ -795,11 +803,11 @@ a {
   <!-- BARRA LATERAL -->
   <aside class="sidebar" id="sidebar">
     <a class="menu-inicio" href="TORITO-Pagina Principal.html">
-      <span class="icono-inicio">⌂</span> INICIO
+      <span class="icono-inicio">âŒ‚</span> INICIO
     </a>
     <div class="grupo-menu cerrado" id="grupoPlantel">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoPlantel')">
-        <span>PLANTEL</span><span class="flecha">›</span>
+        <span>PLANTEL</span><span class="flecha">â€º</span>
       </div>
       <div class="submenu">
         <a href="TORITO-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a>
@@ -808,27 +816,27 @@ a {
     </div>
     <div class="grupo-menu cerrado" id="grupoEntrenamiento">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoEntrenamiento')">
-        <span>ENTRENAMIENTO</span><span class="flecha">›</span>
+        <span>ENTRENAMIENTO</span><span class="flecha">â€º</span>
       </div>
       <div class="submenu">
         <a href="TORITO-calendario.html"><span class="nav-punto"></span>Calendario</a>
-        <a href="TORITO-planificacion.html"><span class="nav-punto"></span>Planificación</a>
+        <a href="TORITO-planificacion.html"><span class="nav-punto"></span>PlanificaciÃ³n</a>
         <a href="TORITO-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a>
       </div>
     </div>
     <div class="grupo-menu cerrado" id="grupoCompetencia">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoCompetencia')">
-        <span>COMPETENCIA</span><span class="flecha">›</span>
+        <span>COMPETENCIA</span><span class="flecha">â€º</span>
       </div>
       <div class="submenu">
         <a href="TORITO-Partidos.html"><span class="nav-punto"></span>Partidos</a>
-        <a href="TORITO-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a>
-        <a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a>
+        <a href="TORITO-estadisticas.html"><span class="nav-punto"></span>EstadÃ­sticas</a>
+        <a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra tÃ¡ctica</a>
       </div>
     </div>
     <div class="grupo-menu" id="grupoRendimientos">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoRendimientos')">
-        <span>RENDIMIENTOS</span><span class="flecha">›</span>
+        <span>RENDIMIENTOS</span><span class="flecha">â€º</span>
       </div>
       <div class="submenu">
         <a href="TORITO-testeos.html"><span class="nav-punto"></span>Planilla de testeos</a>
@@ -840,7 +848,7 @@ a {
     </div>
     <div class="separador-sesion">
       <a class="enlace-cerrar-sesion" href="#" onclick="cerrarSesion(event)">
-        <span class="icono-salir">↪</span> Cerrar sesión
+        <span class="icono-salir">â†ª</span> Cerrar sesiÃ³n
       </a>
     </div>
   </aside>
@@ -850,15 +858,15 @@ a {
     <div class="encabezado-seccion">
       <div>
         <h2>Encuestas de la Semana Actual</h2>
-        <p>Visualizá y respondé las encuestas asignadas según el cronograma de tu división.</p>
+        <p>VisualizÃ¡ y respondÃ© las encuestas asignadas segÃºn el cronograma de tu divisiÃ³n.</p>
       </div>
     </div>
 
-    <!-- CONTROLES SUPERIORES Y FILTRO DE DIVISIÓN -->
+    <!-- CONTROLES SUPERIORES Y FILTRO DE DIVISIÃ“N -->
     <div class="panel">
       <div class="filtros-superiores">
         <div class="campo-filtro">
-          <label for="filtroDivisionEncuesta">División</label>
+          <label for="filtroDivisionEncuesta">DivisiÃ³n</label>
           <select id="filtroDivisionEncuesta" onchange="renderizarCalendarioSemana()">
             <option value="Sub 14" selected>Sub 14</option>
             <option value="Sub 16">Sub 16</option>
@@ -867,40 +875,40 @@ a {
         </div>
         
         <div id="contenedorBtnAgregarDia">
-          <!-- Botón de agregar día visible para DT / Admin -->
+          <!-- BotÃ³n de agregar dÃ­a visible para DT / Admin -->
         </div>
       </div>
 
-      <!-- CALENDARIO DE DÍAS AGREGADOS MANUALMENTE -->
+      <!-- CALENDARIO DE DÃAS AGREGADOS MANUALMENTE -->
       <div class="semana-grid" id="semanaGrid">
-        <!-- Se genera dinámicamente -->
+        <!-- Se genera dinÃ¡micamente -->
       </div>
     </div>
 
-    <!-- PANEL DE RESULTADOS PARA EL CUERPO TÉCNICO -->
+    <!-- PANEL DE RESULTADOS PARA EL CUERPO TÃ‰CNICO -->
     <div id="panelResultadosTecnicoContainer">
-      <!-- Se carga dinámicamente si es DT / Admin -->
+      <!-- Se carga dinÃ¡micamente si es DT / Admin -->
     </div>
   </main>
 </div>
 
-<!-- MODAL PARA AGREGAR UN DÍA MANUALMENTE -->
+<!-- MODAL PARA AGREGAR UN DÃA MANUALMENTE -->
 <div class="modal" id="modalAgregarDia">
   <div class="modal-contenido">
     <div class="modal-header">
-      <h3>Agregar Día a la Semana</h3>
+      <h3>Agregar DÃ­a a la Semana</h3>
       <button class="btn-cerrar-modal" onclick="cerrarModal('modalAgregarDia')">&times;</button>
     </div>
     <form id="formAgregarDia" onsubmit="guardarNuevoDiaSemana(event)">
       <div class="form-group">
-        <label for="selectNombreDia">Día de la semana</label>
+        <label for="selectNombreDia">DÃ­a de la semana</label>
         <select id="selectNombreDia" required>
           <option value="Lunes">Lunes</option>
           <option value="Martes">Martes</option>
-          <option value="Miércoles">Miércoles</option>
+          <option value="MiÃ©rcoles">MiÃ©rcoles</option>
           <option value="Jueves">Jueves</option>
           <option value="Viernes">Viernes</option>
-          <option value="Sábado">Sábado</option>
+          <option value="SÃ¡bado">SÃ¡bado</option>
           <option value="Domingo">Domingo</option>
         </select>
       </div>
@@ -911,23 +919,23 @@ a {
       </div>
 
       <div class="form-group">
-        <label for="selectTipoDia">Tipo de Actividad del Día</label>
+        <label for="selectTipoDia">Tipo de Actividad del DÃ­a</label>
         <select id="selectTipoDia" required>
           <option value="entrenamiento">Entrenamiento (Crea Pre y Post entreno)</option>
           <option value="partido">Partido (Crea Pre y Post partido)</option>
-          <option value="libre">Sin encuestas iniciales (Día libre)</option>
+          <option value="libre">Sin encuestas iniciales (DÃ­a libre)</option>
         </select>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn-secundario" onclick="cerrarModal('modalAgregarDia')">Cancelar</button>
-        <button type="submit" class="btn-principal">Agregar Día</button>
+        <button type="submit" class="btn-principal">Agregar DÃ­a</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- MODAL PARA AGREGAR ENCUESTA MANUALMENTE A UN DÍA -->
+<!-- MODAL PARA AGREGAR ENCUESTA MANUALMENTE A UN DÃA -->
 <div class="modal" id="modalAgregarEncuesta">
   <div class="modal-contenido">
     <div class="modal-header">
@@ -948,7 +956,7 @@ a {
       </div>
 
       <div class="form-group">
-        <label for="preguntaCrear">Título / Indicación de la Encuesta</label>
+        <label for="preguntaCrear">TÃ­tulo / IndicaciÃ³n de la Encuesta</label>
         <input type="text" id="preguntaCrear" required placeholder="Ej: Control diario de bienestar">
       </div>
 
@@ -978,7 +986,7 @@ a {
       <!-- FORMULARIO 1: POST ENTRENAMIENTO -->
       <div id="seccionPostEntrenamiento" style="display: none;">
         <div class="form-group">
-          <label for="postComoEstuvo">¿Cómo estuvo el entrenamiento? (1 = Mal, 5 = Excelente)</label>
+          <label for="postComoEstuvo">Â¿CÃ³mo estuvo el entrenamiento? (1 = Mal, 5 = Excelente)</label>
           <select id="postComoEstuvo">
             <option value="5">5 - Excelente</option>
             <option value="4">4 - Muy bueno</option>
@@ -989,7 +997,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="postExigente">¿Qué tan exigente fue? (1 = Poco exigente, 5 = Muy exigente)</label>
+          <label for="postExigente">Â¿QuÃ© tan exigente fue? (1 = Poco exigente, 5 = Muy exigente)</label>
           <select id="postExigente">
             <option value="5">5 - Muy exigente</option>
             <option value="4">4 - Exigente</option>
@@ -1000,7 +1008,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="postComoSentiste">¿Cómo te sentiste? (1 = Muy mal, 5 = Excelente)</label>
+          <label for="postComoSentiste">Â¿CÃ³mo te sentiste? (1 = Muy mal, 5 = Excelente)</label>
           <select id="postComoSentiste">
             <option value="5">5 - Excelente</option>
             <option value="4">4 - Bien</option>
@@ -1011,7 +1019,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label>¿Qué hiciste? (Múltiple choice):</label>
+          <label>Â¿QuÃ© hiciste? (MÃºltiple choice):</label>
           <div class="opciones-checkbox-grid">
             <label class="opcion-check-label"><input type="checkbox" name="postHiciste" value="Gym"> Gym</label>
             <label class="opcion-check-label"><input type="checkbox" name="postHiciste" value="Cancha"> Cancha</label>
@@ -1022,18 +1030,18 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="postTieneMolestia">¿Tenés molestias o dolores?</label>
+          <label for="postTieneMolestia">Â¿TenÃ©s molestias o dolores?</label>
           <select id="postTieneMolestia" onchange="toggleMolestiaPostCampos()">
             <option value="no" selected>No</option>
-            <option value="si">Sí</option>
+            <option value="si">SÃ­</option>
           </select>
         </div>
 
         <div id="contenedorMolestiaPostSi" style="display: none; background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid var(--borde); margin-bottom: 15px;">
           <div class="form-group">
-            <label for="postDondeMolestia">¿Dónde?</label>
+            <label for="postDondeMolestia">Â¿DÃ³nde?</label>
             <select id="postDondeMolestia">
-              <option value="Cuádriceps">Cuádriceps</option>
+              <option value="CuÃ¡driceps">CuÃ¡driceps</option>
               <option value="Isquiotibiales">Isquiotibiales</option>
               <option value="Gemelos / Pantorrilla">Gemelos / Pantorrilla</option>
               <option value="Rodilla">Rodilla</option>
@@ -1046,7 +1054,7 @@ a {
           </div>
 
           <div class="form-group">
-            <label for="postTeLimita">¿Te limita?</label>
+            <label for="postTeLimita">Â¿Te limita?</label>
             <select id="postTeLimita">
               <option value="Puedo entrenar normalmente">Puedo entrenar normalmente</option>
               <option value="Me limita">Me limita</option>
@@ -1056,12 +1064,12 @@ a {
 
           <div class="form-group" style="margin-bottom: 0;">
             <label for="postDetallesMolestia">Detalles</label>
-            <textarea id="postDetallesMolestia" rows="2" placeholder="Describí brevemente la molestia..."></textarea>
+            <textarea id="postDetallesMolestia" rows="2" placeholder="DescribÃ­ brevemente la molestia..."></textarea>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="postFalto">¿Qué le faltó à tu entrenamiento?</label>
+          <label for="postFalto">Â¿QuÃ© le faltÃ³ Ã  tu entrenamiento?</label>
           <textarea id="postFalto" rows="2" placeholder="Observaciones o aspectos a mejorar..."></textarea>
         </div>
       </div>
@@ -1069,7 +1077,7 @@ a {
       <!-- FORMULARIO 2: PRE ENTRENAMIENTO / PRE PARTIDO -->
       <div id="seccionPreEntrenoPartido" style="display: none;">
         <div class="form-group">
-          <label for="respSueno">Sueño (1 = peor, 5 = mejor)</label>
+          <label for="respSueno">SueÃ±o (1 = peor, 5 = mejor)</label>
           <select id="respSueno">
             <option value="5">5 - Excelente</option>
             <option value="4">4 - Muy bueno</option>
@@ -1102,7 +1110,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="respEstres">Estrés (1 = peor/muy estresada, 5 = mejor/tranquila)</label>
+          <label for="respEstres">EstrÃ©s (1 = peor/muy estresada, 5 = mejor/tranquila)</label>
           <select id="respEstres">
             <option value="5">5 - Muy tranquila</option>
             <option value="4">4 - Tranquila</option>
@@ -1113,18 +1121,18 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="respTieneMolestia">¿Tenés alguna molestia física?</label>
+          <label for="respTieneMolestia">Â¿TenÃ©s alguna molestia fÃ­sica?</label>
           <select id="respTieneMolestia" onchange="toggleMolestiaCampos()">
             <option value="no" selected>No</option>
-            <option value="si">Sí</option>
+            <option value="si">SÃ­</option>
           </select>
         </div>
 
         <div id="contenedorMolestiaSi" style="display: none; background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid var(--borde); margin-bottom: 15px;">
           <div class="form-group">
-            <label for="respDondeMolestia">¿Dónde?</label>
+            <label for="respDondeMolestia">Â¿DÃ³nde?</label>
             <select id="respDondeMolestia">
-              <option value="Cuádriceps">Cuádriceps</option>
+              <option value="CuÃ¡driceps">CuÃ¡driceps</option>
               <option value="Isquiotibiales">Isquiotibiales</option>
               <option value="Gemelos / Pantorrilla">Gemelos / Pantorrilla</option>
               <option value="Rodilla">Rodilla</option>
@@ -1137,7 +1145,7 @@ a {
           </div>
 
           <div class="form-group">
-            <label for="respTeLimita">¿Te limita?</label>
+            <label for="respTeLimita">Â¿Te limita?</label>
             <select id="respTeLimita">
               <option value="Puedo entrenar normalmente">Puedo entrenar normalmente</option>
               <option value="Me limita">Me limita</option>
@@ -1147,12 +1155,12 @@ a {
 
           <div class="form-group" style="margin-bottom: 0;">
             <label for="respDetalles">Detalles</label>
-            <textarea id="respDetalles" rows="2" placeholder="Describí brevemente la molestia..."></textarea>
+            <textarea id="respDetalles" rows="2" placeholder="DescribÃ­ brevemente la molestia..."></textarea>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="respQueComiste">¿Qué comiste?</label>
+          <label for="respQueComiste">Â¿QuÃ© comiste?</label>
           <select id="respQueComiste" onchange="toggleComidaCampos()">
             <option value="nada" selected>Nada</option>
             <option value="detallar">Detallar</option>
@@ -1165,7 +1173,7 @@ a {
         </div>
 
         <div class="form-group" id="grupoHoyOpciones">
-          <label>Hoy vas a hacer (Múltiple choice):</label>
+          <label>Hoy vas a hacer (MÃºltiple choice):</label>
           <div class="opciones-checkbox-grid">
             <label class="opcion-check-label"><input type="checkbox" name="hoyOpciones" value="Cancha"> Cancha</label>
             <label class="opcion-check-label"><input type="checkbox" name="hoyOpciones" value="Gym"> Gym</label>
@@ -1179,7 +1187,7 @@ a {
       <!-- FORMULARIO 3: POST PARTIDO -->
       <div id="seccionPostPartido" style="display: none;">
         <div class="form-group">
-          <label for="ppSueno">Sueño (1 = peor, 5 = mejor)</label>
+          <label for="ppSueno">SueÃ±o (1 = peor, 5 = mejor)</label>
           <select id="ppSueno">
             <option value="5">5 - Excelente</option>
             <option value="4">4 - Muy bueno</option>
@@ -1212,7 +1220,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="ppEstres">Estrés (1 = peor/muy estresada, 5 = mejor/tranquila)</label>
+          <label for="ppEstres">EstrÃ©s (1 = peor/muy estresada, 5 = mejor/tranquila)</label>
           <select id="ppEstres">
             <option value="5">5 - Muy tranquila</option>
             <option value="4">4 - Tranquila</option>
@@ -1223,18 +1231,18 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="ppTieneMolestia">¿Tenés alguna molestia física?</label>
+          <label for="ppTieneMolestia">Â¿TenÃ©s alguna molestia fÃ­sica?</label>
           <select id="ppTieneMolestia" onchange="toggleMolestiaPpCampos()">
             <option value="no" selected>No</option>
-            <option value="si">Sí</option>
+            <option value="si">SÃ­</option>
           </select>
         </div>
 
         <div id="contenedorMolestiaPpSi" style="display: none; background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid var(--borde); margin-bottom: 15px;">
           <div class="form-group">
-            <label for="ppDondeMolestia">¿Dónde?</label>
+            <label for="ppDondeMolestia">Â¿DÃ³nde?</label>
             <select id="ppDondeMolestia">
-              <option value="Cuádriceps">Cuádriceps</option>
+              <option value="CuÃ¡driceps">CuÃ¡driceps</option>
               <option value="Isquiotibiales">Isquiotibiales</option>
               <option value="Gemelos / Pantorrilla">Gemelos / Pantorrilla</option>
               <option value="Rodilla">Rodilla</option>
@@ -1247,7 +1255,7 @@ a {
           </div>
 
           <div class="form-group">
-            <label for="ppTeLimita">¿Te limita?</label>
+            <label for="ppTeLimita">Â¿Te limita?</label>
             <select id="ppTeLimita">
               <option value="Puedo entrenar normalmente">Puedo entrenar normalmente</option>
               <option value="Me limita">Me limita</option>
@@ -1257,12 +1265,12 @@ a {
 
           <div class="form-group" style="margin-bottom: 0;">
             <label for="ppDetalles">Detalles</label>
-            <textarea id="ppDetalles" rows="2" placeholder="Describí brevemente la molestia..."></textarea>
+            <textarea id="ppDetalles" rows="2" placeholder="DescribÃ­ brevemente la molestia..."></textarea>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="ppQueComiste">¿Qué comiste?</label>
+          <label for="ppQueComiste">Â¿QuÃ© comiste?</label>
           <select id="ppQueComiste" onchange="toggleComidaPpCampos()">
             <option value="nada" selected>Nada</option>
             <option value="detallar">Detallar</option>
@@ -1275,7 +1283,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="ppAnimoPost">¿Cuál es tu estado de ánimo post partido? (1 = Muy mal, 5 = Excelente)</label>
+          <label for="ppAnimoPost">Â¿CuÃ¡l es tu estado de Ã¡nimo post partido? (1 = Muy mal, 5 = Excelente)</label>
           <select id="ppAnimoPost">
             <option value="5">5 - Excelente</option>
             <option value="4">4 - Muy bueno</option>
@@ -1286,7 +1294,7 @@ a {
         </div>
 
         <div class="form-group">
-          <label for="ppAnimoEntrenar">¿Con qué ánimo volvés a entrenar? (1 = Muy bajo, 5 = Muy alto)</label>
+          <label for="ppAnimoEntrenar">Â¿Con quÃ© Ã¡nimo volvÃ©s a entrenar? (1 = Muy bajo, 5 = Muy alto)</label>
           <select id="ppAnimoEntrenar">
             <option value="5">5 - Muy alto</option>
             <option value="4">4 - Alto</option>
@@ -1322,12 +1330,12 @@ const esBianca = rolPerfilTORITO === "jugadora";
 
 document.getElementById("nombreUsuario").textContent = usuarioGuardado;
 document.getElementById("avatarUsuario").textContent = usuarioGuardado.charAt(0).toUpperCase();
-document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora · Sub 14" : "Club Torito";
+document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : esToto ? "Cuerpo tÃ©cnico" : esBianca ? "Jugadora Â· Sub 14" : "Club Torito";
 
-// Mostrar botón para agregar día a DT o Admin
+// Mostrar botÃ³n para agregar dÃ­a a DT o Admin
 if (esFran || esToto) {
   document.getElementById("contenedorBtnAgregarDia").innerHTML = `
-    <button class="btn-principal" onclick="abrirModalAgregarDia()">+ Agregar Día a la Semana</button>
+    <button class="btn-principal" onclick="abrirModalAgregarDia()">+ Agregar DÃ­a a la Semana</button>
   `;
 }
 
@@ -1383,7 +1391,7 @@ function guardarRespuestas(respuestas) {
 }
 
 /* =====================================================
-   RENDERIZAR CALENDARIO DE DÍAS Y ENCUESTAS
+   RENDERIZAR CALENDARIO DE DÃAS Y ENCUESTAS
 ===================================================== */
 function renderizarCalendarioSemana() {
   const division = document.getElementById("filtroDivisionEncuesta").value;
@@ -1397,8 +1405,8 @@ function renderizarCalendarioSemana() {
   if (diasDivision.length === 0) {
     grid.innerHTML = `
       <div class="sin-dias">
-        <strong>No hay días ni encuestas cargados para esta división.</strong>
-        <p style="margin-top:5px; font-size:12px;">Los entrenadores pueden agregar días manualmente con el botón "+ Agregar Día a la Semana".</p>
+        <strong>No hay dÃ­as ni encuestas cargados para esta divisiÃ³n.</strong>
+        <p style="margin-top:5px; font-size:12px;">Los entrenadores pueden agregar dÃ­as manualmente con el botÃ³n "+ Agregar DÃ­a a la Semana".</p>
       </div>
     `;
     document.getElementById("panelResultadosTecnicoContainer").innerHTML = "";
@@ -1409,7 +1417,7 @@ function renderizarCalendarioSemana() {
     let columna = document.createElement("div");
     columna.className = "dia-columna";
 
-    let btnEliminarDiaHtml = (esFran || esToto) ? `<button class="btn-eliminar-dia" title="Eliminar día completo" onclick="eliminarDiaSemana('${division}', '${dia.id}')">&times;</button>` : '';
+    let btnEliminarDiaHtml = (esFran || esToto) ? `<button class="btn-eliminar-dia" title="Eliminar dÃ­a completo" onclick="eliminarDiaSemana('${division}', '${dia.id}')">&times;</button>` : '';
 
     let header = document.createElement("div");
     header.className = "dia-header";
@@ -1427,13 +1435,13 @@ function renderizarCalendarioSemana() {
     if (dia.tipo === "partido") {
       badge.style.background = "#fee2e2";
       badge.style.color = "#991b1b";
-      badge.textContent = `⚽ Partido`;
+      badge.textContent = `âš½ Partido`;
     } else if (dia.tipo === "entrenamiento") {
-      badge.textContent = `🏋️ Entrenamiento`;
+      badge.textContent = `ðŸ‹ï¸ Entrenamiento`;
     } else {
       badge.style.background = "#f1f5f9";
       badge.style.color = "#475569";
-      badge.textContent = `🗓️ Actividad general`;
+      badge.textContent = `ðŸ—“ï¸ Actividad general`;
     }
     columna.appendChild(badge);
 
@@ -1451,7 +1459,7 @@ function renderizarCalendarioSemana() {
         </div>
         <p>${enc.pregunta}</p>
         ${yaRespondida 
-          ? `<div class="btn-respondida-badge">✓ Respondida</div>` 
+          ? `<div class="btn-respondida-badge">âœ“ Respondida</div>` 
           : `<button class="btn-accion-encuesta" onclick="abrirModalResponder('${enc.id}', '${enc.tipo.replace(/'/g, "\\'")}')">Responder</button>`
         }
       `;
@@ -1469,7 +1477,7 @@ function renderizarCalendarioSemana() {
     grid.appendChild(columna);
   });
 
-  // Si es técnico o administrador, renderizar el panel de estadísticas consolidadas
+  // Si es tÃ©cnico o administrador, renderizar el panel de estadÃ­sticas consolidadas
   if (esFran || esToto) {
     renderizarPanelTecnico(division, diasDivision, respuestas);
   } else {
@@ -1478,7 +1486,7 @@ function renderizarCalendarioSemana() {
 }
 
 /* =====================================================
-   PANEL DE ESTADÍSTICAS PARA EL CUERPO TÉCNICO
+   PANEL DE ESTADÃSTICAS PARA EL CUERPO TÃ‰CNICO
 ===================================================== */
 function renderizarPanelTecnico(division, diasDivision, respuestas) {
   const container = document.getElementById("panelResultadosTecnicoContainer");
@@ -1487,7 +1495,7 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
 
   let html = `
     <div class="panel-estadisticas-tecnico">
-      <h3>📊 Resumen de Respuestas - Cuerpo Técnico (${division})</h3>
+      <h3>ðŸ“Š Resumen de Respuestas - Cuerpo TÃ©cnico (${division})</h3>
   `;
 
   let hayEncuestas = false;
@@ -1545,7 +1553,7 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
 
       html += `
         <div class="stats-card-encuesta">
-          <h4>📅 ${dia.nombreDia} (${dia.fechaStr}) — ${enc.tipo}</h4>
+          <h4>ðŸ“… ${dia.nombreDia} (${dia.fechaStr}) â€” ${enc.tipo}</h4>
           <div class="stats-grid">
             <div class="stat-item">
               <strong>Respuestas</strong>
@@ -1553,21 +1561,21 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
             </div>
             <div class="stat-item">
               <strong>Promedios (1-5)</strong>
-              💤 Sueño: ${promSueno} | 🔋 Cansancio: ${promCansancio}<br>💪 Musculatura: ${promMusculatura} | 🧠 Estrés: ${promEstres}
+              ðŸ’¤ SueÃ±o: ${promSueno} | ðŸ”‹ Cansancio: ${promCansancio}<br>ðŸ’ª Musculatura: ${promMusculatura} | ðŸ§  EstrÃ©s: ${promEstres}
             </div>
             <div class="stat-item">
               <strong>Actividades Hoy</strong>
-              ⚽ Cancha: ${countCancha} | 🏋️ Gym: ${countGym} | 🏆 Partido: ${countPartido}
+              âš½ Cancha: ${countCancha} | ðŸ‹ï¸ Gym: ${countGym} | ðŸ† Partido: ${countPartido}
             </div>
             <div class="stat-item">
-              <strong>Molestias físicas</strong>
+              <strong>Molestias fÃ­sicas</strong>
               ${jugadorasConMolestia.length} jugadoras con molestias
             </div>
           </div>
       `;
 
       if (jugadorasConMolestia.length > 0) {
-        html += `<div class="molestias-lista"><strong>⚠️ Detalle de molestias:</strong><ul>`;
+        html += `<div class="molestias-lista"><strong>âš ï¸ Detalle de molestias:</strong><ul>`;
         jugadorasConMolestia.forEach(jm => {
           html += `<li><strong>${jm.nombre}</strong>: ${jm.donde} (${jm.limita})${jm.detalles ? ' - ' + jm.detalles : ''}</li>`;
         });
@@ -1579,7 +1587,7 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
   });
 
   if (!hayEncuestas) {
-    html += `<p style="color:var(--gris-texto); font-size:13px; text-align:center;">No hay encuestas para mostrar estadísticas en esta división.</p>`;
+    html += `<p style="color:var(--gris-texto); font-size:13px; text-align:center;">No hay encuestas para mostrar estadÃ­sticas en esta divisiÃ³n.</p>`;
   }
 
   html += `</div>`;
@@ -1587,7 +1595,7 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
 }
 
 /* =====================================================
-   GESTIÓN MANUAL DE DÍAS (DT / ADMIN)
+   GESTIÃ“N MANUAL DE DÃAS (DT / ADMIN)
 ===================================================== */
 function abrirModalAgregarDia() {
   document.getElementById("formAgregarDia").reset();
@@ -1639,7 +1647,7 @@ function guardarNuevoDiaSemana(event) {
 }
 
 function eliminarDiaSemana(division, diaId) {
-  if (!confirm("¿Estás seguro de eliminar este día y todas sus encuestas asociadas?")) return;
+  if (!confirm("Â¿EstÃ¡s seguro de eliminar este dÃ­a y todas sus encuestas asociadas?")) return;
 
   let estructura = obtenerEstructuraEncuestas();
   if (estructura[division]) {
@@ -1650,7 +1658,7 @@ function eliminarDiaSemana(division, diaId) {
 }
 
 /* =====================================================
-   GESTIÓN MANUAL DE ENCUESTAS (DT / ADMIN)
+   GESTIÃ“N MANUAL DE ENCUESTAS (DT / ADMIN)
 ===================================================== */
 function abrirModalAgregarEncuesta(diaId) {
   document.getElementById("inputDiaId").value = diaId;
@@ -1684,7 +1692,7 @@ function guardarNuevaEncuestaDia(event) {
 }
 
 function eliminarEncuesta(division, diaId, encuestaId) {
-  if (!confirm("¿Estás seguro de eliminar esta encuesta?")) return;
+  if (!confirm("Â¿EstÃ¡s seguro de eliminar esta encuesta?")) return;
 
   let estructura = obtenerEstructuraEncuestas();
   if (estructura[division]) {
@@ -1880,7 +1888,7 @@ function enviarRespuestaEncuesta(event) {
   guardarRespuestas(respuestas);
   cerrarModal("modalResponderEncuesta");
   renderizarCalendarioSemana();
-  alert("¡Respuesta registrada con éxito!");
+  alert("Â¡Respuesta registrada con Ã©xito!");
 }
 
 function cerrarModal(id) {
@@ -1901,3 +1909,4 @@ window.addEventListener("DOMContentLoaded", () => {
 <script type="module" src="TORITO-layout.js?v=20261124-layout1"></script>
 </body>
 </html>
+

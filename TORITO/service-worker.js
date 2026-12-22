@@ -1,10 +1,10 @@
-const CACHE_NAME = "torito-pwa-v1";
+﻿const CACHE_NAME = "torito-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./TORITO-Loing.html",
   "./TORITO-Pagina%20Principal.html",
-  "./TORITO%20-%20Logo.png",
+  "./torito-apple-touch-icon.png",`r`n  "./torito-pwa-icon-512.png",
   "./manifest.webmanifest"
 ];
 self.addEventListener("install", event => {
