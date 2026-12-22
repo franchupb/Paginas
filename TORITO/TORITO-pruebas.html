@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -499,7 +499,7 @@ a {
   height: 28px;
 }
 
-/* Columna fija izquierda (NÂ° y Nombre) */
+/* Columna fija izquierda (N° y Nombre) */
 .col-fija-num {
   position: sticky;
   left: 0;
@@ -542,7 +542,7 @@ thead .col-fija-nombre {
   border-bottom: 2px solid #444;
 }
 
-/* Colores de CategorÃ­as (IdÃ©nticos a la imagen) */
+/* Colores de Categorías (Idénticos a la imagen) */
 .cat-jugadoras { background: #e5e7eb; color: #000; font-weight: 900; }
 .cat-saltos    { background: #ffe599; color: #000; font-weight: 900; }
 .cat-velocidad { background: #f9cb9c; color: #000; font-weight: 900; }
@@ -601,7 +601,7 @@ thead .col-fija-nombre {
   cursor: default;
 }
 
-/* Colores semÃ¡foro de rendimiento */
+/* Colores semáforo de rendimiento */
 .estado-mejor  { background-color: #b7e1cd !important; } /* Verde suave */
 .estado-peor   { background-color: #f4cccc !important; } /* Rojo suave */
 .imc-bajo      { background-color: #6d9eeb !important; font-weight: bold; }
@@ -730,28 +730,30 @@ thead .col-fija-nombre {
 </style>
 <script src="TORITO-permisos.js?v=20261125-categorias1"></script>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f47721"><meta name="apple-mobile-web-app-title" content="TORITO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+
 <link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./torito-apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#f47721">
+<meta name="application-name" content="TORITO">
 <meta name="apple-mobile-web-app-title" content="TORITO">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
 </head>
 
 <body>
 
 <!-- BARRA SUPERIOR -->
 <header class="barra-superior">
-  <button class="boton-menu" id="botonMenu" aria-label="Abrir menÃº" onclick="alternarSidebar()">â˜°</button>
+  <button class="boton-menu" id="botonMenu" aria-label="Abrir menú" onclick="alternarSidebar()">☰</button>
   <img class="logo-superior" src="TORITO-Logo TORITO.jpg" alt="Logo TORITO" onerror="this.style.display='none'">
   <div class="titulo-superior">
     <h1>TORITO FEMENINO</h1>
-    <p>Planilla de Testeos y Evaluaciones FÃ­sicas</p>
+    <p>Planilla de Testeos y Evaluaciones Físicas</p>
   </div>
-  <div id="badgeNube" class="estado-nube">â˜ï¸ Conectando...</div>
+  <div id="badgeNube" class="estado-nube">☁️ Conectando...</div>
   <div class="perfil">
     <div class="avatar" id="avatarUsuario">U</div>
     <div>
@@ -767,11 +769,11 @@ thead .col-fija-nombre {
   <!-- BARRA LATERAL -->
   <aside class="sidebar" id="sidebar">
     <a class="menu-inicio" href="TORITO-Pagina Principal.html">
-      <span class="icono-inicio">âŒ‚</span> INICIO
+      <span class="icono-inicio">⌂</span> INICIO
     </a>
     <div class="grupo-menu cerrado" id="grupoPlantel">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoPlantel')">
-        <span>PLANTEL</span><span class="flecha">â€º</span>
+        <span>PLANTEL</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
         <a href="TORITO-jugadoras.html"><span class="nav-punto"></span>Jugadoras</a>
@@ -780,27 +782,27 @@ thead .col-fija-nombre {
     </div>
     <div class="grupo-menu cerrado" id="grupoEntrenamiento">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoEntrenamiento')">
-        <span>ENTRENAMIENTO</span><span class="flecha">â€º</span>
+        <span>ENTRENAMIENTO</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
         <a href="TORITO-calendario.html"><span class="nav-punto"></span>Calendario</a>
-        <a href="TORITO-planificacion.html"><span class="nav-punto"></span>PlanificaciÃ³n</a>
+        <a href="TORITO-planificacion.html"><span class="nav-punto"></span>Planificación</a>
         <a href="TORITO-gimnasio.html"><span class="nav-punto"></span>Gimnasio</a>
       </div>
     </div>
     <div class="grupo-menu cerrado" id="grupoCompetencia">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoCompetencia')">
-        <span>COMPETENCIA</span><span class="flecha">â€º</span>
+        <span>COMPETENCIA</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
         <a href="TORITO-Partidos.html"><span class="nav-punto"></span>Partidos</a>
-        <a href="TORITO-estadisticas.html"><span class="nav-punto"></span>EstadÃ­sticas</a>
-        <a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra tÃ¡ctica</a>
+        <a href="TORITO-estadisticas.html"><span class="nav-punto"></span>Estadísticas</a>
+        <a href="TORITO-pizarra.html"><span class="nav-punto"></span>Pizarra táctica</a>
       </div>
     </div>
     <div class="grupo-menu" id="grupoRendimientos">
       <div class="titulo-grupo" onclick="toggleGrupo('grupoRendimientos')">
-        <span>RENDIMIENTOS</span><span class="flecha">â€º</span>
+        <span>RENDIMIENTOS</span><span class="flecha">›</span>
       </div>
       <div class="submenu">
         <a href="TORITO-testeos.html" class="activo"><span class="nav-punto"></span>Planilla de testeos</a>
@@ -812,7 +814,7 @@ thead .col-fija-nombre {
     </div>
     <div class="separador-sesion">
       <a class="enlace-cerrar-sesion" href="#" onclick="cerrarSesion(event)">
-        <span class="icono-salir">â†ª</span> Cerrar sesiÃ³n
+        <span class="icono-salir">↪</span> Cerrar sesión
       </a>
     </div>
   </aside>
@@ -821,17 +823,17 @@ thead .col-fija-nombre {
   <main class="contenido">
     <div class="encabezado-seccion">
       <div>
-        <h2>Planilla de Testeos FÃ­sicos</h2>
-        <p>SeleccionÃ¡ la divisiÃ³n y el mes para cargar o consultar resultados de evaluaciÃ³n.</p>
+        <h2>Planilla de Testeos Físicos</h2>
+        <p>Seleccioná la división y el mes para cargar o consultar resultados de evaluación.</p>
       </div>
     </div>
 
     <div class="panel">
-      <!-- CONTROLES DE DIVISIÃ“N, MES Y COLUMNAS -->
+      <!-- CONTROLES DE DIVISIÓN, MES Y COLUMNAS -->
       <div class="controles-planilla">
         <div class="filtros-grupo">
           <div class="campo-filtro">
-            <label for="selectDivision">DivisiÃ³n</label>
+            <label for="selectDivision">División</label>
             <select id="selectDivision" onchange="cambiarFiltroPlanilla()">
               <option value="Sub 10">Sub 10</option>
               <option value="Sub 12">Sub 12</option>
@@ -862,7 +864,7 @@ thead .col-fija-nombre {
 
         <div class="acciones-columnas" id="accionesTecnico">
           <button class="btn-principal" onclick="abrirModalAgregarTest()">+ Agregar Testeo / Columna</button>
-          <button class="btn-secundario" onclick="alternarModoEliminar()">ðŸ—‘ï¸ Quitar Columnas</button>
+          <button class="btn-secundario" onclick="alternarModoEliminar()">🗑️ Quitar Columnas</button>
         </div>
       </div>
 
@@ -893,11 +895,11 @@ thead .col-fija-nombre {
     </div>
     <form id="formAgregarTest" onsubmit="agregarNuevaColumnaTest(event)">
       <div class="form-group">
-        <label for="categoriaTest">CategorÃ­a / Grupo</label>
+        <label for="categoriaTest">Categoría / Grupo</label>
         <select id="categoriaTest" required>
           <option value="SALTOS">SALTOS</option>
           <option value="VELOCIDAD">VELOCIDAD</option>
-          <option value="Vo2 mÃ¡x">Vo2 mÃ¡x</option>
+          <option value="Vo2 máx">Vo2 máx</option>
           <option value="POSTURAL">POSTURAL</option>
           <option value="AGILIDAD">AGILIDAD</option>
           <option value="INDICES">INDICES</option>
@@ -913,16 +915,16 @@ thead .col-fija-nombre {
       <div class="form-group">
         <label for="criterioTest">Criterio de Mejora (para colores vs. COMP)</label>
         <select id="criterioTest" required>
-          <option value="mayor">Mayor valor es mejor (ej: Saltos, Vo2 mÃ¡x)</option>
+          <option value="mayor">Mayor valor es mejor (ej: Saltos, Vo2 máx)</option>
           <option value="menor">Menor valor/tiempo es mejor (ej: Velocidad, Agilidad)</option>
-          <option value="ninguno">Sin comparaciÃ³n automÃ¡tica</option>
+          <option value="ninguno">Sin comparación automática</option>
         </select>
       </div>
 
       <div class="form-group">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
           <input type="checkbox" id="incluirComp" checked style="width:auto;">
-          Incluir columna de comparaciÃ³n (COMP) al lado
+          Incluir columna de comparación (COMP) al lado
         </label>
       </div>
 
@@ -939,7 +941,7 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
-   CONFIGURACIÃ“N DE FIREBASE CLOUD FIRESTORE (torito-56078)
+   CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (torito-56078)
 ===================================================== */
 const firebaseConfig = {
   apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -990,7 +992,7 @@ function aplicarPerfilCentralPruebas(perfil) {
   puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
-  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolTORITO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo tÃ©cnico" : esBianca ? "Jugadora" : "Club TORITO";
+  document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolTORITO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club TORITO";
   const acciones = document.getElementById("accionesTecnico");
   if (acciones) acciones.style.display = puedeEditar ? "" : "none";
   if (esBianca && Array.isArray(perfil.categorias) && perfil.categorias.length) {
@@ -1039,7 +1041,7 @@ const COLUMNAS_POR_DEFECTO = [
   { id: "vel_30_comp", grupo: "VELOCIDAD", claseGrupo: "cat-velocidad", label: "COMP", esComp: true },
   { id: "vel_15_15", grupo: "VELOCIDAD", claseGrupo: "cat-velocidad", label: "15-15", criterio: "menor" },
 
-  { id: "vo2_30_15", grupo: "Vo2 mÃ¡x", claseGrupo: "cat-vo2", label: "30-15", criterio: "mayor" },
+  { id: "vo2_30_15", grupo: "Vo2 máx", claseGrupo: "cat-vo2", label: "30-15", criterio: "mayor" },
 
   { id: "postural_apecs", grupo: "POSTURAL", claseGrupo: "cat-postural", label: "A.P.E.C.S", criterio: "ninguno" },
 
@@ -1065,7 +1067,7 @@ let timeoutGuardado = null;
 async function cargarJugadorasPorDivision(division) {
   let listaTotal = [];
 
-  // 1. Intentar leer desde Firestore (colecciÃ³n "jugadoras" o documento "plantel/jugadoras")
+  // 1. Intentar leer desde Firestore (colección "jugadoras" o documento "plantel/jugadoras")
   if (nubeActiva && db) {
     try {
       const snapCol = await getDocs(collection(db, "torito_jugadoras"));
@@ -1084,7 +1086,7 @@ async function cargarJugadorasPorDivision(division) {
     }
   }
 
-  // 2. Respaldo / fusiÃ³n con localStorage de TORITO-jugadoras.html
+  // 2. Respaldo / fusión con localStorage de TORITO-jugadoras.html
   if (listaTotal.length === 0) {
     const rawLocal = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
     if (rawLocal) {
@@ -1092,7 +1094,7 @@ async function cargarJugadorasPorDivision(division) {
     }
   }
 
-  // Filtrar por la divisiÃ³n elegida
+  // Filtrar por la división elegida
   const divNormalizada = division.toLowerCase().replace(/\s+/g, "");
   return listaTotal
     .filter(j => {
@@ -1114,10 +1116,10 @@ function obtenerClavePlanilla(division, mes) {
 }
 
 async function cargarDatosPlanilla(division, mes) {
-  actualizarEstadoNube("guardando", "â˜ï¸ Sincronizando...");
+  actualizarEstadoNube("guardando", "☁️ Sincronizando...");
   const clave = obtenerClavePlanilla(division, mes);
 
-  // Cargar jugadoras de la divisiÃ³n
+  // Cargar jugadoras de la división
   jugadorasDivision = await cargarJugadorasPorDivision(division);
 
   let cargadoDeNube = false;
@@ -1153,7 +1155,7 @@ async function cargarDatosPlanilla(division, mes) {
     }
   }
 
-  actualizarEstadoNube("", "â˜ï¸ Nube sincronizada");
+  actualizarEstadoNube("", "☁️ Nube sincronizada");
   renderizarTablaPlanilla();
 }
 
@@ -1173,26 +1175,26 @@ function programarGuardadoNube() {
   };
   localStorage.setItem("torito_testeos_torito_" + clave, JSON.stringify(payload));
 
-  actualizarEstadoNube("guardando", "â˜ï¸ Guardando...");
+  actualizarEstadoNube("guardando", "☁️ Guardando...");
 
   if (timeoutGuardado) clearTimeout(timeoutGuardado);
   timeoutGuardado = setTimeout(async () => {
     if (nubeActiva && db) {
       try {
         await setDoc(doc(db, "torito_testeos_torito", clave), payload);
-        actualizarEstadoNube("", "â˜ï¸ Guardado en la nube");
+        actualizarEstadoNube("", "☁️ Guardado en la nube");
       } catch (err) {
         console.error("Error guardando en Firestore:", err);
-        actualizarEstadoNube("error", "âš ï¸ Guardado local (sin conexiÃ³n nube)");
+        actualizarEstadoNube("error", "⚠️ Guardado local (sin conexión nube)");
       }
     } else {
-      actualizarEstadoNube("", "ðŸ’¾ Guardado localmente");
+      actualizarEstadoNube("", "💾 Guardado localmente");
     }
   }, 600);
 }
 
 /* =====================================================
-   RENDERIZADO DE LA PLANILLA Y CÃLCULOS
+   RENDERIZADO DE LA PLANILLA Y CÁLCULOS
 ===================================================== */
 function parsearNumero(val) {
   if (val === undefined || val === null || val === "") return NaN;
@@ -1243,7 +1245,7 @@ function renderizarTablaPlanilla() {
   const tbody = document.getElementById("tbodyTesteos");
   const tfoot = document.getElementById("tfootTesteos");
 
-  // 1. FILA DE MES Y GRUPOS DE CATEGORÃAS
+  // 1. FILA DE MES Y GRUPOS DE CATEGORÍAS
   let grupos = [];
   columnasActuales.forEach(col => {
     const ultimo = grupos[grupos.length - 1];
@@ -1282,7 +1284,7 @@ function renderizarTablaPlanilla() {
     tbody.innerHTML = `
       <tr>
         <td colspan="${totalColumnas}" style="padding: 30px; color: #666; font-weight: bold;">
-          No hay jugadoras cargadas en la divisiÃ³n <strong>${division}</strong> dentro de "Jugadoras".
+          No hay jugadoras cargadas en la división <strong>${division}</strong> dentro de "Jugadoras".
         </td>
       </tr>
     `;
@@ -1372,7 +1374,7 @@ function renderizarFilaPromedios() {
 }
 
 /* =====================================================
-   INTERACCIONES DEL USUARIO (EDICIÃ“N, AGREGAR, QUITAR)
+   INTERACCIONES DEL USUARIO (EDICIÓN, AGREGAR, QUITAR)
 ===================================================== */
 window.actualizarCelda = function(jugadora, colId, nuevoValor) {
   if (!puedeEditar) return;
@@ -1410,7 +1412,7 @@ window.agregarNuevaColumnaTest = function(event) {
   const mapaClases = {
     "SALTOS": "cat-saltos",
     "VELOCIDAD": "cat-velocidad",
-    "Vo2 mÃ¡x": "cat-vo2",
+    "Vo2 máx": "cat-vo2",
     "POSTURAL": "cat-postural",
     "AGILIDAD": "cat-agilidad",
     "INDICES": "cat-indices",
@@ -1452,14 +1454,14 @@ window.alternarModoEliminar = function() {
 window.eliminarColumna = function(indice) {
   if (!puedeEditar) return;
   const col = columnasActuales[indice];
-  if (!confirm(`Â¿Quitar la columna "${col.label}" (${col.grupo}) de esta planilla?`)) return;
+  if (!confirm(`¿Quitar la columna "${col.label}" (${col.grupo}) de esta planilla?`)) return;
 
   columnasActuales.splice(indice, 1);
   renderizarTablaPlanilla();
   programarGuardadoNube();
 };
 
-// InicializaciÃ³n
+// Inicialización
 window.addEventListener("DOMContentLoaded", () => {
   if (esBianca) {
     let categorias = [];
@@ -1475,4 +1477,3 @@ window.addEventListener("DOMContentLoaded", () => {
 <script type="module" src="TORITO-layout.js?v=20261124-layout1"></script>
 </body>
 </html>
-
