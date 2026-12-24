@@ -66,6 +66,33 @@
   const estilo = document.createElement("style");
   estilo.id = "torito-layout-compartido";
   estilo.textContent = `
+    /* Transiciones entre documentos: rápidas y respetan accesibilidad. */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 160ms;
+      animation-timing-function: cubic-bezier(.2,.7,.2,1);
+    }
+    ::view-transition-old(root) { animation-name: torito-vista-salida; }
+    ::view-transition-new(root) { animation-name: torito-vista-entrada; }
+    @keyframes torito-vista-salida {
+      from { opacity: 1; }
+      to { opacity: .94; }
+    }
+    @keyframes torito-vista-entrada {
+      from { opacity: .94; }
+      to { opacity: 1; }
+    }
+    body.torito-navegando {
+      opacity: 0;
+      transition: opacity 110ms ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) { animation-duration: 1ms; }
+      body.torito-navegando { transition: none; }
+    }
+
     .barra-superior {
       position: sticky !important;
       top: 0 !important;
@@ -777,7 +804,7 @@
 
   async function importarCerrarSesionTORITO() {
     try {
-      const modulo = await import("./TORITO-auth.js?v=20261124-auth1");
+      const modulo = await import("./TORITO-auth.js?v=20261224-auth2");
       await modulo.cerrarSesionTORITO();
       window.location.href = "TORITO-Loing.html";
     } catch (error) {
@@ -907,6 +934,34 @@
   });
   ajustarPantalla();
   window.addEventListener("resize", actualizarEstado);
+
+  // Navegación interna uniforme: transición breve sin demorar la apertura.
+  // No intercepta enlaces externos, descargas, nuevas pestañas ni acciones con modificadores.
+  let navegacionEnCurso = false;
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const enlace = event.target.closest?.("a[href]");
+    if (!enlace || enlace.hasAttribute("download") ||
+        (enlace.target && enlace.target.toLowerCase() !== "_self")) return;
+    let destino;
+    try { destino = new URL(enlace.href, window.location.href); }
+    catch (_) { return; }
+    if (destino.origin !== window.location.origin) return;
+    if (!/\.html?$/i.test(destino.pathname)) return;
+    if (destino.pathname === window.location.pathname &&
+        destino.search === window.location.search) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    if (navegacionEnCurso) return;
+    navegacionEnCurso = true;
+    document.body.classList.add("torito-navegando");
+    window.setTimeout(() => window.location.assign(destino.href), 110);
+  });
+  window.addEventListener("pageshow", () => {
+    document.body?.classList.remove("torito-navegando");
+    navegacionEnCurso = false;
+  });
 
   // Señala que la barra lateral común ya está construida.
   window.TORITO_LAYOUT_LISTO = true;
