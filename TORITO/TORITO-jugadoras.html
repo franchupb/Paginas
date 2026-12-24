@@ -1712,7 +1712,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -1851,6 +1851,7 @@
       const categoriasPermitidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
       let jugadoras = [];
       let idEnEdicion = null;
+      let datosOriginalesEdicion = null;
 
       function normalizarCategoriaPlantel(valor) {
         const texto = String(valor || "").normalize("NFD")
@@ -2097,6 +2098,7 @@
         modal.classList.remove("activo");
         formulario.reset();
         idEnEdicion = null;
+        datosOriginalesEdicion = null;
         document.getElementById("tituloModal").textContent = "Agregar jugadora";
         campoEdad.value = "";
         document.getElementById("estado").value = "Activo";
@@ -2149,15 +2151,37 @@
 
         try {
           if (idEnEdicion !== null) {
-            const docRef = doc(db, "jugadoras", idEnEdicion);
-            await updateDoc(docRef, datos);
+            const docRef = doc(db, "torito_jugadoras", idEnEdicion);
+            const camposControlados = ["nombre", "categoria", "nacimiento", "pierna", "posicion", "estado"];
+            await runTransaction(db, async transaction => {
+              const actual = await transaction.get(docRef);
+              if (!actual.exists()) throw new Error("La jugadora ya no existe. Actualizá la página.");
+              const remoto = actual.data();
+              const cambioConcurrente = camposControlados.some(campo =>
+                String(remoto[campo] || "") !== String(datosOriginalesEdicion?.[campo] || "")
+              );
+              if (cambioConcurrente) {
+                const conflicto = new Error("conflicto-concurrente");
+                conflicto.code = "torito/conflict";
+                throw conflicto;
+              }
+              transaction.update(docRef, { ...datos, actualizadoEn: new Date().toISOString(), actualizadoPor: usuarioGuardado });
+            });
           } else {
-            await addDoc(collection(db, "torito_jugadoras"), datos);
+            await addDoc(collection(db, "torito_jugadoras"), {
+              ...datos, creadoEn: new Date().toISOString(), actualizadoPor: usuarioGuardado
+            });
           }
+          window.TORITO_ESTADO_GUARDADO?.("guardado", "Plantel guardado en la nube");
           cerrarModal();
         } catch (error) {
           console.error("Error al guardar en la nube:", error);
-          alert("Hubo un error al guardar los datos.");
+          if (error?.code === "torito/conflict") {
+            alert("Esta jugadora fue modificada desde otro dispositivo mientras la estabas editando. No se sobrescribieron esos cambios. Cerrá la ventana, actualizá la lista y volvé a editar.");
+          } else {
+            window.TORITO_ESTADO_GUARDADO?.("error", "No se pudo guardar el plantel");
+            alert("No se pudieron guardar los datos en la nube. Tus cambios siguen en el formulario; verificá la conexión e intentá nuevamente.");
+          }
         }
       });
 
@@ -2168,6 +2192,7 @@
           return;
         }
         idEnEdicion = id;
+        datosOriginalesEdicion = { ...jugadora };
         document.getElementById("tituloModal").textContent = "Editar jugadora";
         document.getElementById("nombre").value = jugadora.nombre || "";
         document.getElementById("categoria").value = jugadora.categoria || "";
@@ -2193,10 +2218,23 @@
         }
         if (confirm("¿Querés eliminar a " + jugadora.nombre + " del plantel?")) {
           try {
-            await deleteDoc(doc(db, "jugadoras", id));
+            await runTransaction(db, async transaction => {
+              const ref = doc(db, "torito_jugadoras", id);
+              const actual = await transaction.get(ref);
+              if (!actual.exists()) return;
+              const remoto = actual.data();
+              const campos = ["nombre", "categoria", "nacimiento", "pierna", "posicion", "estado"];
+              if (campos.some(campo => String(remoto[campo] || "") !== String(jugadora[campo] || ""))) {
+                const conflicto = new Error("conflicto-concurrente");
+                conflicto.code = "torito/conflict";
+                throw conflicto;
+              }
+              transaction.delete(ref);
+            });
+            window.TORITO_ESTADO_GUARDADO?.("guardado", "Plantel actualizado en la nube");
           } catch (error) {
             console.error("Error al eliminar de la nube:", error);
-            alert("No se pudo eliminar a la jugadora.");
+            alert(error?.code === "torito/conflict" ? "La jugadora cambió desde otro dispositivo. No se eliminó. Actualizá la lista y volvé a intentarlo." : "No se pudo eliminar a la jugadora.");
           }
         }
       }
