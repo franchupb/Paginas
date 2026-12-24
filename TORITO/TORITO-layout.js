@@ -764,20 +764,25 @@
   grupos.forEach(grupo => {
     const coincide = grupo.paginas.some(p => normalizarArchivo(p[0].toLowerCase()) === actual);
     const bloque = document.createElement("div");
-    bloque.className = "grupo-menu" + (coincide ? "" : " cerrado");
+    let preferenciaMenu = "";
+    try { preferenciaMenu = localStorage.getItem("toritoMenu:" + grupo.id) || ""; } catch (_) {}
+    const abiertoInicial = coincide || preferenciaMenu === "abierto";
+    bloque.className = "grupo-menu" + (abiertoInicial ? "" : " cerrado");
     bloque.id = grupo.id;
 
     const titulo = document.createElement("button");
     titulo.type = "button";
     titulo.className = "titulo-grupo";
     titulo.dataset.grupo = grupo.id;
-    titulo.setAttribute("aria-expanded", String(coincide));
+    titulo.setAttribute("aria-expanded", String(abiertoInicial));
     titulo.innerHTML = '<span>' + grupo.nombre + '</span><span class="flecha" aria-hidden="true">›</span>';
     titulo.addEventListener("click", event => {
       event.preventDefault();
       event.stopImmediatePropagation();
       bloque.classList.toggle("cerrado");
-      titulo.setAttribute("aria-expanded", String(!bloque.classList.contains("cerrado")));
+      const abierto = !bloque.classList.contains("cerrado");
+      titulo.setAttribute("aria-expanded", String(abierto));
+      try { localStorage.setItem("toritoMenu:" + grupo.id, abierto ? "abierto" : "cerrado"); } catch (_) {}
     }, true);
     bloque.appendChild(titulo);
 
@@ -977,6 +982,10 @@
       document.body?.classList.add("torito-entrada");
     }
   });
+
+  // Funciones transversales: filtros, scroll, estado de conexión y precarga.
+  import("./TORITO-experiencia.js?v=20261224-experiencia1")
+    .catch(error => console.warn("TORITO: no se pudo iniciar el módulo de experiencia.", error));
 
   // Señala que la barra lateral común ya está construida.
   window.TORITO_LAYOUT_LISTO = true;
