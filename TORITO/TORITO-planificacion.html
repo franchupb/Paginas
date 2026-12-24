@@ -2705,8 +2705,7 @@ window.firebasePlanificacionReady = (async () => {
 };
 
   // Reutilizar solamente una app conectada al proyecto TORITO.
-  const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId)
-    || initializeApp(firebaseConfig, "torito-planificacion");
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   // En pestañas privadas la restauración de la sesión puede tardar más.
   // Esperar a que Firebase Auth determine el usuario antes de leer Firestore.
   const auth = getAuth(app);
