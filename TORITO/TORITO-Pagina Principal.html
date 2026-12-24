@@ -1330,7 +1330,7 @@ a {
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
@@ -1349,7 +1349,7 @@ const firebaseConfig = {
 let db = null;
 let nubeActiva = false;
 try {
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
   nubeActiva = true;
 } catch (e) {
@@ -2662,8 +2662,8 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
       appId: "1:497702302753:web:04d419e13ded4b59371f60",
       measurementId: "G-32VFQHWP5Y"
     };
-    const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId)
-      || initializeApp(firebaseConfig);
+    const app = getApps().find(item => item.name === "torito-auth")
+      || initializeApp(firebaseConfig, "torito-auth");
     const auth = getAuth(app);
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
     const dbNube = getFirestore(app);
