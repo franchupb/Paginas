@@ -17,7 +17,7 @@ const firebaseConfig = {
   measurementId: "G-32VFQHWP5Y"
 };
 
-const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "torito-auth");
+const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
