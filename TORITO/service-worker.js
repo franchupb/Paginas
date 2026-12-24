@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "torito-pwa-v3";
+﻿const CACHE_NAME = "torito-pwa-v4";
 
 const APP_SHELL = [
   "./",
