@@ -87,7 +87,15 @@
       opacity: 0;
       transition: opacity 110ms ease-out;
     }
+    body.torito-entrada {
+      animation: torito-entrada 145ms ease-out both;
+    }
+    @keyframes torito-entrada {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @media (prefers-reduced-motion: reduce) {
+      body.torito-entrada { animation: none; }
       ::view-transition-old(root),
       ::view-transition-new(root) { animation-duration: 1ms; }
       body.torito-navegando { transition: none; }
@@ -948,6 +956,9 @@
     try { destino = new URL(enlace.href, window.location.href); }
     catch (_) { return; }
     if (destino.origin !== window.location.origin) return;
+    // Los navegadores modernos usan la transición nativa entre documentos.
+    // El desvanecido manual queda como respaldo para navegadores anteriores.
+    if (window.CSS?.supports?.("view-transition-name: root")) return;
     if (!/\.html?$/i.test(destino.pathname)) return;
     if (destino.pathname === window.location.pathname &&
         destino.search === window.location.search) return;
@@ -961,6 +972,10 @@
   window.addEventListener("pageshow", () => {
     document.body?.classList.remove("torito-navegando");
     navegacionEnCurso = false;
+    if (!window.CSS?.supports?.("view-transition-name: root") &&
+        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      document.body?.classList.add("torito-entrada");
+    }
   });
 
   // Señala que la barra lateral común ya está construida.
