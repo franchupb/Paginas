@@ -430,7 +430,7 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./TORITO-auth.js?v=20261224-auth3");
+      const modulo = await import("./TORITO-auth.js?v=20261224-auth4");
       await modulo.observarSesionTORITO(async user => {
         // observarSesionTORITO ya esperó authStateReady(): este null ahora sí
         // representa una sesión realmente ausente, no una restauración pendiente.
