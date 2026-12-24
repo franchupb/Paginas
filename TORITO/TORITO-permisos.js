@@ -430,10 +430,10 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./TORITO-auth.js?v=20261224-auth2");
+      const modulo = await import("./TORITO-auth.js?v=20261224-auth3");
       await modulo.observarSesionTORITO(async user => {
-        // Firebase puede entregar un estado inicial vacío en algunos entornos.
-        // Antes de considerar la sesión cerrada, consultamos la instancia ya restaurada.
+        // observarSesionTORITO ya esperó authStateReady(): este null ahora sí
+        // representa una sesión realmente ausente, no una restauración pendiente.
         const usuarioAutenticado = user || modulo.auth.currentUser;
         if (!usuarioAutenticado) {
           mostrarErrorInicializacion(
