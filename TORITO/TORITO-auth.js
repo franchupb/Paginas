@@ -90,8 +90,9 @@ export function limpiarSesionTORITO() {
   } catch (_) {}
 }
 
-export async function observarSesionTORITO(callback) {
-  if (typeof auth.authStateReady === "function") await auth.authStateReady();
+// El observador de Firebase espera por sí mismo la restauración de la sesión
+// local. Registrarlo inmediatamente evita bloquear la inicialización de cada página.
+export function observarSesionTORITO(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
