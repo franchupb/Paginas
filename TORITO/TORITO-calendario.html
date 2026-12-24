@@ -3811,8 +3811,7 @@ window.actividadesPlanificacionNube = {};
       measurementId: "G-32VFQHWP5Y"
     };
 
-    const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId)
-      || initializeApp(firebaseConfig, "torito-calendario");
+    const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
     const auth = getAuth(app);
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
 
