@@ -2660,7 +2660,7 @@ const firebaseConfig = {
     measurementId: "G-32VFQHWP5Y"
 };
 
-const app = getApps().find(item => item.options?.projectId === firebaseConfig.projectId) || initializeApp(firebaseConfig, "torito-lesiones");
+const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
 const db = getFirestore(app);
 const coleccion = collection(db, "torito_lesiones");
 const coleccionJugadoras = collection(db, "torito_jugadoras");
