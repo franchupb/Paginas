@@ -47,7 +47,7 @@
   }
   function actualizarConexion() {
     mostrarConexion(navigator.onLine ? "" : "sin-red",
-      navigator.onLine ? "Conexión disponible" : "Sin conexión · cambios pendientes");
+      navigator.onLine ? "Conexión disponible" : "Sin conexión · verificá el guardado");
   }
   window.addEventListener("online", () => {
     mostrarConexion("recuperando", "Conexión recuperada · sincronizando…");
