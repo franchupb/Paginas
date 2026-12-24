@@ -90,9 +90,22 @@ export function limpiarSesionTORITO() {
   } catch (_) {}
 }
 
-// El observador de Firebase espera por sí mismo la restauración de la sesión
-// local. Registrarlo inmediatamente evita bloquear la inicialización de cada página.
-export function observarSesionTORITO(callback) {
+// En Safari/iOS y en navegaciones rápidas entre documentos, no debemos
+// interpretar el estado inicial todavía no restaurado como una sesión cerrada.
+// Esperamos a que Firebase termine de recuperar la persistencia local y recién
+// entonces conectamos el observador de cambios. Así evitamos falsos "sin sesión".
+export async function observarSesionTORITO(callback) {
+  if (typeof auth.authStateReady === "function") {
+    await auth.authStateReady();
+  } else {
+    await new Promise((resolve, reject) => {
+      let unsubscribe = () => {};
+      unsubscribe = onAuthStateChanged(auth, () => {
+        unsubscribe();
+        resolve();
+      }, reject);
+    });
+  }
   return onAuthStateChanged(auth, callback);
 }
 
