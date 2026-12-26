@@ -1,9 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
+    function signedIn() { return request.auth != null; }
     function profilePath(uid) {
       return /databases/$(database)/documents/usuarios/$(uid);
     }
@@ -20,29 +18,24 @@ service cloud.firestore {
       return profile().get('rol', profile().get('tipo', ''));
     }
     function isAdmin() {
-      return activeUser() && role() in ['admin', 'administrador', 'superadmin'];
+      return activeUser() && (role() in ['admin', 'administrador', 'superadmin']);
     }
     function userCategories() {
       return profile().get('categorias', profile().get('categoria', []));
     }
+    function canonicalCategory(value) {
+      return value in ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] ? 'Sub 10' :
+        value in ['Sub 12', 'Sub12', 'sub12', 'sub 12', 'SUB 12'] ? 'Sub 12' :
+        value in ['Sub 14', 'Sub14', 'sub14', 'sub 14', 'SUB 14'] ? 'Sub 14' :
+        value in ['Sub 16', 'Sub16', 'sub16', 'sub 16', 'SUB 16'] ? 'Sub 16' :
+        value in ['Primera', 'primera', 'PRIMERA'] ? 'Primera' : '';
+    }
     function categoryAllowed(value) {
+      let canonical = canonicalCategory(value);
       let cats = userCategories();
-      return isAdmin() || (value is string && (
-        (value in ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] &&
-          ((cats is list && cats.hasAny(['Sub 10', 'Sub10', 'sub10'])) ||
-           (cats is string && cats in ['Sub 10', 'Sub10', 'sub10']))) ||
-        (value in ['Sub 12', 'Sub12', 'sub12', 'sub 12', 'SUB 12'] &&
-          ((cats is list && cats.hasAny(['Sub 12', 'Sub12', 'sub12'])) ||
-           (cats is string && cats in ['Sub 12', 'Sub12', 'sub12']))) ||
-        (value in ['Sub 14', 'Sub14', 'sub14', 'sub 14', 'SUB 14'] &&
-          ((cats is list && cats.hasAny(['Sub 14', 'Sub14', 'sub14'])) ||
-           (cats is string && cats in ['Sub 14', 'Sub14', 'sub14']))) ||
-        (value in ['Sub 16', 'Sub16', 'sub16', 'sub 16', 'SUB 16'] &&
-          ((cats is list && cats.hasAny(['Sub 16', 'Sub16', 'sub16'])) ||
-           (cats is string && cats in ['Sub 16', 'Sub16', 'sub16']))) ||
-        (value in ['Primera', 'primera', 'PRIMERA'] &&
-          ((cats is list && cats.hasAny(['Primera', 'primera'])) ||
-           (cats is string && cats in ['Primera', 'primera'])))
+      return isAdmin() || (canonical != '' && (
+        (cats is list && cats.hasAny([canonical])) ||
+        (cats is string && canonicalCategory(cats) == canonical)
       ));
     }
     function defaultCanEditRole() {
@@ -57,17 +50,16 @@ service cloud.firestore {
     }
     function canDelete() {
       return isAdmin() || (activeUser() &&
-        profile().get('puedeEliminar', profile().get('permisos', {}).get('puedeEliminar', false)) == true);
+        profile().get('puedeEliminar',
+          profile().get('permisos', {}).get('puedeEliminar', false)) == true);
     }
     function hasCategoryField(data) {
       return data is map && data.keys().hasAny(['categoria', 'division']);
     }
     function categoryFieldsAllowed(data) {
       return data is map && hasCategoryField(data) &&
-        (!data.keys().hasAny(['categoria']) ||
-          (data.categoria == 'Todas' && activeUser()) || categoryAllowed(data.categoria)) &&
-        (!data.keys().hasAny(['division']) ||
-          (data.division == 'Todas' && activeUser()) || categoryAllowed(data.division));
+        (!data.keys().hasAny(['categoria']) || categoryAllowed(data.get('categoria', ''))) &&
+        (!data.keys().hasAny(['division']) || categoryAllowed(data.get('division', '')));
     }
     function isCategoryScopedId(id) {
       return id in ['sub10', 'Sub10', 'sub12', 'Sub12', 'sub14', 'Sub14',
@@ -76,39 +68,25 @@ service cloud.firestore {
         id.matches('.*sub%2014$') || id.matches('.*sub%2016$') ||
         id.matches('.*primera$');
     }
+    function categoryIdCategory(id) {
+      return id in ['sub10', 'Sub10'] || id.matches('.*sub%2010$') ? 'Sub 10' :
+        id in ['sub12', 'Sub12'] || id.matches('.*sub%2012$') ? 'Sub 12' :
+        id in ['sub14', 'Sub14'] || id.matches('.*sub%2014$') ? 'Sub 14' :
+        id in ['sub16', 'Sub16'] || id.matches('.*sub%2016$') ? 'Sub 16' :
+        id in ['primera', 'Primera'] || id.matches('.*primera$') ? 'Primera' : '';
+    }
     function categoryIdAllowed(id) {
-      return
-        (id in ['sub10', 'Sub10'] && categoryAllowed('Sub 10')) ||
-        (id in ['sub12', 'Sub12'] && categoryAllowed('Sub 12')) ||
-        (id in ['sub14', 'Sub14'] && categoryAllowed('Sub 14')) ||
-        (id in ['sub16', 'Sub16'] && categoryAllowed('Sub 16')) ||
-        (id in ['primera', 'Primera'] && categoryAllowed('Primera')) ||
-        (id.matches('.*sub%2010$') && categoryAllowed('Sub 10')) ||
-        (id.matches('.*sub%2012$') && categoryAllowed('Sub 12')) ||
-        (id.matches('.*sub%2014$') && categoryAllowed('Sub 14')) ||
-        (id.matches('.*sub%2016$') && categoryAllowed('Sub 16')) ||
-        (id.matches('.*primera$') && categoryAllowed('Primera'));
+      return categoryAllowed(categoryIdCategory(id));
     }
     function categoryIdMatchesData(id, data) {
-      let value = data.get('categoria', data.get('division', ''));
-      return
-        (id in ['sub10', 'Sub10'] && value in ['Sub 10', 'Sub10', 'sub10']) ||
-        (id in ['sub12', 'Sub12'] && value in ['Sub 12', 'Sub12', 'sub12']) ||
-        (id in ['sub14', 'Sub14'] && value in ['Sub 14', 'Sub14', 'sub14']) ||
-        (id in ['sub16', 'Sub16'] && value in ['Sub 16', 'Sub16', 'sub16']) ||
-        (id in ['primera', 'Primera'] && value in ['Primera', 'primera']) ||
-        (id.matches('.*sub%2010$') && value in ['Sub 10', 'Sub10', 'sub10']) ||
-        (id.matches('.*sub%2012$') && value in ['Sub 12', 'Sub12', 'sub12']) ||
-        (id.matches('.*sub%2014$') && value in ['Sub 14', 'Sub14', 'sub14']) ||
-        (id.matches('.*sub%2016$') && value in ['Sub 16', 'Sub16', 'sub16']) ||
-        (id.matches('.*primera$') && value in ['Primera', 'primera']);
+      return canonicalCategory(data.get('categoria', data.get('division', ''))) == categoryIdCategory(id);
     }
     function categoryUnchanged() {
       return
         (!resource.data.keys().hasAny(['categoria']) ||
-          request.resource.data.get('categoria', null) == resource.data.categoria) &&
+          request.resource.data.get('categoria', null) == resource.data.get('categoria', null)) &&
         (!resource.data.keys().hasAny(['division']) ||
-          request.resource.data.get('division', null) == resource.data.division);
+          request.resource.data.get('division', null) == resource.data.get('division', null));
     }
     function canReadCategoryDocument(id, data) {
       return isAdmin() || (activeUser() &&
@@ -196,11 +174,11 @@ service cloud.firestore {
       );
       allow create: if isAdmin() || (canEdit() &&
         request.resource.data.keys().hasAny(['categoria']) &&
-        categoryAllowed(request.resource.data.categoria));
+        categoryAllowed(request.resource.data.get('categoria', '')));
       allow update: if isAdmin() || (canEdit() &&
         categoryAllowed(resource.data.get('categoria', '')) &&
         categoryAllowed(request.resource.data.get('categoria', '')) &&
-        request.resource.data.categoria == resource.data.categoria);
+        request.resource.data.get('categoria', '') == resource.data.get('categoria', ''));
       allow delete: if canDelete() &&
         (isAdmin() || categoryAllowed(resource.data.get('categoria', '')));
     }
