@@ -88,6 +88,7 @@ function estado(texto, tipo="") {
   $("status").className = "status" + (tipo ? " " + tipo : "");
 }
 function revisarDocumento(nombre, id, data) {
+  if (String(data.categoria || "").trim().toLowerCase() === "todas") return { ok: true };
   const actual = normalizarCategoria(data.categoria);
   const legacy = normalizarCategoria(data.division || data.categoría || data.category || data.divisionNombre);
   const inferida = actual || legacy || inferirDesdeId(id);
