@@ -2816,7 +2816,7 @@ const firebaseConfig = {
     const copia = JSON.parse(JSON.stringify(datos));
 
     colaGuardado = colaGuardado.then(async () => {
-      await runTransaction(dbCloud, async (transaccion) => {
+      const nuevaRevision = await runTransaction(dbCloud, async (transaccion) => {
         const actual = await transaccion.get(referenciaCloud);
         const contenidoActual = actual.exists() ? (actual.data() || {}) : {};
         const revisionActual = Number.isSafeInteger(contenidoActual.revision)
@@ -2837,8 +2837,11 @@ const firebaseConfig = {
           actualizado: serverTimestamp()
         });
 
-        revisionGimnasioNube = revisionActual + 1;
+        return revisionActual + 1;
       });
+
+      // Actualizar la revisión local solo después de confirmar el commit.
+      revisionGimnasioNube = nuevaRevision;
     });
 
     return colaGuardado;
