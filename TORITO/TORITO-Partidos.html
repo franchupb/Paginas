@@ -2301,7 +2301,10 @@ import {
     doc,
     setDoc,
     deleteDoc,
-    onSnapshot
+    onSnapshot,
+    query,
+    where,
+    or
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
@@ -2981,12 +2984,34 @@ function iniciarSincronizacionNube() {
         return;
     }
 
+    const referenciaPartidos = collection(db, "torito_partidos");
+    const categoriasConsulta = obtenerCategoriasVisiblesPartidos();
+    if (!categoriasConsulta.length) {
+        partidos = [];
+        renderizarFixture();
+        actualizarIndicadorGuardado("offline", "No hay categorías habilitadas para consultar.");
+        return;
+    }
+    // Los perfiles no administradores consultan únicamente sus categorías.
+    // Se contemplan ambos campos históricos sin descargar la colección completa.
+    const consultaPartidos = (window.TORITO_PERMISOS?.rol === "admin" || rolTORITO === "admin")
+        ? referenciaPartidos
+        : query(referenciaPartidos, or(
+            where("division", "in", categoriasConsulta),
+            where("categoria", "in", categoriasConsulta)
+        ));
+
     onSnapshot(
-        collection(db, "torito_partidos"),
+        consultaPartidos,
         async snapshot => {
+            const categoriasPermitidas = new Set(categoriasConsulta.map(normalizarCategoriaPartidos));
             const listaNube = [];
             snapshot.forEach(docSnap => {
-                listaNube.push(normalizarObjetoPartido({ id: docSnap.id, ...docSnap.data() }));
+                const partido = normalizarObjetoPartido({ id: docSnap.id, ...docSnap.data() });
+                const categoria = partido.division || partido.categoria;
+                if (window.TORITO_PERMISOS?.rol === "admin" || rolTORITO === "admin" || categoriasPermitidas.has(normalizarCategoriaPartidos(categoria))) {
+                    listaNube.push(partido);
+                }
             });
 
             // El respaldo local se combina una sola vez, al iniciar la sesión.
@@ -3029,7 +3054,7 @@ function iniciarSincronizacionNube() {
 
                 partidos.forEach(local => {
                     // La recuperación local nunca puede subir otra categoría.
-                    if (!puedeGestionarCategoriaPartido(local?.division)) return;
+                    if (!puedeGestionarCategoriaPartido(local?.division || local?.categoria)) return;
                     const id = String(local.id);
                     if (!mapa.has(id)) {
                         mapa.set(id, local);
