@@ -2908,28 +2908,32 @@ const firebaseConfig = {
   // documentos independientes. Nunca sobrescribe un destino ni borra el legado.
   window.toritoMigrarGimnasioPorCategoria=async()=>{
     if(window.TORITO_PERMISOS?.rol!=="admin"||window.TORITO_PERMISOS?.puedeEditar!==true)throw new Error("Solo el administrador puede migrar Gimnasio.");
-    const legado=await getDoc(referenciaCloud);
-    if(!legado.exists())return {migradas:0,existentes:0,vacias:0};
-    const datos=legado.data()?.datos||{},resumen={migradas:0,existentes:0,vacias:0};
+    const resumen={migradas:0,existentes:0,vacias:0};
     for(const categoria of categoriasGymPermitidas){
-      const seccion=clavesGymDeCategoria(datos,categoria);
-      if(!Object.keys(seccion).length)resumen.vacias++;
       const destino=referenciaCategoriaGym(categoria);
-      const creada=await runTransaction(dbCloud,async tx=>{
-        const actual=await tx.get(destino);
+      // Leer legado y destino en la misma transacción evita copiar una versión
+      // vieja si otro dispositivo guarda en el documento compartido durante
+      // la migración. Firestore reintentará si cualquiera de los dos cambia.
+      const resultado=await runTransaction(dbCloud,async tx=>{
+        const [actual,legado]=await Promise.all([tx.get(destino),tx.get(referenciaCloud)]);
+        if(!legado.exists())return "vacia";
+        const datosLegados=legado.data()?.datos||{};
+        const seccion=clavesGymDeCategoria(datosLegados,categoria);
+        if(!Object.keys(seccion).length)return "vacia";
         if(actual.exists()){
           const datosActuales=actual.data()?.datos;
           const tieneDatos=datosActuales&&typeof datosActuales==="object"&&!Array.isArray(datosActuales)&&Object.keys(datosActuales).length>0;
-          // Completa únicamente los documentos vacíos que pudo crear una
-          // ejecución anterior. Si ya hay rutinas, se conserva el destino.
-          if(tieneDatos||!Object.keys(seccion).length)return false;
+          if(tieneDatos)return "existente";
         }
         const documento={categoria,datos:seccion,revision:0,versionEstructura:2,migradoDesde:"torito_gimnasioTORITO/principal",actualizado:serverTimestamp()};
         const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
         if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB; se requiere dividirlos antes de migrar.");
-        tx.set(destino,documento);return true;
+        tx.set(destino,documento);
+        return "migrada";
       });
-      if(creada)resumen.migradas++;else resumen.existentes++;
+      if(resultado==="migrada")resumen.migradas++;
+      else if(resultado==="existente")resumen.existentes++;
+      else resumen.vacias++;
     }
     return resumen;
   };
