@@ -4645,6 +4645,118 @@ function normalizarRegistroParaComparacionPlanificacion(valor, nivel = 0) {
   return salida;
 }
 
+function resumirValorConflictoPlanificacion(valor) {
+  if (valor === undefined) return "No existe";
+  if (valor === null) return "vacío";
+  if (typeof valor === "string") {
+    const limpio = valor.trim();
+    if (!limpio) return "vacío";
+    return limpio.length > 140 ? limpio.slice(0, 137) + "…" : limpio;
+  }
+  if (typeof valor === "number" || typeof valor === "boolean") return String(valor);
+  if (Array.isArray(valor)) return "[" + valor.length + " elementos]";
+  if (typeof valor === "object") {
+    const claves = Object.keys(valor);
+    return "{ " + claves.slice(0, 5).join(", ") + (claves.length > 5 ? ", …" : "") + " }";
+  }
+  return String(valor);
+}
+
+function recolectarDiferenciasConflictoPlanificacion(local, remoto, ruta, salida, profundidad = 0) {
+  if (salida.length >= 40) return;
+  const a = normalizarRegistroParaComparacionPlanificacion(local);
+  const b = normalizarRegistroParaComparacionPlanificacion(remoto);
+  if (JSON.stringify(a) === JSON.stringify(b)) return;
+  if (profundidad >= 7 || !a || !b || typeof a !== "object" || typeof b !== "object" ||
+      Array.isArray(a) !== Array.isArray(b)) {
+    salida.push({ ruta, local: resumirValorConflictoPlanificacion(local), nube: resumirValorConflictoPlanificacion(remoto) });
+    return;
+  }
+  const claves = Array.from(new Set([
+    ...Object.keys(a),
+    ...Object.keys(b)
+  ])).sort();
+  claves.forEach(clave => {
+    if (salida.length >= 40) return;
+    const existeLocal = Object.prototype.hasOwnProperty.call(a, clave);
+    const existeNube = Object.prototype.hasOwnProperty.call(b, clave);
+    const siguienteRuta = ruta ? ruta + " · " + clave : clave;
+    if (!existeLocal || !existeNube) {
+      salida.push({
+        ruta: siguienteRuta,
+        local: existeLocal ? resumirValorConflictoPlanificacion(a[clave]) : "No existe",
+        nube: existeNube ? resumirValorConflictoPlanificacion(b[clave]) : "No existe"
+      });
+      return;
+    }
+    recolectarDiferenciasConflictoPlanificacion(a[clave], b[clave], siguienteRuta, salida, profundidad + 1);
+  });
+}
+
+function construirDiferenciasPorSesionPlanificacion(local, remoto) {
+  const cambios = [];
+  const sesionesLocal = Array.isArray(local?.sesiones) ? local.sesiones : [];
+  const sesionesNube = Array.isArray(remoto?.sesiones) ? remoto.sesiones : [];
+  const usadosNube = new Set();
+  const ocurrencias = new Map();
+  sesionesLocal.forEach((sesion, indice) => {
+    const dia = String(sesion?.diaSemana ?? "sin-dia");
+    const ocurrencia = ocurrencias.get(dia) || 0;
+    ocurrencias.set(dia, ocurrencia + 1);
+    let indiceNube = sesionesNube.findIndex((candidata, posicion) =>
+      !usadosNube.has(posicion) && String(candidata?.diaSemana ?? "sin-dia") === dia &&
+      sesionesNube.slice(0, posicion).filter(item => String(item?.diaSemana ?? "sin-dia") === dia).length === ocurrencia
+    );
+    if (indiceNube < 0 && sesionesNube[indice] && !usadosNube.has(indice)) indiceNube = indice;
+    const nombreDia = Number.isInteger(Number(sesion?.diaSemana)) && DIAS_SEMANA[Number(sesion.diaSemana)]
+      ? DIAS_SEMANA[Number(sesion.diaSemana)]
+      : "día sin identificar";
+    const etiqueta = "Sesión " + (indice + 1) + " · " + nombreDia;
+    if (indiceNube < 0) {
+      cambios.push({ ruta: etiqueta, local: "Presente", nube: "No existe" });
+      return;
+    }
+    usadosNube.add(indiceNube);
+    recolectarDiferenciasConflictoPlanificacion(sesion, sesionesNube[indiceNube], etiqueta, cambios);
+  });
+  sesionesNube.forEach((sesion, indice) => {
+    if (!usadosNube.has(indice)) {
+      const nombreDia = Number.isInteger(Number(sesion?.diaSemana)) && DIAS_SEMANA[Number(sesion.diaSemana)]
+        ? DIAS_SEMANA[Number(sesion.diaSemana)]
+        : "día sin identificar";
+      cambios.push({ ruta: "Sesión nube " + (indice + 1) + " · " + nombreDia, local: "No existe", nube: "Presente" });
+    }
+  });
+  const localResto = { ...(local || {}) };
+  const nubeResto = { ...(remoto || {}) };
+  delete localResto.sesiones;
+  delete nubeResto.sesiones;
+  const cambiosGenerales = [];
+  recolectarDiferenciasConflictoPlanificacion(localResto, nubeResto, "Datos del microciclo", cambiosGenerales);
+  return [...cambios, ...cambiosGenerales].slice(0, 40);
+}
+
+function mostrarDiferenciasConflictoPlanificacion(contenedor, cambios) {
+  const titulo = document.createElement("h5");
+  titulo.textContent = cambios.length ? "Diferencias por sesión y campo" : "Sin diferencias de contenido";
+  contenedor.appendChild(titulo);
+  if (!cambios.length) return;
+  const lista = document.createElement("ul");
+  lista.className = "temporada-ayuda";
+  cambios.forEach(cambio => {
+    const elemento = document.createElement("li");
+    elemento.textContent = cambio.ruta + " — Local: " + cambio.local + " · Nube: " + cambio.nube;
+    lista.appendChild(elemento);
+  });
+  contenedor.appendChild(lista);
+  if (cambios.length >= 40) {
+    const aviso = document.createElement("p");
+    aviso.className = "temporada-ayuda";
+    aviso.textContent = "Se muestran las primeras 40 diferencias. Descargá ambas copias para revisar el contenido completo.";
+    contenedor.appendChild(aviso);
+  }
+}
+
 async function compararConflictoPlanificacion(item, contenedor, boton) {
   if (!item || !contenedor || !boton) return;
   if (typeof window.consultarMicrocicloConflictoNube !== "function") {
@@ -4669,15 +4781,12 @@ async function compararConflictoPlanificacion(item, contenedor, boton) {
       const remotoComparable = JSON.stringify(normalizarRegistroParaComparacionPlanificacion(remoto.registro));
       const localSesiones = Array.isArray(item.registro?.sesiones) ? item.registro.sesiones.length : 0;
       const nubeSesiones = Array.isArray(remoto.registro?.sesiones) ? remoto.registro.sesiones.length : 0;
-      const diferencias = [];
-      if (localSesiones !== nubeSesiones) diferencias.push("cantidad de sesiones");
-      if (String(item.registro?.fechaInicio || "") !== String(remoto.registro?.fechaInicio || "")) diferencias.push("fecha de inicio");
-      if (Boolean(item.registro?.guardada) !== Boolean(remoto.registro?.guardada)) diferencias.push("estado de guardado");
-      if (localComparable !== remotoComparable && !diferencias.length) diferencias.push("contenido de las sesiones u otros campos");
+      const cambios = construirDiferenciasPorSesionPlanificacion(item.registro, remoto.registro);
       estado.textContent = localComparable === remotoComparable
         ? "Las dos versiones tienen el mismo contenido. Sesiones: " + localSesiones + ". Revisión nube: " + remoto.revision + "."
         : "Las versiones son diferentes. Copia local: " + localSesiones + " sesión(es). Nube: " + nubeSesiones +
-          " sesión(es). Diferencias detectadas: " + diferencias.join(", ") + ". Revisión nube: " + remoto.revision + ".";
+          " sesión(es). Se identificaron " + cambios.length + " diferencia(s) visibles. Revisión nube: " + remoto.revision + ".";
+      mostrarDiferenciasConflictoPlanificacion(contenedor, cambios);
     }
     contenedor.appendChild(estado);
     const nota = document.createElement("p");
