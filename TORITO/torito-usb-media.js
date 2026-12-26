@@ -123,7 +123,7 @@
   }
   function chooseFiles() {
     const input = $("usbMediaFiles");
-    if (input) input.click();
+    if (input) { input.accept = "video/*,image/*,application/pdf"; input.click(); }
   }
   // Selector público para módulos como Vídeo análisis. El File se entrega en memoria:
   // esta función no lo copia a IndexedDB ni lo sube a Firebase.
@@ -172,11 +172,12 @@
     const list = $("usbMediaFilesList");
     if (!list) return;
     const items = [...state.files.values()].sort((a,b) => a.name.localeCompare(b.name, "es"));
-    list.innerHTML = items.length ? items.map(item => {
+    const cancelPick = state.pendingPickerResolve ? '<button type="button" class="btn light small" data-usb-cancel-pick>Cancelar selección para Vídeo análisis</button>' : '';
+    list.innerHTML = cancelPick + (items.length ? items.map(item => {
       const active = state.selected === item.path;
       const icon = isVideo(item.type) ? "▶" : isImage(item.type) ? "▧" : "PDF";
       return '<article class="usb-media-item"><button type="button" class="usb-media-select" data-usb-select="' + esc(item.path) + '" aria-pressed="' + active + '"><span class="usb-media-icon">' + icon + '</span><span class="usb-media-name"><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + ' · ' + humanSize(item.size) + '</small></span><span class="usb-media-kind">' + (active ? "Seleccionado" : "Seleccionar") + '</span></button><button type="button" class="btn light small" data-usb-play="' + esc(item.path) + '">Abrir</button>' + (state.pendingPickerResolve && isVideo(item.type) ? '<button type="button" class="btn primary small" data-usb-use="' + esc(item.path) + '">Usar en Vídeo análisis</button>' : '') + '</article>';
-    }).join("") : '<p class="usb-media-empty">Todavía no hay archivos cargados. Conectá el USB/SSD o elegí archivos desde la aplicación Archivos.</p>';
+    }).join("") : '<p class="usb-media-empty">Todavía no hay archivos cargados. Conectá el USB/SSD o elegí archivos desde la aplicación Archivos.</p>');
   }
   function sameFileIdentity(item, linked) {
     if (!item || !linked) return false;
@@ -358,14 +359,17 @@
         }
       }
       event.target.value = "";
+      event.target.accept = "video/*,image/*,application/pdf";
     });
     $("usbMediaFiles").addEventListener("cancel", () => {
       const resolver = state.pendingPickerResolve;
       state.pendingPickerResolve = null;
       if (resolver) resolver(null);
+      $("usbMediaFiles").accept = "video/*,image/*,application/pdf";
     });
     $("usbMediaFilesList").addEventListener("click", async event => {
-      const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]"); const use = event.target.closest("[data-usb-use]");
+      const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]"); const use = event.target.closest("[data-usb-use]"); const cancelPick = event.target.closest("[data-usb-cancel-pick]");
+      if (cancelPick && state.pendingPickerResolve) { const resolve = state.pendingPickerResolve; state.pendingPickerResolve = null; resolve(null); status("Selección cancelada.", "info"); renderFiles(); return; }
       if (select) { state.selected = select.dataset.usbSelect; renderFiles(); if (state.record) renderRecordPanel(state.record, state.onChange); }
       if (play) openFile(play.dataset.usbPlay);
       if (use && state.pendingPickerResolve) {
