@@ -294,6 +294,16 @@ main{padding:20px 10px 28px}
 .cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{position:relative;z-index:2;align-self:center;white-space:nowrap}
 @media(max-width:700px){.cabecera-pagina,.encabezado-calendario,.encabezado-seccion,.encabezado,.page-heading,header.page-heading{align-items:flex-start;flex-direction:column;padding:22px 20px;gap:15px;border-radius:18px}.cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{align-self:stretch;width:100%}}
 
+
+/* Tiempos: título, acción y categoría en una única cabecera */
+.page-heading{align-items:center!important;flex-wrap:wrap}
+.page-heading .selector-categoria-principal{flex:1 1 100%;display:grid;grid-template-columns:42px minmax(0,1fr) minmax(220px,320px);align-items:center;gap:14px;margin:8px 0 0;padding:13px 16px;border:1px solid rgba(255,255,255,.22);border-radius:13px;background:rgba(255,255,255,.09);box-shadow:none}
+.page-heading .selector-categoria-icono{color:#fff;background:rgba(255,255,255,.14)}
+.page-heading .selector-categoria-texto .selector-kicker,.page-heading .selector-categoria-texto label,.page-heading .selector-categoria-texto p{color:#fff!important}
+.page-heading .selector-categoria-texto p{font-size:11px;margin-top:3px}
+.page-heading #selectorCategoriaGlobal{width:100%;min-height:42px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:#fff;color:#173b60;padding:8px 11px}
+@media(max-width:700px){.page-heading .selector-categoria-principal{grid-template-columns:38px minmax(0,1fr);padding:12px}.page-heading #selectorCategoriaGlobal{grid-column:1/-1}}
+
 </style>
 <script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 </head>
@@ -317,8 +327,8 @@ main{padding:20px 10px 28px}
     <div class="separador-sesion"><a href="#" class="enlace-cerrar-sesion" id="cerrarSesion"><span aria-hidden="true">↪</span>Cerrar sesión</a></div>
 </aside>
 <main>
-    <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS · TIEMPOS</span><h2>Tiempos y rendimiento físico</h2><p>Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugador en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>＋ Registrar evaluación</button></div></header>
-    <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria"><div class="selector-categoria-icono">◎</div><div class="selector-categoria-texto"><span class="selector-kicker">SELECCIÓN PRINCIPAL</span><label id="tituloSelectorCategoria" for="selectorCategoriaGlobal">Categoría del plantel</label><p>Antes de cargar o consultar datos, seleccioná la categoría del plantel con la que vas a trabajar.</p></div><select id="selectorCategoriaGlobal" aria-label="Seleccionar categoría del plantel" required><option value="" selected disabled>Seleccioná una categoría para continuar</option></select></section>
+    <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS · TIEMPOS</span><h2>Tiempos y rendimiento físico</h2><p>Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugador en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>＋ Registrar evaluación</button></div>    <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria"><div class="selector-categoria-icono">◎</div><div class="selector-categoria-texto"><span class="selector-kicker">SELECCIÓN PRINCIPAL</span><label id="tituloSelectorCategoria" for="selectorCategoriaGlobal">Categoría del plantel</label><p>Antes de cargar o consultar datos, seleccioná la categoría del plantel con la que vas a trabajar.</p></div><select id="selectorCategoriaGlobal" aria-label="Seleccionar categoría del plantel" required><option value="" selected disabled>Seleccioná una categoría para continuar</option></select></section></header>
+
     <div id="avisoCategoria" class="aviso-categoria oculto" role="status">Primero seleccioná una categoría del plantel. Si no aparece ninguna opción, revisá que la sección Jugadores tenga categorías cargadas y que ambas páginas se abran desde el mismo sitio.</div>
     <div id="contenidoCategoria" class="oculto">
     <section class="metricas" aria-label="Resumen de rendimiento">
