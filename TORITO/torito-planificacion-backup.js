@@ -53,7 +53,7 @@
   const totalWeeks=Object.values(backup.datos).reduce((total,weeks)=>total+(weeks&&typeof weeks==="object"&&!Array.isArray(weeks)?Object.keys(weeks).length:0),0);
   if(totalWeeks>5000)throw new Error("El respaldo supera el límite de 5.000 microciclos.");
   const allowed=allowedCategories(),remote=await window.cargarPlanificacionNube();
-  const result={imported:0,existing:0,forbidden:0,failed:0};
+  const result={imported:0,existing:0,forbidden:0,failed:0,configurationImported:false};
   const tasks=[];
   for(const [category,weeks] of Object.entries(backup.datos)){
    if(!CATEGORIES.some(c=>norm(c)===norm(category))||!allowed.some(c=>norm(c)===norm(category))){result.forbidden+=weeks&&typeof weeks==="object"?Object.keys(weeks).length:0;continue;}
@@ -73,14 +73,16 @@
    try{const inserted=await window.importarMicrocicloSiAusenteNube(task.category,task.weekKey,task.record);if(inserted)result.imported++;else result.existing++;}
    catch(error){console.error("No se pudo importar el microciclo",task.category,task.weekKey,error);result.failed++;}
   }
-  if(backup.configuracionTemporada&&typeof window.cargarConfiguracionTemporadaNube==="function"&&typeof window.toritoGuardarConfiguracionTemporadaNube==="function"){
+  if(backup.configuracionTemporada&&typeof backup.configuracionTemporada==="object"&&!Array.isArray(backup.configuracionTemporada)){
    try{
-    const current=await window.cargarConfiguracionTemporadaNube();
-    if(!current){await window.toritoGuardarConfiguracionTemporadaNube(backup.configuracionTemporada);}
-    else result.existing++;
+    if(typeof window.toritoImportarConfiguracionTemporadaSiAusenteNube!=="function")throw new Error("No está disponible la restauración transaccional de temporada.");
+    const inserted=await window.toritoImportarConfiguracionTemporadaSiAusenteNube(backup.configuracionTemporada);
+    if(inserted)result.configurationImported=true;else result.existing++;
    }catch(error){console.warn("No se pudo recuperar la configuración de temporada",error);result.failed++;}
+  }else if(backup.configuracionTemporada!==null&&backup.configuracionTemporada!==undefined){
+   result.failed++;
   }
-  status("Importación terminada · agregados: "+result.imported+" · ya existentes: "+result.existing+" · sin permiso: "+result.forbidden+" · errores: "+result.failed+". No se reemplazaron semanas existentes.",result.failed||result.forbidden?"warn":"ok");
+  status("Importación terminada · agregados: "+result.imported+" · ya existentes: "+result.existing+" · configuración recuperada: "+(result.configurationImported?"sí":"no")+" · sin permiso: "+result.forbidden+" · errores: "+result.failed+". No se reemplazaron semanas ni configuraciones existentes.",result.failed||result.forbidden?"warn":"ok");
  }
  function init(){
   const panel=$("toritoPlanBackup");if(!panel)return;
