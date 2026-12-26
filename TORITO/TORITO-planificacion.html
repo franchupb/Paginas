@@ -4628,8 +4628,8 @@ function conflictosVisiblesPlanificacion() {
   return leerConflictosPlanificacion().filter(item => {
     if (permisos.rol === "admin") return true;
     return Array.isArray(permisos.categorias) && permisos.categorias.some(categoria =>
-      String(categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase() ===
-      String(item.categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase()
+      String(categoria).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() ===
+      String(item.categoria).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase()
     );
   });
 }
@@ -4893,8 +4893,8 @@ function borradoresVisiblesConflictoPlanificacion() {
   return leerBorradoresConflictoPlanificacion().filter(item => {
     if (permisos.rol === "admin") return true;
     return Array.isArray(permisos.categorias) && permisos.categorias.some(categoria =>
-      String(categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase() ===
-      String(item.categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase()
+      String(categoria).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() ===
+      String(item.categoria).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase()
     );
   });
 }
