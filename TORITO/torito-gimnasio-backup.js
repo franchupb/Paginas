@@ -45,7 +45,7 @@
   $("toritoGymExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar.","error")));
   $("toritoGymImport")?.addEventListener("click",()=>{if(!window.TORITO_PERMISOS?.puedeEditar){status("Tu perfil no tiene permiso para restaurar rutinas.","error");return;}$("toritoGymBackupFile")?.click()});
   $("toritoGymBackupFile")?.addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;try{await importBackup(file)}catch(error){status(error.message||"No se pudo importar el respaldo.","error")}});
-  if(!window.TORITO_PERMISOS?.puedeEditar&&$("toritoGymImport"))$("toritoGymImport").hidden=true;
+  window.addEventListener("torito-permisos-listos",event=>{if($("toritoGymImport"))$("toritoGymImport").hidden=!event.detail?.puedeEditar;});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
