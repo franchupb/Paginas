@@ -7,7 +7,7 @@ import {
   assertSucceeds
 } from "@firebase/rules-unit-testing";
 import {
-  collection, doc, getDoc, getDocs, or, query, setDoc, updateDoc, where
+  collection, deleteDoc, doc, getDoc, getDocs, or, query, setDoc, updateDoc, where
 } from "firebase/firestore";
 
 const projectId = "torito-56078";
@@ -102,11 +102,7 @@ test("Liana no puede mover un documento de Primera a Sub 14", async () => {
 
 test("Liana no puede borrar registros porque puedeEliminar es false", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
-  await assertFails(
-    env.authenticatedContext("liana-uid").firestore()
-      .doc("torito_jugadoras/jugadora-primera")
-      .delete()
-  );
+  await assertFails(deleteDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
 });
 
 test("un usuario no puede elevar su propio perfil a administrador", async () => {
