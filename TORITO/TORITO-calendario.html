@@ -3848,7 +3848,32 @@ window.actividadesPlanificacionNube = {};
       selectorCategoria.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
-    const referencia = doc(db, "torito_planificacionTORITO", "principal");
+    const COLECCION_PLANIFICACION_CATEGORIAS = "torito_planificacion_categoriasTORITO";
+    const referenciaLegada = doc(db, "torito_planificacionTORITO", "principal");
+    const idCategoria = categoria => normalizarCategoria(categoria).replace(/[^a-z0-9]/g, "");
+    const datosPorCategoria = new Map();
+    let datosLegadosAdmin = {};
+    let primerSnapshotProcesado = false;
+    const actualizarCalendarioDesdeCategorias = () => {
+      const datos = {};
+      categoriasVisibles.forEach(categoria => {
+        const datosNuevos = datosPorCategoria.get(normalizarCategoria(categoria));
+        if (datosNuevos && Object.keys(datosNuevos).length) {
+          datos[categoria] = datosNuevos;
+          return;
+        }
+        // Compatibilidad temporal solo para administradores: los perfiles
+        // limitados nunca leen el documento histórico que agrupa categorías.
+        if (esAdmin) {
+          const claveLegada = Object.keys(datosLegadosAdmin).find(clave =>
+            normalizarCategoria(clave) === normalizarCategoria(categoria)
+          );
+          if (claveLegada) datos[categoria] = datosLegadosAdmin[claveLegada];
+        }
+      });
+      window.actividadesPlanificacionNube = construirActividades(datos);
+      if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
+    };
     // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
     // no duplicar archivos base64 dentro del documento semanal de planificación.
     const consultaBiblioteca = query(
@@ -3985,19 +4010,33 @@ window.actividadesPlanificacionNube = {};
       return resultado;
     };
 
-    onSnapshot(referencia, snapshot => {
-      const datos = snapshot.exists() ? (snapshot.data()?.datos || {}) : {};
-      window.actividadesPlanificacionNube = construirActividades(datos);
-      if (typeof window.renderizarCalendario === "function") {
-        window.renderizarCalendario();
-      }
-    }, error => {
-      console.error("No se pudo sincronizar el Calendario con Planificación:", error);
-      window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
-      if (typeof window.renderizarCalendario === "function") {
-        window.renderizarCalendario();
-      }
+    // Cada categoría se sincroniza desde su propio documento. Esto evita que
+    // perfiles limitados descarguen el documento histórico compartido.
+    categoriasVisibles.forEach(categoria => {
+      const referenciaCategoria = doc(db, COLECCION_PLANIFICACION_CATEGORIAS, idCategoria(categoria));
+      onSnapshot(referenciaCategoria, snapshot => {
+        const datos = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos
+          : {};
+        datosPorCategoria.set(normalizarCategoria(categoria), datos);
+        actualizarCalendarioDesdeCategorias();
+      }, error => {
+        console.error("No se pudo sincronizar la categoría " + categoria + " del Calendario:", error);
+      });
     });
+
+    // El documento histórico se mantiene temporalmente como respaldo exclusivo
+    // del administrador hasta verificar la migración de todas las categorías.
+    if (esAdmin) {
+      onSnapshot(referenciaLegada, snapshot => {
+        datosLegadosAdmin = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos
+          : {};
+        actualizarCalendarioDesdeCategorias();
+      }, error => {
+        console.error("No se pudo leer el respaldo histórico de Planificación:", error);
+      });
+    }
   } catch (error) {
     console.error("No se pudo iniciar la conexión de Calendario con Firebase:", error);
   }
