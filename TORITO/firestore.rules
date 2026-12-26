@@ -5,61 +5,67 @@ service cloud.firestore {
     function profilePath(uid) {
       return /databases/$(database)/documents/usuarios/$(uid);
     }
-    function hasProfile() {
-      return signedIn() && exists(profilePath(request.auth.uid));
-    }
-    function profile() {
+    function profileData() {
       return get(profilePath(request.auth.uid)).data;
     }
-    function activeUser() {
-      return hasProfile() && profile().get('activo', false) == true;
+    function activeProfile(p) {
+      return p is map && p.get('activo', false) == true;
     }
-    function role() {
-      return profile().get('rol', profile().get('tipo', ''));
+    function adminProfile(p) {
+      return p.get('rol', p.get('tipo', '')) in ['admin', 'administrador', 'superadmin'];
     }
     function isAdmin() {
-      return activeUser() && (role() in ['admin', 'administrador', 'superadmin']);
+      return signedIn() && exists(profilePath(request.auth.uid)) &&
+        activeProfile(profileData()) && adminProfile(profileData());
     }
-    function userCategories() {
-      return profile().get('categorias', profile().get('categoria', []));
+    function activeUser() {
+      return signedIn() && exists(profilePath(request.auth.uid)) &&
+        activeProfile(profileData());
     }
     function canonicalCategory(value) {
-      return value in ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] ? 'Sub 10' :
+      return value is string ? (
+        value in ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] ? 'Sub 10' :
         value in ['Sub 12', 'Sub12', 'sub12', 'sub 12', 'SUB 12'] ? 'Sub 12' :
         value in ['Sub 14', 'Sub14', 'sub14', 'sub 14', 'SUB 14'] ? 'Sub 14' :
         value in ['Sub 16', 'Sub16', 'sub16', 'sub 16', 'SUB 16'] ? 'Sub 16' :
-        value in ['Primera', 'primera', 'PRIMERA'] ? 'Primera' : '';
+        value in ['Primera', 'primera', 'PRIMERA'] ? 'Primera' : ''
+      ) : '';
     }
-    function categoryAllowed(value) {
+    function profileHasCategory(p, value) {
       let canonical = canonicalCategory(value);
-      let cats = userCategories();
-      return isAdmin() || (canonical != '' && (
-        (cats is list && cats.hasAny([canonical])) ||
-        (cats is string && canonicalCategory(cats) == canonical)
-      ));
+      let categories = p.get('categorias', p.get('categoria', []));
+      return canonical != '' && (
+        (categories is list && categories.hasAny([canonical])) ||
+        (categories is string && canonicalCategory(categories) == canonical)
+      );
     }
-    function defaultCanEditRole() {
-      return role() in ['editor', 'editora', 'coordinador', 'coordinadora',
-        'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador', 'entrenadora',
-        'preparadorfisico', 'preparador'];
+    function defaultCanEditRole(p) {
+      return p.get('rol', p.get('tipo', '')) in [
+        'editor', 'editora', 'coordinador', 'coordinadora',
+        'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
+        'entrenadora', 'preparadorfisico', 'preparador'
+      ];
     }
-    function canEdit() {
-      return isAdmin() || (activeUser() &&
-        profile().get('puedeEditar',
-          profile().get('permisos', {}).get('puedeEditar', defaultCanEditRole())) == true);
+    function canEditProfile(p) {
+      return p.get('puedeEditar',
+        p.get('permisos', {}).get('puedeEditar', defaultCanEditRole(p))) == true;
     }
-    function canDelete() {
-      return isAdmin() || (activeUser() &&
-        profile().get('puedeEliminar',
-          profile().get('permisos', {}).get('puedeEliminar', false)) == true);
+    function canDeleteProfile(p) {
+      return p.get('puedeEliminar',
+        p.get('permisos', {}).get('puedeEliminar', false)) == true;
     }
     function hasCategoryField(data) {
       return data is map && data.keys().hasAny(['categoria', 'division']);
     }
-    function categoryFieldsAllowed(data) {
-      return data is map && hasCategoryField(data) &&
-        (!data.keys().hasAny(['categoria']) || categoryAllowed(data.get('categoria', ''))) &&
-        (!data.keys().hasAny(['division']) || categoryAllowed(data.get('division', '')));
+    function categoryFieldsAllowed(p, data) {
+      let admin = adminProfile(p);
+      let hasCategoria = data is map && data.keys().hasAny(['categoria']);
+      let hasDivision = data is map && data.keys().hasAny(['division']);
+      return data is map && (hasCategoria || hasDivision) && (
+        admin ||
+        ((!hasCategoria || profileHasCategory(p, data.get('categoria', ''))) &&
+         (!hasDivision || profileHasCategory(p, data.get('division', ''))))
+      );
     }
     function isCategoryScopedId(id) {
       return id in ['sub10', 'Sub10', 'sub12', 'Sub12', 'sub14', 'Sub14',
@@ -69,17 +75,15 @@ service cloud.firestore {
         id.matches('.*primera$');
     }
     function categoryIdCategory(id) {
-      return id in ['sub10', 'Sub10'] || id.matches('.*sub%2010$') ? 'Sub 10' :
-        id in ['sub12', 'Sub12'] || id.matches('.*sub%2012$') ? 'Sub 12' :
-        id in ['sub14', 'Sub14'] || id.matches('.*sub%2014$') ? 'Sub 14' :
-        id in ['sub16', 'Sub16'] || id.matches('.*sub%2016$') ? 'Sub 16' :
-        id in ['primera', 'Primera'] || id.matches('.*primera$') ? 'Primera' : '';
-    }
-    function categoryIdAllowed(id) {
-      return categoryAllowed(categoryIdCategory(id));
+      return (id in ['sub10', 'Sub10'] || id.matches('.*sub%2010$')) ? 'Sub 10' :
+        (id in ['sub12', 'Sub12'] || id.matches('.*sub%2012$')) ? 'Sub 12' :
+        (id in ['sub14', 'Sub14'] || id.matches('.*sub%2014$')) ? 'Sub 14' :
+        (id in ['sub16', 'Sub16'] || id.matches('.*sub%2016$')) ? 'Sub 16' :
+        (id in ['primera', 'Primera'] || id.matches('.*primera$')) ? 'Primera' : '';
     }
     function categoryIdMatchesData(id, data) {
-      return canonicalCategory(data.get('categoria', data.get('division', ''))) == categoryIdCategory(id);
+      return canonicalCategory(data.get('categoria', data.get('division', ''))) ==
+        categoryIdCategory(id);
     }
     function categoryUnchanged() {
       return
@@ -88,33 +92,87 @@ service cloud.firestore {
         (!resource.data.keys().hasAny(['division']) ||
           request.resource.data.get('division', null) == resource.data.get('division', null));
     }
-    function canReadCategoryDocument(id, data) {
-      return isAdmin() || (activeUser() &&
-        ((hasCategoryField(data) && categoryFieldsAllowed(data) &&
+    function readCategoryAllowed(p, id, data) {
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (hasCategoryField(data) && categoryFieldsAllowed(p, data) &&
           (!isCategoryScopedId(id) || categoryIdMatchesData(id, data))) ||
-         (!hasCategoryField(data) && categoryIdAllowed(id))));
+        (!hasCategoryField(data) && profileHasCategory(p, categoryIdCategory(id)))
+      );
     }
-    function canCreateCategoryDocument() {
-      return isAdmin() || (canEdit() && categoryFieldsAllowed(request.resource.data));
+    function createCategoryAllowed(p, id, data) {
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (canEditProfile(p) && categoryFieldsAllowed(p, data) &&
+          (!isCategoryScopedId(id) ||
+            (profileHasCategory(p, categoryIdCategory(id)) && categoryIdMatchesData(id, data))))
+      );
     }
-    function canUpdateCategoryDocument() {
-      return isAdmin() || (canEdit() &&
-        categoryFieldsAllowed(resource.data) &&
-        categoryFieldsAllowed(request.resource.data) &&
-        categoryUnchanged());
+    function updateCategoryAllowed(p, id) {
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (canEditProfile(p) &&
+          categoryFieldsAllowed(p, resource.data) &&
+          categoryFieldsAllowed(p, request.resource.data) &&
+          categoryUnchanged() &&
+          (!isCategoryScopedId(id) ||
+            (profileHasCategory(p, categoryIdCategory(id)) &&
+             categoryIdMatchesData(id, request.resource.data))))
+      );
     }
-    function canCreateCategoryDocumentForId(id) {
-      return canCreateCategoryDocument() &&
-        (!isCategoryScopedId(id) ||
-          (categoryIdAllowed(id) && categoryIdMatchesData(id, request.resource.data)));
+    function deleteCategoryAllowed(p, data) {
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (canDeleteProfile(p) && categoryFieldsAllowed(p, data))
+      );
     }
-    function canUpdateCategoryDocumentForId(id) {
-      return canUpdateCategoryDocument() &&
-        (!isCategoryScopedId(id) ||
-          (categoryIdAllowed(id) && categoryIdMatchesData(id, request.resource.data)));
+    function canReadCategoryDocument(id, data) {
+      return signedIn() && exists(profilePath(request.auth.uid)) &&
+        readCategoryAllowed(profileData(), id, data);
+    }
+    function canCreateCategoryDocument(id) {
+      return signedIn() && exists(profilePath(request.auth.uid)) &&
+        createCategoryAllowed(profileData(), id, request.resource.data);
+    }
+    function canUpdateCategoryDocument(id) {
+      return signedIn() && exists(profilePath(request.auth.uid)) &&
+        updateCategoryAllowed(profileData(), id);
     }
     function canDeleteCategoryDocument(data) {
-      return canDelete() && (isAdmin() || categoryFieldsAllowed(data));
+      return signedIn() && exists(profilePath(request.auth.uid)) &&
+        deleteCategoryAllowed(profileData(), data);
+    }
+    function canReadLibrary(data) {
+      let p = profileData();
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        data.get('categoria', '') == 'Todas' ||
+        profileHasCategory(p, data.get('categoria', ''))
+      );
+    }
+    function canCreateLibrary() {
+      let p = profileData();
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (canEditProfile(p) && profileHasCategory(p, request.resource.data.get('categoria', '')))
+      );
+    }
+    function canUpdateLibrary() {
+      let p = profileData();
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (canEditProfile(p) &&
+          profileHasCategory(p, resource.data.get('categoria', '')) &&
+          profileHasCategory(p, request.resource.data.get('categoria', '')) &&
+          request.resource.data.get('categoria', '') == resource.data.get('categoria', ''))
+      );
+    }
+    function canDeleteLibrary() {
+      let p = profileData();
+      return activeProfile(p) && (
+        adminProfile(p) ||
+        (canDeleteProfile(p) && profileHasCategory(p, resource.data.get('categoria', '')))
+      );
     }
 
     match /usuarios/{uid} {
@@ -126,78 +184,72 @@ service cloud.firestore {
 
     match /torito_jugadoras/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_partidos/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_asistenciaTORITO/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_configuracionAsistenciaTORITO/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocumentForId(id);
-      allow update: if canUpdateCategoryDocumentForId(id);
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_testeos_torito/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_tiemposRendimiento/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_biblioteca_ejercicios/{id} {
-      allow read: if activeUser() && (
-        isAdmin() ||
-        resource.data.get('categoria', '') == 'Todas' ||
-        categoryAllowed(resource.data.get('categoria', ''))
-      );
-      allow create: if isAdmin() || (canEdit() &&
-        request.resource.data.keys().hasAny(['categoria']) &&
-        categoryAllowed(request.resource.data.get('categoria', '')));
-      allow update: if isAdmin() || (canEdit() &&
-        categoryAllowed(resource.data.get('categoria', '')) &&
-        categoryAllowed(request.resource.data.get('categoria', '')) &&
-        request.resource.data.get('categoria', '') == resource.data.get('categoria', ''));
-      allow delete: if canDelete() &&
-        (isAdmin() || categoryAllowed(resource.data.get('categoria', '')));
+      allow read: if signedIn() && exists(profilePath(request.auth.uid)) &&
+        canReadLibrary(resource.data);
+      allow create: if signedIn() && exists(profilePath(request.auth.uid)) &&
+        canCreateLibrary();
+      allow update: if signedIn() && exists(profilePath(request.auth.uid)) &&
+        canUpdateLibrary();
+      allow delete: if signedIn() && exists(profilePath(request.auth.uid)) &&
+        canDeleteLibrary();
     }
     match /torito_video_analisis/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_psicologia/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /informes_partidos/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocument();
-      allow update: if canUpdateCategoryDocument();
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_informes_partidos/{id} {
@@ -207,20 +259,20 @@ service cloud.firestore {
 
     match /torito_planificacion_categoriasTORITO/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocumentForId(id);
-      allow update: if canUpdateCategoryDocumentForId(id);
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_gimnasio_categoriasTORITO/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocumentForId(id);
-      allow update: if canUpdateCategoryDocumentForId(id);
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_calculadora_categoriasTORITO/{id} {
       allow read: if canReadCategoryDocument(id, resource.data);
-      allow create: if canCreateCategoryDocumentForId(id);
-      allow update: if canUpdateCategoryDocumentForId(id);
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
 
