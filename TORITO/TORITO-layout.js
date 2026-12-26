@@ -966,7 +966,7 @@
   // Gestor USB/SSD único: se carga desde el layout compartido en todos los módulos.
   // La Biblioteca conserva su integración específica, pero el acceso global vive aquí.
   const usbGlobal = document.createElement("script");
-  usbGlobal.src = "./torito-usb-global.js?v=20261226-global1";
+  usbGlobal.src = "./torito-usb-global.js?v=20261226-global2";
   usbGlobal.async = true;
   usbGlobal.onerror = () => console.warn("TORITO: no se pudo cargar el administrador USB/SSD global.");
   document.head.appendChild(usbGlobal);
