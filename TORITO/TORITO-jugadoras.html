@@ -2290,6 +2290,13 @@
                 conflicto.code = "torito/conflict";
                 throw conflicto;
               }
+              const revisionRemota = Number.isSafeInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
+              const revisionEsperada = Number.isSafeInteger(jugadora._syncRevision) && jugadora._syncRevision >= 0 ? jugadora._syncRevision : 0;
+              if (revisionRemota !== revisionEsperada) {
+                const conflicto = new Error("La versión del plantel cambió desde otro dispositivo.");
+                conflicto.code = "torito/conflict";
+                throw conflicto;
+              }
               transaction.delete(ref);
             });
             window.TORITO_ESTADO_GUARDADO?.("guardado", "Plantel actualizado en la nube");
