@@ -3137,7 +3137,11 @@ async function guardarSesionAsistenciaConRevision(id, sesion) {
 const consultaSesionesAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_asistenciaTORITO"));
 if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, async (snapshot) => {
   const remotas = {};
-  snapshot.forEach(docSnap => { const dato = docSnap.data(); if (puedeGestionarAsistencia(dato.categoria)) remotas[docSnap.id] = dato; });
+  snapshot.forEach(docSnap => {
+    const dato = docSnap.data() || {};
+    const categoriaDato = dato.categoria || dato.division || "";
+    if (puedeGestionarAsistencia(categoriaDato)) remotas[docSnap.id] = { ...dato, categoria: categoriaDato };
+  });
   const combinadas = { ...remotas };
   const pendientes = [];
 
