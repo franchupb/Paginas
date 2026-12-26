@@ -2777,6 +2777,7 @@ window.firebaseGimnasioReady = (async () => {
     doc,
     getDoc,
     setDoc,
+    runTransaction,
     serverTimestamp
   } = await import(
     "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js"
@@ -2798,23 +2799,53 @@ const firebaseConfig = {
 
   window.cargarGimnasioNube = async () => {
     const resultado = await getDoc(referenciaCloud);
-    if (resultado.exists()) return resultado.data().datos || null;
-    return null;
+    if (!resultado.exists()) return { datos: null, revision: 0 };
+    const contenido = resultado.data() || {};
+    return {
+      datos: contenido.datos || null,
+      revision: Number.isSafeInteger(contenido.revision) ? contenido.revision : 0
+    };
   };
 
+  // Cola local + transacción Firestore con control de versión.
+  // Una sesión desactualizada nunca reemplaza silenciosamente datos más nuevos.
   let colaGuardado = Promise.resolve();
+  let revisionGimnasioNube = 0;
 
   window.guardarGimnasioEnNube = (datos) => {
     const copia = JSON.parse(JSON.stringify(datos));
 
-    colaGuardado = colaGuardado.catch(() => {}).then(() =>
-      setDoc(referenciaCloud, {
-        datos: copia,
-        actualizado: serverTimestamp()
-      })
-    );
+    colaGuardado = colaGuardado.then(async () => {
+      await runTransaction(dbCloud, async (transaccion) => {
+        const actual = await transaccion.get(referenciaCloud);
+        const contenidoActual = actual.exists() ? (actual.data() || {}) : {};
+        const revisionActual = Number.isSafeInteger(contenidoActual.revision)
+          ? contenidoActual.revision
+          : 0;
+
+        if (revisionActual !== revisionGimnasioNube) {
+          const conflicto = new Error(
+            "La rutina cambió desde otro dispositivo. Se conservaron tus cambios localmente para evitar sobrescribir la versión nueva."
+          );
+          conflicto.code = "gimnasio/conflict";
+          throw conflicto;
+        }
+
+        transaccion.set(referenciaCloud, {
+          datos: copia,
+          revision: revisionActual + 1,
+          actualizado: serverTimestamp()
+        });
+
+        revisionGimnasioNube = revisionActual + 1;
+      });
+    });
 
     return colaGuardado;
+  };
+
+  window.establecerRevisionGimnasioNube = revision => {
+    revisionGimnasioNube = Number.isSafeInteger(revision) ? revision : 0;
   };
 
   return true;
@@ -3271,6 +3302,9 @@ function crearRutina() {
 function rutinaTieneDatos(rutina) {
   if (!rutina || typeof rutina !== "object") return false;
 
+  // Una eliminación es un registro lógico: debe prevalecer sobre copias viejas.
+  if (rutina.eliminada === true) return true;
+
   if (
     String(rutina.nombre || "").trim() &&
     !/^(rutina|espacio)\s+\d+$/i.test(String(rutina.nombre).trim())
@@ -3479,15 +3513,18 @@ function combinarBases(local, nube) {
         const rutinaNube = rutinasNube[indice];
         const rutinaLocal = rutinasLocales[indice];
 
-        // Si la nube tiene información, se prioriza.
-        if (rutinaNube && rutinaTieneDatos(rutinaNube)) {
-          return rutinaNube;
+        const nubeTieneDatos = rutinaNube && rutinaTieneDatos(rutinaNube);
+        const localTieneDatos = rutinaLocal && rutinaTieneDatos(rutinaLocal);
+
+        // Entre dos versiones existentes, prevalece la marca temporal más nueva.
+        if (nubeTieneDatos && localTieneDatos) {
+          const fechaNube = Date.parse(rutinaNube.actualizada || "") || 0;
+          const fechaLocal = Date.parse(rutinaLocal.actualizada || "") || 0;
+          return fechaLocal > fechaNube ? rutinaLocal : rutinaNube;
         }
 
-        // Si la nube está vacía, se conserva la rutina local.
-        if (rutinaLocal && rutinaTieneDatos(rutinaLocal)) {
-          return rutinaLocal;
-        }
+        if (nubeTieneDatos) return rutinaNube;
+        if (localTieneDatos) return rutinaLocal;
 
         return rutinaNube || rutinaLocal || crearRutina();
       }
@@ -3520,18 +3557,19 @@ function guardarDB() {
 
     window.guardarGimnasioEnNube(db)
       .then(() => {
-        mostrarEstado("Rutina guardada correctamente en la nube.");
-
+        mostrarEstado("Rutinas guardadas y sincronizadas con la nube.");
         console.log("TORITO: Rutinas sincronizadas con Firestore.");
       })
       .catch(error => {
+        // Ante conflicto o error de red se bloquean nuevas escrituras automáticas.
+        // La copia local permanece intacta para una recuperación controlada.
         nubeListaParaGuardar = false;
-
         console.error("ERROR AL GUARDAR EN FIREBASE:", error);
 
         mostrarEstado(
-          "Error al guardar en la nube: " +
-          (error.code || error.message)
+          error.code === "gimnasio/conflict"
+            ? "Conflicto entre dispositivos: tus cambios siguen guardados en este equipo. Recargá los datos antes de volver a guardar."
+            : "No se pudo sincronizar. Tus cambios siguen guardados en este equipo. Revisá la conexión antes de reintentar."
         );
       });
 
@@ -3568,6 +3606,11 @@ function copiarObjeto(objeto) {
 
 function combinarRutinaGeneralEIndividual(general, individual) {
   const resultado = copiarObjeto(normalizarRutina(general));
+
+  if (resultado.eliminada === true) {
+    return resultado;
+  }
+
   const anterior = normalizarRutina(individual || crearRutina());
 
   resultado.rmPotencia1 = anterior.rmPotencia1 || general.rmPotencia1;
@@ -4793,13 +4836,20 @@ function eliminarRutinaGuardada(indice) {
 
   if (!confirm("¿Querés eliminar la rutina “" + rutina.nombre + "”?")) return;
 
-  db[clave][indice] = crearRutina();
+  const marcaEliminacion = () => ({
+    ...crearRutina(),
+    eliminada: true,
+    guardada: false,
+    actualizada: new Date().toISOString()
+  });
+
+  db[clave][indice] = marcaEliminacion();
 
   obtenerTodasLasJugadoras()
     .filter(j => normalizar(divisionJugadora(j)) === normalizar(division))
     .forEach(j => {
       asegurarRutinasIndividuales(j);
-      db[claveIndividual(division, idJugadora(j))][indice] = crearRutina();
+      db[claveIndividual(division, idJugadora(j))][indice] = marcaEliminacion();
     });
 
   guardarDB();
@@ -5113,10 +5163,14 @@ async function sincronizarGimnasioConNube() {
       throw new Error("No se inicializó la función de lectura de Firebase.");
     }
 
-    const datosNube = await window.cargarGimnasioNube();
+    const resultadoNube = await window.cargarGimnasioNube();
+    const datosNube = resultadoNube && resultadoNube.datos;
 
-    // Se combina con la base local actual, incluyendo cambios hechos
-    // mientras Firebase estaba conectándose.
+    if (typeof window.establecerRevisionGimnasioNube === "function") {
+      window.establecerRevisionGimnasioNube(resultadoNube?.revision ?? 0);
+    }
+
+    // La nube y el almacenamiento local se comparan por actualización.
     db = combinarBases(
       db,
       datosNube && typeof datosNube === "object" ? datosNube : {}
