@@ -2944,22 +2944,25 @@ const firebaseConfig = {
         }
         actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
       }
+      const fusionados=fusionarDatosGymPorPermiso(Object.assign({},...Array.from(actuales.values(),x=>x.datos)),copia);
+      const cambiadas=[];
       for(const categoria of permitidas){
-        const clave=idCategoriaGym(categoria),actual=actuales.get(categoria);
+        const clave=idCategoriaGym(categoria),actual=actuales.get(categoria),seccion=clavesGymDeCategoria(fusionados,categoria);
+        if(JSON.stringify(seccion)===JSON.stringify(actual.datos||{}))continue;
         if(actual.revision!==revisionGimnasioNube[clave]){
           const error=new Error("Los datos de "+categoria+" cambiaron desde otro dispositivo. Se conservaron tus cambios locales.");
           error.code="gimnasio/conflict";throw error;
         }
+        cambiadas.push({categoria,actual,seccion,clave});
       }
-      const fusionados=fusionarDatosGymPorPermiso(Object.assign({},...Array.from(actuales.values(),x=>x.datos)),copia);
-      for(const categoria of permitidas){
-        const actual=actuales.get(categoria),seccion=clavesGymDeCategoria(fusionados,categoria),revision=actual.revision+1;
-        const documento={categoria,datos:seccion,revision,versionEstructura:2,actualizado:serverTimestamp()};
+      const nuevas={...revisionGimnasioNube};
+      for(const {categoria,actual,seccion,clave} of cambiadas){
+        const revision=actual.revision+1,documento={categoria,datos:seccion,revision,versionEstructura:2,actualizado:serverTimestamp()};
         const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
         if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB. No se guardó ninguna categoría.");
-        tx.set(actual.ref,documento);
+        tx.set(actual.ref,documento);nuevas[clave]=revision;
       }
-      return Object.fromEntries(permitidas.map(c=>[idCategoriaGym(c),actuales.get(c).revision+1]));
+      return nuevas;
     })).then(revision=>{revisionGimnasioNube=normalizarRevisionGym(revision);});
     return colaGuardado;
   };
