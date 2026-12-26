@@ -1032,7 +1032,9 @@
   const esPaginaPrincipal = archivoActual === "banco santa fe - página principal.html";
 
   function ajustarPantalla() {
-    if (esPaginaPrincipal) sidebar.classList.remove("oculto");
+    // Página Principal: abierta en computadoras y cerrada en celulares.
+    // El resto de las páginas conserva el menú cerrado al ingresar.
+    if (esPaginaPrincipal && window.innerWidth > 760) sidebar.classList.remove("oculto");
     else sidebar.classList.add("oculto");
     actualizarEstado();
   }
