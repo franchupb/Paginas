@@ -4861,18 +4861,23 @@ function guardarBorradorConflictoPlanificacion(item) {
   })();
   const copia = JSON.parse(JSON.stringify(item));
   const clave = String(copia.categoria) + "::" + String(copia.claveSemana);
-  const indice = borradores.findIndex(registro => registro.clave === clave);
+  const creadoEn = new Date().toISOString();
+  const id = (window.crypto && typeof window.crypto.randomUUID === "function")
+    ? window.crypto.randomUUID()
+    : "borrador-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
   const borrador = {
+    id,
     clave,
     categoria: copia.categoria,
     claveSemana: copia.claveSemana,
-    creadoEn: new Date().toISOString(),
+    creadoEn,
     origen: "conflicto_planificacion",
     estado: "borrador_local_no_sincronizado",
     registro: copia.registro
   };
-  if (indice >= 0) borradores[indice] = borrador;
-  else borradores.push(borrador);
+  // No reemplazar borradores anteriores de la misma semana: cada recuperación
+  // conserva una versión independiente para poder volver atrás.
+  borradores.push(borrador);
   localStorage.setItem(CLAVE_BORRADORES_CONFLICTO_PLANIFICACION, JSON.stringify(borradores.slice(-50)));
   return borrador;
 }
@@ -4900,7 +4905,9 @@ function borradoresVisiblesConflictoPlanificacion() {
 }
 
 function exportarBorradorConflictoPlanificacion(item) {
-  if (!item || !borradoresVisiblesConflictoPlanificacion().some(actual => actual.clave === item.clave)) {
+  if (!item || !borradoresVisiblesConflictoPlanificacion().some(actual =>
+    (item.id && actual.id === item.id) || (!item.id && actual.clave === item.clave && actual.creadoEn === item.creadoEn)
+  )) {
     alert("No tenés permiso para acceder a este borrador.");
     return;
   }
