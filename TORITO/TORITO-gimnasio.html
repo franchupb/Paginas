@@ -2951,8 +2951,11 @@ const firebaseConfig = {
         const snap=await tx.get(ref);
         let contenido=snap.exists()?snap.data()||{}:null;
         if(!contenido){
-          const legacy=await tx.get(referenciaCloud);
-          contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
+          if(permisos.rol!=="admin")contenido={datos:{},revision:0};
+          else{
+            const legacy=await tx.get(referenciaCloud);
+            contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
+          }
         }
         actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
       }
@@ -2989,7 +2992,10 @@ const firebaseConfig = {
       for(const categoria of permitidas){
         const ref=referenciaCategoriaGym(categoria),snap=await tx.get(ref);
         let contenido=snap.exists()?snap.data()||{}:null;
-        if(!contenido){const legacy=await tx.get(referenciaCloud);contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};}
+        if(!contenido){
+          if(permisos.rol!=="admin")contenido={datos:{},revision:0};
+          else{const legacy=await tx.get(referenciaCloud);contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};}
+        }
         actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
       }
       for(const categoria of permitidas){
