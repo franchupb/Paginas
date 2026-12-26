@@ -1146,7 +1146,7 @@ function puedeVerRegistroTiempos(registro) {
     return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(registro.categoria));
 }
 function exigirEdicionTiempos(registro) {
-    if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
+    if (permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
         throw new Error("No tenés permiso para modificar registros de esta categoría.");
     }
 }
