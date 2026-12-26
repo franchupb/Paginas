@@ -233,7 +233,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
     <label class="saved-fav-filter"><input id="soloFavoritos" type="checkbox"><span>Mostrar solo favoritos</span></label>
    </div>
    <div class="saved-results-line"><span id="count">0 ejercicios</span><span class="saved-results-hint">Las nuevas tareas aparecerán automáticamente acá.</span></div>
-   <div id="lista" class="saved-grid"></div>
+   <div id="bibliotecaConflictosUI" class="panel" hidden style="margin:14px 0;border-color:#e6c98b;background:#fffdf7"><div class="head"><h3>Conflictos entre dispositivos</h3><span id="bibliotecaConflictosCount" class="count">0</span></div><p class="muted">Se conservaron ambas versiones. Elegí cuál usar; no se reemplaza nada sin tu confirmación.</p><div id="bibliotecaConflictosList"></div></div><div id="lista" class="saved-grid"></div>
    <div id="detalle"></div>
   </section>
  </div>
@@ -556,13 +556,15 @@ window.__setClubRecords=list=>{
   else if(p?.operacion==="upsert"&&p.registro)mapa.set(String(id),{...p.registro});
  });
  registros=[...mapa.values()].map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}));
- persistLocal();render();
+ persistLocal();render();renderConflictosBibliotecaUI();
  const cantidad=Object.keys(pendientes).length;
  setSyncState(cantidad?"local":"ok");
  if(cantidad){const estado=$("syncState");if(estado)estado.textContent=cantidad+" cambio(s) local(es) pendiente(s) de sincronizar"}
 };
+function renderConflictosBibliotecaUI(){const panel=$("bibliotecaConflictosUI"),list=$("bibliotecaConflictosList"),count=$("bibliotecaConflictosCount");if(!panel||!list)return;const entries=Object.entries(leerConflictosBiblioteca());panel.hidden=!entries.length;if(count)count.textContent=String(entries.length);list.innerHTML=entries.map(([id,x])=>'<article class="item"><div class="item-main"><strong>'+esc(x.local?.nombre||x.nube?.nombre||id)+'</strong><p>Versión local: '+esc(x.local?.actualizadoEn||"sin fecha")+' · Versión nube: '+esc(x.nube?.actualizadoEn||"sin fecha")+'</p><div class="chips"><span>Local · rev. '+esc(x.local?._syncRevision??0)+'</span><span>Nube · rev. '+esc(x.nube?._syncRevision??0)+'</span></div></div><div class="item-actions"><button class="btn light small" data-biblioteca-conflict="cloud" data-id="'+esc(id)+'">Usar nube</button><button class="btn primary small" data-biblioteca-conflict="local" data-id="'+esc(id)+'">Conservar local</button></div></article>').join("");}
+$("bibliotecaConflictosList")?.addEventListener("click",async e=>{const b=e.target.closest("[data-biblioteca-conflict]");if(!b)return;b.disabled=true;try{if(b.dataset.bibliotecaConflict==="cloud"){if(!window.TORITO_BIBLIOTECA_CONFLICTOS.usarNube(b.dataset.id))throw new Error("No se pudo aplicar la versión de nube.");}else await window.TORITO_BIBLIOTECA_CONFLICTOS.conservarLocal(b.dataset.id);renderConflictosBibliotecaUI();}catch(err){aviso(err.message||"No se pudo resolver el conflicto.");}finally{b.disabled=false;}});
 try{registros=JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}))}catch(e){registros=[]}$("selectorCategoria")?.addEventListener("change",render);
-render();boardDraw("tactico");boardDraw("fisica");
+render();renderConflictosBibliotecaUI();boardDraw("tactico");boardDraw("fisica");
 window.TORITO_BIBLIOTECA_CONFLICTOS={
  listar:()=>JSON.parse(JSON.stringify(leerConflictosBiblioteca())),
  usarNube:id=>{const v=leerConflictosBiblioteca(),x=v[String(id)];if(!x)return false;const p=leerPendientesBiblioteca();delete p[String(id)];if(!guardarPendientesBiblioteca(p))return false;const i=registros.findIndex(r=>String(r.id)===String(id));if(i>=0)registros[i]={...x.nube};else registros.unshift({...x.nube});if(!persistLocal())return false;delete v[String(id)];guardarConflictosBiblioteca(v);render();return true},
