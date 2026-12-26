@@ -76,7 +76,7 @@ function inferirDesdeId(id) {
   let s = String(id || "");
   try { s = decodeURIComponent(s); } catch (_) {}
   s = s.replace(/^__biblioteca__/, "");
-  const prefijo = s.match(/^(Sub\s*10|Sub\s*12|Sub\s*14|Sub\s*16|Primera)(?:_|$)/i);
+  const prefijo = s.match(/^(Sub[ _]*10|Sub[ _]*12|Sub[ _]*14|Sub[ _]*16|Primera)(?:_|$)/i);
   if (prefijo) return normalizarCategoria(prefijo[1]);
   const simple = normalizarCategoria(s);
   if (simple) return simple;
