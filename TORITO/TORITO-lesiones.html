@@ -2676,7 +2676,7 @@ function puedeGestionarLesion(registro) {
     return esAdmin || categoriasPermitidas.includes(normalizarCategoriaLesiones(registro.categoria));
 }
 function exigirEdicionLesion(registro) {
-    if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true || !puedeGestionarLesion(registro)) {
+    if (permisosIniciales.puedeEditar !== true || !puedeGestionarLesion(registro)) {
         throw new Error("No tenés permiso para modificar lesiones de esta categoría.");
     }
 }
