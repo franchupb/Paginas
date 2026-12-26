@@ -208,7 +208,7 @@
 <div class="modal"><div class="modal-head"><h3 id="modalVideoTitulo">Agregar material audiovisual</h3><button class="icon-btn" data-cerrar="modalVideo" aria-label="Cerrar">✕</button></div>
 <div class="tabs"><button class="tab active" data-tipo="archivo">Abrir archivo local</button><button class="tab" data-tipo="veo">Enlace Veo / externo</button></div>
 <form id="formVideo"><div id="bloqueArchivo" class="form-grid">
-<div class="campo full"><label for="archivoVideo">ARCHIVO DE VIDEO EN ESTE DISPOSITIVO</label><input id="archivoVideo" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v"><small>El archivo se conserva en este navegador y dispositivo; solo la ficha se sincroniza. Máximo 2 GB.</small><div class="acciones" style="margin-top:9px"><button class="btn" type="button" id="btnElegirVideoUSB">Elegir desde USB/SSD</button><span class="subtexto" id="videoUsbSeleccionado" role="status">También podés usar un archivo local.</span></div></div>
+<div class="campo full"><label for="archivoVideo">ARCHIVO DE VIDEO EN ESTE DISPOSITIVO</label><input id="archivoVideo" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.3gp,.3g2,.mpg,.mpeg,.mts,.m2ts,.wmv,.flv"><small>El archivo se conserva en este navegador y dispositivo; solo la ficha se sincroniza. Máximo 2 GB.</small><div class="acciones" style="margin-top:9px"><button class="btn" type="button" id="btnElegirVideoUSB">Elegir desde USB/SSD</button><span class="subtexto" id="videoUsbSeleccionado" role="status">También podés usar un archivo local.</span></div></div>
 </div><div id="bloqueEnlace" class="form-grid oculto">
 <div class="campo full"><label for="urlVideo">ENLACE DE VEO O VIDEO EXTERNO</label><input id="urlVideo" type="url" placeholder="https://…"><small>Guardamos el enlace original. Los enlaces privados de Veo pueden requerir iniciar sesión en Veo y abrirse en una pestaña nueva.</small></div>
 </div>
@@ -452,7 +452,7 @@ function seleccionarTipoCarga(tipo){tipoCarga=tipo;document.querySelectorAll("[d
 async function guardarArchivoUSB(file,referenciaUSB,metadata){
  asegurarAcceso();
  if(!file||!referenciaUSB?.path)throw new Error("No se recibió un archivo válido desde el USB/SSD.");
- const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/i.test(file.name);
+ const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i.test(file.name);
  if(!esVideo)throw new Error("El archivo seleccionado no parece ser un video.");
  if(file.size>2*1024*1024*1024)throw new Error("El video supera el máximo permitido de 2 GB.");
  const uid=auth.currentUser.uid,progreso=$("progresoSubida");
@@ -485,7 +485,7 @@ async function guardarArchivoUSB(file,referenciaUSB,metadata){
 async function guardarArchivo(file,metadata){
   asegurarAcceso();
   if(!file)throw new Error("Seleccioná un archivo de video.");
-  const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/i.test(file.name);
+  const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i.test(file.name);
   if(!esVideo)throw new Error("El archivo seleccionado no parece ser un video.");
   if(file.size>2*1024*1024*1024)throw new Error("El video supera el máximo permitido de 2 GB.");
   const uid=auth.currentUser.uid,progreso=$("progresoSubida");
@@ -580,7 +580,7 @@ async function ejecutarPitchReplay(){
   if(videoBlob.size>2*1024*1024*1024)throw new Error("El video supera el máximo local de 2 GB.");
   const fileName=(videoActual.archivoNombre||videoActual.titulo||"partido.mp4").replace(/[^a-zA-Z0-9._-]/g,"_");
   const form=new FormData();
-  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv)$/i)?fileName:fileName+".mp4");
+  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv|ogv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i)?fileName:fileName+".mp4");
   form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
   status.textContent="Enviando video al procesador local…";
   const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
