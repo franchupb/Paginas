@@ -248,6 +248,31 @@ button,input,select,textarea{font-family:inherit}
  }
 }
 
+
+/* BOTONES DE CABECERA EN FILA */
+:where(.cabecera-pagina,.encabezado-seccion,.encabezado-calendario,.page-heading,.encabezado) :is(.acciones-superiores-pagina,.botonera-heading,.botones-fixture,.hero-side,.acciones,.actions,.botonera,.grupo-botones,.acciones-cabecera){
+ display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+ align-items:center!important;justify-content:flex-end!important;gap:10px!important;
+ width:auto!important;max-width:100%!important;margin:0 0 0 auto!important;
+}
+:where(.cabecera-pagina,.encabezado-seccion,.encabezado-calendario,.page-heading,.encabezado) :is(.acciones-superiores-pagina,.botonera-heading,.botones-fixture,.hero-side,.acciones,.actions,.botonera,.grupo-botones,.acciones-cabecera) button{
+ display:inline-flex!important;flex:0 0 auto!important;align-self:center!important;
+ width:auto!important;min-width:max-content;max-width:100%;white-space:nowrap!important;
+}
+:where(.cabecera-pagina,.encabezado-seccion,.encabezado-calendario,.page-heading,.encabezado)>button{
+ display:inline-flex!important;flex:0 0 auto!important;align-self:center!important;
+ width:auto!important;white-space:nowrap!important;
+}
+@media(max-width:760px){
+ :where(.cabecera-pagina,.encabezado-seccion,.encabezado-calendario,.page-heading,.encabezado) :is(.acciones-superiores-pagina,.botonera-heading,.botones-fixture,.hero-side,.acciones,.actions,.botonera,.grupo-botones,.acciones-cabecera){
+  justify-content:flex-start!important;margin:12px 0 0!important;
+ }
+ :where(.cabecera-pagina,.encabezado-seccion,.encabezado-calendario,.page-heading,.encabezado) :is(.acciones-superiores-pagina,.botonera-heading,.botones-fixture,.hero-side,.acciones,.actions,.botonera,.grupo-botones,.acciones-cabecera) button,
+ :where(.cabecera-pagina,.encabezado-seccion,.encabezado-calendario,.page-heading,.encabezado)>button{
+  width:auto!important;flex:0 1 auto!important;
+ }
+}
+
 </style>
 </head>
 <body>
