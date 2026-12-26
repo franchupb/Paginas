@@ -2892,7 +2892,10 @@ function normalizarObjetoPartido(p, indice = 0) {
             : String(golesAdiur),
         golesRival: golesRival === "" || golesRival === null
             ? ""
-            : String(golesRival)
+            : String(golesRival),
+        _syncRevision: Number.isSafeInteger(p._syncRevision) && p._syncRevision >= 0
+            ? p._syncRevision
+            : 0
     };
 }
 
@@ -2943,24 +2946,39 @@ async function guardarPartidoEnNube(partido) {
     actualizarIndicadorGuardado("guardando", "⏳ Guardando en la nube...");
     try {
         const referencia = doc(db, "torito_partidos", String(partido.id));
-        await runTransaction(db, async transaccion => {
+        const revisionEsperada = Number.isSafeInteger(partido._syncRevision) && partido._syncRevision >= 0
+            ? partido._syncRevision
+            : 0;
+        const revisionNueva = await runTransaction(db, async transaccion => {
             const existente = await transaccion.get(referencia);
+            const datosExistentes = existente.exists() ? (existente.data() || {}) : {};
             if (existente.exists()) {
-                const datosExistentes = existente.data() || {};
                 const categoriaExistente = datosExistentes.division || datosExistentes.categoria || "";
-                if (
-                    normalizarCategoriaPartidos(categoriaExistente) !==
-                    normalizarCategoriaPartidos(partido.division)
-                ) {
-                    throw new Error("El identificador ya pertenece a un partido de otra categoría. No se sobrescribieron sus datos.");
+                if (!categoriaExistente || normalizarCategoriaPartidos(categoriaExistente) !== normalizarCategoriaPartidos(partido.division)) {
+                    throw new Error("El identificador ya pertenece a un partido de otra categoría o sin categoría verificable. No se sobrescribieron sus datos.");
                 }
             }
+            const revisionRemota = Number.isSafeInteger(datosExistentes._syncRevision) && datosExistentes._syncRevision >= 0
+                ? datosExistentes._syncRevision
+                : 0;
+            if (revisionRemota !== revisionEsperada) {
+                const error = new Error("El partido cambió desde otro dispositivo. Se conservó la versión remota y no se sobrescribió.");
+                error.code = "torito/conflict";
+                throw error;
+            }
+            const siguiente = revisionRemota + 1;
             transaccion.set(referencia, {
                 ...partido,
+                _syncRevision: siguiente,
                 actualizadoPor: usuarioGuardado,
                 actualizadoEl: new Date().toISOString()
             });
+            return siguiente;
         });
+        partido._syncRevision = revisionNueva;
+        const indiceGuardado = partidos.findIndex(p => String(p.id) === String(partido.id));
+        if (indiceGuardado >= 0) partidos[indiceGuardado]._syncRevision = revisionNueva;
+        respaldarEnLocalStorage();
         actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
         return true;
     } catch (error) {
@@ -2970,7 +2988,7 @@ async function guardarPartidoEnNube(partido) {
     }
 }
 
-async function eliminarPartidoEnNube(id) {
+async function eliminarPartidoEnNube(id, revisionEsperada = 0, categoriaEsperada = "") {
     const partidoLocal = partidos.find(p => String(p.id) === String(id));
     if (!puedeEliminar || !puedeGestionarCategoriaPartido(partidoLocal?.division)) {
         throw new Error("No tenés permiso para eliminar partidos de esta categoría.");
@@ -2993,11 +3011,19 @@ async function eliminarPartidoEnNube(id) {
             if (!puedeGestionarCategoriaPartido(categoriaRemota)) {
                 throw new Error("El partido en la nube pertenece a una categoría que tu perfil no puede gestionar.");
             }
-            if (
-                normalizarCategoriaPartidos(categoriaRemota) !==
-                normalizarCategoriaPartidos(partidoLocal?.division)
-            ) {
-                throw new Error("La categoría del partido cambió en la nube. Se canceló la eliminación para proteger los datos.");
+            if (!categoriaRemota || normalizarCategoriaPartidos(categoriaRemota) !== normalizarCategoriaPartidos(categoriaEsperada || partidoLocal?.division)) {
+                throw new Error("La categoría del partido cambió o no se puede verificar. Se canceló la eliminación.");
+            }
+            const revisionRemota = Number.isSafeInteger(datosRemotos._syncRevision) && datosRemotos._syncRevision >= 0
+                ? datosRemotos._syncRevision
+                : 0;
+            const revisionLocal = Number.isSafeInteger(revisionEsperada) && revisionEsperada >= 0
+                ? revisionEsperada
+                : 0;
+            if (revisionRemota !== revisionLocal) {
+                const error = new Error("El partido cambió desde otro dispositivo. No se eliminó ninguna versión.");
+                error.code = "torito/conflict";
+                throw error;
             }
             transaccion.delete(referencia);
         });
@@ -3553,10 +3579,17 @@ async function eliminarPartido(id) {
 
     if (!confirmar) return;
 
+    const respaldoAnterior = partidos;
     partidos = partidos.filter(p => String(p.id) !== String(id));
     renderizarFixture();
 
-    await eliminarPartidoEnNube(id);
+    const eliminado = await eliminarPartidoEnNube(id, partido._syncRevision, partido.division || partido.categoria);
+    if (!eliminado) {
+        partidos = respaldoAnterior;
+        respaldarEnLocalStorage();
+        renderizarFixture();
+        alert("No se pudo confirmar la eliminación en la nube. El partido se restauró para proteger la versión más reciente.");
+    }
 }
 
 /* =====================================================
