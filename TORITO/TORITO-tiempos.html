@@ -1164,9 +1164,7 @@ function consultaTiemposPorCategoria(ref, incluirDivision = false) {
     if (esAdminTiempos) return ref;
     const originales = (permisosIniciales.categorias || []).filter(c => categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(c)));
     if (!originales.length) return null;
-    return query(ref, incluirDivision
-        ? or(where("categoria", "in", originales), where("division", "in", originales))
-        : where("categoria", "in", originales));
+    return query(ref, where("categoria", "in", originales));
 }
 
 // ======================================
