@@ -1227,6 +1227,7 @@ if (consultaRegistrosTiempos) onSnapshot(
 // ======================================
 
 async function guardarTiempoConRevision(registro) {
+    if (registro && !registro.categoria && registro.division) registro.categoria = registro.division;
     exigirEdicionTiempos(registro);
     const referencia=doc(db,"torito_tiemposRendimiento",String(registro.id));
     const revisionEsperada=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
