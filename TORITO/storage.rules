@@ -14,10 +14,35 @@ service firebase.storage {
       );
     }
     function canEdit(category) {
-      // Mantener el mismo criterio que la interfaz: admin o permiso
-      // explícito de edición. El nombre del rol por sí solo no concede escritura.
+      // Replica la precedencia de TORITO-permisos.js:
+      // campo directo booleano > permisos.puedeEditar booleano > valor por rol.
+      let p = profile();
+      let permisos = p.get('permisos', {});
+      let directo = p.get('puedeEditar', null);
+      let anidado = permisos.get('puedeEditar', null);
+      let rolPorDefecto = p.rol in [
+        'admin', 'administrador', 'superadmin',
+        'editor', 'editora', 'coordinador', 'coordinadora',
+        'cuerpo_tecnico', 'cuerpotecnico', 'tecnico', 'tecnica',
+        'entrenador', 'entrenadora', 'preparadorfisico', 'preparador'
+      ];
       return categoryAllowed(category) && (
-        profile().rol == 'admin' || profile().puedeEditar == true
+        (directo is bool && directo == true) ||
+        (!(directo is bool) && anidado is bool && anidado == true) ||
+        (!(directo is bool) && !(anidado is bool) && rolPorDefecto)
+      );
+    }
+    function canDelete(category) {
+      // La interfaz reserva el borrado para puedeEliminar; por defecto, solo admin.
+      let p = profile();
+      let permisos = p.get('permisos', {});
+      let directo = p.get('puedeEliminar', null);
+      let anidado = permisos.get('puedeEliminar', null);
+      let rolPorDefecto = p.rol in ['admin', 'administrador', 'superadmin'];
+      return categoryAllowed(category) && (
+        (directo is bool && directo == true) ||
+        (!(directo is bool) && anidado is bool && anidado == true) ||
+        (!(directo is bool) && !(anidado is bool) && rolPorDefecto)
       );
     }
     // Recursos multimedia de ejercicios. Los archivos son inmutables:
@@ -39,8 +64,7 @@ service firebase.storage {
             && request.resource.size <= 1024 * 1024 * 1024)
         );
       allow update: if false;
-      allow delete: if canEdit(category) &&
-        (request.auth.uid == uid || profile().rol == 'admin' || profile().puedeEliminar == true);
+      allow delete: if canDelete(category);
     }
 
     // Compatibilidad con la ruta anterior de videos.
@@ -51,8 +75,7 @@ service firebase.storage {
         && request.resource.size <= 1024 * 1024 * 1024
         && request.resource.contentType.matches('video/(mp4|webm|quicktime)');
       allow update: if false;
-      allow delete: if canEdit(category) &&
-        (request.auth.uid == uid || profile().rol == 'admin' || profile().puedeEliminar == true);
+      allow delete: if canDelete(category);
     }
 
     match /{allPaths=**} { allow read, write: if false; }
