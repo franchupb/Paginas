@@ -172,9 +172,9 @@ test("coordinadora conserva el permiso de edición predeterminado del sistema", 
 
 test("Liana puede consultar una planilla de testeos vacía solo de Primera", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
-  const propia = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Primera_2026-12")));
+  const propia = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Primera_2027-01")));
   assert.equal(propia.exists(), false);
-  await assertFails(getDoc(doc(db, "torito_testeos_torito", "Sub_14_2026-12")));
+  await assertFails(getDoc(doc(db, "torito_testeos_torito", "Sub_14_2027-01")));
 });
 
 test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14", async () => {
