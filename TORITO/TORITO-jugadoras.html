@@ -2255,7 +2255,7 @@
         }
         const jugadora = jugadoras.find(j => j.id === id);
         if (!jugadora) return;
-        if (!puedeAccederCategoria(jugadora.categoria)) {
+        if (!puedeAccederCategoria(categoriaJugadoraPlantel(jugadora))) {
           alert("No tenés permiso para eliminar esta jugadora.");
           return;
         }
