@@ -433,6 +433,14 @@ function renderizarEventos(){renderizarLineaTiempoTactica();const videoId=videoA
 function suscribirCategoria(){
  const generacion=++generacionCategoriaVideos;
  const categoriaSuscrita=categoria();
+ const categoriasPermitidas=permisos?.rol==="admin"?["sub10","sub12","sub14","sub16","primera"]:(permisos?.categorias||[]).map(normalizarCategoria);
+ if(!categoriasPermitidas.includes(normalizarCategoria(categoriaSuscrita))){
+  if(unsubscribe){unsubscribe();unsubscribe=null;}
+  videoActual=null;videos=[];clips=[];notas=[];mapasCampo=[];seguimientosCampo=[];deteccionesAsistidas=[];pasesConfirmadosIA=[];calibracionesCancha=[];
+  limpiarReproductor();renderizarVideos();
+  estado("Tu perfil no tiene acceso a la categoría seleccionada. No se consultó la biblioteca.","error");
+  return;
+ }
  const categoriaAnterior=videoActual?.categoria||videos[0]?.categoria||videosLocales[0]?.categoria||"";
  const elementosAnteriores=[...videos,...videosLocales];
  actualizarFiltroJugadorasMomentos();
