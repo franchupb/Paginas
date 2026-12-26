@@ -1252,18 +1252,23 @@ function renderizarDetecciones(){
  $("btnGuardarDetecciones").addEventListener("click",()=>guardarDetecciones().catch(e=>estado(e.message,"error")));
 }
 async function guardarDetecciones(){
- asegurarAcceso();
- if(!videoActual||!deteccionesFotograma.length)throw new Error("No hay detecciones para guardar.");
- const selects=[...$("resultadosDeteccion").querySelectorAll("[data-deteccion-jugadora]")];
- const lote=deteccionesFotograma.map(d=>{
-  const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
-  const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
-  return {tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
- });
- for(const item of lote)await addDoc(collection(db,COLECCION),item);
- $("estadoDeteccion").textContent=lote.length+" detecciones guardadas en Firebase.";
- estado(lote.length+" detecciones asistidas guardadas.","ok");
+  asegurarAcceso();
+  if(!videoActual||!deteccionesFotograma.length)throw new Error("No hay detecciones para guardar.");
+  const selects=[...$("resultadosDeteccion").querySelectorAll("[data-deteccion-jugadora]")];
+  const lote=deteccionesFotograma.map(d=>{
+   const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
+   const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
+   return {tipoRegistro:"deteccion_asistida",categoria:videoActual.categoria||categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.ancho},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+  });
+  if(lote.length>450)throw new Error("Hay demasiadas detecciones para guardar en una sola operación segura. Reducí la selección y volvé a intentar.");
+  const categoriaVideo=videoActual.categoria||categoria();
+  if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las detecciones.");
+  const referencias=lote.map(()=>doc(collection(db,COLECCION)));
+  await runTransaction(db,async tx=>{referencias.forEach((ref,i)=>tx.set(ref,{...lote[i],categoria:categoriaVideo,_syncRevision:0}));});
+  $("estadoDeteccion").textContent=lote.length+" detecciones guardadas en Firebase.";
+  estado(lote.length+" detecciones asistidas guardadas.","ok");
 }
+
 function metricasColectivas(videoId){
  const cs=clips.filter(x=>x.videoId===videoId),ms=mapasCampo.filter(x=>x.videoId===videoId),ts=seguimientosCampo.filter(x=>x.videoId===videoId);
  const marcas=ms.flatMap(m=>Array.isArray(m.marcas)?m.marcas:[]);
