@@ -57,9 +57,9 @@
    if(!weeks||typeof weeks!=="object"||Array.isArray(weeks))continue;
    for(const [weekKey,record] of Object.entries(weeks)){
     if(!record||typeof record!=="object"||Array.isArray(record)){result.failed++;continue;}
-    const remoteCategory=remote&&remote[category]&&typeof remote[category]==="object"?remote[category]:{};
-    if(Object.prototype.hasOwnProperty.call(remoteCategory,weekKey)){result.existing++;continue;}
     const canonicalCategory=CATEGORIES.find(item=>norm(item)===norm(category));
+    const remoteCategory=remote&&remote[canonicalCategory]&&typeof remote[canonicalCategory]==="object"?remote[canonicalCategory]:{};
+    if(Object.prototype.hasOwnProperty.call(remoteCategory,weekKey)){result.existing++;continue;}
     tasks.push({category:canonicalCategory,weekKey,record});
    }
   }
