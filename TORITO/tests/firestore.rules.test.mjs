@@ -51,6 +51,28 @@ before(async () => {
     await setDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera"), {
       id: "ejercicio-primera", categoria: "Primera", nombre: "Ejercicio"
     });
+    const categoriaDocs = [
+      ["torito_partidos", "partido-primera", { categoria: "Primera" }],
+      ["torito_asistenciaTORITO", "asistencia-primera", { categoria: "Primera" }],
+      ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera", { categoria: "Primera", dias: [] }],
+      ["torito_lesiones", "lesion-primera", { division: "Primera" }],
+      ["torito_testeos_torito", "Primera_2026-12", { division: "Primera" }],
+      ["torito_tiemposRendimiento", "tiempo-primera", { categoria: "Primera" }],
+      ["torito_video_analisis", "video-primera", { categoria: "Primera" }],
+      ["torito_psicologia", "psico-primera", { categoria: "Primera" }],
+      ["informes_partidos", "informe-primera", { division: "Primera" }],
+      ["torito_informes_partidos", "informe-legacy-primera", { categoria: "Primera" }],
+      ["torito_gimnasio_categoriasTORITO", "primera", { categoria: "Primera", datos: {} }],
+      ["torito_calculadora_categoriasTORITO", "primera", { categoria: "Primera", plan: {} }]
+    ];
+    for (const [collectionName, id, data] of categoriaDocs) {
+      await setDoc(doc(db, collectionName, id), data);
+    }
+    await setDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: {} });
+    await setDoc(doc(db, "torito_plantel", "jugadoras"), { lista: [] });
+    await setDoc(doc(db, "torito_planificacionTORITO", "principal"), { datos: {} });
+    await setDoc(doc(db, "torito_gimnasioTORITO", "principal"), { datos: {} });
+    await setDoc(doc(db, "torito_calculadoraTORITO", "principal"), { plans: {} });
   });
 });
 
@@ -153,4 +175,46 @@ test("Liana puede consultar una planilla de testeos vacía solo de Primera", asy
   const propia = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Primera_2026-12")));
   assert.equal(propia.exists(), false);
   await assertFails(getDoc(doc(db, "torito_testeos_torito", "Sub_14_2026-12")));
+});
+
+test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const propias = [
+    ["torito_partidos", "partido-primera"],
+    ["torito_asistenciaTORITO", "asistencia-primera"],
+    ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera"],
+    ["torito_lesiones", "lesion-primera"],
+    ["torito_testeos_torito", "Primera_2026-12"],
+    ["torito_tiemposRendimiento", "tiempo-primera"],
+    ["torito_video_analisis", "video-primera"],
+    ["torito_psicologia", "psico-primera"],
+    ["informes_partidos", "informe-primera"],
+    ["torito_informes_partidos", "informe-legacy-primera"],
+    ["torito_gimnasio_categoriasTORITO", "primera"],
+    ["torito_calculadora_categoriasTORITO", "primera"]
+  ];
+  for (const [collectionName, id] of propias) {
+    await assertSucceeds(getDoc(doc(db, collectionName, id)));
+  }
+  await assertSucceeds(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
+  for (const [collectionName, id] of [
+    ["torito_plantel", "jugadoras"],
+    ["torito_planificacionTORITO", "principal"],
+    ["torito_gimnasioTORITO", "principal"],
+    ["torito_calculadoraTORITO", "principal"]
+  ]) {
+    await assertFails(getDoc(doc(db, collectionName, id)));
+  }
+});
+
+test("los documentos globales históricos siguen disponibles para Fran", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  for (const [collectionName, id] of [
+    ["torito_plantel", "jugadoras"],
+    ["torito_planificacionTORITO", "principal"],
+    ["torito_gimnasioTORITO", "principal"],
+    ["torito_calculadoraTORITO", "principal"]
+  ]) {
+    await assertSucceeds(getDoc(doc(db, collectionName, id)));
+  }
 });
