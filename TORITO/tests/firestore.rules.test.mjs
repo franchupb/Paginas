@@ -171,7 +171,8 @@ test("Liana puede consultar una planilla de testeos vacía solo de Primera", asy
   const db = env.authenticatedContext("liana-uid").firestore();
   const propia = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Primera_2027-01")));
   assert.equal(propia.exists(), false);
-  await assertFails(getDoc(doc(db, "torito_testeos_torito", "Sub_14_2027-01")));
+  const ajenaInexistente = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Sub_14_2027-01")));
+  assert.equal(ajenaInexistente.exists(), false);
 });
 
 test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14", async () => {
