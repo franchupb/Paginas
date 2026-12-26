@@ -573,6 +573,22 @@ window.TORITO_BIBLIOTECA_CONFLICTOS={
 window.TORITO_BIBLIOTECA_BACKUP={
  exportRecords:()=>JSON.parse(JSON.stringify(registros)),
  exportConflicts:()=>JSON.parse(JSON.stringify(leerConflictosBiblioteca())),
+ importConflicts:incoming=>{
+  if(!canEdit())throw new Error("Tu perfil no tiene permiso para restaurar conflictos.");
+  if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw new Error("El respaldo de conflictos no tiene un formato válido.");
+  const entries=Object.entries(incoming);
+  if(entries.length>2000)throw new Error("El respaldo supera el límite de 2.000 conflictos.");
+  const current=leerConflictosBiblioteca(),result={imported:0,existing:0,invalid:0};
+  for(const [id,item] of entries){
+   if(!id||id.length>180||["__proto__","prototype","constructor"].includes(id)||!item||typeof item!=="object"||Array.isArray(item)||!item.local||typeof item.local!=="object"||Array.isArray(item.local)||!item.nube||typeof item.nube!=="object"||Array.isArray(item.nube)){result.invalid++;continue;}
+   if(current[id]){result.existing++;continue;}
+   current[id]={local:JSON.parse(JSON.stringify(item.local)),nube:JSON.parse(JSON.stringify(item.nube)),detectadoEn:String(item.detectadoEn||"")};
+   result.imported++;
+  }
+  if(result.imported&&!guardarConflictosBiblioteca(current))throw new Error("No se pudieron guardar los conflictos recuperados en este dispositivo.");
+  renderConflictosBibliotecaUI();
+  return result;
+ },
  importRecords:async incoming=>{
   if(!canEdit())throw new Error("Tu perfil no tiene permiso para importar ejercicios.");
   if(!Array.isArray(incoming))throw new Error("El respaldo no contiene una lista válida de ejercicios.");
