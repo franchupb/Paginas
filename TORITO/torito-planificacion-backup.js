@@ -42,6 +42,7 @@
   status("Respaldo exportado: "+count+" microciclos de "+Object.keys(datos).length+" categorías. Guardá el JSON en TORITO_MULTIMEDIA/07_RESPALDOS del USB/SSD.","ok");
  }
  async function importBackup(file){
+  if(!file||typeof file.size!=="number"||file.size<=0)throw new Error("Seleccioná un archivo de respaldo válido.");
   if(file.size>25*1024*1024)throw new Error("El archivo supera 25 MB.");
   const p=window.TORITO_PERMISOS;
   if(!p)throw new Error("TORITO todavía está validando tu perfil.");
