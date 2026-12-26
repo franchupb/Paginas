@@ -4156,7 +4156,7 @@ window.guardarPlanillaEnBiblioteca=async function(){
           throw error;
         }
         const siguiente=revision+1;
-        transaccion.set(referenciaBiblioteca,{...snapshot,_syncRevision:siguiente});
+        transaccion.set(referenciaBiblioteca,{...snapshot,categoria:snapshot.categoria||snapshot.division||division,_syncRevision:siguiente});
         return siguiente;
       });
       revisionesBibliotecaTesteos.set(idBiblioteca,revisionNuevaBiblioteca);
