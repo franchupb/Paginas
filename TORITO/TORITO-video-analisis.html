@@ -271,11 +271,16 @@ async function leerBlobLocal(id){const dbLocal=await abrirDBLocal();return new P
 async function borrarBlobLocal(id){const dbLocal=await abrirDBLocal();return new Promise((resolve,reject)=>{const tx=dbLocal.transaction(DB_LOCAL_STORE,"readwrite");tx.objectStore(DB_LOCAL_STORE).delete(id);tx.oncomplete=()=>{dbLocal.close();resolve();};tx.onerror=()=>{dbLocal.close();reject(tx.error);};});}
 async function hidratarVideosLocales(lista){return Promise.all(lista.map(async item=>{if(!item.localOnly)return item;try{const blob=await leerBlobLocal(item.id);if(!blob)return {...item,localUnavailable:true};let url=archivosLocales.get(item.id);if(!url){url=URL.createObjectURL(blob);archivosLocales.set(item.id,url);}return {...item,localURL:url};}catch(error){console.warn("No se pudo recuperar el video local",item.id,error);return {...item,localUnavailable:true};}}));}
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
+let sincronizacionVideosEnCurso=false;
 async function sincronizarVideosPendientes(){
  const pendientes=leerPendientesVideoLocal();if(!pendientes.length)return;
- if(!auth.currentUser||!navigator.onLine){actualizarEstadoVideosPendientes();return;}
+ if(sincronizacionVideosEnCurso)return;
+ if(!auth.currentUser||!navigator.onLine||!puedeEditar){actualizarEstadoVideosPendientes();return;}
+ sincronizacionVideosEnCurso=true;
  const restantes=[];
  for(const item of pendientes){
+  const categoriaAutorizada=permisos?.rol==="admin"||permisos?.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(item.categoria));
+  if(!categoriaAutorizada||item.creadoPorUid!==auth.currentUser.uid){restantes.push(item);continue;}
   try{
    const referencia=doc(db,COLECCION,item.id);
    await runTransaction(db,async tx=>{
@@ -292,14 +297,15 @@ async function sincronizarVideosPendientes(){
    const local=videosLocales.find(x=>x.id===item.id);if(local){local.syncPending=false;}
   }catch(error){console.warn("Video pendiente de sincronización",item.id,error);restantes.push(item);}
  }
- guardarPendientesVideoLocal(restantes);
+ try{guardarPendientesVideoLocal(restantes);}
+ catch(error){console.error("No se pudo actualizar la cola local de videos",error);actualizarEstadoVideosPendientes();return;}
  videos=videos.filter(v=>!v.syncPending);
  const ids=new Set(restantes.map(x=>x.id));
  videosLocales=videosLocales.filter(v=>ids.has(v.id));
- if(unsubscribe===null){} 
  actualizarEstadoVideosPendientes();renderizarVideos();
- if(restantes.length)estado("Quedaron "+restantes.length+" video(s) pendientes. Se conservaron los archivos locales.","error");
+ if(restantes.length)estado("Quedaron "+restantes.length+" video(s) pendientes o sin autorización para sincronizar. Se conservaron los archivos locales.","error");
  else estado("Los videos pendientes ya tienen sus fichas sincronizadas. Los archivos originales siguen en el dispositivo donde se guardaron.","ok");
+ }finally{sincronizacionVideosEnCurso=false;}
 }
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, registroEditando=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
@@ -509,16 +515,18 @@ async function eliminarRegistro(id){
  if(!puedeEliminar)throw new Error('Tu perfil no tiene permiso para eliminar material.');
  const item=[...videos,...clips,...notas].find(x=>x.id===id);
  if(!item||!confirm("¿Eliminar este elemento de la biblioteca?"))return;
+ if(item.syncPending&&!navigator.onLine)throw new Error("Este video todavía no se sincronizó. Conectate a internet antes de eliminarlo para comprobar que no exista una ficha remota.");
  if(item.tipoRegistro==="video"){
   const relacionados=[...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA].filter(x=>x.videoId===id);
   for(const relacionado of relacionados)await deleteDoc(doc(db,COLECCION,relacionado.id));
-  if(item.localFile||item.localOnly){
-   liberarArchivoLocal(item.id);
-   if(item.localOnly)await borrarBlobLocal(item.id);
-  }
  }
- // Los archivos multimedia permanecen en el dispositivo/USB; no se usa Firebase Storage.
+ // Primero se elimina la ficha remota; el archivo local se conserva si esa operación falla.
  if(!item.localFile)await deleteDoc(doc(db,COLECCION,id));
+ if(item.syncPending)guardarPendientesVideoLocal(leerPendientesVideoLocal().filter(x=>x.id!==id));
+ if(item.tipoRegistro==="video"&&(item.localFile||item.localOnly)){
+  liberarArchivoLocal(item.id);
+  if(item.localOnly)await borrarBlobLocal(item.id);
+ }
  videos=videos.filter(v=>v.id!==id);
  videosLocales=videosLocales.filter(v=>v.id!==id);
  if(videoActual?.id===id){videoActual=null;limpiarReproductor();}
@@ -1544,7 +1552,7 @@ $("btnSeguirSecuencia").addEventListener("click",()=>analizarSecuenciaTemporal()
 $("btnPlay").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){if(v.paused)v.play();else v.pause();}});$("btnBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.max(0,v.currentTime-5);});$("btnFrameBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.max(0,v.currentTime-(1/30));}});$("btnFrameForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.min(v.duration||Infinity,v.currentTime+(1/30));}});$("btnForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.min(v.duration||Infinity,v.currentTime+5);});$("btnSlow").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=.5;});$("btnNormal").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=1;});$("btnFullscreen").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v?.requestFullscreen)v.requestFullscreen();else $("playerWrap").requestFullscreen?.();});$("timeline").addEventListener("input",e=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Number(e.target.value);});
 [["Ataque","Atacar"],["Defensa","Defender"],["Transición","Transicion"],["Pelota parada","ABP"],["Presión","Presion"],["Salida","Salida"]].forEach(([t,id])=>$("btn"+id).addEventListener("click",()=>{etiquetaActual=t;if(videoActual)abrirModalEvento("clip");else estado("Seleccioná un video antes de marcar una jugada.");}));
 }
-function iniciar(){if(!auth.currentUser){estado("Esperando confirmación de sesión…");return;}if(!permisos){estado("Esperando validación de permisos…");return;}if(!permisos.categorias?.length&&permisos.rol!=="admin"){estado("Tu perfil no tiene categorías asignadas.","error");return;}const opts=permisos.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:permisos.categorias;$("selectorCategoria").replaceChildren(...opts.map(c=>new Option(c,c)));const guardada=localStorage.getItem("toritoCategoriaGlobal");if(opts.includes(guardada))$("selectorCategoria").value=guardada;actualizarPermisosUI();enlazarUI();suscribirCategoria();}
+function iniciar(){if(!auth.currentUser){estado("Esperando confirmación de sesión…");return;}if(!permisos){estado("Esperando validación de permisos…");return;}if(!permisos.categorias?.length&&permisos.rol!=="admin"){estado("Tu perfil no tiene categorías asignadas.","error");return;}const opts=permisos.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:permisos.categorias;$("selectorCategoria").replaceChildren(...opts.map(c=>new Option(c,c)));const guardada=localStorage.getItem("toritoCategoriaGlobal");if(opts.includes(guardada))$("selectorCategoria").value=guardada;actualizarPermisosUI();enlazarUI();suscribirCategoria();if(leerPendientesVideoLocal().length)sincronizarVideosPendientes();}
 window.addEventListener("torito-permisos-listos",e=>{permisos=e.detail||window.TORITO_PERMISOS;iniciar();},{once:true});
 if(window.TORITO_PERMISOS){permisos=window.TORITO_PERMISOS;iniciar();}
 </script>
