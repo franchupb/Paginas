@@ -289,7 +289,7 @@ $("lista").addEventListener("click",async e=>{
  }
 });
 ["busqueda","categoriaFiltro","filtroTipo"].forEach(id=>$(id).addEventListener(id==="busqueda"?"input":"change",render));
-window.__setClubRecords=list=>{records=(Array.isArray(list)?list:[]).filter(r=>puedeVerCategoriaPsicologia(categoriaRegistroPsicologia(r)));saveLocal();render()};
+window.__setClubRecords=list=>{records=(Array.isArray(list)?list:[]).map(r=>({...r,categoria:categoriaRegistroPsicologia(r)})).filter(r=>puedeVerCategoriaPsicologia(r.categoria));saveLocal();render()};
 window.addEventListener("torito-permisos-listos",updatePermissions);
 resetForm();render();
 if(window.TORITO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
