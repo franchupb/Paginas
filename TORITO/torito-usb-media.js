@@ -6,7 +6,7 @@
   "use strict";
   const DB_NAME = "torito-usb-media-v1";
   const DB_STORE = "handles";
-  const SUPPORTED = /\.(mp4|m4v|mov|webm|ogv|avi|mkv|jpg|jpeg|png|webp|gif|pdf)$/i;
+  const SUPPORTED = /\.(mp4|m4v|mov|webm|ogv|avi|mkv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv|jpg|jpeg|png|webp|gif|pdf)$/i;
   const state = { root: null, files: new Map(), selected: "", mobileFiles: new Map(), objectUrl: null, record: null, onChange: null, pendingPickerResolve: null };
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
