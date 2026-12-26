@@ -3816,6 +3816,8 @@ window.actividadesPlanificacionNube = {};
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
 
     const db = getFirestore(app);
+    const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
     const referencia = doc(db, "torito_planificacionTORITO", "principal");
     // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
     // no duplicar archivos base64 dentro del documento semanal de planificación.
