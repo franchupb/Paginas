@@ -603,11 +603,17 @@ window.TORITO_BIBLIOTECA_BACKUP={
   if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw new Error("El respaldo de conflictos no tiene un formato válido.");
   const entries=Object.entries(incoming);
   if(entries.length>2000)throw new Error("El respaldo supera el límite de 2.000 conflictos.");
+  let totalBytes=0;
+  try{totalBytes=new TextEncoder().encode(JSON.stringify(incoming)).length}catch(e){throw new Error("El respaldo de conflictos contiene datos no válidos.");}
+  if(totalBytes>15*1024*1024)throw new Error("El respaldo de conflictos supera el límite de 15 MB.");
   const current=leerConflictosBiblioteca(),result={imported:0,existing:0,invalid:0},permitidas=categoriasPermitidasRespaldoBiblioteca(),admin=normalizarCategoriaBiblioteca(window.TORITO_PERMISOS?.rol)==="admin";
   for(const [id,item] of entries){
-   if(!id||id.length>180||["__proto__","prototype","constructor"].includes(id)||!item||typeof item!=="object"||Array.isArray(item)||!item.local||typeof item.local!=="object"||Array.isArray(item.local)||!item.nube||typeof item.nube!=="object"||Array.isArray(item.nube)||(!admin&&(!registroPermitidoEnRespaldoBiblioteca(item.local,permitidas)||!registroPermitidoEnRespaldoBiblioteca(item.nube,permitidas)))){result.invalid++;continue;}
+   const local=item?.local,nube=item?.nube;
+   let itemBytes=0;
+   try{itemBytes=JSON.stringify(item).length}catch(e){result.invalid++;continue}
+   if(!id||id.length>180||["__proto__","prototype","constructor"].includes(id)||!item||typeof item!=="object"||Array.isArray(item)||!local||typeof local!=="object"||Array.isArray(local)||!nube||typeof nube!=="object"||Array.isArray(nube)||itemBytes>8*1024*1024||String(local.id)!==id||String(nube.id)!==id||!registroPermitidoEnRespaldoBiblioteca(local,todasLasCategoriasBiblioteca)||!registroPermitidoEnRespaldoBiblioteca(nube,todasLasCategoriasBiblioteca)||(!admin&&(!registroPermitidoEnRespaldoBiblioteca(local,permitidas)||!registroPermitidoEnRespaldoBiblioteca(nube,permitidas)))){result.invalid++;continue;}
    if(current[id]){result.existing++;continue;}
-   current[id]={local:JSON.parse(JSON.stringify(item.local)),nube:JSON.parse(JSON.stringify(item.nube)),detectadoEn:String(item.detectadoEn||"")};
+   current[id]={local:JSON.parse(JSON.stringify(local)),nube:JSON.parse(JSON.stringify(nube)),detectadoEn:String(item.detectadoEn||"").slice(0,80)};
    result.imported++;
   }
   if(result.imported&&!guardarConflictosBiblioteca(current))throw new Error("No se pudieron guardar los conflictos recuperados en este dispositivo.");
