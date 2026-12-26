@@ -2506,7 +2506,7 @@ a:focus-visible,
   .conflicto-acciones .boton { width:100%; white-space:normal; }
 }
 
-</style>
+.torito-gym-backup{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:15px!important}.torito-gym-backup>div:first-child{flex:1;min-width:220px}.torito-gym-backup strong{font-size:13px;color:#263b59}.torito-gym-backup p,.torito-gym-backup small{display:block;margin:5px 0 0;color:#707782;font-size:11px;line-height:1.45}.torito-gym-backup-actions{display:flex;gap:8px;flex-wrap:wrap}.torito-gym-backup-status{width:100%}</style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
 
@@ -2615,6 +2615,11 @@ a:focus-visible,
     <section class="cabecera-pagina">
       <h2>Gimnasio</h2>
       <p>Creá, organizá y consultá las rutinas de fuerza del plantel.</p>
+    </section>
+    <section class="tarjeta torito-gym-backup" id="toritoGymBackup">
+      <div><strong>Respaldo de rutinas · USB/SSD</strong><p>Exportá una copia JSON o recuperá un respaldo únicamente si la nube está vacía. No se reemplazan rutinas existentes.</p></div>
+      <div class="torito-gym-backup-actions"><button type="button" class="boton boton-secundario" id="toritoGymExport">Exportar respaldo</button><button type="button" class="boton boton-secundario" id="toritoGymImport">Importar respaldo</button><input type="file" id="toritoGymBackupFile" accept="application/json,.json" hidden></div>
+      <small id="toritoGymBackupStatus" aria-live="polite">Guardá el archivo JSON en TORITO_MULTIMEDIA/07_RESPALDOS dentro del USB/SSD.</small>
     </section>
 
     <section class="selector-categoria-superior" aria-label="Selección de categoría del plantel">
@@ -5648,5 +5653,6 @@ document.addEventListener("DOMContentLoaded", inicializar);
 
 
 <script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script src="torito-gimnasio-backup.js?v=20261226-backup1"></script>
 </body>
 </html>
