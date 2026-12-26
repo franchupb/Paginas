@@ -1,0 +1,134 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds
+} from "@firebase/rules-unit-testing";
+import {
+  collection, doc, getDoc, getDocs, or, query, setDoc, updateDoc, where
+} from "firebase/firestore";
+
+const projectId = "torito-56078";
+let env;
+
+before(async () => {
+  const rules = await readFile(new URL("../firestore.rules", import.meta.url), "utf8");
+  env = await initializeTestEnvironment({ projectId, firestore: { rules } });
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "usuarios", "admin-uid"), {
+      activo: true, usuario: "fran", rol: "admin",
+      categorias: ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"],
+      puedeEditar: true, puedeEliminar: true, puedeGestionarUsuarios: true
+    });
+    await setDoc(doc(db, "usuarios", "liana-uid"), {
+      activo: true, usuario: "liana", rol: "coordinadora",
+      categorias: ["Primera"], puedeEditar: true,
+      puedeEliminar: false, puedeGestionarUsuarios: false
+    });
+    await setDoc(doc(db, "usuarios", "inactivo-uid"), {
+      activo: false, usuario: "inactivo", rol: "editor",
+      categorias: ["Primera"], puedeEditar: true
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-primera"), {
+      nombre: "Primera", categoria: "Primera"
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-sub14"), {
+      nombre: "Sub 14", division: "Sub 14"
+    });
+    await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "primera"), {
+      categoria: "Primera", datos: {}
+    });
+    await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14"), {
+      categoria: "Sub 14", datos: {}
+    });
+    await setDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera"), {
+      id: "ejercicio-primera", categoria: "Primera", nombre: "Ejercicio"
+    });
+  });
+});
+
+after(async () => {
+  if (env) await env.cleanup();
+});
+
+test("Fran administrador puede consultar jugadoras de todas las categorías", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  const snap = await assertSucceeds(getDocs(collection(db, "torito_jugadoras")));
+  assert.equal(snap.size, 2);
+});
+
+test("Liana puede consultar Primera con campos categoria y division", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const q = query(
+    collection(db, "torito_jugadoras"),
+    or(
+      where("categoria", "in", ["Primera"]),
+      where("division", "in", ["Primera"])
+    )
+  );
+  const snap = await assertSucceeds(getDocs(q));
+  assert.equal(snap.size, 1);
+  assert.equal(snap.docs[0].id, "jugadora-primera");
+});
+
+test("Liana no puede consultar ni leer documentos de Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const q = query(
+    collection(db, "torito_jugadoras"),
+    or(
+      where("categoria", "in", ["Sub 14"]),
+      where("division", "in", ["Sub 14"])
+    )
+  );
+  await assertFails(getDocs(q));
+  await assertFails(getDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14")));
+});
+
+test("Liana puede leer y actualizar la planificación de Primera", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const ref = doc(db, "torito_planificacion_categoriasTORITO", "primera");
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(updateDoc(ref, { datos: { semana1: { sesiones: [] } } }));
+});
+
+test("Liana no puede mover un documento de Primera a Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const ref = doc(db, "torito_planificacion_categoriasTORITO", "primera");
+  await assertFails(updateDoc(ref, { categoria: "Sub 14" }));
+});
+
+test("Liana no puede borrar registros porque puedeEliminar es false", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(
+    env.authenticatedContext("liana-uid").firestore()
+      .doc("torito_jugadoras/jugadora-primera")
+      .delete()
+  );
+});
+
+test("un usuario no puede elevar su propio perfil a administrador", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(updateDoc(doc(db, "usuarios", "liana-uid"), {
+    rol: "admin", puedeEliminar: true, puedeGestionarUsuarios: true
+  }));
+});
+
+test("una cuenta inactiva y una sesión anónima no pueden leer datos", async () => {
+  const inactiveDb = env.authenticatedContext("inactivo-uid").firestore();
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  await assertFails(getDocs(collection(inactiveDb, "torito_jugadoras")));
+  await assertFails(getDocs(collection(anonymousDb, "torito_jugadoras")));
+});
+
+test("Liana no puede leer el perfil privado de otro usuario", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(getDoc(doc(db, "usuarios", "admin-uid")));
+});
+
+test("los usuarios activos pueden leer la biblioteca de ejercicios de su categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera")));
+});
