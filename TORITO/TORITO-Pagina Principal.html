@@ -2065,10 +2065,7 @@ async function sincronizarJugadorasDesdeNube() {
         const categorias = (Array.isArray(permisosDashboard?.categorias) ? permisosDashboard.categorias : [])
           .filter(categoria => ["sub10","sub12","sub14","sub16","primera"].includes(normalizarCategoriaDashboard(categoria)));
         if (categorias.length) {
-          consulta = query(referenciaJugadoras, or(
-            where("categoria", "in", categorias),
-            where("division", "in", categorias)
-          ));
+          consulta = query(referenciaJugadoras, where("categoria", "in", categorias));
         }
       }
 
