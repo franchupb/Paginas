@@ -203,7 +203,7 @@ async function prepareReset(){
     }
     resetSnapshot={ids,payload,count,collections};
     downloadJSON(payload,"TORITO_Respaldo_Pre_Reinicio_"+new Date().toISOString().slice(0,10)+".json");
-    $("runReset").disabled=false;
+    $("runReset").disabled=true;
     $("resetPhrase").disabled=false;
     status("resetStatus","Respaldo descargado. Se encontraron "+fmt(count)+" documentos en los módulos elegidos. Revisá el archivo antes de continuar. Para habilitar el reinicio escribí exactamente REINICIAR TEMPORADA.");
   }catch(error){
@@ -212,6 +212,10 @@ async function prepareReset(){
   }finally{$("previewReset").disabled=false;}
 }
 $("previewReset").addEventListener("click",prepareReset);
+$("resetChoices").addEventListener("change",()=>{
+  resetSnapshot=null;$("runReset").disabled=true;$("resetPhrase").disabled=true;$("resetPhrase").value="";
+  status("resetStatus","Cambió la selección. Volvé a analizar y descargar un respaldo antes de reiniciar.");
+});
 
 async function executeReset(){
   if(busy||!resetSnapshot)return;
