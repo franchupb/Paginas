@@ -2967,11 +2967,9 @@ const firebaseConfig = {
           }
         }
         if(!contenido){
-          if(permisos.rol!=="admin")contenido={datos:{},revision:0};
-          else{
-            const legacy=await tx.get(referenciaCloud);
-            contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
-          }
+          if(permisos.rol!=="admin")throw new Error("La categoría "+categoria+" todavía no fue migrada por administración. No se guardó para evitar omitir rutinas históricas.");
+          const legacy=await tx.get(referenciaCloud);
+          contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
         }
         actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
       }
@@ -3015,8 +3013,8 @@ const firebaseConfig = {
           }
         }
         if(!contenido){
-          if(permisos.rol!=="admin")contenido={datos:{},revision:0};
-          else{const legacy=await tx.get(referenciaCloud);contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};}
+          if(permisos.rol!=="admin")throw new Error("La categoría "+categoria+" todavía no fue migrada por administración. No se guardó para evitar omitir rutinas históricas.");
+          const legacy=await tx.get(referenciaCloud);contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
         }
         actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
       }
