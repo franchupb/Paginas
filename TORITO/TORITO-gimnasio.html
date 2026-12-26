@@ -5284,7 +5284,13 @@ function construirDatosCombinadosDesdeSeleccion(conflicto) {
     for (let i = 0; i < cantidad; i++) {
       const selector = document.querySelector('[data-conflicto-choice="' +
         CSS.escape(encodeURIComponent(clave)) + '"][data-conflicto-index="' + i + '"]');
-      const origen = selector ? selector.value : "nube";
+      const fechaLocal = Date.parse(listaLocal[i]?.actualizada || "") || 0;
+      const fechaNube = Date.parse(listaNube[i]?.actualizada || "") || 0;
+      const origen = selector
+        ? selector.value
+        : (listaLocal[i] === undefined ? "nube"
+          : listaNube[i] === undefined ? "local"
+          : fechaLocal > fechaNube ? "local" : "nube");
       const elegido = origen === "local" ? listaLocal[i] : listaNube[i];
       if (elegido !== undefined) lista[i] = clonarDatosGimnasio(elegido);
     }
@@ -5392,6 +5398,10 @@ async function aplicarResolucionConflicto(estrategia, conflicto) {
   mostrarEstado("Verificando la versión de Firebase y resolviendo el conflicto…");
 
   try {
+    // Incluir también los cambios locales realizados mientras el panel estaba abierto.
+    conflicto.local = clonarDatosGimnasio(db);
+    localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
+
     // Copia de seguridad adicional de ambas versiones antes de modificar Firebase.
     const respaldo = {
       fecha: new Date().toISOString(),
