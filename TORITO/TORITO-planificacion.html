@@ -2820,6 +2820,28 @@ window.firebasePlanificacionReady = (async () => {
     return datosPermitidos;
   };
 
+  // Consulta puntual para comparar una copia local con la versión vigente.
+  // La respuesta nunca incluye otras categorías del documento compartido.
+  window.consultarMicrocicloConflictoNube = async (categoria, claveSemana) => {
+    exigirCategoriaLecturaPlanificacion(categoria);
+    const clave = String(claveSemana || "").trim();
+    if (!clave) throw new Error("La semana indicada no es válida.");
+    const resultado = await getDoc(referencia);
+    if (!resultado.exists()) return { existe: false, registro: null, revision: 0 };
+    const datos = resultado.data()?.datos || {};
+    const categoriaNube = Object.keys(datos).find(item =>
+      normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria)
+    );
+    const registro = categoriaNube ? datos[categoriaNube]?.[clave] : null;
+    if (!registro || typeof registro !== "object" || Array.isArray(registro)) {
+      return { existe: false, registro: null, revision: 0 };
+    }
+    const revision = Number.isSafeInteger(Number(registro._syncRevision)) && Number(registro._syncRevision) >= 0
+      ? Number(registro._syncRevision)
+      : 0;
+    return { existe: true, registro: JSON.parse(JSON.stringify(registro)), revision };
+  };
+
   // La configuración de temporada se guarda en un campo independiente del
   // documento compartido para que no se mezcle con las semanas por categoría.
   window.cargarConfiguracionTemporadaNube = async () => {
@@ -4567,7 +4589,7 @@ function leerConflictosPlanificacion() {
 function actualizarBotonConflictosPlanificacion() {
   const boton = document.getElementById("botonConflictosPlanificacion");
   if (!boton) return;
-  const cantidad = leerConflictosPlanificacion().length;
+  const cantidad = conflictosVisiblesPlanificacion().length;
   boton.hidden = cantidad === 0;
   boton.textContent = cantidad
     ? "Resguardar copias en conflicto (" + cantidad + ")"
@@ -4600,6 +4622,76 @@ function registrarConflictoPlanificacion(categoria, claveSemana, registro, error
   }
 }
 
+function conflictosVisiblesPlanificacion() {
+  const permisos = window.TORITO_PERMISOS;
+  if (!permisos) return [];
+  return leerConflictosPlanificacion().filter(item => {
+    if (permisos.rol === "admin") return true;
+    return Array.isArray(permisos.categorias) && permisos.categorias.some(categoria =>
+      String(categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase() ===
+      String(item.categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase()
+    );
+  });
+}
+
+function normalizarRegistroParaComparacionPlanificacion(valor, nivel = 0) {
+  if (Array.isArray(valor)) return valor.map(item => normalizarRegistroParaComparacionPlanificacion(item, nivel + 1));
+  if (!valor || typeof valor !== "object") return valor;
+  const salida = {};
+  Object.keys(valor).sort().forEach(clave => {
+    if (nivel === 0 && ["_syncRevision", "actualizadoEn", "actualizado"].includes(clave)) return;
+    salida[clave] = normalizarRegistroParaComparacionPlanificacion(valor[clave], nivel + 1);
+  });
+  return salida;
+}
+
+async function compararConflictoPlanificacion(item, contenedor, boton) {
+  if (!item || !contenedor || !boton) return;
+  if (typeof window.consultarMicrocicloConflictoNube !== "function") {
+    contenedor.textContent = "La consulta de comparación todavía no está disponible.";
+    return;
+  }
+  boton.disabled = true;
+  boton.textContent = "Consultando nube…";
+  contenedor.textContent = "Consultando la versión actual de esta semana…";
+  try {
+    await window.firebasePlanificacionReady;
+    const remoto = await window.consultarMicrocicloConflictoNube(item.categoria, item.claveSemana);
+    contenedor.replaceChildren();
+    const estado = document.createElement("p");
+    estado.className = "temporada-ayuda";
+    if (!remoto.existe) {
+      estado.textContent = "La nube no tiene actualmente este microciclo. La copia local contiene " +
+        (Array.isArray(item.registro?.sesiones) ? item.registro.sesiones.length : 0) +
+        " sesión(es). No se modificó ningún dato.";
+    } else {
+      const localComparable = JSON.stringify(normalizarRegistroParaComparacionPlanificacion(item.registro));
+      const remotoComparable = JSON.stringify(normalizarRegistroParaComparacionPlanificacion(remoto.registro));
+      const localSesiones = Array.isArray(item.registro?.sesiones) ? item.registro.sesiones.length : 0;
+      const nubeSesiones = Array.isArray(remoto.registro?.sesiones) ? remoto.registro.sesiones.length : 0;
+      const diferencias = [];
+      if (localSesiones !== nubeSesiones) diferencias.push("cantidad de sesiones");
+      if (String(item.registro?.fechaInicio || "") !== String(remoto.registro?.fechaInicio || "")) diferencias.push("fecha de inicio");
+      if (Boolean(item.registro?.guardada) !== Boolean(remoto.registro?.guardada)) diferencias.push("estado de guardado");
+      if (localComparable !== remotoComparable && !diferencias.length) diferencias.push("contenido de las sesiones u otros campos");
+      estado.textContent = localComparable === remotoComparable
+        ? "Las dos versiones tienen el mismo contenido. Sesiones: " + localSesiones + ". Revisión nube: " + remoto.revision + "."
+        : "Las versiones son diferentes. Copia local: " + localSesiones + " sesión(es). Nube: " + nubeSesiones +
+          " sesión(es). Diferencias detectadas: " + diferencias.join(", ") + ". Revisión nube: " + remoto.revision + ".";
+    }
+    contenedor.appendChild(estado);
+    const nota = document.createElement("p");
+    nota.className = "temporada-ayuda";
+    nota.textContent = "Comparación de solo lectura. La copia local y la versión de Firebase permanecen intactas.";
+    contenedor.appendChild(nota);
+  } catch (error) {
+    contenedor.textContent = "No se pudo comparar: " + String(error?.message || error);
+  } finally {
+    boton.disabled = false;
+    boton.textContent = "Volver a comparar";
+  }
+}
+
 function descargarArchivoConflictoPlanificacion(nombre, contenido) {
   const blob = new Blob([JSON.stringify(contenido, null, 2)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -4616,7 +4708,7 @@ function abrirPanelConflictosPlanificacion() {
   const modal = document.getElementById("modalConflictosPlanificacion");
   const lista = document.getElementById("listaConflictosPlanificacion");
   if (!modal || !lista) return;
-  const conflictos = leerConflictosPlanificacion();
+  const conflictos = conflictosVisiblesPlanificacion();
   lista.replaceChildren();
   if (!conflictos.length) {
     const vacio = document.createElement("p");
@@ -4637,6 +4729,13 @@ function abrirPanelConflictosPlanificacion() {
       const motivo = document.createElement("p");
       motivo.className = "temporada-ayuda";
       motivo.textContent = "Motivo: " + String(item.motivo || "No informado");
+      const comparacion = document.createElement("div");
+      comparacion.className = "planificacion-conflicto-comparacion";
+      const botonComparar = document.createElement("button");
+      botonComparar.type = "button";
+      botonComparar.className = "temporada-cancelar";
+      botonComparar.textContent = "Comparar con la nube";
+      botonComparar.addEventListener("click", () => compararConflictoPlanificacion(item, comparacion, botonComparar));
       const boton = document.createElement("button");
       boton.type = "button";
       boton.className = "temporada-cancelar";
@@ -4654,7 +4753,7 @@ function abrirPanelConflictosPlanificacion() {
           seguro
         );
       });
-      tarjeta.append(titulo, fecha, sesiones, motivo, boton);
+      tarjeta.append(titulo, fecha, sesiones, motivo, botonComparar, comparacion, boton);
       lista.appendChild(tarjeta);
     });
   }
@@ -4669,7 +4768,7 @@ function cerrarPanelConflictosPlanificacion() {
 }
 
 function exportarConflictosPlanificacion() {
-  const conflictos = leerConflictosPlanificacion();
+  const conflictos = conflictosVisiblesPlanificacion();
   if (!conflictos.length) {
     actualizarBotonConflictosPlanificacion();
     alert("No hay copias locales en conflicto para resguardar.");
