@@ -111,7 +111,7 @@
       renderFiles(); return;
     }
     try {
-      if (!(await permission(state.root, true))) { status("El navegador necesita permiso para volver a leer el USB/SSD.", "warn"); return; }
+      if (!(await permission(state.root, false))) { status("El navegador necesita permiso para volver a leer el USB/SSD. Usá «Conectar carpeta USB/SSD» para autorizarlo.", "warn"); return; }
       state.files.clear();
       await scanDirectory(state.root, "", 0);
       state.mobileFiles.forEach((file,path) => { if(!state.files.has(path)) state.files.set(path,{path,name:file.name,type:file.type||mimeFromName(file.name),size:file.size,lastModified:file.lastModified,source:"selection"}); });
@@ -143,16 +143,24 @@
       }
     });
   }
+  async function getVerifiedLinkedFile(item, linked) {
+    const file = await getFile(item);
+    if (!file) throw new Error("El archivo vinculado no está disponible. Reconectá el USB/SSD o volvé a seleccionarlo.");
+    if (!sameFileIdentity({ name:file.name, size:file.size, lastModified:file.lastModified }, linked)) {
+      throw new Error("El archivo cambió desde que se vinculó. No se abrió para evitar reproducir una versión diferente.");
+    }
+    return file;
+  }
   async function resolveLinkedFile(linked) {
     if (!linked) return null;
     const exact = state.files.get(linked.path);
-    if (exact && sameFileIdentity(exact, linked)) return getFile(exact);
+    if (exact && sameFileIdentity(exact, linked)) return getVerifiedLinkedFile(exact, linked);
     const matches = [...state.files.values()].filter(item => sameFileIdentity(item, linked));
     if (matches.length !== 1) {
-      if (matches.length > 1) throw new Error("Hay varios archivos coincidentes. Elegí el archivo correcto en el USB/SSD.");
+      if (matches.length > 1) throw new Error("Hay varios archivos coincidentes. Elegí el correcto en el USB/SSD.");
       throw new Error("No se encontró el archivo vinculado. Conectá el USB/SSD o volvé a seleccionarlo.");
     }
-    return getFile(matches[0]);
+    return getVerifiedLinkedFile(matches[0], linked);
   }
   function acceptFiles(files) {
     Array.from(files || []).forEach((file,index) => {
