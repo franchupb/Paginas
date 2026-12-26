@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id);
  const KEY="gimnasioTORITORutinasV1";
  const DIVISIONES=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
- const normalizarDivision=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const normalizarDivision=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
  function permisosActuales(){
   const p=window.TORITO_PERMISOS;
   if(!p)throw new Error("TORITO todavía está validando tu perfil.");
