@@ -20,6 +20,38 @@
 .ficha{display:none}.ficha.activa{display:block}.ficha-cabecera{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:17px;margin-bottom:17px;border-bottom:1px solid var(--borde)}.identidad{display:flex;align-items:center;gap:13px}.ficha-avatar{display:grid;place-items:center;width:55px;height:55px;border-radius:16px;background:linear-gradient(145deg,#eef0fb,#eef0fb);color:var(--naranja-oscuro);font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:900}.ficha-cabecera h3{margin:0 0 5px;font-family:Arial,Helvetica,sans-serif;font-size:20px}.ficha-cabecera p{margin:0;color:var(--gris-texto);font-size:11px}.btn-secundario{padding:9px 12px;border:1px solid var(--borde);border-radius:9px;background:#fff;color:#454b55;font-size:11px;font-weight:800;cursor:pointer}.ficha-resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}.ficha-stat{padding:14px 15px;border:1px solid var(--borde);border-radius:13px;background:#fafbfc}.ficha-stat span{display:block;color:#818794;font-size:9px;font-weight:800;letter-spacing:.5px}.ficha-stat strong{display:block;margin-top:7px;font-family:Arial,Helvetica,sans-serif;font-size:22px}.ficha-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.bloque-datos{padding:16px}.bloque-datos h4{margin:0 0 7px;font-size:12px}.bloque-datos .cantidad{float:right;color:var(--naranja-oscuro);font-weight:900}.bloque-datos p{margin:0;color:var(--gris-texto);font-size:11px;line-height:1.5}.lista-registros{margin-top:10px}.registro{padding:9px 0;border-top:1px solid #f0f1f3;color:#737987;font-size:10px;line-height:1.45}.registro strong{display:block;margin-bottom:2px;color:#292d35;font-size:11px}.pie-estado{padding:12px 2px;color:var(--gris-texto);font-size:10px;line-height:1.5}.oculto{display:none!important}
 @media(max-width:1250px){.metricas{grid-template-columns:repeat(3,minmax(0,1fr))}.contenido{padding:25px 22px}}@media(max-width:900px){.chart-grid{grid-template-columns:1fr}.selector-panel{grid-template-columns:1fr 1fr}.estado-carga{grid-column:1/-1;text-align:left}}@media(max-width:760px){.barra-superior{min-height:72px;padding:9px 12px;gap:9px}.logo-superior{width:42px;height:42px}.titulo-superior h1{font-size:15px}.titulo-superior p{font-size:10px}.rol-perfil{display:none}.nombre-perfil{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.contenedor{min-height:calc(100vh - 72px)}#sidebar{position:fixed;top:72px;bottom:0;left:0;z-index:300;min-height:0;height:calc(100vh - 72px);transform:translateX(-100%);transition:transform .2s}.contenido{padding:17px 12px 32px}.encabezado-seccion{align-items:flex-start;flex-direction:column;min-height:0;padding:23px 21px;border-radius:17px}.encabezado-seccion h2{font-size:24px}.encabezado-seccion p{font-size:11px}.hero-side{font-size:10px}.selector-panel{grid-template-columns:1fr;padding:14px}.estado-carga{grid-column:auto;white-space:normal}.metricas{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric-card{min-height:116px;padding:13px}.metric-card strong{font-size:25px}.metric-card small{font-size:8px}.metric-card span{font-size:9px}.panel,.chart-card{padding:15px}.chart-grid{gap:12px}.source-donut-wrap{gap:14px}.donut{width:120px;height:120px;flex-basis:120px}.donut:after{inset:13px}.legend{gap:8px}.ficha-grid{grid-template-columns:1fr}.ficha-resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha-cabecera{align-items:flex-start;flex-direction:column}.category-row{grid-template-columns:64px minmax(40px,1fr) 22px;gap:8px}}
 
+
+/* CABECERA INTERNA BANCO NACIÓN · identidad azul/celeste */
+.cabecera-pagina,.encabezado-calendario,.encabezado-seccion,.encabezado,.page-heading,header.page-heading{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;
+  padding:27px 30px;margin:0 0 24px;border:1px solid rgba(255,255,255,.14);border-radius:23px;
+  color:#fff;background:linear-gradient(112deg,#0b2342 0%,#123d69 48%,#287fb5 100%);
+  box-shadow:0 12px 30px rgba(11,35,66,.16);
+}
+.cabecera-pagina::before,.encabezado-calendario::before,.encabezado-seccion::before,.encabezado::before,.page-heading::before,header.page-heading::before,
+.cabecera-pagina::after,.encabezado-calendario::after,.encabezado-seccion::after,.encabezado::after,.page-heading::after,header.page-heading::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(255,255,255,.19);border-radius:50%;
+}
+.cabecera-pagina::before,.encabezado-calendario::before,.encabezado-seccion::before,.encabezado::before,.page-heading::before,header.page-heading::before{
+  width:300px;height:300px;right:-78px;top:-205px;box-shadow:0 0 0 20px rgba(255,255,255,.035),0 0 0 42px rgba(255,255,255,.03),0 0 0 66px rgba(255,255,255,.025);
+}
+.cabecera-pagina::after,.encabezado-calendario::after,.encabezado-seccion::after,.encabezado::after,.page-heading::after,header.page-heading::after{
+  width:210px;height:210px;right:95px;bottom:-178px;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 38px rgba(255,255,255,.025);
+}
+.cabecera-pagina>*,.encabezado-calendario>*,.encabezado-seccion>*,.encabezado>*,.page-heading>*,header.page-heading>*{position:relative;z-index:1}
+.cabecera-pagina h1,.cabecera-pagina h2,.encabezado-calendario h1,.encabezado-seccion h1,.encabezado-seccion h2,.encabezado h1,.encabezado h2,.page-heading h1,.page-heading h2,header.page-heading h1,header.page-heading h2{
+  color:#fff!important;font-size:clamp(24px,2.4vw,32px);font-weight:850;letter-spacing:-.7px;line-height:1.14;margin:0 0 8px;
+}
+.cabecera-pagina p,.encabezado-calendario p,.encabezado-seccion p,.encabezado p,.page-heading p,header.page-heading p{color:rgba(255,255,255,.83)!important;font-size:13px;line-height:1.55;margin:0;max-width:780px}
+.cabecera-pagina .etiqueta-seccion,.cabecera-pagina .etiqueta,.encabezado-calendario .etiqueta-pagina,.encabezado-seccion .eyebrow,.encabezado .sobretitulo,.page-heading .eyebrow,header.page-heading .eyebrow{
+  display:block;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:10px;font-weight:850;letter-spacing:1.35px;margin:0 0 9px;
+}
+.cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{position:relative;z-index:2;align-self:center;white-space:nowrap}
+@media(max-width:700px){
+ .cabecera-pagina,.encabezado-calendario,.encabezado-seccion,.encabezado,.page-heading,header.page-heading{align-items:flex-start;flex-direction:column;padding:22px 20px;gap:15px;border-radius:18px}
+ .cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{align-self:stretch;width:100%}
+}
+
 </style>
 </head>
 <body>
