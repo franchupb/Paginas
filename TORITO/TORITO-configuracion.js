@@ -92,8 +92,8 @@ function readUsb(){
   const size=files.reduce((sum,f)=>sum+(Number(f.size)||0),0);
   $("metricFiles").textContent=fmt(files.length);
   $("metricSize").textContent=bytes(size);
-  const images=files.filter(f=>/^image\\//i.test(f.mime||"")).length, videos=files.filter(f=>/^video\\//i.test(f.mime||"")).length, pdf=files.filter(f=>/pdf/i.test(f.mime||f.name||"")).length;
-  status("usbStatus",state.connected?"USB/SSD conectado · "+fmt(state.records)+" elementos indexados · "+fmt(files.length)+" archivos · "+bytes(size)+"\\n"+fmt(images)+" imágenes · "+fmt(videos)+" videos · "+fmt(pdf)+" PDF":"USB/SSD no conectado. La nube sigue disponible; conectá el dispositivo desde el gestor para consultar su índice.");
+  const images=files.filter(f=>/^image\//i.test(f.mime||"")).length, videos=files.filter(f=>/^video\//i.test(f.mime||"")).length, pdf=files.filter(f=>/pdf/i.test(f.mime||f.name||"")).length;
+  status("usbStatus",state.connected?"USB/SSD conectado · "+fmt(state.records)+" elementos indexados · "+fmt(files.length)+" archivos · "+bytes(size)+"\n"+fmt(images)+" imágenes · "+fmt(videos)+" videos · "+fmt(pdf)+" PDF":"USB/SSD no conectado. La nube sigue disponible; conectá el dispositivo desde el gestor para consultar su índice.");
 }
 $("openUsb").addEventListener("click",()=>window.TORITO_USB_GLOBAL?.open?.());
 $("refreshUsb").addEventListener("click",readUsb);
@@ -145,8 +145,8 @@ function renderInventory(){
     const files=records.filter(r=>modules.includes(r.module)).flatMap(r=>r.files||[]);
     const total=files.reduce((n,f)=>n+(Number(f.size)||0),0);
     const pdf=files.filter(f=>/pdf/i.test(f.mime||f.name||"")).length;
-    const images=files.filter(f=>/^image\\//i.test(f.mime||"")||/\\.(png|jpe?g|gif|webp|heic)$/i.test(f.name||"")).length;
-    const videos=files.filter(f=>/^video\\//i.test(f.mime||"")||/\\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(f.name||"")).length;
+    const images=files.filter(f=>/^image\//i.test(f.mime||"")||/\.(png|jpe?g|gif|webp|heic)$/i.test(f.name||"")).length;
+    const videos=files.filter(f=>/^video\//i.test(f.mime||"")||/\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(f.name||"")).length;
     return {files:files.length,total,pdf,images,videos};
   };
   const list=inventory.map(item=>({...item,usb:statsFor(item)}))
