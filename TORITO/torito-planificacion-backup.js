@@ -74,7 +74,8 @@
    catch(error){console.error("No se pudo importar el microciclo",task.category,task.weekKey,error);result.failed++;}
   }
   if(backup.configuracionTemporada&&typeof backup.configuracionTemporada==="object"&&!Array.isArray(backup.configuracionTemporada)){
-   try{
+   if(p.rol!=="admin"){result.forbidden++;}
+   else try{
     if(typeof window.toritoImportarConfiguracionTemporadaSiAusenteNube!=="function")throw new Error("No está disponible la restauración transaccional de temporada.");
     const inserted=await window.toritoImportarConfiguracionTemporadaSiAusenteNube(backup.configuracionTemporada);
     if(inserted)result.configurationImported=true;else result.existing++;
