@@ -4684,12 +4684,94 @@ async function compararConflictoPlanificacion(item, contenedor, boton) {
     nota.className = "temporada-ayuda";
     nota.textContent = "Comparación de solo lectura. La copia local y la versión de Firebase permanecen intactas.";
     contenedor.appendChild(nota);
+
+    const acciones = document.createElement("div");
+    acciones.className = "temporada-modal-acciones";
+    const botonBorrador = document.createElement("button");
+    botonBorrador.type = "button";
+    botonBorrador.className = "temporada-cancelar";
+    botonBorrador.textContent = "Conservar copia local como borrador";
+    botonBorrador.addEventListener("click", () => {
+      try {
+        guardarBorradorConflictoPlanificacion(item);
+        const aviso = document.createElement("p");
+        aviso.className = "temporada-ayuda";
+        aviso.textContent = "Borrador local guardado en este dispositivo. No se publicó en Firebase y la copia de conflicto original sigue conservada.";
+        acciones.replaceChildren(aviso);
+      } catch (error) {
+        const aviso = document.createElement("p");
+        aviso.className = "temporada-ayuda";
+        aviso.textContent = "No se pudo guardar el borrador local: " + String(error?.message || error);
+        acciones.appendChild(aviso);
+      }
+    });
+    const botonConservarNube = document.createElement("button");
+    botonConservarNube.type = "button";
+    botonConservarNube.className = "temporada-cancelar";
+    botonConservarNube.textContent = "Conservar nube y descartar copia local";
+    botonConservarNube.addEventListener("click", () => {
+      const confirmacion = confirm("Se descargará una copia de respaldo y luego se quitará este conflicto de la lista local. La versión de Firebase no se modificará. ¿Querés continuar?");
+      if (!confirmacion) return;
+      try {
+        descargarArchivoConflictoPlanificacion(
+          "TORITO-respaldo-conflicto-" + String(item.categoria).replace(/[^a-z0-9_-]/gi, "_") + "-" + String(item.claveSemana).replace(/[^a-z0-9_-]/gi, "_") + ".json",
+          { tipo: "TORITO_PLANIFICACION_CONFLICTO_DESCARTADO", version: 1, exportadoEn: new Date().toISOString(), conflicto: item, versionNubeConsultada: remoto }
+        );
+        quitarConflictoPlanificacion(item.clave);
+        const aviso = document.createElement("p");
+        aviso.className = "temporada-ayuda";
+        aviso.textContent = "Conflicto quitado de la lista local. La nube quedó intacta; el respaldo se descargó como archivo JSON.";
+        acciones.replaceChildren(aviso);
+        boton.disabled = true;
+        boton.textContent = "Revisión finalizada";
+      } catch (error) {
+        const aviso = document.createElement("p");
+        aviso.className = "temporada-ayuda";
+        aviso.textContent = "No se pudo completar la operación: " + String(error?.message || error);
+        acciones.appendChild(aviso);
+      }
+    });
+    acciones.append(botonBorrador, botonConservarNube);
+    contenedor.appendChild(acciones);
   } catch (error) {
     contenedor.textContent = "No se pudo comparar: " + String(error?.message || error);
   } finally {
     boton.disabled = false;
     boton.textContent = "Volver a comparar";
   }
+}
+
+const CLAVE_BORRADORES_CONFLICTO_PLANIFICACION = "torito_planificacion_borradores_conflicto_v1";
+
+function guardarBorradorConflictoPlanificacion(item) {
+  const borradores = (() => {
+    try {
+      const valor = JSON.parse(localStorage.getItem(CLAVE_BORRADORES_CONFLICTO_PLANIFICACION) || "[]");
+      return Array.isArray(valor) ? valor : [];
+    } catch (_) { return []; }
+  })();
+  const copia = JSON.parse(JSON.stringify(item));
+  const clave = String(copia.categoria) + "::" + String(copia.claveSemana);
+  const indice = borradores.findIndex(registro => registro.clave === clave);
+  const borrador = {
+    clave,
+    categoria: copia.categoria,
+    claveSemana: copia.claveSemana,
+    creadoEn: new Date().toISOString(),
+    origen: "conflicto_planificacion",
+    estado: "borrador_local_no_sincronizado",
+    registro: copia.registro
+  };
+  if (indice >= 0) borradores[indice] = borrador;
+  else borradores.push(borrador);
+  localStorage.setItem(CLAVE_BORRADORES_CONFLICTO_PLANIFICACION, JSON.stringify(borradores.slice(-50)));
+  return borrador;
+}
+
+function quitarConflictoPlanificacion(clave) {
+  const restantes = leerConflictosPlanificacion().filter(item => item.clave !== clave);
+  localStorage.setItem(CLAVE_CONFLICTOS_PLANIFICACION, JSON.stringify(restantes));
+  actualizarBotonConflictosPlanificacion();
 }
 
 function descargarArchivoConflictoPlanificacion(nombre, contenido) {
