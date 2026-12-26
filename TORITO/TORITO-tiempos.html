@@ -1148,8 +1148,9 @@ function normalizarCategoriaTiemposPermiso(valor) {
     return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 function puedeVerRegistroTiempos(registro) {
-    if (!registro || !normalizarCategoriaTiemposPermiso(registro.categoria)) return false;
-    return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(registro.categoria));
+    const categoria = registro?.categoria || registro?.division || "";
+    if (!normalizarCategoriaTiemposPermiso(categoria)) return false;
+    return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(categoria));
 }
 function exigirEdicionTiempos(registro) {
     if (permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
@@ -1192,14 +1193,18 @@ if (consultaJugadorasTiempos) onSnapshot(
 // TIEMPOS: ESCUCHAR REGISTROS EN FIREBASE
 // ======================================
 
-const consultaRegistrosTiempos = consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"));
+const consultaRegistrosTiempos = consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"), true);
 if (consultaRegistrosTiempos) onSnapshot(
     consultaRegistrosTiempos,
     (snapshot) => {
-        const lista = snapshot.docs.map(documento => ({
-            ...documento.data(),
-            id: documento.id
-        }));
+        const lista = snapshot.docs.map(documento => {
+            const datos = documento.data() || {};
+            return {
+                ...datos,
+                id: documento.id,
+                categoria: datos.categoria || datos.division || ""
+            };
+        }).filter(puedeVerRegistroTiempos);
 
         if (typeof window.aplicarRegistrosTiemposNube === "function") {
             window.aplicarRegistrosTiemposNube(lista);
@@ -1230,14 +1235,15 @@ async function guardarTiempoConRevision(registro) {
         const remoto=actual.exists()?(actual.data()||{}):{};
         if(actual.exists()){
             if(!puedeVerRegistroTiempos(remoto))throw new Error("El registro remoto pertenece a otra categoría o no tiene categoría verificable.");
-            if(normalizarCategoriaTiemposPermiso(remoto.categoria)!==normalizarCategoriaTiemposPermiso(registro.categoria)){
+            const categoriaRemota = remoto.categoria || remoto.division || "";
+            if(normalizarCategoriaTiemposPermiso(categoriaRemota)!==normalizarCategoriaTiemposPermiso(registro.categoria)){
                 throw new Error("El identificador ya pertenece a un registro de otra categoría.");
             }
         }
         const revisionRemota=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
         if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
         const siguiente=revisionRemota+1;
-        transaccion.set(referencia,{...registro,actualizadoEn:new Date().toISOString(),_syncRevision:siguiente},{merge:true});
+        transaccion.set(referencia,{...registro,categoria:registro.categoria||registro.division,actualizadoEn:new Date().toISOString(),_syncRevision:siguiente},{merge:true});
         return siguiente;
     });
     registro._syncRevision=revisionNueva;
