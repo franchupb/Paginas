@@ -140,7 +140,7 @@
   if(!proceed)return;
   if(typeof window.resolverGimnasioConflicto!=="function")throw new Error("No está disponible la restauración transaccional.");
   status("Restaurando rutinas…","info");
-  const result=await window.resolverGimnasioConflicto("local",restoreData,Number(cloud&&cloud.revision)||0);
+  const result=await window.resolverGimnasioConflicto("local",restoreData,cloud?.revision ?? {});
   window.establecerRevisionGimnasioNube?.(result.revision);
   let cacheLocalActualizada=true;
   try{
