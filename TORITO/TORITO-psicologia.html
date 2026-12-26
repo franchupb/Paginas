@@ -290,6 +290,7 @@ $("lista").addEventListener("click",async e=>{
 });
 ["busqueda","categoriaFiltro","filtroTipo"].forEach(id=>$(id).addEventListener(id==="busqueda"?"input":"change",render));
 window.__setClubRecords=list=>{records=(Array.isArray(list)?list:[]).map(r=>({...r,categoria:categoriaRegistroPsicologia(r)})).filter(r=>puedeVerCategoriaPsicologia(r.categoria));saveLocal();render()};
+window.__persistClubRecords=saveLocal;
 window.addEventListener("torito-permisos-listos",updatePermissions);
 resetForm();render();
 if(window.TORITO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false;$("guardar").disabled=true}
@@ -328,6 +329,8 @@ window.__clubModuleCloud={
    return siguiente;
   });
   r._syncRevision=revisionNueva;
+  r.actualizadoEn=new Date().toISOString();
+  window.__persistClubRecords?.();
   return revisionNueva;
  },
  remove:async (id,revisionEsperada=0)=>{
@@ -345,13 +348,17 @@ window.__clubModuleCloud={
  }
 };
 const consulta=perfil.rol==="admin"?col:query(col,or(where("categoria","in",categoriasConsulta),where("division","in",categoriasConsulta)));
+const recuperacionesPsicologiaEnCurso=new Set();
 onSnapshot(consulta,snap=>{
  const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));
  const local=JSON.parse(localStorage.getItem("torito_psicologia_v1")||"[]");
  const cloudIds=new Set(cloud.map(r=>String(r.id)));
  const merged=[...cloud,...local.filter(r=>!cloudIds.has(String(r.id)))];
  window.__setClubRecords?.(merged);
- local.filter(r=>!cloudIds.has(String(r.id))&&puedeVerCategoria(r?.categoria||r?.division||r?.categoría||r?.category||r?.divisionNombre)&&perfil.puedeEditar===true).forEach(r=>window.__clubModuleCloud.save(r).catch(console.warn));
+ local.filter(r=>!cloudIds.has(String(r.id))&&puedeVerCategoria(r?.categoria||r?.division||r?.categoría||r?.category||r?.divisionNombre)&&perfil.puedeEditar===true&&!recuperacionesPsicologiaEnCurso.has(String(r.id))).forEach(r=>{
+  const id=String(r.id);recuperacionesPsicologiaEnCurso.add(id);
+  window.__clubModuleCloud.save(r).catch(error=>console.warn("No se pudo recuperar un registro local de Psicología:",id,error)).finally(()=>recuperacionesPsicologiaEnCurso.delete(id));
+ });
 },err=>{console.error("Error al sincronizar Psicología con Firestore:",err);});
 </script>
 <script type="module">
