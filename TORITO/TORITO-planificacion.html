@@ -5059,7 +5059,14 @@ async function publicarBorradorRecuperadoPlanificacion() {
     await window.firebasePlanificacionReady;
     await window.cargarPlanificacionNube();
     const remotoActual = await window.consultarMicrocicloConflictoNube(estado.categoria, estado.claveSemana);
-    if (Number(remotoActual.revision) !== Number(estado.revisionNubeBase)) {
+    const contenidoBase = estado.registroNubeBase
+      ? JSON.stringify(normalizarRegistroParaComparacionPlanificacion(estado.registroNubeBase))
+      : null;
+    const contenidoActual = remotoActual.existe
+      ? JSON.stringify(normalizarRegistroParaComparacionPlanificacion(remotoActual.registro))
+      : null;
+    const cambioDeContenido = contenidoBase !== contenidoActual;
+    if (Number(remotoActual.revision) !== Number(estado.revisionNubeBase) || cambioDeContenido) {
       throw new Error("La nube cambió desde que cargaste el borrador. No se publicó nada. Volvé a comparar las versiones antes de continuar.");
     }
     const almacen = cargarAlmacen();
@@ -7846,6 +7853,16 @@ if (recuperacionBorradorPlanificacion) {
     await cargarCatalogoTesteos(categoriaActual);
     await cargarCatalogoEjerciciosBiblioteca(categoriaActual);
   } else {
+    try {
+      const respaldo = JSON.parse(localStorage.getItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION) || "null");
+      if (respaldo && respaldo.almacenAnterior !== null && respaldo.almacenAnterior !== undefined) {
+        localStorage.setItem(CLAVE_PLANIFICACION, respaldo.almacenAnterior);
+      } else {
+        localStorage.removeItem(CLAVE_PLANIFICACION);
+      }
+    } catch (error) {
+      console.warn("No se pudo restaurar la copia local previa a la recuperación.", error);
+    }
     localStorage.removeItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION);
     localStorage.removeItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION);
     recuperacionBorradorPlanificacion = null;
