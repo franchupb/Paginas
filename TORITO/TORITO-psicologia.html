@@ -330,6 +330,8 @@ window.__clubModuleCloud={
   });
   r._syncRevision=revisionNueva;
   r.actualizadoEn=new Date().toISOString();
+  const copiaLocal=records.find(x=>String(x.id)===String(r.id));
+  if(copiaLocal){copiaLocal._syncRevision=revisionNueva;copiaLocal.actualizadoEn=r.actualizadoEn;}
   window.__persistClubRecords?.();
   return revisionNueva;
  },
