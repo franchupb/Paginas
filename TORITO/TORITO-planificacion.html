@@ -2971,6 +2971,9 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
+        throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
+      }
       if (actual.exists()) {
         const categoriaRemota = actual.data()?.categoria || "";
         if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
@@ -3010,6 +3013,9 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria), copia = JSON.parse(JSON.stringify(registro));
     colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
+        throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
+      }
       if (actual.exists()) {
         const categoriaRemota = actual.data()?.categoria || "";
         if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
@@ -3043,6 +3049,9 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
+        throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
+      }
       if (actual.exists()) {
         const categoriaRemota = actual.data()?.categoria || "";
         if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
