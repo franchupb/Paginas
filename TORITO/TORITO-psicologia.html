@@ -294,7 +294,7 @@ if(window.TORITO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
-const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"torito-psicologia");
+const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth");
 const db=getFirestore(app),path="torito_psicologia",col=collection(db,path);
 window.__clubModuleCloud={save:async r=>setDoc(doc(db,path,String(r.id)),r),remove:async id=>deleteDoc(doc(db,path,String(id)))};
 onSnapshot(col,snap=>{
@@ -310,7 +310,7 @@ onSnapshot(col,snap=>{
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
-const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"torito-psicologia"),db=getFirestore(app);
+const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth"),db=getFirestore(app);
 onSnapshot(collection(db,"torito_jugadoras"),snap=>{
  const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
  const opts=snap.docs.map(d=>{const x=d.data(),nombre=x.nombreCompleto||[x.nombre,x.apellido].filter(Boolean).join(" ")||x.nombre||d.id;return {nombre,categoria:x.categoria||x.division||""}}).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
