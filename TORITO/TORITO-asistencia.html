@@ -2912,44 +2912,59 @@ function cargarDiasEntrenamiento(categoria) {
 let diasEntrenamiento = cargarDiasEntrenamiento(categoriaSeleccionada);
 
 
+const revisionesDiasEntrenamientoNube = Object.create(null);
+const colasDiasEntrenamientoNube = Object.create(null);
+
 async function guardarDiasEntrenamiento() {
   const categoria = categoriaSeleccionada;
   exigirEdicionAsistencia(categoria);
-  const dias = [...diasEntrenamiento];
+  const dias = [...new Set(diasEntrenamiento.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))];
+  const clave = claveDiasEntrenamiento(categoria);
+  const referencia = doc(db, "torito_configuracionAsistenciaTORITO", clave);
+  const revisionEsperada = Number.isInteger(revisionesDiasEntrenamientoNube[clave])
+    ? revisionesDiasEntrenamientoNube[clave] : 0;
 
-  // Guardado local
+  // La copia local se conserva como respaldo aunque la nube no esté disponible.
   try {
-    localStorage.setItem(
-      claveDiasEntrenamiento(categoria),
-      JSON.stringify(dias)
-    );
-    localStorage.setItem(
-      claveDiasEntrenamiento(categoria) + "_actualizadoEn",
-      new Date().toISOString()
-    );
+    localStorage.setItem(clave, JSON.stringify(dias));
+    localStorage.setItem(clave + "_actualizadoEn", new Date().toISOString());
   } catch (error) {
     console.error("Error al guardar localmente:", error);
   }
 
-  // Guardado en Firestore
-  try {
-    await setDoc(
-      doc(
-        db,
-        "torito_configuracionAsistenciaTORITO",
-        claveDiasEntrenamiento(categoria)
-      ),
-      {
-        categoria: categoria,
-        dias: dias,
-        actualizadoEn: new Date().toISOString()
+  const anterior = colasDiasEntrenamientoNube[clave] || Promise.resolve();
+  const tarea = anterior.catch(() => {}).then(async () => {
+    const revisionNueva = await runTransaction(db, async transaccion => {
+      const snapshot = await transaccion.get(referencia);
+      const remoto = snapshot.exists() ? snapshot.data() || {} : {};
+      const categoriaRemota = remoto.categoria || remoto.division || "";
+      if (snapshot.exists() && normalizarCategoria(categoriaRemota) !== normalizarCategoria(categoria)) {
+        throw new Error("La configuración remota pertenece a otra categoría. No se sobrescribió.");
       }
-    );
-
+      const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
+      if (revisionRemota !== revisionEsperada) {
+        throw new Error("Los días de entrenamiento cambiaron desde otro dispositivo. Se conservó la copia local; actualizá antes de volver a guardar.");
+      }
+      const siguiente = revisionRemota + 1;
+      transaccion.set(referencia, {
+        categoria,
+        dias,
+        _syncRevision: siguiente,
+        actualizadoEn: new Date().toISOString()
+      });
+      return siguiente;
+    });
+    revisionesDiasEntrenamientoNube[clave] = revisionNueva;
+    return revisionNueva;
+  });
+  colasDiasEntrenamientoNube[clave] = tarea;
+  try {
+    await tarea;
     console.log("Días de entrenamiento guardados en la nube.");
   } catch (error) {
     console.error("Error al guardar los días en Firestore:", error);
-    alert("No se pudieron guardar los días de entrenamiento en la nube.");
+    alert(error.message || "No se pudieron guardar los días de entrenamiento en la nube.");
+    throw error;
   }
 }
 
@@ -2985,6 +3000,7 @@ function escucharDiasEntrenamientoNube(categoria) {
 
         if (Array.isArray(datos.dias)) {
           const claveLocal = claveDiasEntrenamiento(categoria);
+          revisionesDiasEntrenamientoNube[claveLocal] = Number.isInteger(datos._syncRevision) && datos._syncRevision >= 0 ? datos._syncRevision : 0;
           const fechaLocal = Date.parse(localStorage.getItem(claveLocal + "_actualizadoEn") || "") || 0;
           const fechaNube = Date.parse(datos.actualizadoEn || "") || 0;
 
