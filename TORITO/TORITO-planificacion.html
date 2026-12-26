@@ -2872,10 +2872,13 @@ window.firebasePlanificacionReady = (async () => {
         const marcaRemota = Number(registroRemoto?.actualizadoEn || 0);
         const marcaNueva = Number(copia.actualizadoEn || 0);
 
-        // Un registro legado sin versión no puede considerarse más nuevo que
-        // otro registro remoto también sin versión. En ese caso se conserva la
-        // nube: la copia local sigue intacta para una recuperación manual.
-        if (registroRemoto && marcaNueva === 0) return false;
+        // Si el registro remoto es legado y no tiene versión, no hay forma
+        // fiable de saber si la copia local es más nueva (aunque tenga fecha:
+        // puede venir de otro dispositivo o de un reloj desajustado).
+        // Se bloquea la sobrescritura y se conserva el respaldo local.
+        if (registroRemoto && (!marcaRemota || !marcaNueva)) {
+          throw new Error("Conflicto de microciclo legado: la nube o la copia local no tiene una versión verificable. Se conservó el respaldo local.");
+        }
         if (registroRemoto && marcaNueva <= marcaRemota) {
           throw new Error("Conflicto de microciclo: existe una versión igual o más reciente en la nube. Se conservó el respaldo local.");
         }
