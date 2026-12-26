@@ -2970,6 +2970,7 @@ async function guardarPartidoEnNube(partido) {
             const siguiente = revisionRemota + 1;
             transaccion.set(referencia, {
                 ...partido,
+                categoria: partido.categoria || partido.division,
                 _syncRevision: siguiente,
                 actualizadoPor: usuarioGuardado,
                 actualizadoEl: new Date().toISOString()
