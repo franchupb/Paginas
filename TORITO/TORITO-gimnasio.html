@@ -5346,7 +5346,15 @@ function renderizarConflictoGimnasio(conflicto) {
     }
     const valorLocal = item.x === undefined ? "No existe" : nombreRutinaConflicto(item.x,item.i);
     const valorNube = item.y === undefined ? "No existe" : nombreRutinaConflicto(item.y,item.i);
-    return '<div class="conflicto-item"><div><strong>' + titulo + '</strong><small>' + descripcion + '<br>Local: ' + escaparHTML(valorLocal) + ' · Nube: ' + escaparHTML(valorNube) + '</small></div><select data-conflicto-choice="' + encodeURIComponent(item.clave) + '" data-conflicto-index="' + item.i + '" aria-label="Versión a conservar para ' + titulo + '"><option value="nube"' + (item.preferido === "nube" ? " selected" : "") + '>Conservar nube</option><option value="local"' + (item.preferido === "local" ? " selected" : "") + '>Conservar este dispositivo</option></select></div>';
+    const opcionesOrigen = [
+      item.y !== undefined
+        ? '<option value="nube"' + (item.preferido === "nube" ? " selected" : "") + '>Conservar nube</option>'
+        : "",
+      item.x !== undefined
+        ? '<option value="local"' + (item.preferido === "local" ? " selected" : "") + '>Conservar este dispositivo</option>'
+        : ""
+    ].join("");
+    return '<div class="conflicto-item"><div><strong>' + titulo + '</strong><small>' + descripcion + '<br>Local: ' + escaparHTML(valorLocal) + ' · Nube: ' + escaparHTML(valorNube) + '</small></div><select data-conflicto-choice="' + encodeURIComponent(item.clave) + '" data-conflicto-index="' + item.i + '" aria-label="Versión a conservar para ' + titulo + '">' + opcionesOrigen + '</select></div>';
   }).join("");
 
   panel.innerHTML = `
