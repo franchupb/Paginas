@@ -994,6 +994,7 @@ function puedeGestionarCategoriaPruebas(division) {
 
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
+  permisosCentralPruebas = perfil;
   usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioTORITO") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
   rolTORITO = String(perfil.rol || "").toLowerCase();
