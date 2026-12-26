@@ -162,8 +162,18 @@
   $("toritoGymExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar.","error")));
   $("toritoGymImport")?.addEventListener("click",()=>{if(!window.TORITO_PERMISOS){status("TORITO todavía está validando tu perfil.","warn");return;}if(!window.TORITO_PERMISOS.puedeEditar){status("Tu perfil no tiene permiso para restaurar rutinas.","error");return;}$("toritoGymBackupFile")?.click()});
   $("toritoGymBackupFile")?.addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;try{await importBackup(file)}catch(error){status(error.message||"No se pudo importar el respaldo.","error")}});
+  const migrationButton=$("toritoGymMigrateCategories");
   if($("toritoGymImport"))$("toritoGymImport").hidden=!window.TORITO_PERMISOS?.puedeEditar;
-  window.addEventListener("torito-permisos-listos",event=>{if($("toritoGymImport"))$("toritoGymImport").hidden=!event.detail?.puedeEditar;});
+  if(migrationButton)migrationButton.hidden=window.TORITO_PERMISOS?.rol!=="admin";
+  migrationButton?.addEventListener("click",async()=>{
+   if(window.TORITO_PERMISOS?.rol!=="admin")return;
+   if(!window.confirm("Se copiarán las rutinas a documentos separados por categoría. Los datos originales no se borrarán ni sobrescribirán. ¿Continuar?"))return;
+   migrationButton.disabled=true;status("Migrando rutinas por categoría…","info");
+   try{const r=await window.toritoMigrarGimnasioPorCategoria();status("Migración finalizada · categorías copiadas: "+r.migradas+" · ya existentes: "+r.existentes+" · vacías: "+r.vacias+". Los originales se conservaron.","ok");}
+   catch(error){console.error("Migración de Gimnasio",error);status(error.message||"No se pudo completar la migración.","error");}
+   finally{migrationButton.disabled=false;}
+  });
+  window.addEventListener("torito-permisos-listos",event=>{if($("toritoGymImport"))$("toritoGymImport").hidden=!event.detail?.puedeEditar;if(migrationButton)migrationButton.hidden=event.detail?.rol!=="admin";});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
