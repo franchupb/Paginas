@@ -6,7 +6,7 @@
   "use strict";
   const DB_NAME = "torito-usb-media-v1";
   const DB_STORE = "handles";
-  const SUPPORTED = /\.(mp4|m4v|mov|webm|ogv|jpg|jpeg|png|webp|gif|pdf)$/i;
+  const SUPPORTED = /\.(mp4|m4v|mov|webm|ogv|avi|mkv|jpg|jpeg|png|webp|gif|pdf)$/i;
   const state = { root: null, files: new Map(), selected: "", mobileFiles: new Map(), objectUrl: null, record: null, onChange: null, pendingPickerResolve: null };
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -66,7 +66,7 @@
   }
   function mimeFromName(name) {
     const ext = String(name).split(".").pop().toLowerCase();
-    return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
+    return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",avi:"video/x-msvideo",mkv:"video/x-matroska",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
   }
   async function connectFolder() {
     if (!window.showDirectoryPicker) {
@@ -143,7 +143,7 @@
         status("Elegí en la lista el video que querés vincular a Vídeo análisis.", "info");
         renderFiles();
       } else {
-        input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv";
+        input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv";
         input.click();
       }
     });
