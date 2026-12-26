@@ -4127,10 +4127,9 @@ window.guardarPlanillaEnBiblioteca=async function(){
 
     if(nubeActiva&&db){
 
-      await setDoc(
-        doc(db,"torito_testeos_torito",clave),
-        payload
-      );
+      // Guardar la planilla operativa con control de revisión transaccional.
+      // Evita que un segundo dispositivo sobrescriba cambios más recientes.
+      await guardarPlanillaTesteosConRevision(clave,payload);
 
       await setDoc(
         doc(db,"torito_testeos_torito","__biblioteca__"+clave),
