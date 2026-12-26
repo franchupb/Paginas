@@ -5234,7 +5234,6 @@ document.addEventListener("keydown", e => {
    INICIALIZACIÓN
 ===================================================== */
 
-async 
 function clonarDatosGimnasio(datos) {
   return JSON.parse(JSON.stringify(datos && typeof datos === "object" ? datos : {}));
 }
@@ -5464,7 +5463,7 @@ async function prepararConflictoPendiente(datosNube, revisionNube) {
   renderizarConflictoGimnasio(conflicto);
 }
 
-function sincronizarGimnasioConNube() {
+async function sincronizarGimnasioConNube() {
   try {
     // La conexión a Firebase ocurre en segundo plano.
     await window.firebaseGimnasioReady;
