@@ -41,7 +41,7 @@
   if(file.size>25*1024*1024)throw new Error("El archivo supera 25 MB.");
   const p=window.TORITO_PERMISOS||{};
   if(!p.puedeEditar)throw new Error("Tu perfil no tiene permiso para importar planificación.");
-  if(typeof window.cargarPlanificacionNube!=="function"||typeof window.guardarPlanificacionEnNube!=="function")throw new Error("La conexión con la planificación todavía no está disponible.");
+  if(typeof window.cargarPlanificacionNube!=="function"||typeof window.importarMicrocicloSiAusenteNube!=="function")throw new Error("La conexión con la planificación todavía no está disponible.");
   const backup=JSON.parse(await file.text());
   if(!backup||backup.format!=="TORITO_PLANNING_BACKUP"||backup.version!==1||!backup.datos||typeof backup.datos!=="object"||Array.isArray(backup.datos))throw new Error("El archivo no es un respaldo compatible de TORITO.");
   const allowed=allowedCategories(),remote=await window.cargarPlanificacionNube();
@@ -61,7 +61,7 @@
   if(!ok)return;
   status("Importando "+tasks.length+" microciclos…","info");
   for(const task of tasks){
-   try{await window.guardarPlanificacionEnNube(task.category,task.weekKey,task.record);result.imported++;}
+   try{const inserted=await window.importarMicrocicloSiAusenteNube(task.category,task.weekKey,task.record);if(inserted)result.imported++;else result.existing++;}
    catch(error){console.error("No se pudo importar el microciclo",task.category,task.weekKey,error);result.failed++;}
   }
   if(backup.configuracionTemporada&&typeof window.cargarConfiguracionTemporadaNube==="function"&&typeof window.toritoGuardarConfiguracionTemporadaNube==="function"){
