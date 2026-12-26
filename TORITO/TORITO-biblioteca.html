@@ -554,7 +554,7 @@ function detail(r){
   const index=registros.findIndex(x=>String(x.id)===String(next.id));
   if(index>=0)registros[index]={...next};else registros.unshift({...next});
   persistLocal();render();detail(next);
-  aviso("Referencia multimedia actualizada. El archivo sigue en el USB/SSD.");
+  aviso("Cambios de referencias multimedia guardados. Los archivos originales siguen en el USB/SSD.");
   return true;
  });
 }function printRecord(r){const w=window.open("","_blank");if(!w){aviso("Permití las ventanas emergentes para imprimir.");return}const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo"],["variantes","Variantes"]];w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(r.nombre)+'</title><style>body{font:14px Arial;padding:30px;color:#222}h1{color:#171717}h2{font-size:12px;color:#777;text-transform:uppercase}p{white-space:pre-wrap;line-height:1.5}img{max-width:100%;margin-top:15px}</style><h1>'+esc(r.nombre)+'</h1><h2>TORITO · '+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+' · '+esc(r.categoria||"Todas")+'</h2>'+labels.map(([k,l])=>'<h3>'+l+'</h3><p>'+esc(r[k]||"—")+'</p>').join("")+makeBoardPreview(r)+'</html>');w.document.close();w.focus();w.print()}
