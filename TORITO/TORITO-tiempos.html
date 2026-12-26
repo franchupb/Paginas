@@ -1118,7 +1118,8 @@ import {
     deleteDoc,
     getDoc,
     query,
-    where
+    where,
+    or
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1149,17 +1150,20 @@ function exigirEdicionTiempos(registro) {
         throw new Error("No tenés permiso para modificar registros de esta categoría.");
     }
 }
-function consultaTiemposPorCategoria(ref) {
+function consultaTiemposPorCategoria(ref, incluirDivision = false) {
     if (esAdminTiempos) return ref;
     const originales = (permisosIniciales.categorias || []).filter(c => categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(c)));
-    return originales.length ? query(ref, where("categoria", "in", originales)) : null;
+    if (!originales.length) return null;
+    return query(ref, incluirDivision
+        ? or(where("categoria", "in", originales), where("division", "in", originales))
+        : where("categoria", "in", originales));
 }
 
 // ======================================
 // JUGADORAS: ESCUCHAR CAMBIOS EN FIREBASE
 // ======================================
 
-const consultaJugadorasTiempos = consultaTiemposPorCategoria(collection(db, "torito_jugadoras"));
+const consultaJugadorasTiempos = consultaTiemposPorCategoria(collection(db, "torito_jugadoras"), true);
 if (consultaJugadorasTiempos) onSnapshot(
     consultaJugadorasTiempos,
     (snapshot) => {
