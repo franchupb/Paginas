@@ -6,7 +6,34 @@
  const KEY="gimnasioTORITORutinasV1";
  function status(message,kind){const el=$("toritoGymBackupStatus");if(el){el.textContent=message;el.dataset.state=kind||"info";}}
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
- function hasData(data){return !!data&&typeof data==="object"&&Object.keys(data).length>0;}
+ function hasData(data){
+  if(!data||typeof data!=="object"||Array.isArray(data))return false;
+  // Gimnasio conserva estructuras vacías para que la interfaz pueda arrancar.
+  // No deben bloquear una restauración si no contienen rutinas con información.
+  // Si aparece una estructura desconocida, se bloquea por seguridad.
+  for(const [key,rutinas] of Object.entries(data)){
+   if(!key||key.length>240||!Array.isArray(rutinas))return true;
+   if(rutinas.some(rutina=>{
+    if(!rutina||typeof rutina!=="object"||Array.isArray(rutina))return true;
+    if(typeof window.rutinaTieneDatos==="function")return window.rutinaTieneDatos(rutina);
+    return rutina.guardada===true||rutina.eliminada===true||!!String(rutina.nombre||"").trim();
+   }))return true;
+  }
+  return false;
+ }
+ function validarDatosRutinas(data,label){
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error(label+" no tiene una estructura válida.");
+  const claves=Object.keys(data);
+  if(claves.length>1000)throw new Error(label+" contiene demasiadas categorías o planteles.");
+  let total=0;
+  for(const [key,rutinas] of Object.entries(data)){
+   if(!key||key.length>240||!Array.isArray(rutinas))throw new Error(label+" contiene una sección inválida.");
+   total+=rutinas.length;
+   if(total>10000)throw new Error(label+" supera el límite de 10.000 rutinas.");
+   if(rutinas.some(rutina=>!rutina||typeof rutina!=="object"||Array.isArray(rutina)))throw new Error(label+" contiene una rutina inválida.");
+  }
+  return true;
+ }
  async function waitCloud(){
   if(window.firebaseGimnasioReady)await window.firebaseGimnasioReady;
   if(typeof window.cargarGimnasioNube!=="function")throw new Error("La conexión con Gimnasio todavía no está disponible.");
@@ -29,6 +56,14 @@
   if(file.size>25*1024*1024)throw new Error("El respaldo supera 25 MB.");
   const backup=JSON.parse(await file.text());
   if(!backup||backup.format!=="TORITO_GYM_BACKUP"||backup.version!==1||!backup.datos||typeof backup.datos!=="object"||Array.isArray(backup.datos))throw new Error("El archivo no es un respaldo compatible de Gimnasio TORITO.");
+  validarDatosRutinas(backup.datos,"La copia principal");
+  if(backup.copiaLocal!==null&&backup.copiaLocal!==undefined)validarDatosRutinas(backup.copiaLocal,"La copia local");
+  if(backup.conflictoPendiente!==null&&backup.conflictoPendiente!==undefined){
+   const c=backup.conflictoPendiente;
+   if(!c||typeof c!=="object"||Array.isArray(c)||!c.local||!c.nube)throw new Error("El respaldo contiene un conflicto incompleto.");
+   validarDatosRutinas(c.local,"La versión local del conflicto");
+   validarDatosRutinas(c.nube,"La versión de nube del conflicto");
+  }
   await waitCloud();
   const cloud=await window.cargarGimnasioNube();
   if(hasData(cloud&&cloud.datos))throw new Error("La nube ya contiene rutinas. Por seguridad, no se permite sobrescribirlas. Primero se necesita una herramienta de comparación y combinación.");
