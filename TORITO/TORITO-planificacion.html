@@ -2742,6 +2742,17 @@ window.firebasePlanificacionReady = (async () => {
     if(p.rol==="admin")return categoriasPlanificacionPermitidas.some(c=>normalizarCategoriaPermisoPlanificacion(c)===normalizarCategoriaPermisoPlanificacion(categoria));
     return Array.isArray(p.categorias)&&p.categorias.some(c=>normalizarCategoriaPermisoPlanificacion(c)===normalizarCategoriaPermisoPlanificacion(categoria));
   }
+  function exigirCategoriaLecturaPlanificacion(categoria) {
+    if (!categoriasPlanificacionPermitidas.some(c => normalizarCategoriaPermisoPlanificacion(c) === normalizarCategoriaPermisoPlanificacion(categoria))) {
+      throw new Error("La categoría indicada no es válida.");
+    }
+    const p = window.TORITO_PERMISOS;
+    if (!p) throw new Error("TORITO todavía está validando tu perfil.");
+    const permitida = p.rol === "admin" ||
+      (Array.isArray(p.categorias) && p.categorias.some(c => normalizarCategoriaPermisoPlanificacion(c) === normalizarCategoriaPermisoPlanificacion(categoria)));
+    if (!permitida) throw new Error("Tu perfil no tiene habilitada la categoría " + categoria + ".");
+  }
+
   function exigirAdminPlanificacion(){
     const p=window.TORITO_PERMISOS;
     if(!p)throw new Error("TORITO todavía está validando tu perfil.");
@@ -2939,8 +2950,13 @@ window.firebasePlanificacionReady = (async () => {
     }
   };
 
-  window.cargarCatalogoTesteosNube = async () => {
-    const snapshot = await getDocs(collection(db, "torito_testeos_torito"));
+  window.cargarCatalogoTesteosNube = async categoria => {
+    exigirCategoriaLecturaPlanificacion(categoria);
+    const consulta = query(
+      collection(db, "torito_testeos_torito"),
+      where("division", "==", categoria)
+    );
+    const snapshot = await getDocs(consulta);
     return snapshot.docs.map(documento => documento.data());
   };
 
@@ -3098,7 +3114,7 @@ function renderizarSelectorEjercicioBiblioteca(indice, grupo, indiceBloque, sele
   } catch (error) { console.warn("No se pudo recorrer el almacenamiento local de testeos.", error); }
   try {
     if (typeof window.cargarCatalogoTesteosNube === "function") {
-      const documentos = await window.cargarCatalogoTesteosNube();
+      const documentos = await window.cargarCatalogoTesteosNube(categoria);
       documentos.forEach(item => incorporarColumnasTesteos(mapa, item, categoria));
     }
   } catch (error) {
