@@ -1712,7 +1712,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -1878,11 +1878,30 @@
         );
       }
       function puedeEliminar() {
-        return ["admin", "coordinadora"].includes(rolTORITO);
+        // La matriz central es la única fuente de permisos efectivos.
+        return permisosIniciales.puedeEliminar === true;
       }
 
+      // Los perfiles no administradores solo consultan las categorías asignadas.
+      // Se contemplan los dos nombres históricos del campo para mantener compatibilidad.
+      const categoriasConsultaPlantel = [...new Set(
+        (permisosIniciales.categorias || []).filter(Boolean).map(String)
+      )];
+      const referenciaPlantel = collection(db, "torito_jugadoras");
+      const consultaPlantel = permisosIniciales.rol === "admin"
+        ? referenciaPlantel
+        : categoriasConsultaPlantel.length
+          ? query(
+              referenciaPlantel,
+              or(
+                where("categoria", "in", categoriasConsultaPlantel),
+                where("division", "in", categoriasConsultaPlantel)
+              )
+            )
+          : null;
+
       // --- ESCUCHAR CAMBIOS EN TIEMPO REAL DESDE FIREBASE ---
-      onSnapshot(collection(db, "torito_jugadoras"), (snapshot) => {
+      if (consultaPlantel) onSnapshot(consultaPlantel, (snapshot) => {
         jugadoras = [];
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
@@ -2142,6 +2161,10 @@
           alert("Completá todos los campos obligatorios.");
           return;
         }
+        if (permisosIniciales.puedeEditar !== true) {
+          alert("Tu perfil tiene acceso de solo lectura.");
+          return;
+        }
         if (!puedeAccederCategoria(datos.categoria)) {
           alert("No tenés permiso para administrar esta categoría.");
           return;
@@ -2189,7 +2212,7 @@
 
       function editarJugadora(id) {
         const jugadora = jugadoras.find(j => j.id === id);
-        if (!jugadora || !puedeAccederCategoria(jugadora.categoria)) {
+        if (permisosIniciales.puedeEditar !== true || !jugadora || !puedeAccederCategoria(jugadora.categoria)) {
           alert("No tenés permiso para editar esta jugadora.");
           return;
         }
