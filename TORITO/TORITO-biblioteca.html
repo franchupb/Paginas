@@ -269,10 +269,18 @@ const canEdit=()=>!!window.TORITO_PERMISOS?.puedeEditar;
 const canDelete=()=>!!window.TORITO_PERMISOS?.puedeEliminar;
 const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
 const categoriaCanonicaBiblioteca=v=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(v))||String(v||"").trim();
+function puedeGestionarCategoriaBiblioteca(categoria){
+ const p=window.TORITO_PERMISOS;
+ if(!p||p.puedeEditar!==true)return false;
+ const canonica=categoriaCanonicaBiblioteca(categoria);
+ if(p.rol==="admin")return ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].includes(canonica);
+ return Array.isArray(p.categorias)&&p.categorias.some(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(canonica));
+}
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
 function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
 async function saveRecord(r){
+ if(!puedeGestionarCategoriaBiblioteca(r?.categoria)){aviso("Tu perfil no puede modificar ejercicios de esta categoría.");return false}
  const id=String(r.id),indice=registros.findIndex(x=>String(x.id)===id);
  if(indice>=0)registros[indice]={...r};else registros.unshift({...r});
  try{marcarPendienteBiblioteca(id,"upsert",r)}catch(e){aviso(e.message);return false}
@@ -297,6 +305,8 @@ async function saveRecord(r){
  }
 }
 async function removeRecord(id,revisionEsperada=0){
+ const registro=registros.find(x=>String(x.id)===String(id));
+ if(!registro||!puedeGestionarCategoriaBiblioteca(registro.categoria)||!window.TORITO_PERMISOS?.puedeEliminar){aviso("Tu perfil no tiene permiso para eliminar este ejercicio.");return false}
  if(!window.__clubModuleCloud){setSyncState("error");aviso("No se puede eliminar sin conexión con Firebase. El ejercicio se conserva.");return false}
  try{
   marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");
@@ -666,12 +676,17 @@ window.__clubModuleCloud={
   }));
  },
  remove:(id,revisionEsperada=0)=>{
-  if(!window.TORITO_PERMISOS?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));
+  const permisos=window.TORITO_PERMISOS;
+  if(!permisos?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));
   return encolarEscrituraBiblioteca(String(id),()=>runTransaction(db,async tx=>{
    const ref=doc(db,nombreColeccion,String(id));
    const snap=await tx.get(ref);
    if(!snap.exists())return {removed:false};
-   const revisionRemota=Number(snap.data()._syncRevision)||0;
+   const remoto=snap.data()||{};
+   const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();
+   const esAdmin=norm(permisos.rol)==="admin";
+   if(!esAdmin&&!(permisos.categorias||[]).some(c=>norm(c)===norm(remoto.categoria)))throw new Error("No tenés permiso para eliminar ejercicios de "+String(remoto.categoria||"esta categoría")+".");
+   const revisionRemota=Number(remoto._syncRevision)||0;
    if(revisionRemota!==Number(revisionEsperada||0)){
     const error=new Error("Conflicto de eliminación: la versión en la nube cambió.");
     error.code="torito/conflict";
