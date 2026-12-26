@@ -61,7 +61,7 @@
     if(el){el.textContent=msg;el.dataset.kind=kind;}
   }
   async function readManifest() {
-    try { const h=await state.root.getFileHandle("TORITO_USB_INDEX.json");const f=await h.getFile();const j=JSON.parse(await f.text());return j&&j.format==="TORITO_USB_GLOBAL"?j:{version:VERSION,records:[]}; }
+    try { const h=await state.root.getFileHandle("TORITO_USB_INDEX.json");const f=await h.getFile();const j=JSON.parse(await f.text());return j&&j.format==="TORITO_USB_GLOBAL"?{...j,records:Array.isArray(j.records)?j.records:[]}:{format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]}; }
     catch(_){return {format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]};}
   }
   async function writeManifest() {
@@ -103,9 +103,11 @@
     const stored=[];
     for(const file of files){
       const name=clean(file.name).slice(0,90)+(file.name.includes(".")?"."+file.name.split(".").pop().toLowerCase():"");
-      const handle=await recordFolder.getFileHandle(name,{create:true});
+      let storedName=name, suffix=2;
+      while(true){try{await recordFolder.getFileHandle(storedName);storedName=name.replace(/(\\.[^.]+)?$/, "_"+suffix+++"$1");}catch(_){break;}}
+      const handle=await recordFolder.getFileHandle(storedName,{create:true});
       const writable=await handle.createWritable();await writable.write(file);await writable.close();
-      stored.push({name:file.name,storedAs:name,size:file.size,mime:file.type||"application/octet-stream",lastModified:file.lastModified||0});
+      stored.push({name:file.name,storedAs:storedName,size:file.size,mime:file.type||"application/octet-stream",lastModified:file.lastModified||0});
     }
     state.manifest.records.push({code,type,module:page(),folder:def[1]+"/"+code+"_"+label,createdAt:new Date().toISOString(),files:stored});
     await writeManifest();await render();
