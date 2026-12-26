@@ -131,10 +131,16 @@
     const input = $("usbMediaFiles");
     if (!input) return Promise.reject(new Error("El gestor multimedia USB/SSD todavía no está inicializado."));
     if (state.pendingPickerResolve) return Promise.reject(new Error("Ya hay un selector de archivos abierto."));
-    input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv";
     return new Promise(resolve => {
       state.pendingPickerResolve = resolve;
-      input.click();
+      const hayVideosDisponibles = [...state.files.values()].some(item => isVideo(item.type));
+      if (hayVideosDisponibles) {
+        status("Elegí en la lista el video que querés vincular a Vídeo análisis.", "info");
+        renderFiles();
+      } else {
+        input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv";
+        input.click();
+      }
     });
   }
   async function resolveLinkedFile(linked) {
@@ -169,7 +175,7 @@
     list.innerHTML = items.length ? items.map(item => {
       const active = state.selected === item.path;
       const icon = isVideo(item.type) ? "▶" : isImage(item.type) ? "▧" : "PDF";
-      return '<article class="usb-media-item"><button type="button" class="usb-media-select" data-usb-select="' + esc(item.path) + '" aria-pressed="' + active + '"><span class="usb-media-icon">' + icon + '</span><span class="usb-media-name"><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + ' · ' + humanSize(item.size) + '</small></span><span class="usb-media-kind">' + (active ? "Seleccionado" : "Seleccionar") + '</span></button><button type="button" class="btn light small" data-usb-play="' + esc(item.path) + '">Abrir</button></article>';
+      return '<article class="usb-media-item"><button type="button" class="usb-media-select" data-usb-select="' + esc(item.path) + '" aria-pressed="' + active + '"><span class="usb-media-icon">' + icon + '</span><span class="usb-media-name"><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + ' · ' + humanSize(item.size) + '</small></span><span class="usb-media-kind">' + (active ? "Seleccionado" : "Seleccionar") + '</span></button><button type="button" class="btn light small" data-usb-play="' + esc(item.path) + '">Abrir</button>' + (state.pendingPickerResolve && isVideo(item.type) ? '<button type="button" class="btn primary small" data-usb-use="' + esc(item.path) + '">Usar en Vídeo análisis</button>' : '') + '</article>';
     }).join("") : '<p class="usb-media-empty">Todavía no hay archivos cargados. Conectá el USB/SSD o elegí archivos desde la aplicación Archivos.</p>';
   }
   function sameFileIdentity(item, linked) {
@@ -358,10 +364,22 @@
       state.pendingPickerResolve = null;
       if (resolver) resolver(null);
     });
-    $("usbMediaFilesList").addEventListener("click", event => {
-      const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]");
+    $("usbMediaFilesList").addEventListener("click", async event => {
+      const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]"); const use = event.target.closest("[data-usb-use]");
       if (select) { state.selected = select.dataset.usbSelect; renderFiles(); if (state.record) renderRecordPanel(state.record, state.onChange); }
       if (play) openFile(play.dataset.usbPlay);
+      if (use && state.pendingPickerResolve) {
+        const item = state.files.get(use.dataset.usbUse), resolve = state.pendingPickerResolve;
+        try {
+          if (!item || !isVideo(item.type)) throw new Error("El archivo seleccionado ya no está disponible como video.");
+          const file = await getFile(item);
+          if (!file) throw new Error("No se pudo leer el video. Reconectá el USB/SSD y volvé a intentar.");
+          state.pendingPickerResolve = null;
+          resolve({ file, reference: { path:item.path, name:item.name, type:item.type, size:item.size, lastModified:item.lastModified, source:item.source || "usb" } });
+          status("Video seleccionado para Vídeo análisis. El archivo sigue en el USB/SSD.", "ok");
+          renderFiles();
+        } catch (error) { status(error.message || "No se pudo seleccionar el video.", "error"); }
+      }
     });
     readRoot().then(async root => {
       if (!root) return;
