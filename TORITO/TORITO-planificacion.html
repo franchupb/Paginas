@@ -4877,6 +4877,80 @@ function guardarBorradorConflictoPlanificacion(item) {
   return borrador;
 }
 
+function leerBorradoresConflictoPlanificacion() {
+  try {
+    const datos = JSON.parse(localStorage.getItem(CLAVE_BORRADORES_CONFLICTO_PLANIFICACION) || "[]");
+    return Array.isArray(datos) ? datos.filter(item => item && item.categoria && item.claveSemana && item.registro) : [];
+  } catch (error) {
+    console.warn("No se pudieron leer los borradores locales de planificación.", error);
+    return [];
+  }
+}
+
+function borradoresVisiblesConflictoPlanificacion() {
+  const permisos = window.TORITO_PERMISOS;
+  if (!permisos) return [];
+  return leerBorradoresConflictoPlanificacion().filter(item => {
+    if (permisos.rol === "admin") return true;
+    return Array.isArray(permisos.categorias) && permisos.categorias.some(categoria =>
+      String(categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase() ===
+      String(item.categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase()
+    );
+  });
+}
+
+function exportarBorradorConflictoPlanificacion(item) {
+  if (!item || !borradoresVisiblesConflictoPlanificacion().some(actual => actual.clave === item.clave)) {
+    alert("No tenés permiso para acceder a este borrador.");
+    return;
+  }
+  descargarArchivoConflictoPlanificacion(
+    "TORITO-borrador-" + String(item.categoria).replace(/[^a-z0-9_-]/gi, "_") + "-" + String(item.claveSemana).replace(/[^a-z0-9_-]/gi, "_") + ".json",
+    {
+      tipo: "TORITO_PLANIFICACION_BORRADOR_LOCAL",
+      version: 1,
+      exportadoEn: new Date().toISOString(),
+      advertencia: "Borrador local no publicado. Revisar contra la nube antes de cualquier recuperación.",
+      borrador: item
+    }
+  );
+}
+
+function mostrarBorradoresConflictoPlanificacion(lista) {
+  const borradores = borradoresVisiblesConflictoPlanificacion();
+  const seccion = document.createElement("section");
+  seccion.className = "temporada-seccion";
+  const titulo = document.createElement("h4");
+  titulo.textContent = "Borradores locales resguardados (" + borradores.length + ")";
+  const descripcion = document.createElement("p");
+  descripcion.className = "temporada-ayuda";
+  descripcion.textContent = "Estos borradores permanecen en este dispositivo y no se publicaron en Firebase. Descargalos antes de cambiar de dispositivo o limpiar los datos del navegador.";
+  seccion.append(titulo, descripcion);
+  if (!borradores.length) {
+    const vacio = document.createElement("p");
+    vacio.textContent = "Todavía no hay borradores locales guardados.";
+    seccion.appendChild(vacio);
+  } else {
+    borradores.slice().reverse().forEach(item => {
+      const fila = document.createElement("div");
+      fila.className = "temporada-modal-acciones";
+      const detalle = document.createElement("p");
+      detalle.className = "temporada-ayuda";
+      detalle.textContent = item.categoria + " · " + item.claveSemana + " · " +
+        (Array.isArray(item.registro?.sesiones) ? item.registro.sesiones.length : 0) + " sesión(es) · " +
+        (item.creadoEn ? new Date(item.creadoEn).toLocaleString("es-AR") : "fecha no disponible");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "temporada-cancelar";
+      boton.textContent = "Descargar borrador";
+      boton.addEventListener("click", () => exportarBorradorConflictoPlanificacion(item));
+      fila.append(detalle, boton);
+      seccion.appendChild(fila);
+    });
+  }
+  lista.appendChild(seccion);
+}
+
 function quitarConflictoPlanificacion(clave) {
   const restantes = leerConflictosPlanificacion().filter(item => item.clave !== clave);
   localStorage.setItem(CLAVE_CONFLICTOS_PLANIFICACION, JSON.stringify(restantes));
@@ -4948,6 +5022,7 @@ function abrirPanelConflictosPlanificacion() {
       lista.appendChild(tarjeta);
     });
   }
+  mostrarBorradoresConflictoPlanificacion(lista);
   modal.classList.add("abierto");
   document.body.style.overflow = "hidden";
 }
