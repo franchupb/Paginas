@@ -215,6 +215,34 @@
     style.textContent = '.usb-media-manager{margin:16px 0;padding:16px;border:1px solid #e4e7eb;border-radius:13px;background:#fafbfc}.usb-media-manager h3{margin:0 0 5px}.usb-media-manager p{margin:0 0 12px;color:#707782;font-size:12px;line-height:1.5}.usb-media-toolbar{display:flex;gap:8px;flex-wrap:wrap}.usb-media-status{margin:10px 0!important;padding:8px 10px;border-radius:7px;background:#f0f2f5}.usb-media-status[data-state=ok]{color:#176b38;background:#eaf7ef}.usb-media-status[data-state=warn]{color:#805600;background:#fff7df}.usb-media-status[data-state=error]{color:#a12626;background:#fff0f0}.usb-media-list{display:grid;gap:7px;margin-top:12px}.usb-media-item{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e7e9ed;border-radius:9px;background:#fff}.usb-media-select{display:flex;align-items:center;gap:9px;min-width:0;flex:1;border:0;background:transparent;text-align:left;cursor:pointer}.usb-media-select[aria-pressed=true]{color:#a94c10}.usb-media-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:#fff0e6;color:#c35a12;font-size:11px;font-weight:900}.usb-media-name{display:grid;min-width:0;gap:3px}.usb-media-name strong,.usb-record-media li strong{overflow-wrap:anywhere;font-size:12px}.usb-media-name small,.usb-record-media li small{overflow-wrap:anywhere;color:#7b818b;font-size:10px}.usb-media-kind{color:#7b818b;font-size:10px}.usb-media-empty{padding:12px;border:1px dashed #d9dfe5;border-radius:8px;color:#777;font-size:11px}.usb-record-media{margin-top:15px;padding:14px;border:1px solid #e2e6eb;border-radius:10px;background:#fbfcfd}.usb-record-media-head{display:flex;justify-content:space-between;gap:10px}.usb-record-media h4{margin:0 0 5px;font-size:13px}.usb-record-media p{color:#727985;font-size:11px;line-height:1.5}.usb-record-media-head>span{white-space:nowrap;color:#a94c10;font-size:10px;font-weight:800}.usb-record-media ul{display:grid;gap:7px;padding:0;list-style:none}.usb-record-media li{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px;border:1px solid #e8ebef;border-radius:8px;background:#fff}.usb-record-media li>span{display:grid;gap:3px;min-width:0;flex:1}.usb-media-link-state{font-size:10px;font-style:normal;color:#9a6410}.usb-media-link-state[data-state=ok]{color:#187344}.usb-record-media-help{margin-top:12px!important}.usb-media-viewer{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:#111c}.usb-media-viewer[hidden]{display:none}.usb-media-viewer-card{display:flex;flex-direction:column;width:min(100%,1000px);max-height:92vh;padding:14px;border-radius:13px;background:#fff}.usb-media-viewer-card header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px}.usb-media-viewer-card header strong{overflow-wrap:anywhere}.usb-media-viewer-body{display:grid;place-items:center;min-height:120px;overflow:auto;background:#111;border-radius:8px}.usb-media-viewer-body video,.usb-media-viewer-body img{display:block;max-width:100%;max-height:72vh}.usb-media-viewer-body iframe{width:100%;height:72vh;border:0;background:#fff}.usb-media-viewer-card>p{margin:9px 0 0;color:#777;font-size:10px}@media(max-width:600px){.usb-media-item{align-items:flex-start}.usb-media-kind{display:none}.usb-record-media li .btn{font-size:10px;padding:6px}.usb-media-viewer{padding:8px}}';
     document.head.appendChild(style);
   }
+  function auditLibraryLinks() {
+    const bridge = window.TORITO_BIBLIOTECA_BACKUP;
+    if (!bridge || typeof bridge.exportRecords !== "function") {
+      status("La biblioteca todavía se está inicializando. Volvé a intentar en unos segundos.", "warn");
+      return;
+    }
+    const records = bridge.exportRecords();
+    const report = { total: 0, available: 0, missing: [], ambiguous: [] };
+    records.forEach(record => {
+      (Array.isArray(record.mediaFiles) ? record.mediaFiles : []).forEach(link => {
+        report.total++;
+        if (state.files.has(link.path)) { report.available++; return; }
+        const matches = [...state.files.values()].filter(file =>
+          file.name === link.name && (!Number(link.size) || Number(file.size) === Number(link.size))
+        );
+        if (matches.length === 1) report.available++;
+        else if (matches.length > 1) report.ambiguous.push(record.nombre + ": " + link.name);
+        else report.missing.push(record.nombre + ": " + link.name);
+      });
+    });
+    const details = [];
+    if (report.missing.length) details.push("Faltan: " + report.missing.slice(0, 4).join(" · "));
+    if (report.ambiguous.length) details.push("Coincidencias ambiguas: " + report.ambiguous.slice(0, 4).join(" · "));
+    const clean = report.missing.length === 0 && report.ambiguous.length === 0;
+    status("Revisión de vínculos: " + report.available + "/" + report.total + " disponibles. " +
+      (clean ? "No se detectaron referencias rotas." : details.join(" | ")),
+      clean ? "ok" : "warn");
+  }
   function downloadJson(data, filename) {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -251,11 +279,12 @@
   function init() {
     const host = $("usbMediaManager"); if (!host) return;
     injectStyles();
-    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbPrepareFolders">Preparar carpetas</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
+    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbPrepareFolders">Preparar carpetas</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
     $("usbConnect").addEventListener("click", connectFolder);
     $("usbChooseFiles").addEventListener("click", chooseFiles);
     $("usbRefresh").addEventListener("click", refresh);
     $("usbPrepareFolders").addEventListener("click", prepareFolderStructure);
+    $("usbAuditLinks").addEventListener("click", auditLibraryLinks);
     $("usbExportBackup").addEventListener("click", exportLibraryBackup);
     $("usbImportBackup").addEventListener("click", () => $("usbBackupFile").click());
     $("usbBackupFile").addEventListener("change", async event => {
@@ -277,6 +306,6 @@
     });
     renderFiles();
   }
-  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure };
+  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure, auditLibraryLinks };
   document.addEventListener("DOMContentLoaded", init, { once: true });
 })();
