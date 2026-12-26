@@ -2839,7 +2839,13 @@ window.firebasePlanificacionReady = (async () => {
       const destino = referenciaCategoriaPlanificacion(categoria);
       const creada = await runTransaction(db, async transaccion => {
         const actual = await transaccion.get(destino);
-        if (actual.exists()) return false;
+        if (actual.exists()) {
+          const datosActuales = normalizarSemanasPlanificacion(actual.data()?.datos);
+          // Un destino vacío puede haber sido creado por una migración anterior
+          // antes de que aparecieran datos en el documento legado. Completarlo
+          // es seguro; nunca se reemplaza una categoría que ya tenga semanas.
+          if (Object.keys(datosActuales).length || !Object.keys(semanas).length) return false;
+        }
         const documento = { categoria, datos: semanas, migradoDesde: "torito_planificacionTORITO/principal", actualizado: serverTimestamp(), versionEstructura: 2 };
         medirDocumentoPlanificacionSeguro(documento);
         transaccion.set(destino, documento);
