@@ -5336,7 +5336,7 @@ function guardarConflictoGimnasio(datosNube, revisionNube) {
     detectado: new Date().toISOString(),
     local: clonarDatosGimnasio(db),
     nube: clonarDatosGimnasio(datosNube || {}),
-    revisionNube: Number.isSafeInteger(revisionNube) ? revisionNube : 0
+    revisionNube: window.toritoRevisionGimnasioValida?.(revisionNube) ? { ...revisionNube } : (Number.isSafeInteger(revisionNube) ? revisionNube : {})
   };
   localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
   return conflicto;
@@ -5392,8 +5392,9 @@ function renderizarConflictoGimnasio(conflicto) {
   const fecha = conflicto.detectado
     ? new Date(conflicto.detectado).toLocaleString("es-AR")
     : "No disponible";
-  const revision = Number.isSafeInteger(conflicto.revisionNube)
-    ? conflicto.revisionNube : "No disponible";
+  const revision = window.toritoRevisionGimnasioValida?.(conflicto.revisionNube)
+    ? Object.entries(conflicto.revisionNube).map(([categoria, valor]) => categoria + ": " + valor).join(" · ")
+    : (Number.isSafeInteger(conflicto.revisionNube) ? String(conflicto.revisionNube) : "No disponible");
   const local = conflicto.local || {};
   const nube = conflicto.nube || {};
   const claves = new Set([
@@ -5480,7 +5481,7 @@ async function aplicarResolucionConflicto(estrategia, conflicto) {
     mostrarEstado("No tenés permisos para resolver conflictos del Gimnasio.");
     return;
   }
-  if (!conflicto || !Number.isSafeInteger(conflicto.revisionNube)) {
+  if (!conflicto || !(window.toritoRevisionGimnasioValida?.(conflicto.revisionNube) || Number.isSafeInteger(conflicto.revisionNube))) {
     mostrarEstado("No se puede verificar la versión de la nube. Actualizá la comparación antes de resolver.");
     return;
   }
@@ -5558,7 +5559,7 @@ async function prepararConflictoPendiente(datosNube, revisionNube) {
   } else {
     // Actualizar la nube de referencia, preservando la copia local original.
     conflicto.nube = clonarDatosGimnasio(datosNube || {});
-    conflicto.revisionNube = Number.isSafeInteger(revisionNube) ? revisionNube : 0;
+    conflicto.revisionNube = window.toritoRevisionGimnasioValida?.(revisionNube) ? { ...revisionNube } : (Number.isSafeInteger(revisionNube) ? revisionNube : {});
     localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
   }
   nubeListaParaGuardar = false;
