@@ -1,0 +1,205 @@
+/* TORITO · Gestor multimedia USB/SSD sin almacenamiento de pago.
+   Los archivos permanecen en el almacenamiento externo. Firestore recibe solo metadatos.
+   En navegadores compatibles se conserva el permiso de la carpeta; en iPhone/iPad se
+   seleccionan archivos desde Archivos y deben volver a seleccionarse tras recargar. */
+(function () {
+  "use strict";
+  const DB_NAME = "torito-usb-media-v1";
+  const DB_STORE = "handles";
+  const SUPPORTED = /\.(mp4|m4v|mov|webm|ogv|jpg|jpeg|png|webp|gif|pdf)$/i;
+  const state = { root: null, files: new Map(), selected: "", mobileFiles: new Map(), objectUrl: null, record: null, onChange: null };
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const isVideo = type => /^video\//i.test(type);
+  const isImage = type => /^image\//i.test(type);
+  const isPdf = type => type === "application/pdf";
+  const humanSize = bytes => bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / 1024 / 1024).toFixed(1) + " MB";
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("Este navegador no permite guardar el permiso de la carpeta."));
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(DB_STORE)) request.result.createObjectStore(DB_STORE); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("No se pudo abrir el registro local del USB."));
+    });
+  }
+  async function storeRoot(handle) {
+    const db = await openDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readwrite");
+      tx.objectStore(DB_STORE).put(handle, "root");
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+  async function readRoot() {
+    try {
+      const db = await openDB();
+      const value = await new Promise((resolve, reject) => {
+        const request = db.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get("root");
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      db.close(); return value;
+    } catch (_) { return null; }
+  }
+  async function permission(handle, ask) {
+    if (!handle) return false;
+    let result = await handle.queryPermission({ mode: "read" });
+    if (result !== "granted" && ask) result = await handle.requestPermission({ mode: "read" });
+    return result === "granted";
+  }
+  function status(message, kind) {
+    const el = $("usbMediaStatus");
+    if (el) { el.textContent = message; el.dataset.state = kind || "info"; }
+  }
+  async function scanDirectory(dir, prefix, depth) {
+    if (depth > 8) return;
+    for await (const [name, handle] of dir.entries()) {
+      const path = prefix ? prefix + "/" + name : name;
+      if (handle.kind === "directory") await scanDirectory(handle, path, depth + 1);
+      else if (SUPPORTED.test(name)) {
+        const file = await handle.getFile();
+        state.files.set(path, { path, name, type: file.type || mimeFromName(name), size: file.size, lastModified: file.lastModified, handle, source: "usb" });
+      }
+    }
+  }
+  function mimeFromName(name) {
+    const ext = String(name).split(".").pop().toLowerCase();
+    return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
+  }
+  async function connectFolder() {
+    if (!window.showDirectoryPicker) {
+      status("Este navegador no permite conectar una carpeta completa. Usá «Elegir archivos desde Archivos» para seleccionar material del USB/SSD.", "warn");
+      return;
+    }
+    try {
+      const handle = await window.showDirectoryPicker({ mode: "read" });
+      if (!(await permission(handle, true))) throw new Error("No se concedió permiso de lectura para la carpeta.");
+      state.root = handle; await storeRoot(handle); await refresh();
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+      status(error.message || "No se pudo conectar el almacenamiento.", "error");
+    }
+  }
+  async function refresh() {
+    if (!state.root) state.root = await readRoot();
+    if (!state.root) { status("Conectá el USB/SSD para explorar sus archivos.", "warn"); renderFiles(); return; }
+    try {
+      if (!(await permission(state.root, true))) { status("El navegador necesita permiso para volver a leer el USB/SSD.", "warn"); return; }
+      state.files.clear();
+      await scanDirectory(state.root, "", 0);
+      status("USB/SSD conectado · " + state.files.size + " archivos encontrados. Los archivos no se copiaron a la nube.", "ok");
+      renderFiles();
+    } catch (error) {
+      status("No se pudo leer el USB/SSD. Comprobá que siga conectado y volvé a intentar.", "error");
+    }
+  }
+  function chooseFiles() {
+    const input = $("usbMediaFiles");
+    if (input) input.click();
+  }
+  function acceptFiles(files) {
+    Array.from(files || []).forEach(file => {
+      if (!SUPPORTED.test(file.name)) return;
+      const path = "seleccionado/" + file.name;
+      state.mobileFiles.set(path, file);
+      state.files.set(path, { path, name: file.name, type: file.type || mimeFromName(file.name), size: file.size, lastModified: file.lastModified, source: "selection" });
+    });
+    status("Archivos seleccionados: " + state.mobileFiles.size + ". En iPhone/iPad, volvé a seleccionarlos después de cerrar o recargar TORITO.", "warn");
+    renderFiles();
+  }
+  async function getFile(item) {
+    if (item.handle) return item.handle.getFile();
+    return state.mobileFiles.get(item.path) || null;
+  }
+  function renderFiles() {
+    const list = $("usbMediaFilesList");
+    if (!list) return;
+    const items = [...state.files.values()].sort((a,b) => a.name.localeCompare(b.name, "es"));
+    list.innerHTML = items.length ? items.map(item => {
+      const active = state.selected === item.path;
+      const icon = isVideo(item.type) ? "▶" : isImage(item.type) ? "▧" : "PDF";
+      return '<article class="usb-media-item"><button type="button" class="usb-media-select" data-usb-select="' + esc(item.path) + '" aria-pressed="' + active + '"><span class="usb-media-icon">' + icon + '</span><span class="usb-media-name"><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + ' · ' + humanSize(item.size) + '</small></span><span class="usb-media-kind">' + (active ? "Seleccionado" : "Seleccionar") + '</span></button><button type="button" class="btn light small" data-usb-play="' + esc(item.path) + '">Abrir</button></article>';
+    }).join("") : '<p class="usb-media-empty">Todavía no hay archivos cargados. Conectá el USB/SSD o elegí archivos desde la aplicación Archivos.</p>';
+  }
+  async function openFile(path) {
+    const item = state.files.get(path);
+    if (!item) return;
+    try {
+      const file = await getFile(item);
+      if (!file) throw new Error("El archivo ya no está disponible. Volvé a seleccionar el USB/SSD.");
+      closeViewer();
+      state.objectUrl = URL.createObjectURL(file);
+      const body = isVideo(item.type)
+        ? '<video controls playsinline preload="metadata" src="' + state.objectUrl + '"></video>'
+        : isImage(item.type)
+          ? '<img alt="' + esc(item.name) + '" src="' + state.objectUrl + '">'
+          : isPdf(item.type)
+            ? '<iframe title="' + esc(item.name) + '" src="' + state.objectUrl + '"></iframe>'
+            : '<p>Formato no compatible para vista previa.</p>';
+      const modal = $("usbMediaViewer");
+      modal.innerHTML = '<div class="usb-media-viewer-card"><header><strong>' + esc(item.name) + '</strong><button type="button" class="btn light small" data-usb-close>Cerrar</button></header><div class="usb-media-viewer-body">' + body + '</div><p>Reproducción local desde el USB/SSD. No se subió ningún archivo.</p></div>';
+      modal.hidden = false;
+      modal.querySelector("[data-usb-close]").addEventListener("click", closeViewer);
+      modal.addEventListener("click", e => { if (e.target === modal) closeViewer(); }, { once: true });
+    } catch (error) { status(error.message || "No se pudo abrir el archivo.", "error"); }
+  }
+  function closeViewer() {
+    const modal = $("usbMediaViewer");
+    if (modal) { modal.hidden = true; modal.innerHTML = ""; }
+    if (state.objectUrl) { URL.revokeObjectURL(state.objectUrl); state.objectUrl = null; }
+  }
+  function renderRecordPanel(record, onChange) {
+    state.record = record; state.onChange = onChange;
+    const host = $("usbMediaRecordPanel");
+    if (!host) return;
+    const linked = Array.isArray(record.mediaFiles) ? record.mediaFiles : [];
+    host.innerHTML = '<section class="usb-record-media"><div class="usb-record-media-head"><div><h4>Material multimedia asociado</h4><p>Los archivos permanecen en el USB/SSD. TORITO guarda solamente sus referencias.</p></div><span>' + linked.length + ' archivos</span></div>' +
+      (linked.length ? '<ul>' + linked.map((item,index) => '<li><span><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + '</small></span><button type="button" class="btn light small" data-usb-linked-open="' + index + '">Abrir</button><button type="button" class="btn danger small" data-usb-unlink="' + index + '">Desvincular</button></li>').join("") + '</ul>' : '<p class="usb-media-empty">Todavía no vinculaste archivos a este ejercicio.</p>') +
+      '<p class="usb-record-media-help">1. Conectá el USB/SSD o seleccioná sus archivos arriba. 2. Elegí un archivo de la lista. 3. Vinculalo con este ejercicio.</p><button type="button" class="btn primary small" id="usbAttachSelected" ' + (state.selected && state.files.has(state.selected) ? "" : "disabled") + '>Vincular archivo seleccionado</button></section>';
+    host.querySelector("#usbAttachSelected")?.addEventListener("click", async () => {
+      const item = state.files.get(state.selected); if (!item || !state.onChange) return;
+      const next = { ...state.record, mediaFiles: [...linked.filter(x => x.path !== item.path), { path:item.path, name:item.name, type:item.type, size:item.size, lastModified:item.lastModified, source:item.source || "usb" }] };
+      await state.onChange(next);
+    });
+    host.querySelectorAll("[data-usb-unlink]").forEach(button => button.addEventListener("click", async () => {
+      const index = Number(button.dataset.usbUnlink);
+      const next = { ...state.record, mediaFiles: linked.filter((_,i) => i !== index) };
+      if (state.onChange) await state.onChange(next);
+    }));
+    host.querySelectorAll("[data-usb-linked-open]").forEach(button => button.addEventListener("click", () => {
+      const item = linked[Number(button.dataset.usbLinkedOpen)];
+      if (item) openFile(item.path);
+    }));
+  }
+  function injectStyles() {
+    if ($("toritoUsbMediaStyles")) return;
+    const style = document.createElement("style"); style.id = "toritoUsbMediaStyles";
+    style.textContent = '.usb-media-manager{margin:16px 0;padding:16px;border:1px solid #e4e7eb;border-radius:13px;background:#fafbfc}.usb-media-manager h3{margin:0 0 5px}.usb-media-manager p{margin:0 0 12px;color:#707782;font-size:12px;line-height:1.5}.usb-media-toolbar{display:flex;gap:8px;flex-wrap:wrap}.usb-media-status{margin:10px 0!important;padding:8px 10px;border-radius:7px;background:#f0f2f5}.usb-media-status[data-state=ok]{color:#176b38;background:#eaf7ef}.usb-media-status[data-state=warn]{color:#805600;background:#fff7df}.usb-media-status[data-state=error]{color:#a12626;background:#fff0f0}.usb-media-list{display:grid;gap:7px;margin-top:12px}.usb-media-item{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e7e9ed;border-radius:9px;background:#fff}.usb-media-select{display:flex;align-items:center;gap:9px;min-width:0;flex:1;border:0;background:transparent;text-align:left;cursor:pointer}.usb-media-select[aria-pressed=true]{color:#a94c10}.usb-media-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:#fff0e6;color:#c35a12;font-size:11px;font-weight:900}.usb-media-name{display:grid;min-width:0;gap:3px}.usb-media-name strong,.usb-record-media li strong{overflow-wrap:anywhere;font-size:12px}.usb-media-name small,.usb-record-media li small{overflow-wrap:anywhere;color:#7b818b;font-size:10px}.usb-media-kind{color:#7b818b;font-size:10px}.usb-media-empty{padding:12px;border:1px dashed #d9dfe5;border-radius:8px;color:#777;font-size:11px}.usb-record-media{margin-top:15px;padding:14px;border:1px solid #e2e6eb;border-radius:10px;background:#fbfcfd}.usb-record-media-head{display:flex;justify-content:space-between;gap:10px}.usb-record-media h4{margin:0 0 5px;font-size:13px}.usb-record-media p{color:#727985;font-size:11px;line-height:1.5}.usb-record-media-head>span{white-space:nowrap;color:#a94c10;font-size:10px;font-weight:800}.usb-record-media ul{display:grid;gap:7px;padding:0;list-style:none}.usb-record-media li{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px;border:1px solid #e8ebef;border-radius:8px;background:#fff}.usb-record-media li>span{display:grid;gap:3px;min-width:0;flex:1}.usb-record-media-help{margin-top:12px!important}.usb-media-viewer{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:#111c}.usb-media-viewer[hidden]{display:none}.usb-media-viewer-card{display:flex;flex-direction:column;width:min(100%,1000px);max-height:92vh;padding:14px;border-radius:13px;background:#fff}.usb-media-viewer-card header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px}.usb-media-viewer-card header strong{overflow-wrap:anywhere}.usb-media-viewer-body{display:grid;place-items:center;min-height:120px;overflow:auto;background:#111;border-radius:8px}.usb-media-viewer-body video,.usb-media-viewer-body img{display:block;max-width:100%;max-height:72vh}.usb-media-viewer-body iframe{width:100%;height:72vh;border:0;background:#fff}.usb-media-viewer-card>p{margin:9px 0 0;color:#777;font-size:10px}@media(max-width:600px){.usb-media-item{align-items:flex-start}.usb-media-kind{display:none}.usb-record-media li .btn{font-size:10px;padding:6px}.usb-media-viewer{padding:8px}}';
+    document.head.appendChild(style);
+  }
+  function init() {
+    const host = $("usbMediaManager"); if (!host) return;
+    injectStyles();
+    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button></div><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
+    $("usbConnect").addEventListener("click", connectFolder);
+    $("usbChooseFiles").addEventListener("click", chooseFiles);
+    $("usbRefresh").addEventListener("click", refresh);
+    $("usbMediaFiles").addEventListener("change", event => { acceptFiles(event.target.files); event.target.value = ""; });
+    $("usbMediaFilesList").addEventListener("click", event => {
+      const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]");
+      if (select) { state.selected = select.dataset.usbSelect; renderFiles(); if (state.record) renderRecordPanel(state.record, state.onChange); }
+      if (play) openFile(play.dataset.usbPlay);
+    });
+    readRoot().then(async root => {
+      if (!root) return;
+      state.root = root;
+      if (await permission(root, false)) refresh();
+      else status("Hay una carpeta USB/SSD guardada. Reconectala y autorizá el acceso para explorarla.", "warn");
+    });
+    renderFiles();
+  }
+  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer };
+  document.addEventListener("DOMContentLoaded", init, { once: true });
+})();
