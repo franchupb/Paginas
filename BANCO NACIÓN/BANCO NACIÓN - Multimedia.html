@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
-<title>Multimedia | BANCO SANTA FE</title>
-<script src="BANCO SANTA FE-permisos.js?v=20261204-revision3"></script>
+<title>Multimedia | BANCO NACIÓN</title>
+<script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 <style>
 :root{--azul:#29358c;--azul-oscuro:#1d276d;--fondo:#f4f5f7;--texto:#171717;--suave:#747474;--borde:#e8e8e8}
 *{box-sizing:border-box}
@@ -36,11 +36,11 @@ main.main{flex:1;min-width:0;padding:28px}
 <body>
 <header class="barra-superior">
   <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
-  <img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Escudo oficial de BANCO SANTA FE">
-  <div class="titulo-superior"><h1>BANCO SANTA FE</h1><p>Multimedia</p></div>
+  <img class="logo-superior" src="BANCO NACIÓN - Logo.jpg" alt="Escudo oficial de BANCO NACIÓN">
+  <div class="titulo-superior"><h1>BANCO NACIÓN</h1><p>Multimedia</p></div>
   <div class="perfil" id="perfilUsuario">
     <div class="avatar" id="avatarUsuario">U</div>
-    <div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</div></div>
+    <div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO NACIÓN</div></div>
   </div>
 </header>
 <div class="capa-sidebar" id="capaSidebar"></div>
@@ -48,7 +48,7 @@ main.main{flex:1;min-width:0;padding:28px}
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <section class="tarjeta-multimedia" style="text-align:left">
-<div style="text-align:center"><img class="logo-multimedia" src="BANCO SANTA FE - Logo.jpg" alt="Escudo de BANCO SANTA FE"><div class="etiqueta">BANCO SANTA FE · ARCHIVOS LOCALES</div><h2>Multimedia</h2><p>Guardá fotografías y videos en este dispositivo. No se suben a Firebase ni requieren un plan de pago.</p></div>
+<div style="text-align:center"><img class="logo-multimedia" src="BANCO NACIÓN - Logo.jpg" alt="Escudo de BANCO NACIÓN"><div class="etiqueta">BANCO NACIÓN · ARCHIVOS LOCALES</div><h2>Multimedia</h2><p>Guardá fotografías y videos en este dispositivo. No se suben a Firebase ni requieren un plan de pago.</p></div>
 <div id="mediaAdmin" style="margin:28px auto 18px;max-width:680px;padding:20px;border:1px solid var(--borde);border-radius:14px;background:#fafbff">
 <h3 style="margin:0 0 14px;color:var(--azul)">Agregar contenido a este dispositivo</h3>
 <label for="mediaTitulo" style="display:block;font-size:12px;font-weight:800;margin:10px 0 6px">Título</label><input id="mediaTitulo" maxlength="100" placeholder="Ej. Entrenamiento de Primera" style="width:100%;padding:12px;border:1px solid var(--borde);border-radius:9px">
@@ -61,7 +61,7 @@ main.main{flex:1;min-width:0;padding:28px}
 </div>
 
 <script type="module">
-const $=id=>document.getElementById(id);let archivos=[],urls=[];const rol=String(localStorage.getItem("rolBANCO_SANTA_FE")||localStorage.getItem("rolbanco_santa_fe")||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[\\s._-]+/g,"");const puedeGestionar=["admin","administrador","coordinador","coordinadora","cuerpotecnico"].includes(rol);if(!puedeGestionar) $("mediaAdmin").hidden=true;
+const $=id=>document.getElementById(id);let archivos=[],urls=[];const rol=String(localStorage.getItem("rolBANCO_NACION")||localStorage.getItem("rolbanco_santa_fe")||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[\\s._-]+/g,"");const puedeGestionar=["admin","administrador","coordinador","coordinadora","cuerpotecnico"].includes(rol);if(!puedeGestionar) $("mediaAdmin").hidden=true;
 const DB_NAME="BancoSantaFeMultimediaLocal";
 function abrirDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("archivos"))req.result.createObjectStore("archivos",{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function listar(){const db=await abrirDB();return new Promise((resolve,reject)=>{const tx=db.transaction("archivos","readonly"),req=tx.objectStore("archivos").getAll();req.onsuccess=()=>{db.close();resolve(req.result||[]);};req.onerror=()=>{db.close();reject(req.error);};});}
@@ -76,6 +76,6 @@ $("mediaGaleria").addEventListener("click",async e=>{const b=e.target.closest("[
 cargar();
 </script>
 
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261204-observer-fix"></script>
+<script type="module" src="BANCO NACIÓN-layout.js?v=20261204-observer-fix"></script>
 </body>
 </html>

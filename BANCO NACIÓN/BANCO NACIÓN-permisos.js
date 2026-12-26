@@ -1,5 +1,5 @@
 /* ==========================================================
-   BANCO_SANTA_FE FEMENINO · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
+   BANCO_NACION FEMENINO · CONFIGURACIÓN CENTRAL DE USUARIOS Y PERMISOS
    La autenticación y los perfiles se validan con Firebase.
    Esta matriz central define roles, categorías y restricciones
    de interfaz. La seguridad de datos requiere además reglas
@@ -8,15 +8,15 @@
 (function () {
   "use strict";
 
-  const LOGIN_URL = "BANCO SANTA FE - Login.html";
-  const INICIO_URL = "BANCO SANTA FE - Página principal.html";
+  const LOGIN_URL = "BANCO NACIÓN - Login.html";
+  const INICIO_URL = "BANCO NACIÓN - Página principal.html";
   const normalizar = value => String(value ?? "")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[\s._-]+/g, "").trim();
 
   // ÚNICO LUGAR PARA CONFIGURAR USUARIOS Y SUS PERMISOS.
   // Las contraseñas nunca se guardan aquí: las administra Firebase Authentication.
-  // Los perfiles de BANCO_SANTA_FE se administran en Firestore (usuarios/{uid}).
+  // Los perfiles de BANCO_NACION se administran en Firestore (usuarios/{uid}).
   // No se almacenan contraseñas ni hace falta editar este archivo para sumar usuarios.
   const USUARIOS = Object.freeze({});;
 
@@ -67,7 +67,7 @@
   }
 
   function mostrarErrorInicializacion(error, tituloMensaje, detalleMensaje, enlaceAccion = null) {
-    console.error("BANCO_SANTA_FE: no se pudo completar la validación de permisos.", error);
+    console.error("BANCO_NACION: no se pudo completar la validación de permisos.", error);
     document.documentElement.classList.remove("banco_santa_fe-permisos-pendientes");
     const pantalla = document.createElement("main");
     pantalla.setAttribute("role", "alert");
@@ -365,7 +365,7 @@
     const pagina = paginaActual();
     if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => normalizarNombreArchivo(x) === pagina)) {
       accesoPaginaDenegado = true;
-      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO SANTA FE no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
+      mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO NACIÓN no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
       return false;
     }
     if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas)) {
@@ -445,8 +445,8 @@
 
   async function iniciarControlFirebase() {
     try {
-      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-auth-init-fix");
-      await modulo.observarSesionBANCO_SANTA_FE(async user => {
+      const modulo = await import("./BANCO%20NACI%C3%93N-auth.js?v=20261204-auth-init-fix");
+      await modulo.observarSesionBANCO_NACION(async user => {
         // En algunos navegadores la restauración de la persistencia local puede
         // terminar después del primer evento del observador. No interpretar ese
         // primer null como una sesión cerrada: dar un margen y consultar de nuevo.
@@ -459,7 +459,7 @@
           mostrarErrorInicializacion(
             new Error("Firebase no devolvió un usuario autenticado."),
             "No se pudo confirmar tu sesión",
-            "No te redirigimos automáticamente ni modificamos tu sesión. Si acabás de ingresar, probá Reintentar. Si cerraste sesión, podés volver al acceso de BANCO_SANTA_FE.",
+            "No te redirigimos automáticamente ni modificamos tu sesión. Si acabás de ingresar, probá Reintentar. Si cerraste sesión, podés volver al acceso de BANCO_NACION.",
             { href: LOGIN_URL, texto: "Ir al inicio de sesión" }
           );
           return;
@@ -468,7 +468,7 @@
         try {
           let perfil;
           try {
-            perfil = await modulo.obtenerPerfilBANCO_SANTA_FE(user);
+            perfil = await modulo.obtenerPerfilBANCO_NACION(user);
           } catch (errorPerfil) {
             mostrarErrorInicializacion(
               errorPerfil,
@@ -554,20 +554,20 @@
           // La matriz central es la fuente de verdad también para las páginas
           // que aún conservan controles de compatibilidad locales.
           try {
-            localStorage.setItem("usuarioBANCO_SANTA_FE", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
-            localStorage.setItem("nombreBANCO_SANTA_FE", base.nombre);
-            localStorage.setItem("rolBANCO_SANTA_FE", base.rol);
-            localStorage.setItem("categoriasBANCO_SANTA_FE", JSON.stringify(base.categorias));
-            localStorage.setItem("jugadoraBANCO_SANTA_FE", base.jugadora || "");
-            localStorage.setItem("puedeEditarBANCO_SANTA_FE", String(base.puedeEditar));
-            localStorage.setItem("puedeEliminarBANCO_SANTA_FE", String(base.puedeEliminar));
-            localStorage.setItem("puedeGestionarUsuariosBANCO_SANTA_FE", String(base.puedeGestionarUsuarios));
-            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasBANCO_SANTA_FE", JSON.stringify(base.paginasPermitidas));
-            else localStorage.removeItem("paginasPermitidasBANCO_SANTA_FE");
+            localStorage.setItem("usuarioBANCO_NACION", String(base.rol === "jugadora" ? (base.jugadora || base.nombre) : (base.usuario || perfil.usuario || base.nombre)));
+            localStorage.setItem("nombreBANCO_NACION", base.nombre);
+            localStorage.setItem("rolBANCO_NACION", base.rol);
+            localStorage.setItem("categoriasBANCO_NACION", JSON.stringify(base.categorias));
+            localStorage.setItem("jugadoraBANCO_NACION", base.jugadora || "");
+            localStorage.setItem("puedeEditarBANCO_NACION", String(base.puedeEditar));
+            localStorage.setItem("puedeEliminarBANCO_NACION", String(base.puedeEliminar));
+            localStorage.setItem("puedeGestionarUsuariosBANCO_NACION", String(base.puedeGestionarUsuarios));
+            if (base.paginasPermitidas) localStorage.setItem("paginasPermitidasBANCO_NACION", JSON.stringify(base.paginasPermitidas));
+            else localStorage.removeItem("paginasPermitidasBANCO_NACION");
           } catch (error) {
-            console.warn("No se pudieron sincronizar los permisos locales BANCO_SANTA_FE:", error);
+            console.warn("No se pudieron sincronizar los permisos locales BANCO_NACION:", error);
           }
-          window.BANCO_SANTA_FE_PERMISOS = Object.freeze({
+          window.BANCO_NACION_PERMISOS = Object.freeze({
             usuario: base.usuario || perfil.usuario,
             nombre: base.nombre,
             rol: base.rol,
@@ -580,14 +580,14 @@
             puedeGestionarPruebas: base.puedeEditar && base.rol !== "jugadora"
           });
           if (!aplicarPermisos()) {
-            window.BANCO_SANTA_FE_PERMISOS = null;
+            window.BANCO_NACION_PERMISOS = null;
             return;
           }
           // Si el layout ya existe, esta aplicación también cubre el menú.
           // Si todavía no existe, se volverá a aplicar una sola vez al terminar.
-          permisosAplicadosTrasLayout = !!window.BANCO_SANTA_FE_LAYOUT_LISTO;
+          permisosAplicadosTrasLayout = !!window.BANCO_NACION_LAYOUT_LISTO;
           window.dispatchEvent(new CustomEvent("banco_santa_fe-permisos-listos", {
-            detail: window.BANCO_SANTA_FE_PERMISOS
+            detail: window.BANCO_NACION_PERMISOS
           }));
           if (!refrescoInicialRealizado) {
             refrescoInicialRealizado = true;
@@ -650,7 +650,7 @@
             // banco_santa_fe-permisos-listos, antes de crear el observador. Revalidarlos aquí.
             aplicarCategorias(document);
           }
-          if (window.BANCO_SANTA_FE_LAYOUT_LISTO) mostrarPaginaAutorizada();
+          if (window.BANCO_NACION_LAYOUT_LISTO) mostrarPaginaAutorizada();
         } catch (error) {
           mostrarErrorInicializacion(error);
         }
@@ -670,7 +670,7 @@
     document.documentElement.classList.add("banco_santa_fe-permisos-pendientes");
     const estiloEspera = document.createElement("style");
     estiloEspera.id = "banco_santa_fe-espera-permisos";
-    estiloEspera.textContent = "html.banco_santa_fe-permisos-pendientes body{visibility:hidden!important}html.banco_santa_fe-permisos-pendientes:before{content:\"Verificando tu sesión de BANCO SANTA FE…\";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#f4f6f8;color:#17324d;font:600 16px Arial,sans-serif;text-align:center;visibility:visible}";
+    estiloEspera.textContent = "html.banco_santa_fe-permisos-pendientes body{visibility:hidden!important}html.banco_santa_fe-permisos-pendientes:before{content:\"Verificando tu sesión de BANCO NACIÓN…\";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#f4f6f8;color:#17324d;font:600 16px Arial,sans-serif;text-align:center;visibility:visible}";
     (document.head || document.documentElement).appendChild(estiloEspera);
   }
 
@@ -686,7 +686,7 @@
 
   window.addEventListener("banco_santa_fe-layout-listo", mostrarPaginaAutorizada, { once: true });
   iniciarControlFirebase();
-  if (window.BANCO_SANTA_FE_LAYOUT_LISTO) mostrarPaginaAutorizada();
+  if (window.BANCO_NACION_LAYOUT_LISTO) mostrarPaginaAutorizada();
 
   // Respaldo visual: si el layout compartido falla en una página puntual,
   // una cuenta ya autenticada y autorizada no debe quedar con toda la pantalla
@@ -704,7 +704,7 @@
 
   setTimeout(() => {
     if (configActiva && document.documentElement.classList.contains("banco_santa_fe-permisos-pendientes")) {
-      console.error("BANCO_SANTA_FE: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
+      console.error("BANCO_NACION: el layout no confirmó su inicialización; se habilita la vista autorizada como respaldo.");
       mostrarPaginaAutorizada();
     }
   }, 3500);

@@ -1,13 +1,13 @@
 /* =========================================================
-   BANCO_SANTA_FE · NAVEGACIÓN COMPARTIDA
+   BANCO_NACION · NAVEGACIÓN COMPARTIDA
    Barra superior y lateral unificadas desde la página principal.
    No modifica los módulos ni sus datos.
 ========================================================= */
 (function () {
   "use strict";
 
-  if (window.BANCO_SANTA_FE_LAYOUT_INICIALIZADO) return;
-  window.BANCO_SANTA_FE_LAYOUT_INICIALIZADO = true;
+  if (window.BANCO_NACION_LAYOUT_INICIALIZADO) return;
+  window.BANCO_NACION_LAYOUT_INICIALIZADO = true;
 
   // pathname conserva los espacios como %20 en muchos navegadores.
   // Decodificar antes de comparar evita que fallen el banner y el selector global.
@@ -16,46 +16,46 @@
     try { return decodeURIComponent(archivo).toLowerCase(); }
     catch (_) { return archivo.toLowerCase(); }
   })();
-  const PRINCIPAL = "BANCO SANTA FE - Página principal.html";
+  const PRINCIPAL = "BANCO NACIÓN - Página principal.html";
 
   const grupos = [
     {
       id: "grupoPlantel",
       nombre: "PLANTEL",
       paginas: [
-        ["BANCO SANTA FE - Jugadoras.html", "Jugadores", false],
-        ["BANCO SANTA FE - Asistencias.html", "Asistencia", false]
+        ["BANCO NACIÓN - Jugadoras.html", "Jugadores", false],
+        ["BANCO NACIÓN - Asistencias.html", "Asistencia", false]
       ]
     },
     {
       id: "grupoEntrenamiento",
       nombre: "ENTRENAMIENTO",
       paginas: [
-        ["BANCO SANTA FE - Calendario.html", "Calendario", false],
-        ["BANCO SANTA FE - Planificación.html", "Planificación", true],
-        ["BANCO SANTA FE - Biblioteca.html", "Biblioteca Ejercicios", true],
-        ["BANCO SANTA FE - Gimnasio.html", "Gimnasio", false],
-        ["BANCO SANTA FE - Calculadora.html", "Calculadora", true]
+        ["BANCO NACIÓN - Calendario.html", "Calendario", false],
+        ["BANCO NACIÓN - Planificación.html", "Planificación", true],
+        ["BANCO NACIÓN - Biblioteca.html", "Biblioteca Ejercicios", true],
+        ["BANCO NACIÓN - Gimnasio.html", "Gimnasio", false],
+        ["BANCO NACIÓN - Calculadora.html", "Calculadora", true]
       ]
     },
     {
       id: "grupoCompetencia",
       nombre: "COMPETENCIA",
       paginas: [
-        ["BANCO SANTA FE - Partidos.html", "Partidos", false],
-        ["BANCO SANTA FE - Estadísticas.html", "Estadísticas", true],
-        ["BANCO SANTA FE - Pizarra.html", "Pizarra táctica", true]
+        ["BANCO NACIÓN - Partidos.html", "Partidos", false],
+        ["BANCO NACIÓN - Estadísticas.html", "Estadísticas", true],
+        ["BANCO NACIÓN - Pizarra.html", "Pizarra táctica", true]
       ]
     },
     {
       id: "grupoRendimientos",
       nombre: "RENDIMIENTOS",
       paginas: [
-        ["BANCO SANTA FE - Encuestas.html", "Encuestas", false],
-        ["BANCO SANTA FE - Tiempos.html", "Tiempos", false],
-        ["BANCO SANTA FE - Testeos.html", "Planilla de testeos", false],
-        ["BANCO SANTA FE - Lesiones.html", "Lesiones", false],
-        ["BANCO SANTA FE - Psicología.html", "Psicología", true]
+        ["BANCO NACIÓN - Encuestas.html", "Encuestas", false],
+        ["BANCO NACIÓN - Tiempos.html", "Tiempos", false],
+        ["BANCO NACIÓN - Testeos.html", "Planilla de testeos", false],
+        ["BANCO NACIÓN - Lesiones.html", "Lesiones", false],
+        ["BANCO NACIÓN - Psicología.html", "Psicología", true]
       ]
     }
   ];
@@ -450,7 +450,7 @@
         selector: ".encabezado-pagina",
         eyebrow: "PLANTEL · EQUIPO",
         titulo: "Plantel de jugadores",
-        descripcion: "Administrá la información personal y deportiva de BANCO_SANTA_FE."
+        descripcion: "Administrá la información personal y deportiva de BANCO_NACION."
       },
       "banco santa fe - asistencias.html": {
         controlesCategoria: ["filtroCategoria"],
@@ -576,7 +576,7 @@
       .banco_santa_fe-panel-control{position:relative;z-index:1;flex:0 0 235px;min-width:210px;padding:13px 15px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d}.banco_santa_fe-panel-control label{display:block;margin:0 0 7px;color:#d9eff6;font-size:9px;font-weight:850;letter-spacing:1px}.banco_santa_fe-panel-control select{width:100%;min-height:42px;padding:9px 32px 9px 11px;border:1px solid #ffffff32;border-radius:9px;outline:none;background:#fff;color:#202020;font-size:12px;font-weight:800}.banco_santa_fe-panel-control select:focus{box-shadow:0 0 0 3px #58b9d640}.banco_santa_fe-categoria-integrada{display:none!important}
       .banco_santa_fe-panel-acciones{position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 
-      /* Identidad visual BANCO SANTA FE: azul institucional + rojo */
+      /* Identidad visual BANCO NACIÓN: azul institucional + rojo */
       :root{
         --naranja:#17457b!important;--naranja-oscuro:#102b4e!important;--naranja-claro:#eaf0f8!important;
         --accent:#17457b!important;--dark:#102b4e!important;--soft:#eaf0f8!important;
@@ -701,7 +701,7 @@
         });
       });
       function categoriasAutorizadas() {
-        const p = window.BANCO_SANTA_FE_PERMISOS;
+        const p = window.BANCO_NACION_PERMISOS;
         if (p && ["jugadora","cuerpo_tecnico"].includes(p.rol)) {
           const permitidas = new Set((p.categorias || []).map(normalizarCategoriaGlobal));
           return categorias.filter(c => permitidas.has(normalizarCategoriaGlobal(c)));
@@ -777,7 +777,7 @@
   const barra = document.querySelector(".barra-superior");
   const sidebar = document.getElementById("sidebar");
   if (!barra || !sidebar) {
-    console.error("BANCO_SANTA_FE: no se encontró la barra superior o el contenedor lateral.");
+    console.error("BANCO_NACION: no se encontró la barra superior o el contenedor lateral.");
     return;
   }
 
@@ -822,7 +822,7 @@
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
     logo.src = "BANCOSF - Logo.png";
-    logo.alt = "Escudo oficial de BANCO_SANTA_FE";
+    logo.alt = "Escudo oficial de BANCO_NACION";
     logo.classList.add("logo-superior");
   }
 
@@ -866,7 +866,7 @@
     submenu.className = "submenu";
     grupo.paginas.forEach(([href, texto, restringido]) => {
       const link = document.createElement("a");
-      link.href = href === "BANCO SANTA FE - Pizarra.html" ? "BANCO SANTA FE - Pizarra.html?v=20261128-futsal2" : href;
+      link.href = href === "BANCO NACIÓN - Pizarra.html" ? "BANCO NACIÓN - Pizarra.html?v=20261128-futsal2" : href;
       link.innerHTML = '<span class="nav-punto" aria-hidden="true"></span>' + texto;
       if (restringido) link.setAttribute("data-ocultar-bianca", "");
       if (normalizarArchivo(href.toLowerCase()) === actual) {
@@ -891,11 +891,11 @@
   cierreCompatibilidad.setAttribute("aria-hidden", "true");
   sidebar.appendChild(cierreCompatibilidad);
 
-  async function importarCerrarSesionBANCO_SANTA_FE() {
+  async function importarCerrarSesionBANCO_NACION() {
     try {
-      const modulo = await import("./BANCO%20SANTA%20FE-auth.js?v=20261204-estabilidad3");
-      await modulo.cerrarSesionBANCO_SANTA_FE();
-      window.location.href = "BANCO SANTA FE - Login.html";
+      const modulo = await import("./BANCO%20NACI%C3%93N-auth.js?v=20261204-estabilidad3");
+      await modulo.cerrarSesionBANCO_NACION();
+      window.location.href = "BANCO NACIÓN - Login.html";
     } catch (error) {
       console.error("No se pudo cerrar la sesión:", error);
       alert("No se pudo cerrar la sesión. Intentá nuevamente.");
@@ -947,7 +947,7 @@
     menuPerfil.addEventListener("click", event => event.stopPropagation());
     menuPerfil.querySelector("#cerrarSesionPerfil")?.addEventListener("click", event => {
       event.preventDefault();
-      if (window.confirm("¿Querés cerrar la sesión de BANCO_SANTA_FE?")) importarCerrarSesionBANCO_SANTA_FE();
+      if (window.confirm("¿Querés cerrar la sesión de BANCO_NACION?")) importarCerrarSesionBANCO_NACION();
     });
     document.addEventListener("click", event => {
       if (!perfil.contains(event.target) && !menuPerfil.contains(event.target)) cerrarMenuPerfil();
@@ -1025,6 +1025,6 @@
   window.addEventListener("resize", ajustarPantalla);
 
   // Señala que la barra lateral común ya está construida.
-  window.BANCO_SANTA_FE_LAYOUT_LISTO = true;
+  window.BANCO_NACION_LAYOUT_LISTO = true;
   window.dispatchEvent(new Event("banco_santa_fe-layout-listo"));
 })();

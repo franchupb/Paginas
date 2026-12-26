@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#173e70">
-<title>Estadísticas · BANCO SANTA FE</title>
-<script src="BANCO SANTA FE-permisos.js?v=20261204-revision3"></script>
+<title>Estadísticas · BANCO NACIÓN</title>
+<script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 <style>
 
 :root{--naranja:#173e70;--naranja-oscuro:#102b4e;--naranja-claro:#eef0fb;--negro:#171717;--gris:#f5f6f8;--gris-texto:#737987;--borde:#e9ebef;--verde:#16845b;--rojo:#c04438}
@@ -25,14 +25,14 @@
 <body>
 <header class="barra-superior">
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button>
-<img class="logo-superior" src="BANCO SANTA FE - Logo.jpg" alt="Logo banco_santa_fe">
-<div class="titulo-superior"><h1>BANCO SANTA FE</h1><p>Estadísticas generales del club</p></div>
-<div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO SANTA FE</div></div></div>
+<img class="logo-superior" src="BANCO NACIÓN - Logo.jpg" alt="Logo banco_santa_fe">
+<div class="titulo-superior"><h1>BANCO NACIÓN</h1><p>Estadísticas generales del club</p></div>
+<div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club BANCO NACIÓN</div></div></div>
 </header>
 <div class="contenedor">
 <aside id="sidebar"></aside>
 <main class="contenido">
-<section class="encabezado-seccion"><div><div class="eyebrow">BANCO SANTA FE · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugador.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
+<section class="encabezado-seccion"><div><div class="eyebrow">BANCO NACIÓN · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugador.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
 <section class="selector-panel">
 <div class="selector-campo"><label for="selectorCategoria">FILTRAR POR CATEGORÍA</label><select id="selectorCategoria"><option value="">Todas las categorías</option></select></div>
 <div class="selector-campo" id="campoJugadora"><label for="selectorJugadora">CONSULTAR JUGADOR</label><select id="selectorJugadora"><option value="">Todos los jugadores · visión general del club</option></select></div>
@@ -61,7 +61,7 @@
 </div>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { auth as authClub } from "./BANCO%20SANTA%20FE-auth.js?v=20261204-revision3";
+import { auth as authClub } from "./BANCO%20NACI%C3%93N-auth.js?v=20261204-revision3";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",authDomain: "banco-santa-fe-futsal.firebaseapp.com",projectId: "banco-santa-fe-futsal",storageBucket: "banco-santa-fe-futsal.firebasestorage.app",messagingSenderId: "907708170696",appId: "1:907708170696:web:f1040c471985eb9b7f80fd",measurementId: "G-Q8G7N1C4HL"};
@@ -301,13 +301,13 @@ function aplicarPerfil(p){
  if(!p)return;permisos=p;
  const nombre=p.nombre||p.usuario||"Usuario";
  $("nombreUsuario").textContent=nombre;$("avatarUsuario").textContent=nombre.charAt(0).toUpperCase();
- $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[p.rol]||"Club BANCO SANTA FE";
+ $("rolUsuario").textContent=({admin:"Administrador",editor:"Editor",coordinador:"Coordinador",coordinadora:"Coordinadora",cuerpo_tecnico:"Cuerpo técnico",jugadora:"Jugador"})[p.rol]||"Club BANCO NACIÓN";
  if(datos.jugadoras.length){renderSelectorCategorias();renderGeneral();}
 }
-window.addEventListener("banco_santa_fe-permisos-listos",e=>aplicarPerfil(e.detail||window.BANCO_SANTA_FE_PERMISOS));
+window.addEventListener("banco_santa_fe-permisos-listos",e=>aplicarPerfil(e.detail||window.BANCO_NACION_PERMISOS));
 function esperarPermisosbanco_santa_fe(){
- if(window.BANCO_SANTA_FE_PERMISOS)return Promise.resolve(window.BANCO_SANTA_FE_PERMISOS);
- return new Promise(resolve=>window.addEventListener("banco_santa_fe-permisos-listos",e=>resolve(e.detail||window.BANCO_SANTA_FE_PERMISOS||null),{once:true}));
+ if(window.BANCO_NACION_PERMISOS)return Promise.resolve(window.BANCO_NACION_PERMISOS);
+ return new Promise(resolve=>window.addEventListener("banco_santa_fe-permisos-listos",e=>resolve(e.detail||window.BANCO_NACION_PERMISOS||null),{once:true}));
 }
 const COLECCIONES={jugadoras:"banco_santa_fe_jugadoras",informes:"banco_santa_fe_informes_partidos",informesLegacy:"informes_partidos",asistenciabanco_santa_fe:"banco_santa_fe_asistenciabanco_santa_fe",testeos_banco_santa_fe:"banco_santa_fe_testeos_banco_santa_fe",tiemposRendimiento:"banco_santa_fe_tiemposRendimiento",lesiones:"banco_santa_fe_lesiones"};
 async function leerColeccion(nombre){
@@ -334,7 +334,7 @@ async function iniciar(){
  if(!datos.jugadoras.length){
   try{const snap=await getDoc(doc(db,"banco_santa_fe_plantel","jugadoras"));if(snap.exists()&&Array.isArray(snap.data().lista))datos.jugadoras=snap.data().lista.map((j,i)=>({...j,id:j.id||"plantel-"+i}));}catch(e){fallos.push("plantel");}
  }
- if(!permisos&&window.BANCO_SANTA_FE_PERMISOS)aplicarPerfil(window.BANCO_SANTA_FE_PERMISOS);
+ if(!permisos&&window.BANCO_NACION_PERMISOS)aplicarPerfil(window.BANCO_NACION_PERMISOS);
  renderSelectorCategorias();renderGeneral();
  const ok=FUENTES.length-fallos.filter(x=>FUENTES.includes(x)).length;
  $("estadoCarga").textContent=fallos.length?"Datos parciales · "+ok+"/"+FUENTES.length+" fuentes estadísticas disponibles":"Datos actualizados · 5/5 fuentes estadísticas consultadas";
@@ -343,6 +343,6 @@ async function iniciar(){
 }
 iniciar().catch(error=>{$("estadoCarga").textContent="No se pudieron cargar las estadísticas";$("tablaJugadoras").innerHTML='<tr><td colspan="8" class="vacio">Ocurrió un error al consultar los registros. Revisá la consola del navegador.</td></tr>';console.error("Error al iniciar Estadísticas:",error)});
 </script>
-<script type="module" src="BANCO SANTA FE-layout.js?v=20261204-observer-fix"></script>
+<script type="module" src="BANCO NACIÓN-layout.js?v=20261204-observer-fix"></script>
 </body>
 </html>
