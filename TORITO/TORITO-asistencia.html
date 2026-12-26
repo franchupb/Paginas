@@ -3008,7 +3008,7 @@ function escucharDiasEntrenamientoNube(categoria) {
       } else {
         // Si todavía no existe la configuración en la nube,
         // guarda los días que ya estaban configurados localmente.
-        await guardarDiasEntrenamiento();
+        if (permisosIniciales.puedeEditar === true) await guardarDiasEntrenamiento();
       }
     },
     (error) => {
@@ -3121,7 +3121,7 @@ if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, async (sn
   renderizarMatriz();
   renderizarSeguimientoIndividual();
 
-  for (const [id, sesion] of pendientes) {
+  if (permisosIniciales.puedeEditar === true) for (const [id, sesion] of pendientes) {
     try {
       await setDoc(doc(db, "torito_asistenciaTORITO", id), sesion);
     } catch (error) {
