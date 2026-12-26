@@ -3011,7 +3011,7 @@ async function cargarDatosPlanilla(division,mes){
       const snap=await getDoc(doc(db,"torito_testeos_torito",clave));
       if(version!==versionCarga)return;
       dataNube=snap.exists()?snap.data()||{}:{};
-      revisionesPlanillasTesteos[clave]=Number.isInteger(dataNube._syncRevision)?dataNube._syncRevision:0;
+      revisionesPlanillasTesteos[clave]=Number.isSafeInteger(dataNube._syncRevision)&&dataNube._syncRevision>=0?dataNube._syncRevision:0;
     }catch(error){
       console.warn("Error leyendo Firestore:",error);
     }
