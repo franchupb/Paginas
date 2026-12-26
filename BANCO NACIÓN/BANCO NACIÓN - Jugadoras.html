@@ -1330,6 +1330,88 @@
       .boton-principal { min-height: 43px; padding: 11px 14px; font-size: 12px; }
     }
 
+  
+    /* CABECERA UNIFICADA COMO EN LA REFERENCIA DE BANCO */
+    .cabecera-plantel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 24px;
+      padding: 28px 34px;
+      border: 1px solid #28558a;
+      border-radius: 18px;
+      background: linear-gradient(110deg, #173e70 0%, #245b91 100%);
+      box-shadow: 0 8px 24px rgba(16, 43, 78, .14);
+    }
+    .cabecera-plantel .encabezado-pagina {
+      display: block;
+      margin: 0;
+    }
+    .cabecera-plantel .eyebrow-pagina {
+      color: #d8e6f5;
+      margin-bottom: 10px;
+    }
+    .cabecera-plantel .encabezado-pagina h2 {
+      color: #fff;
+      font-size: clamp(25px, 2.3vw, 32px);
+      margin-bottom: 8px;
+    }
+    .cabecera-plantel .encabezado-pagina p {
+      color: rgba(255,255,255,.82);
+      max-width: 600px;
+    }
+    .cabecera-plantel .selector-categoria-principal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .cabecera-plantel .selector-categoria-texto { display: none; }
+    .cabecera-plantel .selector-categoria-campo { gap: 7px; }
+    .cabecera-plantel .selector-categoria-campo label {
+      color: rgba(255,255,255,.9);
+      font-size: 10px;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+    .cabecera-plantel .selector-categoria-campo select {
+      min-height: 43px;
+      border-color: rgba(255,255,255,.65);
+      border-radius: 9px;
+      font-size: 12px;
+    }
+    .cabecera-plantel .boton-principal {
+      justify-self: end;
+      min-height: 40px;
+      padding: 9px 14px;
+      border-color: rgba(255,255,255,.35);
+      background: rgba(255,255,255,.14);
+      box-shadow: none;
+      font-size: 12px;
+    }
+    .cabecera-plantel .boton-principal:hover {
+      background: rgba(255,255,255,.24);
+      border-color: rgba(255,255,255,.6);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 760px) {
+      .cabecera-plantel {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        margin-bottom: 18px;
+        padding: 22px 19px;
+        border-radius: 15px;
+      }
+      .cabecera-plantel .selector-categoria-principal { gap: 11px; }
+      .cabecera-plantel .boton-principal { justify-self: start; }
+    }
+
   </style>
 <script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 </head>
@@ -1516,41 +1598,33 @@
       </div>
     </aside>
     <main>
-      <div class="encabezado-pagina">
-        <div>
-          <span class="eyebrow-pagina">PLANTEL · EQUIPO</span>
-          <h2>Plantel de jugadores</h2>
-          <p>
-            Administrá la información personal y deportiva de BANCO NACIÓN.
-          </p>
+      <section class="cabecera-plantel">
+        <div class="encabezado-pagina">
+          <div>
+            <span class="eyebrow-pagina">PLANTEL · EQUIPO</span>
+            <h2>Plantel de jugadores</h2>
+            <p>Administrá la información personal y deportiva de BANCO NACIÓN.</p>
+          </div>
         </div>
-        <button
-          class="boton-principal"
-          id="botonAgregar"
-          type="button"
-        >
-          + Agregar jugador
-        </button>
-      </div>
-      <!-- SELECTOR PRINCIPAL DE CATEGORÍA -->
-      <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria">
-        <div class="selector-categoria-texto">
-          <span class="selector-eyebrow">PLANTEL POR CATEGORÍA</span>
-          <h3 id="tituloSelectorCategoria">Seleccioná una categoría</h3>
-          <p>Elegí el plantel que querés consultar. La lista y el resumen se actualizarán con las jugadores de esa categoría.</p>
-        </div>
-        <div class="selector-categoria-campo">
-          <label for="categoriaPrincipal">Categoría del plantel</label>
-          <select id="categoriaPrincipal" aria-label="Seleccionar categoría del plantel">
-            <option value="">Seleccioná una categoría</option>
-            <option value="PRIMERA">PRIMERA</option>
-            <option value="C17">C17</option>
-            <option value="C15">C15</option>
-            <option value="C13">C13</option>
-            <option value="C11">C11</option>
-            <option value="C9">C9</option>
-            <option value="C11" selected>C11</option>
-          </select>
+        <div class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria">
+          <div class="selector-categoria-texto">
+            <span class="selector-eyebrow">PLANTEL POR CATEGORÍA</span>
+            <h3 id="tituloSelectorCategoria">Seleccioná una categoría</h3>
+            <p>Elegí el plantel que querés consultar. La lista y el resumen se actualizarán con los jugadores de esa categoría.</p>
+          </div>
+          <div class="selector-categoria-campo">
+            <label for="categoriaPrincipal">Categoría del plantel</label>
+            <select id="categoriaPrincipal" aria-label="Seleccionar categoría del plantel">
+              <option value="">Seleccioná una categoría</option>
+              <option value="PRIMERA">PRIMERA</option>
+              <option value="C17">C17</option>
+              <option value="C15">C15</option>
+              <option value="C13">C13</option>
+              <option value="C11" selected>C11</option>
+              <option value="C9">C9</option>
+            </select>
+          </div>
+          <button class="boton-principal" id="botonAgregar" type="button">+ Agregar jugador</button>
         </div>
       </section>
       <!-- RESUMEN -->
