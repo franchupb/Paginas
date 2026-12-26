@@ -315,10 +315,14 @@ async function guardarArchivo(file,metadata){
   let registro=null,idGuardado=null;
   try{
     const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
-    const guardado=await addDoc(collection(db,COLECCION),datos);idGuardado=guardado.id;
-    await guardarBlobLocal(guardado.id,file);
-    const localURL=URL.createObjectURL(file);archivosLocales.set(guardado.id,localURL);
-    registro={...datos,id:guardado.id,localURL};
+    // Primero confirmar que el archivo quedó persistido en este dispositivo.
+    // Solo después crear la ficha compartida en Firestore: así no queda una
+    // ficha remota apuntando a un video que nunca llegó a guardarse localmente.
+    const referenciaVideo=doc(collection(db,COLECCION));idGuardado=referenciaVideo.id;
+    await guardarBlobLocal(idGuardado,file);
+    await setDoc(referenciaVideo,datos);
+    const localURL=URL.createObjectURL(file);archivosLocales.set(idGuardado,localURL);
+    registro={...datos,id:idGuardado,localURL};
     videos.unshift(registro);renderizarVideos();reproducirVideo(registro);
     progreso.textContent="Video guardado localmente. No se subió a Firebase Storage.";
     estado("Video guardado en esta computadora. La ficha se sincroniza con Firebase; el archivo no sale de este dispositivo.","ok");
