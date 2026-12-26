@@ -225,3 +225,14 @@ test("Liana no puede crear registros con categoria y division contradictorias", 
     nombre: "Registro inconsistente", categoria: "Primera", division: "Sub 14"
   }));
 });
+
+test("Liana puede leer por separado los esquemas categoria y division", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertSucceeds(getDocs(query(
+    collection(db, "torito_jugadoras"), where("categoria", "in", ["Primera"])
+  )));
+  await assertSucceeds(getDocs(query(
+    collection(db, "torito_jugadoras"), where("division", "in", ["Primera"])
+  )));
+});
