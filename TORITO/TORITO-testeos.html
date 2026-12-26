@@ -2582,7 +2582,7 @@ async function guardarPlanillaTesteosConRevision(clave,payload){
         throw error;
       }
       const siguiente=revisionNube+1;
-      tx.set(referencia,{...payload,_syncRevision:siguiente});
+      tx.set(referencia,{...payload,categoria:payload.categoria||payload.division,_syncRevision:siguiente});
       return siguiente;
     });
     revisionesPlanillasTesteos[clave]=revisionNueva;
