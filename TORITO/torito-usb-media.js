@@ -118,13 +118,13 @@
     try {
       if (!(await permission(state.root, false, "read"))) {
         state.files.clear();
-        state.mobileFiles.forEach((file,path) => state.files.set(path,{path,name:file.name,type:file.type||mimeFromName(file.name),size:file.size,lastModified:file.lastModified,source:"selection"}));
+        state.mobileFiles.forEach((file,path) => state.files.set(path,{path,name:file.name,type:normalizedType(file.name,file.type),size:file.size,lastModified:file.lastModified,source:"selection"}));
         status("El navegador necesita permiso para volver a leer el USB/SSD. Usá «Conectar carpeta USB/SSD» para autorizarlo. Se ocultaron los archivos de la carpeta hasta recuperar el acceso.", "warn");
         renderFiles(); return;
       }
       state.files.clear();
       await scanDirectory(state.root, "", 0);
-      state.mobileFiles.forEach((file,path) => { if(!state.files.has(path)) state.files.set(path,{path,name:file.name,type:file.type||mimeFromName(file.name),size:file.size,lastModified:file.lastModified,source:"selection"}); });
+      state.mobileFiles.forEach((file,path) => { if(!state.files.has(path)) state.files.set(path,{path,name:file.name,type:normalizedType(file.name,file.type),size:file.size,lastModified:file.lastModified,source:"selection"}); });
       status("USB/SSD conectado · " + state.files.size + " archivos encontrados. Los archivos no se copiaron a la nube.", "ok");
       renderFiles();
     } catch (error) {
@@ -177,7 +177,7 @@
       if (!SUPPORTED.test(file.name)) return;
       const path = "seleccionado/" + encodeURIComponent(file.name) + "__" + file.size + "__" + file.lastModified + "__" + index;
       state.mobileFiles.set(path, file);
-      state.files.set(path, { path, name: file.name, type: file.type || mimeFromName(file.name), size: file.size, lastModified: file.lastModified, source: "selection" });
+      state.files.set(path, { path, name: file.name, type: normalizedType(file.name, file.type), size: file.size, lastModified: file.lastModified, source: "selection" });
     });
     status("Archivos seleccionados: " + state.mobileFiles.size + ". En iPhone/iPad, volvé a seleccionarlos después de cerrar o recargar TORITO.", "warn");
     renderFiles();
