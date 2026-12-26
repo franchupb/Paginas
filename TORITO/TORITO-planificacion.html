@@ -2732,6 +2732,27 @@ window.firebasePlanificacionReady = (async () => {
     return snapshot.docs.map(documento => ({ id: documento.id, ...documento.data() }));
   };
 
+  const normalizarCategoriaPermisoPlanificacion=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase().replace(/\\s+/g," ");
+  const categoriasPlanificacionPermitidas=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+  function puedeGestionarCategoriaPlanificacion(categoria){
+    const p=window.TORITO_PERMISOS;
+    if(!p||p.puedeEditar!==true)return false;
+    if(p.rol==="admin")return categoriasPlanificacionPermitidas.some(c=>normalizarCategoriaPermisoPlanificacion(c)===normalizarCategoriaPermisoPlanificacion(categoria));
+    return Array.isArray(p.categorias)&&p.categorias.some(c=>normalizarCategoriaPermisoPlanificacion(c)===normalizarCategoriaPermisoPlanificacion(categoria));
+  }
+  function exigirAdminPlanificacion(){
+    const p=window.TORITO_PERMISOS;
+    if(!p)throw new Error("TORITO todavía está validando tu perfil.");
+    if(p.rol!=="admin"||p.puedeEditar!==true)throw new Error("Solo el administrador puede modificar la configuración global de temporada.");
+  }
+  function exigirCategoriaPlanificacion(categoria){
+    if(!categoriasPlanificacionPermitidas.some(c=>normalizarCategoriaPermisoPlanificacion(c)===normalizarCategoriaPermisoPlanificacion(categoria)))throw new Error("La categoría indicada no es válida.");
+    const p=window.TORITO_PERMISOS;
+    if(!p)throw new Error("TORITO todavía está validando tu perfil.");
+    if(p.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para editar la planificación.");
+    if(!puedeGestionarCategoriaPlanificacion(categoria))throw new Error("Tu perfil no tiene habilitada la categoría "+categoria+".");
+  }
+
   const referencia = doc(db, "torito_planificacionTORITO", "principal");
 
   // La lectura mantiene compatibilidad con el documento que ya utiliza TORITO.
@@ -2747,6 +2768,7 @@ window.firebasePlanificacionReady = (async () => {
     return resultado.exists() ? (resultado.data()?.configuracionTemporada || null) : null;
   };
   window.toritoGuardarConfiguracionTemporadaNube = async configuracion => {
+    exigirAdminPlanificacion();
     const copia = JSON.parse(JSON.stringify(configuracion || {}));
     await setDoc(referencia, {
       configuracionTemporada: copia,
@@ -2758,6 +2780,7 @@ window.firebasePlanificacionReady = (async () => {
   // Restauración conservadora: solo escribe si la configuración sigue ausente
   // dentro de la transacción. Evita que dos dispositivos se pisen al recuperar.
   window.toritoImportarConfiguracionTemporadaSiAusenteNube = configuracion => {
+    try { exigirAdminPlanificacion(); } catch (error) { return Promise.reject(error); }
     if (!configuracion || typeof configuracion !== "object" || Array.isArray(configuracion)) {
       return Promise.reject(new Error("La configuración de temporada del respaldo no es válida."));
     }
@@ -2784,6 +2807,7 @@ window.firebasePlanificacionReady = (async () => {
   let colaGuardado = Promise.resolve();
 
   window.guardarPlanificacionEnNube = (categoria, claveSemana, registro) => {
+    try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     if (!categoria || !claveSemana || !registro || typeof registro !== "object") {
       return Promise.reject(new Error("Faltan datos de categoría o semana para sincronizar."));
     }
@@ -2842,6 +2866,7 @@ window.firebasePlanificacionReady = (async () => {
   // Restauración estricta: agrega una semana solo si sigue ausente al momento
   // de confirmar la transacción. Nunca reemplaza una planificación existente.
   window.importarMicrocicloSiAusenteNube = (categoria, claveSemana, registro) => {
+    try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     if (!categoria || !claveSemana || !registro || typeof registro !== "object") {
       return Promise.reject(new Error("Faltan datos para restaurar el microciclo."));
     }
@@ -2865,6 +2890,7 @@ window.firebasePlanificacionReady = (async () => {
   // Eliminación transaccional de semanas: conserva la configuración de temporada,
   // el resto de categorías y cualquier otro campo del documento compartido.
   window.eliminarMicrociclosEnNube = (categoria, claves) => {
+    try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     const lista = [...new Set((Array.isArray(claves) ? claves : []).map(String).filter(Boolean))];
     if (!categoria || !lista.length) return Promise.reject(new Error("No se indicaron microciclos para eliminar."));
     colaGuardado = colaGuardado.catch(() => {}).then(() =>
@@ -2896,7 +2922,9 @@ window.firebasePlanificacionReady = (async () => {
   // Sincronizar semanas locales existentes sin reemplazar versiones remotas
   // más recientes. Se usa al recuperar/migrar datos de un dispositivo.
   window.sincronizarPlanificacionCompleta = async datos => {
+    if (!window.TORITO_PERMISOS) throw new Error("TORITO todavía está validando tu perfil.");
     for (const [categoria, semanas] of Object.entries(datos || {})) {
+      if (!puedeGestionarCategoriaPlanificacion(categoria)) continue;
       if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) continue;
       for (const [claveSemana, registro] of Object.entries(semanas)) {
         if (registro && typeof registro === "object") {
