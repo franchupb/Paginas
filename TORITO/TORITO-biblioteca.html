@@ -267,7 +267,7 @@ document.querySelectorAll("[data-clear-background]").forEach(btn=>btn.addEventLi
 ["tactico","fisica"].forEach(kind=>$("background-file-"+kind)?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=await comprimirImagenFondo(file);await cargarImagenFondo(kind,data);aviso("Imagen cargada. Se guardará junto con el ejercicio cuando pulses Guardar.")}catch(error){aviso(error.message||"No se pudo cargar la imagen.")}finally{e.target.value=""}}));
 const canEdit=()=>!!window.TORITO_PERMISOS?.puedeEditar;
 const canDelete=()=>!!window.TORITO_PERMISOS?.puedeEliminar;
-const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
+const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoriaCanonicaBiblioteca=v=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(v))||String(v||"").trim();
 function puedeGestionarCategoriaBiblioteca(categoria){
  const p=window.TORITO_PERMISOS;
@@ -687,7 +687,7 @@ function encolarEscrituraBiblioteca(id,trabajo){const anterior=escriturasBibliot
 window.__clubModuleCloud={
  save:r=>{
   const p=window.TORITO_PERMISOS;
-  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
   const esAdmin=norm(p?.rol)==="admin";
   if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));
   if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));
@@ -695,7 +695,7 @@ window.__clubModuleCloud={
    const ref=doc(db,nombreColeccion,String(r.id));
    const snap=await tx.get(ref);
    const remoto=snap.exists()?snap.data():null;
-   const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase();
+   const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase();
    if(remoto){
     const categoriaRemota=normalizarCategoria(remoto.categoria);
     const categoriaSolicitada=normalizarCategoria(r.categoria);
