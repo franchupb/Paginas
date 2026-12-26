@@ -846,6 +846,17 @@
     sidebar.appendChild(bloque);
   });
 
+  // Configuración y reinicio de temporada: solo visible para administradores.
+  function aplicarVisibilidadConfiguracion(perfil) {
+    if (perfil?.rol === "admin") return;
+    const enlace = sidebar.querySelector('a[href="TORITO-configuracion.html"]');
+    enlace?.remove();
+    const grupo = document.getElementById("grupoConfiguracion");
+    if (grupo && !grupo.querySelector(".submenu a")) grupo.remove();
+  }
+  if (window.TORITO_PERMISOS) aplicarVisibilidadConfiguracion(window.TORITO_PERMISOS);
+  window.addEventListener("torito-permisos-listos", event => aplicarVisibilidadConfiguracion(event.detail), { once: true });
+
   // Ancla oculta de compatibilidad: algunas páginas antiguas todavía buscan
   // #cerrarSesion al inicializar sus scripts. El cierre visible vive en el perfil.
   const cierreCompatibilidad = document.createElement("a");
