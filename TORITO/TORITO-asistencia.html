@@ -2374,7 +2374,7 @@ a {
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, onSnapshot, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, getDoc, runTransaction, onSnapshot, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -3086,6 +3086,35 @@ function guardarSesionesLocales() {
 
 let sesiones = cargarSesionesLocales();
 
+async function guardarSesionAsistenciaConRevision(id, sesion) {
+  exigirEdicionAsistencia(sesion?.categoria);
+  const referencia = doc(db, "torito_asistenciaTORITO", String(id));
+  const revisionEsperada = Number.isInteger(sesion?._syncRevision) && sesion._syncRevision >= 0
+    ? sesion._syncRevision
+    : 0;
+  const revisionNueva = await runTransaction(db, async transaccion => {
+    const actual = await transaccion.get(referencia);
+    const datosActuales = actual.exists() ? (actual.data() || {}) : {};
+    const categoriaRemota = datosActuales.categoria || datosActuales.division || "";
+    if (actual.exists() && !puedeGestionarAsistencia(categoriaRemota)) {
+      throw new Error("La sesión remota pertenece a una categoría que tu perfil no puede gestionar.");
+    }
+    const revisionRemota = Number.isInteger(datosActuales._syncRevision) && datosActuales._syncRevision >= 0
+      ? datosActuales._syncRevision
+      : 0;
+    if (revisionRemota !== revisionEsperada) {
+      throw new Error("La asistencia cambió desde otro dispositivo. Actualizá la información antes de volver a guardar.");
+    }
+    const siguiente = revisionRemota + 1;
+    transaccion.set(referencia, { ...sesion, _syncRevision: siguiente });
+    return siguiente;
+  });
+  sesion._syncRevision = revisionNueva;
+  sesiones[String(id)] = sesion;
+  guardarSesionesLocales();
+  return revisionNueva;
+}
+
 const consultaSesionesAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_asistenciaTORITO"));
 if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, async (snapshot) => {
   const remotas = {};
@@ -3124,7 +3153,7 @@ if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, async (sn
   if (permisosIniciales.puedeEditar === true) for (const [id, sesion] of pendientes) {
     try {
       exigirEdicionAsistencia(sesion.categoria);
-      await setDoc(doc(db, "torito_asistenciaTORITO", id), sesion);
+      await guardarSesionAsistenciaConRevision(id, sesion);
     } catch (error) {
       console.error("No se pudo recuperar una sesión local de asistencia:", id, error);
     }
@@ -3197,7 +3226,7 @@ window.guardarTodoManual = async function() {
       exigirEdicionAsistencia(sesion.categoria);
       // Aseguramos que el ID del documento Firestore sea limpio y seguro para cualquier categoría
       const docId = clave.replace(/[\s\/]+/g, "_");
-      return setDoc(doc(db, "torito_asistenciaTORITO", docId), sesion);
+      return guardarSesionAsistenciaConRevision(docId, sesion);
     });
 
     await Promise.all(promesas);
