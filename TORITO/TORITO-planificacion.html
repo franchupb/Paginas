@@ -5077,9 +5077,14 @@ async function publicarBorradorRecuperadoPlanificacion() {
     copia.actualizadoEn = Math.max(Date.now(), marcaNube + 1);
     copia.guardada = false;
     copia.sesionesPersonalizadas = true;
-    await window.guardarPlanificacionEnNube(estado.categoria, estado.claveSemana, copia);
+
+    // Persistir primero la copia local actualizada. Si el navegador no tiene
+    // espacio, abortamos antes de escribir en Firestore y mantenemos la recuperación.
     almacen[estado.categoria][estado.claveSemana] = copia;
     localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(crearCopiaLocalPlanificacionCompacta(almacen)));
+
+    // La transacción valida la revisión leída y evita sobrescribir cambios concurrentes.
+    await window.guardarPlanificacionEnNube(estado.categoria, estado.claveSemana, copia);
     localStorage.removeItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION);
     localStorage.removeItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION);
     recuperacionBorradorPlanificacion = null;
