@@ -2726,6 +2726,7 @@ window.firebasePlanificacionReady = (async () => {
   window.cargarEjerciciosBibliotecaNube = async categoria => {
     const categoriaActual = String(categoria || "").trim();
     if (!categoriaActual) return [];
+    exigirCategoriaLecturaPlanificacion(categoriaActual);
     const consulta = query(
       collection(db, "torito_biblioteca_ejercicios"),
       where("categoria", "in", [categoriaActual, "Todas"])
@@ -2768,10 +2769,25 @@ window.firebasePlanificacionReady = (async () => {
 
   const referencia = doc(db, "torito_planificacionTORITO", "principal");
 
-  // La lectura mantiene compatibilidad con el documento que ya utiliza TORITO.
+  // La estructura Firestore actual contiene todas las categorías en un único
+  // documento. Se conserva esa compatibilidad, pero el módulo solo entrega a
+  // la interfaz las categorías habilitadas por el perfil central.
   window.cargarPlanificacionNube = async () => {
+    const p = window.TORITO_PERMISOS;
+    if (!p) throw new Error("TORITO todavía está validando tu perfil.");
+    const permitidas = p.rol === "admin"
+      ? categoriasPlanificacionPermitidas
+      : categoriasPlanificacionPermitidas.filter(categoria =>
+          Array.isArray(p.categorias) && p.categorias.some(item =>
+            normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria)
+          )
+        );
+    if (!permitidas.length) throw new Error("Tu perfil no tiene categorías habilitadas para consultar la planificación.");
     const resultado = await getDoc(referencia);
-    return resultado.exists() ? (resultado.data()?.datos || {}) : {};
+    const datos = resultado.exists() ? (resultado.data()?.datos || {}) : {};
+    return Object.fromEntries(Object.entries(datos).filter(([categoria]) =>
+      permitidas.some(item => normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria))
+    ));
   };
 
   // La configuración de temporada se guarda en un campo independiente del
