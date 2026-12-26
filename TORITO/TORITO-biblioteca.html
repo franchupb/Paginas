@@ -618,15 +618,31 @@ window.TORITO_BIBLIOTECA_BACKUP={
   if(!canEdit())throw new Error("Tu perfil no tiene permiso para importar ejercicios.");
   if(!Array.isArray(incoming))throw new Error("El respaldo no contiene una lista válida de ejercicios.");
   if(incoming.length>2000)throw new Error("El respaldo supera el límite seguro de 2.000 ejercicios por importación.");
+  let totalBytes=0;
+  try{totalBytes=new TextEncoder().encode(JSON.stringify(incoming)).length}catch(e){throw new Error("El respaldo contiene datos no válidos o no serializables.");}
+  if(totalBytes>25*1024*1024)throw new Error("El respaldo supera el límite de 25 MB por importación.");
   const permitidas=categoriasPermitidasRespaldoBiblioteca(),admin=normalizarCategoriaBiblioteca(window.TORITO_PERMISOS?.rol)==="admin";
   const existing=new Set(registros.map(r=>String(r.id))),result={imported:0,duplicates:0,pending:0,failed:0};
   for(const raw of incoming){
-   if(!raw||typeof raw!=="object"||Array.isArray(raw)||!raw.id||!String(raw.nombre||"").trim()||(!admin&&!registroPermitidoEnRespaldoBiblioteca(raw,permitidas))){result.failed++;continue}
-   const id=String(raw.id);
-   if(id.length>180){result.failed++;continue}
+   if(!raw||typeof raw!=="object"||Array.isArray(raw)||!raw.id||!String(raw.nombre||"").trim()){result.failed++;continue}
+   const id=String(raw.id),nombre=String(raw.nombre).trim();
+   const categoria=todasLasCategoriasBiblioteca.find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(raw.categoria));
+   const areaKey=raw.areaKey||(String(raw.area||"").toLowerCase().includes("preparacion")||String(raw.area||"").toLowerCase().includes("preparación")?"fisica":"tactico");
+   const media=raw.mediaFiles===undefined?[]:raw.mediaFiles;
+   let serializado="";
+   try{serializado=JSON.stringify(raw)}catch(e){result.failed++;continue}
+   if(id.length>180||nombre.length>160||!categoria||(!admin&&!registroPermitidoEnRespaldoBiblioteca(raw,permitidas))||!["fisica","tactico"].includes(areaKey)||!Array.isArray(media)||media.length>100||serializado.length>8*1024*1024||!Array.isArray(raw.boardData||[])||(raw.boardData||[]).length>5000||(raw.boardBackground!==undefined&&(typeof raw.boardBackground!=="string"||raw.boardBackground.length>12*1024*1024))){result.failed++;continue}
+   const mediaFiles=[];
+   let mediaInvalida=false;
+   for(const m of media){
+    if(!m||typeof m!=="object"||Array.isArray(m)||typeof m.path!=="string"||!m.path.trim()||m.path.length>1024||m.path.startsWith("/")||/^[a-z]:[\\/]/i.test(m.path)||m.path.split(/[\\/]/).some(part=>part===".."||part==="." )||typeof m.name!=="string"||!m.name.trim()||m.name.length>255){mediaInvalida=true;break}
+    const size=Number(m.size)||0,lastModified=Number(m.lastModified)||0;
+    if(!Number.isFinite(size)||size<0||!Number.isFinite(lastModified)||lastModified<0){mediaInvalida=true;break}
+    mediaFiles.push({path:m.path,name:m.name,type:String(m.type||"").slice(0,120),size,lastModified,source:String(m.source||"usb").slice(0,40)});
+   }
+   if(mediaInvalida){result.failed++;continue}
    if(existing.has(id)){result.duplicates++;continue}
-   const record={...raw,id,nombre:String(raw.nombre).trim(),mediaFiles:Array.isArray(raw.mediaFiles)?raw.mediaFiles.filter(m=>m&&typeof m==="object"&&typeof m.path==="string"&&typeof m.name==="string").map(m=>({path:m.path,name:m.name,type:String(m.type||""),size:Number(m.size)||0,lastModified:Number(m.lastModified)||0,source:String(m.source||"usb")})):[]};
-   record.areaKey=record.areaKey||(String(record.area||"").toLowerCase().includes("preparación")?"fisica":"tactico");
+   const record={...raw,id,nombre,categoria,areaKey,mediaFiles};
    const synced=await saveRecord(record);
    const stillPending=!!leerPendientesBiblioteca()[id];
    if(registros.some(r=>String(r.id)===id)){existing.add(id);result.imported++;if(!synced&&stillPending)result.pending++}
