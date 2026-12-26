@@ -2602,7 +2602,7 @@ button:disabled {
 
     <section>
 
-      <div class="cabecera-planilla torito-barra-microciclo"><div class="torito-estado-config"><button type="button" id="botonConfiguracionTemporada" class="boton-configuracion-temporada" onclick="toritoAbrirConfiguracionTemporada()" title="Configurar temporada" aria-label="Configurar temporada" hidden>⚙</button><button type="button" id="botonAjustesMicrociclo" class="boton-configuracion-temporada" onclick="toritoAbrirAjustesMicrociclo()" title="Ajustes de microciclo" aria-label="Ajustes de microciclo" hidden>☷</button><div class="estado-guardado" aria-live="polite"><span class="punto-guardado" id="puntoGuardado"></span><span id="estadoGuardado">Cargando planificación…</span><button type="button" id="botonConflictosPlanificacion" onclick="abrirPanelConflictosPlanificacion()" hidden style="margin-left:10px;border:1px solid #d97706;background:#fff7ed;color:#9a3412;border-radius:8px;padding:5px 9px;font-weight:600;cursor:pointer">Resguardar copias en conflicto</button></div></div><div class="selector-microciclo-centrado"><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloAnterior" onclick="cambiarSemana(-1)" aria-label="Microciclo anterior" title="Microciclo anterior">‹</button><div class="campo-control control-microciclo"><label for="selectMicrociclo">MICROCICLOS</label><select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select></div><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloSiguiente" onclick="cambiarSemana(1)" aria-label="Microciclo siguiente" title="Microciclo siguiente">›</button></div><div class="botones-microciclo-derecha"><button type="button" class="boton boton-agregar" id="botonAgregarSesion" onclick="agregarSesion()"><span class="mas">+</span> AGREGAR SESIÓN</button><button type="button" class="boton boton-principal" id="botonGuardarSemana" onclick="guardarSemana()">✓ Guardar microciclo</button><button type="button" class="boton boton-secundario" id="botonEditarSemana" onclick="editarSemana()" hidden>✎ Editar microciclo</button></div></div>
+      <div class="cabecera-planilla torito-barra-microciclo"><div class="torito-estado-config"><button type="button" id="botonConfiguracionTemporada" class="boton-configuracion-temporada" onclick="toritoAbrirConfiguracionTemporada()" title="Configurar temporada" aria-label="Configurar temporada" hidden>⚙</button><button type="button" id="botonAjustesMicrociclo" class="boton-configuracion-temporada" onclick="toritoAbrirAjustesMicrociclo()" title="Ajustes de microciclo" aria-label="Ajustes de microciclo" hidden>☷</button><div class="estado-guardado" aria-live="polite"><span class="punto-guardado" id="puntoGuardado"></span><span id="estadoGuardado">Cargando planificación…</span><button type="button" id="botonConflictosPlanificacion" onclick="abrirPanelConflictosPlanificacion()" hidden style="margin-left:10px;border:1px solid #d97706;background:#fff7ed;color:#9a3412;border-radius:8px;padding:5px 9px;font-weight:600;cursor:pointer">Resguardar copias en conflicto</button></div></div><div class="selector-microciclo-centrado"><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloAnterior" onclick="cambiarSemana(-1)" aria-label="Microciclo anterior" title="Microciclo anterior">‹</button><div class="campo-control control-microciclo"><label for="selectMicrociclo">MICROCICLOS</label><select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select></div><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloSiguiente" onclick="cambiarSemana(1)" aria-label="Microciclo siguiente" title="Microciclo siguiente">›</button></div><div class="botones-microciclo-derecha"><button type="button" class="boton boton-agregar" id="botonAgregarSesion" onclick="agregarSesion()"><span class="mas">+</span> AGREGAR SESIÓN</button><button type="button" class="boton boton-principal" id="botonGuardarSemana" onclick="guardarSemana()">✓ Guardar microciclo</button><button type="button" class="boton boton-secundario" id="botonEditarSemana" onclick="editarSemana()" hidden>✎ Editar microciclo</button><button type="button" class="boton boton-principal" id="botonPublicarBorradorRecuperado" onclick="publicarBorradorRecuperadoPlanificacion()" hidden>☁ Publicar borrador recuperado</button><button type="button" class="boton boton-secundario" id="botonCancelarRecuperacionBorrador" onclick="cancelarRecuperacionBorradorPlanificacion()" hidden>Cancelar recuperación</button></div></div>
       <div class="aviso-solo-lectura" id="avisoSoloLectura" hidden>
         <span class="icono-lectura">✓</span>
         <span>Este microciclo está guardado y se encuentra en modo de solo lectura. Para cambiar sus sesiones, elegí <strong>Editar microciclo</strong>.</span>
@@ -3046,6 +3046,13 @@ window.firebasePlanificacionReady = (async () => {
       if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) continue;
       for (const [claveSemana, registro] of Object.entries(semanas)) {
         if (registro && typeof registro === "object") {
+          const recuperacionActiva = (() => {
+            try {
+              const estado = JSON.parse(localStorage.getItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION) || "null");
+              return estado && estado.categoria === categoria && String(estado.claveSemana) === String(claveSemana);
+            } catch (_) { return false; }
+          })();
+          if (recuperacionActiva) continue;
           await window.guardarPlanificacionEnNube(categoria, claveSemana, registro);
         }
       }
@@ -3068,6 +3075,9 @@ window.firebasePlanificacionReady = (async () => {
 
 
 const CLAVE_PLANIFICACION = "microciclosPlanificacionTORITO_Sub16_v1";
+const CLAVE_RECUPERACION_BORRADOR_PLANIFICACION = "torito_planificacion_recuperacion_activa_v1";
+const CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION = "torito_planificacion_pre_recuperacion_v1";
+let recuperacionBorradorPlanificacion = null;
 const CLAVE_CALENDARIO = "actividadesTORITO";
 const ORIGEN_PLANIFICACION = "planificacionMicrocicloTORITO";
 
@@ -4427,7 +4437,12 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
     );
 
     // No sobrescribir Firestore hasta haber confirmado la lectura inicial.
-    if (planificacionNubeLista && typeof window.guardarPlanificacionEnNube === "function") {
+    const recuperacionActiva = recuperacionBorradorPlanificacion &&
+      recuperacionBorradorPlanificacion.categoria === categoriaActual &&
+      String(recuperacionBorradorPlanificacion.claveSemana) === String(claveSemanaActual);
+    if (recuperacionActiva) {
+      actualizarEstadoGuardado("Borrador recuperado · guardado solo en este dispositivo", true);
+    } else if (planificacionNubeLista && typeof window.guardarPlanificacionEnNube === "function") {
       const categoriaSincronizada = categoriaActual;
       const registroSincronizado = JSON.parse(JSON.stringify(almacen[categoriaSincronizada][claveSemanaActual]));
       ultimaSincronizacionPlanificacion = window.guardarPlanificacionEnNube(
@@ -4503,6 +4518,10 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
 }
 
 async function guardarSemana() {
+  if (recuperacionBorradorPlanificacion) {
+    mostrarNotificacion("Este borrador recuperado todavía no se sincronizó con la nube. Usá primero «Publicar borrador recuperado».");
+    return;
+  }
   if (!toritoObtenerRangoMacrociclo().valido) { mostrarNotificacion("Configurá el macrociclo completo antes de guardar."); return; }
   if (!modoEdicion) {
     mostrarNotificacion("El microciclo ya está guardado. Elegí Editar microciclo para modificarlo.");
@@ -4923,6 +4942,167 @@ function exportarBorradorConflictoPlanificacion(item) {
   );
 }
 
+function leerEstadoRecuperacionBorradorPlanificacion() {
+  try {
+    const estado = JSON.parse(localStorage.getItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION) || "null");
+    if (!estado || !estado.categoria || !estado.claveSemana || !estado.borradorId) return null;
+    return estado;
+  } catch (error) {
+    console.warn("No se pudo leer el estado de recuperación local.", error);
+    return null;
+  }
+}
+
+function actualizarControlesRecuperacionBorradorPlanificacion() {
+  const activo = Boolean(recuperacionBorradorPlanificacion);
+  const publicar = document.getElementById("botonPublicarBorradorRecuperado");
+  const cancelar = document.getElementById("botonCancelarRecuperacionBorrador");
+  const selectorCategoria = document.getElementById("selectCategoria");
+  const selectorSemana = document.getElementById("selectMicrociclo");
+  const anterior = document.getElementById("botonMicrocicloAnterior");
+  const siguiente = document.getElementById("botonMicrocicloSiguiente");
+  if (publicar) publicar.hidden = !activo;
+  if (cancelar) cancelar.hidden = !activo;
+  if (selectorCategoria) selectorCategoria.disabled = activo;
+  if (selectorSemana) selectorSemana.disabled = activo || !toritoObtenerRangoMacrociclo().valido;
+  if (anterior) anterior.disabled = activo || semanaActual <= 1;
+  if (siguiente) siguiente.disabled = activo || semanaActual >= toritoObtenerRangoMacrociclo().cantidadSemanas;
+  const estado = document.getElementById("estadoGuardado");
+  if (activo && estado) estado.textContent = "Borrador recuperado · solo local · pendiente de revisión";
+}
+
+function persistirRegistroRecuperadoSoloLocal() {
+  const almacen = cargarAlmacen();
+  if (!almacen[categoriaActual] || typeof almacen[categoriaActual] !== "object") almacen[categoriaActual] = {};
+  const clave = obtenerClaveSemana(semanaActual);
+  almacen[categoriaActual][clave] = {
+    fechaInicio: fechaInicioActual,
+    sesiones: sesionesActuales,
+    guardada: false,
+    sesionesPersonalizadas: true,
+    actualizadoEn: Date.now()
+  };
+  localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(crearCopiaLocalPlanificacionCompacta(almacen)));
+}
+
+async function cargarBorradorEnEditorPlanificacion(item) {
+  if (!item || !item.registro || !Array.isArray(item.registro.sesiones)) {
+    alert("El borrador no contiene sesiones válidas.");
+    return;
+  }
+  if (recuperacionBorradorPlanificacion) {
+    alert("Ya hay una recuperación activa. Publicala o cancelala antes de cargar otro borrador.");
+    return;
+  }
+  try {
+    exigirCategoriaPlanificacion(item.categoria);
+    const visible = borradoresVisiblesConflictoPlanificacion().some(actual => actual.id === item.id);
+    if (!visible) throw new Error("No tenés permiso para acceder a este borrador.");
+    await window.firebasePlanificacionReady;
+    const remoto = await window.consultarMicrocicloConflictoNube(item.categoria, item.claveSemana);
+    const claveSemana = String(item.claveSemana);
+    const nueva = claveSemana.match(/^(\\d{4})-S(\\d+)$/);
+    const anterior = claveSemana.match(/^(\\d+)$/);
+    const ciclo = nueva ? nueva[1] : (anterior ? CICLO_ANTERIOR : "");
+    const numero = Number(nueva ? nueva[2] : (anterior ? anterior[1] : NaN));
+    if (!ciclo || !Number.isInteger(numero) || numero < 1) throw new Error("La clave de semana del borrador no es válida.");
+    localStorage.setItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION, JSON.stringify({
+      almacenAnterior: localStorage.getItem(CLAVE_PLANIFICACION)
+    }));
+    const estado = {
+      borradorId: item.id,
+      categoria: item.categoria,
+      claveSemana,
+      ciclo,
+      numero,
+      revisionNubeBase: remoto.revision,
+      registroNubeBase: remoto.registro || null,
+      iniciadoEn: new Date().toISOString()
+    };
+    localStorage.setItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION, JSON.stringify(estado));
+    recuperacionBorradorPlanificacion = estado;
+    categoriaActual = item.categoria;
+    cicloMicrocicloActual = ciclo;
+    semanaActual = numero;
+    fechaInicioActual = item.registro.fechaInicio || obtenerFechaPredeterminada(numero, ciclo);
+    sesionesActuales = item.registro.sesiones.map((sesion, indice) => normalizarSesion(JSON.parse(JSON.stringify(sesion)), indice));
+    sesionesPersonalizadasActuales = true;
+    microcicloGuardado = false;
+    modoEdicion = true;
+    persistirRegistroRecuperadoSoloLocal();
+    cerrarPanelConflictosPlanificacion();
+    await cargarCatalogoTesteos(categoriaActual);
+    await cargarCatalogoEjerciciosBiblioteca(categoriaActual);
+    renderizarSemana();
+    actualizarControlesRecuperacionBorradorPlanificacion();
+    actualizarEstadoGuardado("Borrador recuperado · guardado solo en este dispositivo", true);
+    mostrarNotificacion("Borrador cargado en el editor. Los cambios quedan locales hasta que elijas publicarlo.");
+  } catch (error) {
+    console.error("No se pudo cargar el borrador en el editor:", error);
+    alert("No se pudo cargar el borrador: " + String(error?.message || error));
+  }
+}
+
+async function publicarBorradorRecuperadoPlanificacion() {
+  const estado = recuperacionBorradorPlanificacion;
+  if (!estado) return;
+  try {
+    exigirCategoriaPlanificacion(estado.categoria);
+    const confirmacion = confirm("Se comparará nuevamente la versión de Firebase. Si no cambió desde que cargaste el borrador, se guardará como borrador en la nube. Esta acción no publica el microciclo en el calendario. ¿Querés continuar?");
+    if (!confirmacion) return;
+    await window.firebasePlanificacionReady;
+    await window.cargarPlanificacionNube();
+    const remotoActual = await window.consultarMicrocicloConflictoNube(estado.categoria, estado.claveSemana);
+    if (Number(remotoActual.revision) !== Number(estado.revisionNubeBase)) {
+      throw new Error("La nube cambió desde que cargaste el borrador. No se publicó nada. Volvé a comparar las versiones antes de continuar.");
+    }
+    const almacen = cargarAlmacen();
+    const registro = almacen?.[estado.categoria]?.[estado.claveSemana];
+    if (!registro || !Array.isArray(registro.sesiones)) throw new Error("No se encontró el borrador local recuperado.");
+    const marcaNube = Number(remotoActual.registro?.actualizadoEn || 0);
+    const copia = JSON.parse(JSON.stringify(registro));
+    copia.actualizadoEn = Math.max(Date.now(), marcaNube + 1);
+    copia.guardada = false;
+    copia.sesionesPersonalizadas = true;
+    await window.guardarPlanificacionEnNube(estado.categoria, estado.claveSemana, copia);
+    almacen[estado.categoria][estado.claveSemana] = copia;
+    localStorage.setItem(CLAVE_PLANIFICACION, JSON.stringify(crearCopiaLocalPlanificacionCompacta(almacen)));
+    localStorage.removeItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION);
+    localStorage.removeItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION);
+    recuperacionBorradorPlanificacion = null;
+    microcicloGuardado = false;
+    modoEdicion = true;
+    renderizarSemana();
+    actualizarControlesRecuperacionBorradorPlanificacion();
+    actualizarEstadoGuardado("Borrador recuperado sincronizado con Firebase · todavía no publicado en calendario", false);
+    mostrarNotificacion("El borrador se sincronizó con Firebase. Para publicarlo en el calendario, revisalo y elegí Guardar microciclo.");
+  } catch (error) {
+    console.error("No se pudo publicar el borrador recuperado:", error);
+    actualizarEstadoGuardado("Recuperación local conservada · no se publicó en Firebase", true);
+    alert("No se publicó el borrador: " + String(error?.message || error) + ". La copia local sigue protegida.");
+  }
+}
+
+function cancelarRecuperacionBorradorPlanificacion() {
+  if (!recuperacionBorradorPlanificacion) return;
+  const confirmar = confirm("Se cancelará esta recuperación y se restaurará el almacenamiento local anterior. Los cambios hechos al borrador recuperado se perderán de esta sesión. ¿Querés continuar?");
+  if (!confirmar) return;
+  try {
+    const respaldo = JSON.parse(localStorage.getItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION) || "null");
+    if (respaldo && respaldo.almacenAnterior !== null && respaldo.almacenAnterior !== undefined) {
+      localStorage.setItem(CLAVE_PLANIFICACION, respaldo.almacenAnterior);
+    } else {
+      localStorage.removeItem(CLAVE_PLANIFICACION);
+    }
+    localStorage.removeItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION);
+    localStorage.removeItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION);
+    recuperacionBorradorPlanificacion = null;
+    location.reload();
+  } catch (error) {
+    alert("No se pudo restaurar el almacenamiento anterior: " + String(error?.message || error));
+  }
+}
+
 function mostrarBorradoresConflictoPlanificacion(lista) {
   const borradores = borradoresVisiblesConflictoPlanificacion();
   const seccion = document.createElement("section");
@@ -4946,12 +5126,17 @@ function mostrarBorradoresConflictoPlanificacion(lista) {
       detalle.textContent = item.categoria + " · " + item.claveSemana + " · " +
         (Array.isArray(item.registro?.sesiones) ? item.registro.sesiones.length : 0) + " sesión(es) · " +
         (item.creadoEn ? new Date(item.creadoEn).toLocaleString("es-AR") : "fecha no disponible");
+      const botonCargar = document.createElement("button");
+      botonCargar.type = "button";
+      botonCargar.className = "temporada-cancelar";
+      botonCargar.textContent = "Cargar en editor (solo local)";
+      botonCargar.addEventListener("click", () => cargarBorradorEnEditorPlanificacion(item));
       const boton = document.createElement("button");
       boton.type = "button";
       boton.className = "temporada-cancelar";
       boton.textContent = "Descargar borrador";
       boton.addEventListener("click", () => exportarBorradorConflictoPlanificacion(item));
-      fila.append(detalle, boton);
+      fila.append(detalle, botonCargar, boton);
       seccion.appendChild(fila);
     });
   }
@@ -7520,6 +7705,7 @@ function inicializarPerfil() {
 
 async function inicializarPlanificacion() {
   actualizarBotonConflictosPlanificacion();
+  recuperacionBorradorPlanificacion = leerEstadoRecuperacionBorradorPlanificacion();
   inicializarPerfil();
 
   // Recuperar los datos de Firebase antes de inicializar la página
@@ -7645,6 +7831,20 @@ async function inicializarPlanificacion() {
 const hoyISO=objetoAFechaISO(new Date()),rangoMacrociclo=toritoObtenerRangoMacrociclo();cicloMicrocicloActual=CICLO_NUEVO;
 if(rangoMacrociclo.valido){const lunes=normalizarALunes(hoyISO);if(lunes<=rangoMacrociclo.inicio)semanaActual=1;else if(lunes>rangoMacrociclo.fin)semanaActual=rangoMacrociclo.cantidadSemanas;else semanaActual=Math.min(rangoMacrociclo.cantidadSemanas,Math.floor((fechaISOaObjeto(lunes)-fechaISOaObjeto(rangoMacrociclo.inicio))/(7*86400000))+1);}else semanaActual=1;
 
+if (recuperacionBorradorPlanificacion) {
+  const estadoRecuperacion = recuperacionBorradorPlanificacion;
+  if (CATEGORIAS.includes(estadoRecuperacion.categoria) && puedeGestionarCategoriaPlanificacion(estadoRecuperacion.categoria)) {
+    categoriaActual = estadoRecuperacion.categoria;
+    cicloMicrocicloActual = estadoRecuperacion.ciclo;
+    semanaActual = estadoRecuperacion.numero;
+    await cargarCatalogoTesteos(categoriaActual);
+    await cargarCatalogoEjerciciosBiblioteca(categoriaActual);
+  } else {
+    localStorage.removeItem(CLAVE_RECUPERACION_BORRADOR_PLANIFICACION);
+    localStorage.removeItem(CLAVE_RESPALDO_PRE_RECUPERACION_PLANIFICACION);
+    recuperacionBorradorPlanificacion = null;
+  }
+}
 const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActual);
 
   fechaInicioActual = semana.fechaInicio;
@@ -7668,7 +7868,14 @@ const semana = obtenerSemana(semanaActual, categoriaActual, cicloMicrocicloActua
     false
   );
 
-  guardarDatosAutomaticamente(false);
+  if (recuperacionBorradorPlanificacion) {
+    microcicloGuardado = false;
+    modoEdicion = true;
+    actualizarControlesRecuperacionBorradorPlanificacion();
+    actualizarEstadoGuardado("Borrador recuperado · guardado solo en este dispositivo", true);
+  } else {
+    guardarDatosAutomaticamente(false);
+  }
 
   window.addEventListener("resize", () => {
     if (window.matchMedia("(min-width: 761px)").matches) {
