@@ -55,16 +55,21 @@ service cloud.firestore {
         p.get('permisos', {}).get('puedeEliminar', false)) == true;
     }
     function hasCategoryField(data) {
-      return data is map && data.keys().hasAny(['categoria', 'division']);
+      return data is map && (
+        (data.get('categoria', '') is string && data.get('categoria', '') != '') ||
+        (data.get('division', '') is string && data.get('division', '') != '')
+      );
     }
     function categoryFieldsAllowed(p, data) {
       let admin = adminProfile(p);
-      let hasCategoria = data is map && data.keys().hasAny(['categoria']);
-      let hasDivision = data is map && data.keys().hasAny(['division']);
+      let categoria = data.get('categoria', '');
+      let division = data.get('division', '');
+      let hasCategoria = categoria is string && categoria != '';
+      let hasDivision = division is string && division != '';
       return data is map && (hasCategoria || hasDivision) && (
         admin ||
-        ((!hasCategoria || profileHasCategory(p, data.get('categoria', ''))) &&
-         (!hasDivision || profileHasCategory(p, data.get('division', ''))))
+        ((!hasCategoria || profileHasCategory(p, categoria)) &&
+         (!hasDivision || profileHasCategory(p, division)))
       );
     }
     function categoryIdCategory(id) {
