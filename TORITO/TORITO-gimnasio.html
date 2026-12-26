@@ -2881,6 +2881,7 @@ const $ = id => document.getElementById(id);
 ===================================================== */
 
 const KEY = "gimnasioTORITORutinasV1";
+const CONFLICT_KEY = KEY + "_conflictoPendiente";
 const PLAYERS_KEY = "jugadorasTORITO";
 const SESSION_KEY = "usuarioTORITO";
 
@@ -3567,6 +3568,9 @@ function guardarDB() {
         // Ante conflicto o error de red se bloquean nuevas escrituras automáticas.
         // La copia local permanece intacta para una recuperación controlada.
         nubeListaParaGuardar = false;
+        if (error.code === "gimnasio/conflict") {
+          try { localStorage.setItem(CONFLICT_KEY, "1"); } catch {}
+        }
         console.error("ERROR AL GUARDAR EN FIREBASE:", error);
 
         mostrarEstado(
@@ -5186,6 +5190,19 @@ async function sincronizarGimnasioConNube() {
     });
 
     localStorage.setItem(KEY, JSON.stringify(db));
+
+    // Si hubo un conflicto entre dispositivos, no reintentar una subida automática
+    // ni siquiera después de recargar: primero debe resolverse explícitamente.
+    if (localStorage.getItem(CONFLICT_KEY) === "1") {
+      nubeListaParaGuardar = false;
+      rutinaActual = obtenerRutinaActual() || crearRutina();
+      tituloInput.value = rutinaActual.nombre || "";
+      semanasSelect.value = String(rutinaActual.semanas || 4);
+      renderizarEditor();
+      renderizarBiblioteca();
+      mostrarEstado("Hay un conflicto pendiente entre dispositivos. Los cambios locales se conservaron y la subida automática quedó pausada para evitar sobrescrituras.");
+      return;
+    }
 
     // Habilitar la nube recién después de terminar la lectura y combinación.
     nubeListaParaGuardar = true;
