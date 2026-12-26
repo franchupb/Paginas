@@ -3134,7 +3134,7 @@ async function guardarSesionAsistenciaConRevision(id, sesion) {
   return revisionNueva;
 }
 
-const consultaSesionesAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_asistenciaTORITO"));
+const consultaSesionesAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_asistenciaTORITO"), true);
 if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, async (snapshot) => {
   const remotas = {};
   snapshot.forEach(docSnap => {
