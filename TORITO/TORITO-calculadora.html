@@ -3058,6 +3058,11 @@ function inicializarPerfil() {
       "Cuerpo técnico";
   }
 
+  const clavePerfil = String(nombre).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[\\s._-]+/g, "");
+  if (clavePerfil === "fran" || clavePerfil.includes("francisco") || clavePerfil === "franciscoperezbasla") {
+    nombre = "Fran";
+  }
+
   $("nombreUsuario").textContent = nombre;
   $("rolUsuario").textContent = rol;
 
@@ -3415,7 +3420,8 @@ window.guardarCalculadoraNube = function() {
   // Nunca escribir sobre el documento compartido sin haber leído antes
   // una revisión confirmada de Firestore.
   if (!calculadoraNubeInicializada || !Number.isInteger(revisionNubeCalculadora)) {
-    return Promise.reject(new Error("La calculadora todavía está recuperando la versión de nube. Se conservó la copia local."));
+    console.warn("La calculadora todavía está recuperando la versión de nube. Se conserva la copia local.");
+    return Promise.resolve(false);
   }
 
   cola = cola.catch(()=>{}).then(async()=>{
@@ -3445,7 +3451,7 @@ window.guardarCalculadoraNube = function() {
     return revisionNueva;
   });
 
-  cola.catch(error=>{
+  return cola.catch(error=>{
     try {
       localStorage.setItem("calculadoraTORITO_conflicto_nube_v1", JSON.stringify({
         detectadoEn: new Date().toISOString(),
@@ -3458,9 +3464,8 @@ window.guardarCalculadoraNube = function() {
       console.warn("No se pudo guardar el respaldo de conflicto de la calculadora:", respaldoError);
     }
     console.error("No se pudo guardar la calculadora en Firestore:",error);
+    return false;
   });
-
-  return cola;
 };
 
 (async()=>{
