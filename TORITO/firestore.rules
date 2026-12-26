@@ -55,31 +55,21 @@ service cloud.firestore {
         p.get('permisos', {}).get('puedeEliminar', false)) == true;
     }
     function hasCategoryField(data) {
-      return data is map && (
-        (data.categoria is string && data.categoria != '') ||
-        (data.division is string && data.division != '')
-      );
+      return data is map && data.categoria is string && data.categoria != '';
     }
     function categoryFieldsReadable(p, data) {
       let categories = p.get('categorias', []);
-      return data is map && categories is list && (
-        (data.categoria is string && data.categoria in categories) ||
-        (data.division is string && data.division in categories)
-      );
+      return data is map && categories is list &&
+        data.categoria is string && data.categoria in categories;
     }
     function categoryFieldsWritable(p, data) {
       let admin = adminProfile(p);
       let categoria = data is map ? data.get('categoria', null) : null;
       let division = data is map ? data.get('division', null) : null;
-      let hasCategoria = categoria is string && categoria != '';
       let hasDivision = division is string && division != '';
-      return data is map && (hasCategoria || hasDivision) && (
-        admin ||
-        ((!hasCategoria || profileHasCategory(p, categoria)) &&
-         (!hasDivision || profileHasCategory(p, division)) &&
-         (!hasCategoria || !hasDivision ||
-           canonicalCategory(categoria) == canonicalCategory(division)))
-      );
+      return admin || (data is map && categoria is string && categoria != '' &&
+        profileHasCategory(p, categoria) &&
+        (!hasDivision || canonicalCategory(categoria) == canonicalCategory(division)));
     }
     function categoryIdCategory(id) {
       return
