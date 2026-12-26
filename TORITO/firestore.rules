@@ -55,7 +55,7 @@ service cloud.firestore {
         p.get('permisos', {}).get('puedeEliminar', false)) == true;
     }
     function hasCategoryField(data) {
-      return data is map && data.categoria is string && data.categoria != '';
+      return data is map && data.get('categoria', '') is string && data.get('categoria', '') != '';
     }
     function categoryFieldsWritable(p, data) {
       let admin = adminProfile(p);
@@ -85,7 +85,7 @@ service cloud.firestore {
       return activeProfile(p) && (
         adminProfile(p) ||
         (data is map && categories is list &&
-          data.categoria is string && data.categoria in categories)
+          data.get('categoria', '') is string && data.get('categoria', '') in categories)
       );
     }
     function getCategoryAllowed(p, id, data) {
