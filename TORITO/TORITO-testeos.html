@@ -3070,11 +3070,14 @@ function programarGuardadoNube(){
   timeoutGuardado=setTimeout(async()=>{
     if(nubeActiva&&db){
       try{
+        // Revalidar permisos justo antes de escribir: pueden cambiar durante
+        // la espera del debounce o al cambiar de perfil en otro dispositivo.
+        exigirEdicionTesteos(division);
         await setDoc(doc(db,"torito_testeos_torito",clave),payload);
         actualizarEstadoNube("","☁️ Guardado en la nube");
       }catch(error){
         console.error("Error guardando en Firestore:",error);
-        actualizarEstadoNube("error","⚠️ Guardado local");
+        actualizarEstadoNube("error",error?.message||"⚠️ Guardado local");
       }
     }else{
       actualizarEstadoNube("","💾 Guardado localmente");
