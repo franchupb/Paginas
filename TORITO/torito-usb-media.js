@@ -273,7 +273,9 @@
     if (!bridge || typeof bridge.exportRecords !== "function") { status("La biblioteca todavía se está inicializando. Volvé a intentar en unos segundos.", "warn"); return; }
     try {
       const records = bridge.exportRecords();
-      const backup = { format: "TORITO_LIBRARY_BACKUP", version: 1, exportedAt: new Date().toISOString(), recordCount: records.length, includesMediaBinary: false, note: "Incluye datos de ejercicios y referencias a archivos. Los videos, imágenes y PDF originales permanecen en el USB/SSD y no se copian dentro de este JSON.", records };
+      const conflicts = typeof bridge.exportConflicts === "function" ? bridge.exportConflicts() : {};
+      const conflictCount = conflicts && typeof conflicts === "object" ? Object.keys(conflicts).length : 0;
+      const backup = { format: "TORITO_LIBRARY_BACKUP", version: 1, exportedAt: new Date().toISOString(), recordCount: records.length, conflictCount, includesConflictSnapshots: conflictCount > 0, includesMediaBinary: false, note: "Incluye ejercicios, referencias a archivos y, si existen, ambas versiones de los conflictos locales. Las copias de conflicto se restauran solo en este dispositivo y nunca se envían automáticamente a la nube. Los videos, imágenes y PDF originales permanecen en el USB/SSD.", records, conflicts };
       const date = new Date().toISOString().slice(0, 10);
       downloadJson(backup, "TORITO_Biblioteca_Respaldo_" + date + ".json");
       status("Respaldo preparado: " + records.length + " ejercicios. Guardá el JSON dentro de TORITO_MULTIMEDIA/07_RESPALDOS en tu USB/SSD. Los archivos multimedia no están incluidos.", "ok");
@@ -287,11 +289,14 @@
       const backup = JSON.parse(await file.text());
       if (!backup || backup.format !== "TORITO_LIBRARY_BACKUP" || backup.version !== 1 || !Array.isArray(backup.records)) throw new Error("El archivo no es un respaldo compatible de la biblioteca TORITO.");
       if (backup.records.length > 2000) throw new Error("El respaldo contiene más de 2.000 ejercicios.");
-      const proceed = window.confirm("El respaldo contiene " + backup.records.length + " ejercicios. Se agregarán solamente los que no existan; los ejercicios actuales no se sobrescribirán ni eliminarán. Los archivos multimedia originales no están dentro del JSON: vas a necesitar el USB/SSD. ¿Continuar?");
+      const conflictCount = backup.conflicts && typeof backup.conflicts === "object" && !Array.isArray(backup.conflicts) ? Object.keys(backup.conflicts).length : 0;
+      if (conflictCount > 2000) throw new Error("El respaldo contiene más de 2.000 conflictos.");
+      const proceed = window.confirm("El respaldo contiene " + backup.records.length + " ejercicios y " + conflictCount + " conflictos guardados. Se agregarán solamente ejercicios y conflictos que no existan en este dispositivo; nada actual se sobrescribirá ni eliminará. Las versiones de conflicto se recuperan localmente y no se sincronizan hasta que elijas resolverlas. Los archivos multimedia originales no están dentro del JSON: vas a necesitar el USB/SSD. ¿Continuar?");
       if (!proceed) return;
-      status("Importando ejercicios de forma segura…", "warn");
+      status("Importando ejercicios y copias de recuperación…", "warn");
       const result = await bridge.importRecords(backup.records);
-      status("Importación terminada · agregados: " + result.imported + " · duplicados omitidos: " + result.duplicates + " · pendientes de nube: " + result.pending + " · registros inválidos: " + result.failed + ". No se sobrescribieron ejercicios existentes.", result.failed || result.pending ? "warn" : "ok");
+      const conflictsResult = conflictCount && typeof bridge.importConflicts === "function" ? bridge.importConflicts(backup.conflicts) : { imported: 0, existing: 0, invalid: 0 };
+      status("Importación terminada · ejercicios agregados: " + result.imported + " · duplicados: " + result.duplicates + " · pendientes de nube: " + result.pending + " · inválidos: " + result.failed + " · conflictos recuperados: " + conflictsResult.imported + " · conflictos ya existentes: " + conflictsResult.existing + " · conflictos inválidos: " + conflictsResult.invalid + ". No se sobrescribieron datos existentes.", result.failed || result.pending || conflictsResult.invalid ? "warn" : "ok");
     } catch (error) { status(error.message || "No se pudo importar el respaldo.", "error"); }
   }
   function init() {
