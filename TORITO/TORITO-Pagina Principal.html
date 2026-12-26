@@ -2669,6 +2669,8 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
     const auth = getAuth(app);
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
     const dbNube = getFirestore(app);
+    const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
     const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
