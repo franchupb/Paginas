@@ -86,7 +86,7 @@ after(async () => {
 test("Fran administrador puede consultar jugadoras de todas las categorías", async () => {
   const db = env.authenticatedContext("admin-uid").firestore();
   const snap = await assertSucceeds(getDocs(collection(db, "torito_jugadoras")));
-  assert.equal(snap.size, 2);
+  assert.equal(snap.size, 3);
 });
 
 test("Liana puede consultar Primera por el campo canónico categoria", async () => {
