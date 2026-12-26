@@ -5515,6 +5515,10 @@ function editarPartido(id) {
     mostrarMensaje("No se encontró el informe seleccionado.","error");
     return;
   }
+  if(!puedeGestionarInformeCategoria(p.division,"editar")) {
+    mostrarMensaje("No tenés permiso para editar informes de esta categoría.","error");
+    return;
+  }
 
   $("formularioPartido").reset();
   $("partidoId").value=p.id;
