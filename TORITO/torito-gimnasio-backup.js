@@ -1,0 +1,51 @@
+/* TORITO · Respaldo gratuito de rutinas de gimnasio en USB/SSD.
+   La restauración se habilita solo cuando Firestore no contiene rutinas. */
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const KEY="gimnasioTORITORutinasV1";
+ function status(message,kind){const el=$("toritoGymBackupStatus");if(el){el.textContent=message;el.dataset.state=kind||"info";}}
+ function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+ function hasData(data){return !!data&&typeof data==="object"&&Object.keys(data).length>0;}
+ async function waitCloud(){
+  if(window.firebaseGimnasioReady)await window.firebaseGimnasioReady;
+  if(typeof window.cargarGimnasioNube!=="function")throw new Error("La conexión con Gimnasio todavía no está disponible.");
+ }
+ async function exportBackup(){
+  await waitCloud();
+  const cloud=await window.cargarGimnasioNube();
+  const local=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}})();
+  const data=cloud&&cloud.datos?cloud.datos:local;
+  if(!data||typeof data!=="object")throw new Error("No se encontraron rutinas para exportar.");
+  const backup={format:"TORITO_GYM_BACKUP",version:1,exportedAt:new Date().toISOString(),source:cloud&&cloud.datos?"cloud":"local-device",includesMediaBinary:false,note:"Incluye las rutinas y sus datos. Los videos, imágenes y PDF originales siguen en el USB/SSD.",datos:data};
+  download(backup,"TORITO_Gimnasio_Respaldo_"+new Date().toISOString().slice(0,10)+".json");
+  status("Respaldo exportado. Fuente: "+backup.source+". Guardá el JSON en TORITO_MULTIMEDIA/07_RESPALDOS del USB/SSD.","ok");
+ }
+ async function importBackup(file){
+  const p=window.TORITO_PERMISOS||{};
+  if(!p.puedeEditar)throw new Error("Tu perfil no tiene permiso para restaurar rutinas.");
+  if(file.size>25*1024*1024)throw new Error("El respaldo supera 25 MB.");
+  const backup=JSON.parse(await file.text());
+  if(!backup||backup.format!=="TORITO_GYM_BACKUP"||backup.version!==1||!backup.datos||typeof backup.datos!=="object"||Array.isArray(backup.datos))throw new Error("El archivo no es un respaldo compatible de Gimnasio TORITO.");
+  await waitCloud();
+  const cloud=await window.cargarGimnasioNube();
+  if(hasData(cloud&&cloud.datos))throw new Error("La nube ya contiene rutinas. Por seguridad, no se permite sobrescribirlas. Primero se necesita una herramienta de comparación y combinación.");
+  const proceed=window.confirm("La nube no contiene rutinas. Se restaurará este respaldo completo y se reemplazará la copia local de este navegador. ¿Continuar?");
+  if(!proceed)return;
+  if(typeof window.resolverGimnasioConflicto!=="function")throw new Error("No está disponible la restauración transaccional.");
+  status("Restaurando rutinas…","info");
+  const result=await window.resolverGimnasioConflicto("local",backup.datos,Number(cloud&&cloud.revision)||0);
+  window.establecerRevisionGimnasioNube?.(result.revision);
+  localStorage.setItem(KEY,JSON.stringify(result.datos));
+  status("Rutinas restauradas. La página se actualizará para volver a cargar la versión de la nube.","ok");
+  setTimeout(()=>location.reload(),900);
+ }
+ function init(){
+  if(!$("toritoGymBackup"))return;
+  $("toritoGymExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar.","error")));
+  $("toritoGymImport")?.addEventListener("click",()=>{if(!window.TORITO_PERMISOS?.puedeEditar){status("Tu perfil no tiene permiso para restaurar rutinas.","error");return;}$("toritoGymBackupFile")?.click()});
+  $("toritoGymBackupFile")?.addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;try{await importBackup(file)}catch(error){status(error.message||"No se pudo importar el respaldo.","error")}});
+  if(!window.TORITO_PERMISOS?.puedeEditar&&$("toritoGymImport"))$("toritoGymImport").hidden=true;
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
