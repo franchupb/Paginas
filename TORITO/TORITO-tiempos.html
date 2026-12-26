@@ -444,7 +444,8 @@ function normalizarRegistro(r,i=0){
         fc10Pasadas:pares.map(p=>Number.isInteger(p.fc10)&&p.fc10>=0?p.fc10:null),
         observaciones:String(r.observaciones||""),
         creadoEn:r.creadoEn||"",
-        actualizadoEn:r.actualizadoEn||""
+        actualizadoEn:r.actualizadoEn||"",
+        _syncRevision:Number.isInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0
     };
 }
 function cargarRegistros(){
@@ -511,7 +512,7 @@ window.aplicarRegistrosTiemposNube = async function(lista){
             // La copia local puede contener registros de varias categorías.
             // Nunca se recupera en Firestore un registro fuera del alcance del perfil.
             exigirEdicionTiempos(registro);
-            await setDoc(doc(db, "torito_tiemposRendimiento", String(registro.id)), registro);
+            await guardarTiempoConRevision(registro);
         } catch (error) {
             // Se conserva el registro local; un perfil sin alcance no lo sube a la nube.
             console.warn("No se recuperó un registro local de tiempos (sin permiso o sin conexión):", registro.id, error);
@@ -1121,6 +1122,7 @@ import {
     setDoc,
     deleteDoc,
     getDoc,
+    runTransaction,
     query,
     where,
     or
@@ -1219,12 +1221,31 @@ if (consultaRegistrosTiempos) onSnapshot(
 // GUARDAR O ACTUALIZAR UNA EVALUACIÓN
 // ======================================
 
-window.guardarRegistroTiemposNube = async function(registro) {
+async function guardarTiempoConRevision(registro) {
     exigirEdicionTiempos(registro);
-    await setDoc(
-        doc(db, "torito_tiemposRendimiento", String(registro.id)),
-        registro
-    );
+    const referencia=doc(db,"torito_tiemposRendimiento",String(registro.id));
+    const revisionEsperada=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
+    const revisionNueva=await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referencia);
+        const remoto=actual.exists()?(actual.data()||{}):{};
+        if(actual.exists()){
+            if(!puedeVerRegistroTiempos(remoto))throw new Error("El registro remoto pertenece a otra categoría o no tiene categoría verificable.");
+            if(normalizarCategoriaTiemposPermiso(remoto.categoria)!==normalizarCategoriaTiemposPermiso(registro.categoria)){
+                throw new Error("El identificador ya pertenece a un registro de otra categoría.");
+            }
+        }
+        const revisionRemota=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+        if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
+        const siguiente=revisionRemota+1;
+        transaccion.set(referencia,{...registro,actualizadoEn:new Date().toISOString(),_syncRevision:siguiente},{merge:true});
+        return siguiente;
+    });
+    registro._syncRevision=revisionNueva;
+    return revisionNueva;
+}
+
+window.guardarRegistroTiemposNube = async function(registro) {
+    return guardarTiempoConRevision(registro);
 };
 
 // ======================================
@@ -1235,12 +1256,14 @@ window.eliminarRegistroTiemposNube = async function(id) {
     if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
         throw new Error("Tu perfil no tiene permiso para eliminar registros.");
     }
-    const referencia = doc(db, "torito_tiemposRendimiento", String(id));
-    const actual = await getDoc(referencia);
-    if (!actual.exists()) return;
-    const registro = { id: actual.id, ...actual.data() };
-    if (!puedeVerRegistroTiempos(registro)) throw new Error("No podés eliminar un registro de otra categoría.");
-    await deleteDoc(referencia);
+    const referencia=doc(db,"torito_tiemposRendimiento",String(id));
+    await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referencia);
+        if(!actual.exists())return;
+        const registro=actual.data()||{};
+        if(!puedeVerRegistroTiempos(registro))throw new Error("No podés eliminar un registro de otra categoría.");
+        transaccion.delete(referencia);
+    });
 };
 
 console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
