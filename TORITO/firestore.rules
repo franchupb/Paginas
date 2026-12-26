@@ -61,9 +61,10 @@ service cloud.firestore {
       );
     }
     function categoryFieldsReadable(p, data) {
-      return data is map && (
-        (data.categoria is string && profileHasCategory(p, data.categoria)) ||
-        (data.division is string && profileHasCategory(p, data.division))
+      let categories = p.get('categorias', []);
+      return data is map && categories is list && (
+        (data.categoria is string && data.categoria in categories) ||
+        (data.division is string && data.division in categories)
       );
     }
     function categoryFieldsWritable(p, data) {
