@@ -3052,7 +3052,7 @@ async function cargarDatosPlanilla(division,mes){
     }catch(error){
       console.error("No se pudieron recuperar los datos locales de testeos:",error);
       if(error?.code==="torito/conflict"){
-        localStorage.setItem("torito_testeos_torito_conflicto_"+clave,JSON.stringify({
+        localStorage.setItem("torito_testeos_torito_conflicto_testeos_"+clave,JSON.stringify({
           clave,datos:payloadCombinado,detectadoEn:new Date().toISOString(),motivo:error.message
         }));
       }
@@ -3124,7 +3124,7 @@ function programarGuardadoNube(){
       }catch(error){
         console.error("Error guardando en Firestore:",error);
         if(error?.code==="torito/conflict"){
-          localStorage.setItem("torito_testeos_torito_conflicto_"+clave,JSON.stringify({
+          localStorage.setItem("torito_testeos_torito_conflicto_testeos_"+clave,JSON.stringify({
             clave,datos:payload,detectadoEn:new Date().toISOString(),motivo:error.message
           }));
           actualizarEstadoNube("error","⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
