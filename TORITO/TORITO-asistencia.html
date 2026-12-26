@@ -3123,6 +3123,7 @@ if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, async (sn
 
   if (permisosIniciales.puedeEditar === true) for (const [id, sesion] of pendientes) {
     try {
+      exigirEdicionAsistencia(sesion.categoria);
       await setDoc(doc(db, "torito_asistenciaTORITO", id), sesion);
     } catch (error) {
       console.error("No se pudo recuperar una sesión local de asistencia:", id, error);
