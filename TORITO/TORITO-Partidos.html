@@ -2322,7 +2322,7 @@ let db = null;
 let nubeActiva = false;
 
 try {
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
     db = getFirestore(app);
     nubeActiva = true;
 } catch (error) {
