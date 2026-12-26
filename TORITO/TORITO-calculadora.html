@@ -3438,7 +3438,7 @@ function aplicarVolumenCategoria(categoria){
   const valor=volumenes[categoria]??"";
   try{localStorage.setItem(volumenKey,String(valor));}catch(_){}
   const input=document.getElementById("volumeDesired");
-  if(input&&valor!==""){input.value=String(valor);if(typeof window.actualizarCalculadoraVolumen==="function")window.actualizarCalculadoraVolumen();}
+  if(input){input.value=String(valor);if(typeof window.actualizarCalculadoraVolumen==="function")window.actualizarCalculadoraVolumen();}
 }
 async function migrarCategoriaSiAusente(categoria){
   exigirCategoria(categoria);
