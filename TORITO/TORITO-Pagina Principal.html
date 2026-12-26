@@ -1755,6 +1755,10 @@ function leerTodosLosPartidos() {
   const vistos = new Set();
   return combinados.filter(p => {
     if (!p || typeof p !== "object") return false;
+    // La caché local también puede contener partidos de otras categorías o
+    // provenir de una sesión anterior del mismo navegador. Aplicar el perfil
+    // vigente antes de combinarla con los datos visibles del Inicio.
+    if (!puedeVerCategoriaDashboard(p.categoria || p.division)) return false;
     const firma = p.id
       ? String(p.id)
       : `${normalizarTexto(p.fecha)}_${normalizarTexto(p.categoria || p.division)}_${normalizarTexto(p.rival || p.equipoRival || p.visitante)}`;
