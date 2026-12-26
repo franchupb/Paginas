@@ -1535,15 +1535,11 @@ function ajustarSidebarPorPantalla() {
   const capa = document.getElementById("capaSidebar");
   const boton = document.getElementById("botonMenu");
 
-  if (window.innerWidth <= 760) {
-    sidebar.classList.add("oculto");
-    capa.classList.remove("visible");
-    boton.setAttribute("aria-expanded", "false");
-  } else {
-    sidebar.classList.remove("oculto");
-    capa.classList.remove("visible");
-    boton.setAttribute("aria-expanded", "true");
-  }
+  // En la Página Principal, la barra lateral siempre inicia abierta,
+  // tanto en celulares como en pantallas grandes.
+  sidebar.classList.remove("oculto");
+  capa.classList.remove("visible");
+  boton.setAttribute("aria-expanded", "true");
 }
 
 ajustarSidebarPorPantalla();
