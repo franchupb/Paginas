@@ -14,9 +14,10 @@ service firebase.storage {
       );
     }
     function canEdit(category) {
+      // Mantener el mismo criterio que la interfaz: admin o permiso
+      // explícito de edición. El nombre del rol por sí solo no concede escritura.
       return categoryAllowed(category) && (
-        profile().rol == 'admin' || profile().puedeEditar == true ||
-        profile().rol in ['editor', 'coordinadora', 'coordinador', 'cuerpo_tecnico']
+        profile().rol == 'admin' || profile().puedeEditar == true
       );
     }
     match /torito-videos/{category}/{uid}/{fileName} {
