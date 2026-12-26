@@ -1855,6 +1855,10 @@
       let idEnEdicion = null;
       let datosOriginalesEdicion = null;
 
+      function categoriaJugadoraPlantel(jugadora) {
+        return jugadora?.categoria || jugadora?.division || jugadora?.categoría || jugadora?.category || jugadora?.divisionNombre || "";
+      }
+
       function normalizarCategoriaPlantel(valor) {
         const texto = String(valor || "").normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -1997,8 +2001,8 @@
         resumenPlantel.hidden = false;
         tarjetaPlantel.hidden = false;
         const plantelCategoria = jugadoras.filter(j =>
-          puedeAccederCategoria(j.categoria) &&
-          normalizarCategoriaPlantel(j.categoria) === normalizarCategoriaPlantel(categoriaSeleccionada)
+          puedeAccederCategoria(categoriaJugadoraPlantel(j)) &&
+          normalizarCategoriaPlantel(categoriaJugadoraPlantel(j)) === normalizarCategoriaPlantel(categoriaSeleccionada)
         );
 
         Object.entries(idsContadoresPuesto).forEach(([puesto, id]) => {
@@ -2051,7 +2055,7 @@
           const edad = calcularEdad(j.nacimiento);
           const valores = [
             j.nombre || "—",
-            j.categoria || "—",
+            categoriaJugadoraPlantel(j) || "—",
             formatearFecha(j.nacimiento),
             edad === null ? "—" : `${edad} años`,
             j.pierna || "—",
@@ -2183,7 +2187,7 @@
               if (!actual.exists()) throw new Error("La jugadora ya no existe. Actualizá la página.");
               const remoto = actual.data() || {};
               const categoriaRemota = remoto.categoria || remoto.division || remoto.categoría || remoto.category || remoto.divisionNombre || "";
-              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(datosOriginalesEdicion?.categoria)) {
+              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(categoriaJugadoraPlantel(datosOriginalesEdicion))) {
                 const conflicto = new Error("La categoría de la jugadora cambió desde otro dispositivo.");
                 conflicto.code = "torito/conflict";
                 throw conflicto;
@@ -2226,15 +2230,15 @@
 
       function editarJugadora(id) {
         const jugadora = jugadoras.find(j => j.id === id);
-        if (permisosIniciales.puedeEditar !== true || !jugadora || !puedeAccederCategoria(jugadora.categoria)) {
+        if (permisosIniciales.puedeEditar !== true || !jugadora || !puedeAccederCategoria(categoriaJugadoraPlantel(jugadora))) {
           alert("No tenés permiso para editar esta jugadora.");
           return;
         }
         idEnEdicion = id;
-        datosOriginalesEdicion = { ...jugadora };
+        datosOriginalesEdicion = { ...jugadora, categoria: categoriaJugadoraPlantel(jugadora) };
         document.getElementById("tituloModal").textContent = "Editar jugadora";
         document.getElementById("nombre").value = jugadora.nombre || "";
-        document.getElementById("categoria").value = jugadora.categoria || "";
+        document.getElementById("categoria").value = categoriaJugadoraPlantel(jugadora);
         campoNacimiento.value = jugadora.nacimiento || "";
         document.getElementById("pierna").value = jugadora.pierna || "";
         document.getElementById("posicion").value = jugadora.posicion || "";
@@ -2263,7 +2267,7 @@
               if (!actual.exists()) return;
               const remoto = actual.data() || {};
               const categoriaRemota = remoto.categoria || remoto.division || remoto.categoría || remoto.category || remoto.divisionNombre || "";
-              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(jugadora.categoria)) {
+              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(categoriaJugadoraPlantel(jugadora))) {
                 const conflicto = new Error("La categoría de la jugadora cambió desde otro dispositivo.");
                 conflicto.code = "torito/conflict";
                 throw conflicto;
