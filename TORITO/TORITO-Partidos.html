@@ -3001,7 +3001,8 @@ function iniciarSincronizacionNube() {
             let partidosFinales = listaNube;
 
             if (primeraSincronizacion && listaNube.length === 0 && partidos.length > 0) {
-                partidosFinales = [...partidos];
+                // No migrar respaldos locales de categorías ajenas al perfil.
+                partidosFinales = partidos.filter(p => puedeGestionarCategoriaPartido(p?.division));
                 partidos = partidosFinales;
                 respaldarEnLocalStorage();
 
@@ -3027,6 +3028,8 @@ function iniciarSincronizacionNube() {
                 const pendientesDeSubir = [];
 
                 partidos.forEach(local => {
+                    // La recuperación local nunca puede subir otra categoría.
+                    if (!puedeGestionarCategoriaPartido(local?.division)) return;
                     const id = String(local.id);
                     if (!mapa.has(id)) {
                         mapa.set(id, local);
