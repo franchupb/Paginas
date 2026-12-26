@@ -2755,6 +2755,29 @@ window.firebasePlanificacionReady = (async () => {
     return true;
   };
 
+  // Restauración conservadora: solo escribe si la configuración sigue ausente
+  // dentro de la transacción. Evita que dos dispositivos se pisen al recuperar.
+  window.toritoImportarConfiguracionTemporadaSiAusenteNube = configuracion => {
+    if (!configuracion || typeof configuracion !== "object" || Array.isArray(configuracion)) {
+      return Promise.reject(new Error("La configuración de temporada del respaldo no es válida."));
+    }
+    const copia = JSON.parse(JSON.stringify(configuracion));
+    colaGuardado = colaGuardado.catch(() => {}).then(() =>
+      runTransaction(db, async transaccion => {
+        const snapshot = await transaccion.get(referencia);
+        const documento = snapshot.exists() ? (snapshot.data() || {}) : {};
+        if (documento.configuracionTemporada && typeof documento.configuracionTemporada === "object") return false;
+        transaccion.set(referencia, {
+          ...documento,
+          configuracionTemporada: copia,
+          actualizado: serverTimestamp()
+        });
+        return true;
+      })
+    );
+    return colaGuardado;
+  };
+
   // Cada guardado actualiza exclusivamente una categoría y semana dentro del
   // documento existente. La transacción lee la última versión remota antes de
   // escribir, evitando que otro dispositivo borre semanas ajenas o más nuevas.
