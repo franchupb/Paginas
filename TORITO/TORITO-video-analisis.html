@@ -318,8 +318,8 @@ async function sincronizarVideosPendientes(){
  }
  try{guardarPendientesVideoLocal(restantes);}
  catch(error){console.error("No se pudo actualizar la cola local de videos",error);sincronizacionVideosEnCurso=false;actualizarEstadoVideosPendientes();return;}
- videos=videos.filter(v=>!v.syncPending);
  const ids=new Set(restantes.map(x=>x.id));
+ videos=videos.filter(v=>!v.syncPending||ids.has(v.id));
  videosLocales=videosLocales.filter(v=>ids.has(v.id));
  actualizarEstadoVideosPendientes();renderizarVideos();
  if(restantes.length)estado("Quedaron "+restantes.length+" video(s) pendientes o sin autorización para sincronizar. Se conservaron los archivos locales.","error");
