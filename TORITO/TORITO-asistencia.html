@@ -2398,7 +2398,7 @@ function puedeGestionarAsistencia(categoria) {
   return Boolean(clave) && (esAdminAsistencia || categoriasPermitidasAsistencia.includes(clave));
 }
 function exigirEdicionAsistencia(categoria) {
-  if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true || !puedeGestionarAsistencia(categoria)) {
+  if (permisosIniciales.puedeEditar !== true || !puedeGestionarAsistencia(categoria)) {
     throw new Error("No tenés permiso para modificar la asistencia de esta categoría.");
   }
 }
