@@ -2648,7 +2648,7 @@ iniciar();
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDoc, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDoc, runTransaction, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -2708,12 +2708,47 @@ window.eliminarLesionFirebase = async function(id) {
         throw new Error("Tu perfil no tiene permiso para eliminar lesiones.");
     }
     const referencia = doc(db, "torito_lesiones", String(id));
-    const actual = await getDoc(referencia);
-    if (!actual.exists()) return;
-    const registro = { id: actual.id, ...actual.data() };
-    if (!puedeGestionarLesion(registro)) throw new Error("No podés eliminar un expediente de otra categoría.");
-    await deleteDoc(referencia);
+    await runTransaction(db, async transaccion => {
+        const actual = await transaccion.get(referencia);
+        if (!actual.exists()) return;
+        const registro = { id: actual.id, ...actual.data() };
+        if (!puedeGestionarLesion(registro)) {
+            throw new Error("No podés eliminar un expediente de otra categoría.");
+        }
+        transaccion.delete(referencia);
+    });
 };
+
+async function guardarLesionConRevision(registro) {
+    exigirEdicionLesion(registro);
+    const referencia = doc(db, "torito_lesiones", String(registro.id));
+    return runTransaction(db, async transaccion => {
+        const actual = await transaccion.get(referencia);
+        let revision = 0;
+        if (actual.exists()) {
+            const remoto = actual.data() || {};
+            const categoriaRemota = remoto.categoria || remoto.division || "";
+            if (
+                normalizarCategoriaLesiones(categoriaRemota) !==
+                normalizarCategoriaLesiones(registro.categoria)
+            ) {
+                throw new Error("El identificador ya pertenece a un expediente de otra categoría. No se sobrescribieron sus datos.");
+            }
+            const fechaLocal = Date.parse(registro.actualizadoEn || registro.creadoEn || "") || 0;
+            const fechaRemota = Date.parse(remoto.actualizadoEn || remoto.creadoEn || "") || 0;
+            if (fechaRemota > fechaLocal) {
+                throw new Error("Hay una versión más reciente de este expediente en la nube. Se canceló la sobrescritura.");
+            }
+            revision = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0
+                ? remoto._syncRevision
+                : 0;
+        }
+        transaccion.set(referencia, {
+            ...registro,
+            _syncRevision: revision + 1
+        }, { merge: true });
+    });
+}
 
 window.sincronizarLesionesNube = async function(lista) {
     if (permisosIniciales.puedeEditar !== true) {
@@ -2724,8 +2759,7 @@ window.sincronizarLesionesNube = async function(lista) {
     const actuales = Array.isArray(lista) ? lista : [];
     for (const registro of actuales) {
         if (!registro || registro.id == null) continue;
-        exigirEdicionLesion(registro);
-        await setDoc(doc(db, "torito_lesiones", String(registro.id)), registro, { merge: true });
+        await guardarLesionConRevision(registro);
         idsNube.add(String(registro.id));
     }
 };
@@ -2739,8 +2773,7 @@ if (consultaLesiones) onSnapshot(consultaLesiones, async snapshot => {
     if (pendientes.length) {
         try {
             for (const registro of pendientes) {
-                exigirEdicionLesion(registro);
-                await setDoc(doc(db, "torito_lesiones", String(registro.id)), registro);
+                await guardarLesionConRevision(registro);
                 idsNube.add(String(registro.id));
             }
             console.info("TORITO: expedientes locales recuperados en Firestore:", pendientes.length);
