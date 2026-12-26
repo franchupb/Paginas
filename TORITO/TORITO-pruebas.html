@@ -938,7 +938,7 @@ thead .col-fija-nombre {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, runTransaction, collection, getDocs, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (torito-56078)
@@ -1074,6 +1074,38 @@ let valoresActuales = {}; // { [nombreJugadora]: { [colId]: valor } }
 let jugadorasDivision = [];
 let modoEliminar = false;
 let timeoutGuardado = null;
+const revisionesPlanillasPruebas = Object.create(null);
+const colasGuardadoPlanillasPruebas = Object.create(null);
+
+async function guardarPlanillaPruebasConRevision(clave, payload) {
+  if (!Number.isInteger(revisionesPlanillasPruebas[clave])) {
+    const error = new Error("No hay una versión de nube confirmada. Recargá la planilla antes de sincronizar.");
+    error.code = "torito/baseline-missing";
+    throw error;
+  }
+  const anterior = colasGuardadoPlanillasPruebas[clave] || Promise.resolve();
+  const tarea = anterior.catch(() => {}).then(async () => {
+    const revisionActual = revisionesPlanillasPruebas[clave];
+    const referencia = doc(db, "torito_testeos_torito", clave);
+    const revisionNueva = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(referencia);
+      const datos = snap.exists() ? snap.data() : {};
+      const revisionNube = Number.isInteger(datos._syncRevision) ? datos._syncRevision : 0;
+      if (revisionNube !== revisionActual) {
+        const error = new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
+        error.code = "torito/conflict";
+        throw error;
+      }
+      const siguiente = revisionNube + 1;
+      tx.set(referencia, { ...payload, _syncRevision: siguiente });
+      return siguiente;
+    });
+    revisionesPlanillasPruebas[clave] = revisionNueva;
+    return revisionNueva;
+  });
+  colasGuardadoPlanillasPruebas[clave] = tarea;
+  return tarea;
+}
 
 /* =====================================================
    OBTENER JUGADORAS DESDE LA NUBE O LOCALSTORAGE
@@ -1141,15 +1173,19 @@ async function cargarDatosPlanilla(division, mes) {
     try {
       const refDoc = doc(db, "torito_testeos_torito", clave);
       const snap = await getDoc(refDoc);
+      const data = snap.exists() ? snap.data() : {};
+      revisionesPlanillasPruebas[clave] = Number.isInteger(data._syncRevision) ? data._syncRevision : 0;
       if (snap.exists()) {
-        const data = snap.data();
         columnasActuales = Array.isArray(data.columnas) && data.columnas.length > 0 ? data.columnas : JSON.parse(JSON.stringify(COLUMNAS_POR_DEFECTO));
         valoresActuales = data.valores || {};
         cargadoDeNube = true;
       }
     } catch (e) {
+      revisionesPlanillasPruebas[clave] = undefined;
       console.warn("Error leyendo Firestore:", e);
     }
+  } else {
+    revisionesPlanillasPruebas[clave] = undefined;
   }
 
   if (!cargadoDeNube) {
@@ -1202,11 +1238,18 @@ function programarGuardadoNube() {
     }
     if (nubeActiva && db) {
       try {
-        await setDoc(doc(db, "torito_testeos_torito", clave), payload);
+        await guardarPlanillaPruebasConRevision(clave, payload);
         actualizarEstadoNube("", "☁️ Guardado en la nube");
       } catch (err) {
         console.error("Error guardando en Firestore:", err);
-        actualizarEstadoNube("error", "⚠️ Guardado local (sin conexión nube)");
+        if (err?.code === "torito/conflict") {
+          localStorage.setItem("torito_testeos_torito_conflicto_" + clave, JSON.stringify({
+            clave, datos: payload, detectadoEn: new Date().toISOString(), motivo: err.message
+          }));
+          actualizarEstadoNube("error", "⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
+        } else {
+          actualizarEstadoNube("error", err?.message || "⚠️ Guardado local (sin conexión nube)");
+        }
       }
     } else {
       actualizarEstadoNube("", "💾 Guardado localmente");
