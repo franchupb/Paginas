@@ -17,7 +17,8 @@
   const local=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}})();
   const data=cloud&&cloud.datos?cloud.datos:local;
   if(!data||typeof data!=="object")throw new Error("No se encontraron rutinas para exportar.");
-  const backup={format:"TORITO_GYM_BACKUP",version:1,exportedAt:new Date().toISOString(),source:cloud&&cloud.datos?"cloud":"local-device",includesMediaBinary:false,note:"Incluye las rutinas y sus datos. Los videos, imágenes y PDF originales siguen en el USB/SSD.",datos:data};
+  const conflict=(()=>{try{return JSON.parse(localStorage.getItem(KEY+"_conflictoPendiente")||"null")}catch(_){return null}})();
+  const backup={format:"TORITO_GYM_BACKUP",version:1,exportedAt:new Date().toISOString(),source:cloud&&cloud.datos?"cloud":"local-device",includesMediaBinary:false,includesLocalCopy:!!local,includesConflictCopies:!!(conflict&&conflict.local&&conflict.nube),note:"Incluye la copia principal, una copia local adicional y, si existe, las dos versiones de un conflicto. Los videos, imágenes y PDF originales siguen en el USB/SSD.",datos:data,copiaLocal:local,conflictoPendiente:conflict};
   download(backup,"TORITO_Gimnasio_Respaldo_"+new Date().toISOString().slice(0,10)+".json");
   status("Respaldo exportado. Fuente: "+backup.source+". Guardá el JSON en TORITO_MULTIMEDIA/07_RESPALDOS del USB/SSD.","ok");
  }
@@ -31,13 +32,22 @@
   await waitCloud();
   const cloud=await window.cargarGimnasioNube();
   if(hasData(cloud&&cloud.datos))throw new Error("La nube ya contiene rutinas. Por seguridad, no se permite sobrescribirlas. Primero se necesita una herramienta de comparación y combinación.");
-  const proceed=window.confirm("La nube no contiene rutinas. Se restaurará este respaldo completo y se reemplazará la copia local de este navegador. ¿Continuar?");
+  let restoreData=backup.datos;
+  if(backup.conflictoPendiente&&backup.conflictoPendiente.local&&backup.conflictoPendiente.nube){
+   const chooseLocal=window.confirm("El respaldo contiene dos versiones de un conflicto. Aceptar = restaurar la copia local de ese momento. Cancelar = restaurar la copia de la nube de ese momento.");
+   restoreData=chooseLocal?backup.conflictoPendiente.local:backup.conflictoPendiente.nube;
+  }else if(backup.copiaLocal&&JSON.stringify(backup.copiaLocal)!==JSON.stringify(backup.datos)){
+   const chooseLocal=window.confirm("El respaldo también contiene una copia local diferente. Aceptar = restaurar la copia local. Cancelar = restaurar la copia principal.");
+   if(chooseLocal)restoreData=backup.copiaLocal;
+  }
+  const proceed=window.confirm("La nube no contiene rutinas. Se restaurará la versión elegida y se reemplazará la copia local de este navegador. ¿Continuar?");
   if(!proceed)return;
   if(typeof window.resolverGimnasioConflicto!=="function")throw new Error("No está disponible la restauración transaccional.");
   status("Restaurando rutinas…","info");
-  const result=await window.resolverGimnasioConflicto("local",backup.datos,Number(cloud&&cloud.revision)||0);
+  const result=await window.resolverGimnasioConflicto("local",restoreData,Number(cloud&&cloud.revision)||0);
   window.establecerRevisionGimnasioNube?.(result.revision);
   localStorage.setItem(KEY,JSON.stringify(result.datos));
+  localStorage.removeItem(KEY+"_conflictoPendiente");
   status("Rutinas restauradas. La página se actualizará para volver a cargar la versión de la nube.","ok");
   setTimeout(()=>location.reload(),900);
  }
