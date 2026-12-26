@@ -2808,7 +2808,7 @@ window.firebasePlanificacionReady = (async () => {
     return datosPermitidos;
   };
 
-  // La configuración de temporada se guarda en un campo independiente del  // La configuración de temporada se guarda en un campo independiente del
+  // La configuración de temporada se guarda en un campo independiente del
   // documento compartido para que no se mezcle con las semanas por categoría.
   window.cargarConfiguracionTemporadaNube = async () => {
     const resultado = await getDoc(referencia);
@@ -2986,7 +2986,6 @@ window.firebasePlanificacionReady = (async () => {
         lista.forEach(clave => {
           if (Object.prototype.hasOwnProperty.call(semanas, clave)) {
             delete semanas[clave];
-            revisionesMicrocicloLeidas.delete(claveRevisionMicrociclo(categoria, clave));
             cambio = true;
           }
         });
