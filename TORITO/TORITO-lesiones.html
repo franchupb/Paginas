@@ -2716,7 +2716,7 @@ window.eliminarLesionFirebase = async function(id) {
 };
 
 window.sincronizarLesionesNube = async function(lista) {
-    if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true) {
+    if (permisosIniciales.puedeEditar !== true) {
         throw new Error("Tu perfil no tiene permiso para editar lesiones.");
     }
     // Solo sincroniza registros explícitamente pertenecientes a categorías autorizadas.
