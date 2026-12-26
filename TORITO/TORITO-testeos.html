@@ -4131,10 +4131,16 @@ window.guardarPlanillaEnBiblioteca=async function(){
       // Evita que un segundo dispositivo sobrescriba cambios más recientes.
       await guardarPlanillaTesteosConRevision(clave,payload);
 
-      await setDoc(
-        doc(db,"torito_testeos_torito","__biblioteca__"+clave),
-        snapshot
-      );
+      const referenciaBiblioteca = doc(db,"torito_testeos_torito","__biblioteca__"+clave);
+      await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referenciaBiblioteca);
+        const remoto=actual.exists()?actual.data()||{}:{};
+        if(actual.exists()&&normalizarCategoriaTesteos(remoto.division)!==normalizarCategoriaTesteos(division)){
+          throw new Error("La entrada de Biblioteca Test ya pertenece a otra categoría. No se sobrescribió.");
+        }
+        const revision=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+        transaccion.set(referenciaBiblioteca,{...snapshot,_syncRevision:revision+1});
+      });
 
       actualizarEstadoNube("","☁️ Guardado en la nube");
       estado.textContent="Planilla guardada en Biblioteca Test.";
