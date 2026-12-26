@@ -114,8 +114,17 @@
         await state.root.getDirectoryHandle(name, { create: true });
         created.push(name);
       }
-      status("Estructura preparada en el USB/SSD: " + created.length + " carpetas verificadas. No se modificaron ni eliminaron archivos existentes.", "ok");
+      status("Estructura preparada. Ahora se están creando las subcarpetas de cada ejercicio…", "info");
       await refresh();
+      // Espera a que la Biblioteca exponga sus registros antes de organizar.
+      let bridgeReady = false;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const bridge = window.TORITO_BIBLIOTECA_BACKUP;
+        if (bridge && typeof bridge.exportRecords === "function") { bridgeReady = true; break; }
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+      if (!bridgeReady) throw new Error("Las carpetas principales quedaron creadas, pero la Biblioteca todavía no terminó de cargar. Volvé a pulsar «Preparar carpetas» en unos segundos.");
+      await organizeExerciseFolders();
     } catch (error) {
       status(error.message || "No se pudo preparar la estructura del USB/SSD.", "error");
     }
@@ -443,10 +452,11 @@
   function init() {
     const host = $("usbMediaManager"); if (!host) return;
     injectStyles();
-    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
+    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbPrepareFolders">Preparar carpetas</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
     $("usbConnect").addEventListener("click", connectFolder);
     $("usbChooseFiles").addEventListener("click", chooseFiles);
     $("usbRefresh").addEventListener("click", refresh);
+    $("usbPrepareFolders").addEventListener("click", prepareFolderStructure);
     $("usbAuditLinks").addEventListener("click", auditLibraryLinks);
     $("usbExportBackup").addEventListener("click", exportLibraryBackup);
     $("usbImportBackup").addEventListener("click", () => $("usbBackupFile").click());
