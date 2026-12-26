@@ -2648,7 +2648,7 @@ iniciar();
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -2666,8 +2666,29 @@ const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS
 if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
 const coleccion = collection(db, "torito_lesiones");
 const coleccionJugadoras = collection(db, "torito_jugadoras");
+const esAdmin = permisosIniciales.rol === "admin";
+const categoriasPermitidas = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoriaLesiones).filter(Boolean))];
+function normalizarCategoriaLesiones(valor) {
+    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function puedeGestionarLesion(registro) {
+    if (!registro || !normalizarCategoriaLesiones(registro.categoria)) return false;
+    return esAdmin || categoriasPermitidas.includes(normalizarCategoriaLesiones(registro.categoria));
+}
+function exigirEdicionLesion(registro) {
+    if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true || !puedeGestionarLesion(registro)) {
+        throw new Error("No tenés permiso para modificar lesiones de esta categoría.");
+    }
+}
+const consultaPorCategoria = (ref) => esAdmin ? ref : categoriasPermitidas.length
+    ? query(ref, where("categoria", "in", categoriasPermitidas.map(c => {
+        const original = (permisosIniciales.categorias || []).find(x => normalizarCategoriaLesiones(x) === c);
+        return original || c;
+      })))
+    : null;
 
-onSnapshot(coleccionJugadoras, snapshot => {
+const consultaJugadoras = consultaPorCategoria(coleccionJugadoras);
+if (consultaJugadoras) onSnapshot(consultaJugadoras, snapshot => {
     const lista = snapshot.docs.map(d => ({ id:d.id, ...d.data() }));
     if (typeof window.aplicarJugadorasNube === "function") {
         window.aplicarJugadorasNube(lista);
@@ -2677,25 +2698,38 @@ onSnapshot(coleccionJugadoras, snapshot => {
 });
 let inicializado = false;
 let idsNube = new Set();
+const consultaLesiones = consultaPorCategoria(coleccion);
 
 window.eliminarLesionFirebase = async function(id) {
     if (id == null || String(id).trim() === "") return;
-    await deleteDoc(doc(db, "torito_lesiones", String(id)));
+    if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
+        throw new Error("Tu perfil no tiene permiso para eliminar lesiones.");
+    }
+    const referencia = doc(db, "torito_lesiones", String(id));
+    const actual = await getDoc(referencia);
+    if (!actual.exists()) return;
+    const registro = { id: actual.id, ...actual.data() };
+    if (!puedeGestionarLesion(registro)) throw new Error("No podés eliminar un expediente de otra categoría.");
+    await deleteDoc(referencia);
 };
 
 window.sincronizarLesionesNube = async function(lista) {
-    // Sincronización no destructiva: las diferencias con localStorage nunca
-    // eliminan expedientes de Firestore. Las bajas deben ser acciones explícitas.
+    if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true) {
+        throw new Error("Tu perfil no tiene permiso para editar lesiones.");
+    }
+    // Solo sincroniza registros explícitamente pertenecientes a categorías autorizadas.
+    // No se borran documentos ni se completan categorías desconocidas por inferencia.
     const actuales = Array.isArray(lista) ? lista : [];
     for (const registro of actuales) {
         if (!registro || registro.id == null) continue;
+        exigirEdicionLesion(registro);
         await setDoc(doc(db, "torito_lesiones", String(registro.id)), registro, { merge: true });
         idsNube.add(String(registro.id));
     }
 };
 
-onSnapshot(coleccion, async snapshot => {
-    const nube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+if (consultaLesiones) onSnapshot(consultaLesiones, async snapshot => {
+    const nube = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(puedeGestionarLesion);
     idsNube = new Set(nube.map(r => String(r.id)));
     if (typeof window.aplicarLesionesNube !== "function") return;
     const pendientes = window.aplicarLesionesNube(nube);
@@ -2703,6 +2737,7 @@ onSnapshot(coleccion, async snapshot => {
     if (pendientes.length) {
         try {
             for (const registro of pendientes) {
+                exigirEdicionLesion(registro);
                 await setDoc(doc(db, "torito_lesiones", String(registro.id)), registro);
                 idsNube.add(String(registro.id));
             }
