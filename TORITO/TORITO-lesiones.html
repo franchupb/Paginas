@@ -2755,6 +2755,7 @@ async function guardarLesionConRevision(registro) {
         }
         transaccion.set(referencia, {
             ...registroNormalizado,
+            categoria: registroNormalizado.categoria || registroNormalizado.division,
             _syncRevision: revision + 1
         }, { merge: true });
         return revision + 1;
