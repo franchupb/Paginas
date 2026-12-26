@@ -310,7 +310,7 @@ async function removeRecord(id,revisionEsperada=0){
  if(!window.__clubModuleCloud){setSyncState("error");aviso("No se puede eliminar sin conexión con Firebase. El ejercicio se conserva.");return false}
  try{
   marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");
-  await window.__clubModuleCloud.remove(id,Number(revisionEsperada)||0);
+  await window.__clubModuleCloud.remove(id,Number.isSafeInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0,registro.categoria);
   limpiarPendienteBiblioteca(id);setSyncState("ok");return true
  }catch(e){
   console.error("No se pudo eliminar el ejercicio:",e);if(e?.code==="torito/conflict"){const remoto=latestCloudRecords.get(String(id)),local=registros.find(x=>String(x.id)===String(id));if(remoto&&local)registrarConflictoBiblioteca(id,local,remoto)}limpiarPendienteBiblioteca(id);setSyncState("error");
@@ -717,7 +717,7 @@ window.__clubModuleCloud={
    return {revision:revisionNueva};
   }));
  },
- remove:(id,revisionEsperada=0)=>{
+ remove:(id,revisionEsperada=0,categoriaEsperada="")=>{
   const permisos=window.TORITO_PERMISOS;
   if(!permisos?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));
   return encolarEscrituraBiblioteca(String(id),()=>runTransaction(db,async tx=>{
@@ -729,7 +729,7 @@ window.__clubModuleCloud={
    const esAdmin=norm(permisos.rol)==="admin";
    if(!esAdmin&&!(permisos.categorias||[]).some(c=>norm(c)===norm(remoto.categoria)))throw new Error("No tenés permiso para eliminar ejercicios de "+String(remoto.categoria||"esta categoría")+".");
    const categoriaRemota=String(remoto.categoria||"");
-   const categoriaLocal=String(registro.categoria||"");
+   const categoriaLocal=String(categoriaEsperada||"");
    if(!categoriaRemota||normalizarCategoriaBiblioteca(categoriaRemota)!==normalizarCategoriaBiblioteca(categoriaLocal))throw new Error("El registro remoto no coincide con la categoría del ejercicio abierto. No se eliminó.");
    const revisionRemota=Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
    const revisionLocal=Number.isSafeInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0;
