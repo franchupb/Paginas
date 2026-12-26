@@ -318,13 +318,24 @@ async function sincronizarVideosPendientes(){
     await runTransaction(db,async tx=>{
      const snapshot=await tx.get(referencia);
      if(snapshot.exists()){
-      const remoto=snapshot.data()||{};
-      if(remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
-       throw new Error("El identificador del video ya existe con otros datos; se conserva la copia local para revisión.");
-      return;
-     }
-     const datos={...item};delete datos.id;delete datos.syncPending;
-     tx.set(referencia,datos);
+       const remoto=snapshot.data()||{};
+       if(remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn||remoto.tipoRegistro!=="video")
+        throw new Error("El identificador del video ya existe con otros datos; se conserva la copia local para revisión.");
+       if(item.storageMode==="usb"){
+        const coincideNuevo=remoto.usbPath===item.usbPath&&remoto.archivoNombre===item.archivoNombre&&Number(remoto.tamano)===Number(item.tamano)&&Number(remoto.usbLastModified||0)===Number(item.usbLastModified||0);
+        if(coincideNuevo)return;
+        const anterior=item.usbVinculoAnterior;
+        const coincideAnterior=anterior&&remoto.usbPath===anterior.usbPath&&remoto.archivoNombre===anterior.archivoNombre&&Number(remoto.tamano)===Number(anterior.tamano)&&Number(remoto.usbLastModified||0)===Number(anterior.usbLastModified||0);
+        if(!coincideAnterior)throw new Error("La ficha remota tiene otro vínculo USB/SSD. Se conserva la copia local para revisión.");
+        tx.update(referencia,{archivoNombre:item.archivoNombre,contentType:item.contentType||"video/mp4",tamano:item.tamano,storageMode:"usb",usbPath:item.usbPath,usbSource:item.usbSource||"usb",usbLastModified:Number(item.usbLastModified)||0,usbVinculoActualizadoEn:item.usbVinculoActualizadoEn||new Date().toISOString(),usbVinculoActualizadoPorUid:item.usbVinculoActualizadoPorUid||uid});
+        return;
+       }
+       if(remoto.titulo!==item.titulo||remoto.localOnly!==item.localOnly||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano||0)!==Number(item.tamano||0))
+        throw new Error("La ficha remota no coincide con el registro local pendiente. Se conserva la copia para revisión.");
+       return;
+      }
+      const datos={...item};delete datos.id;delete datos.syncPending;delete datos.usbVinculoAnterior;
+      tx.set(referencia,datos);
     });
     if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
     sincronizados.add(clavePendienteVideo(item));
@@ -456,7 +467,7 @@ async function guardarArchivoUSB(file,referenciaUSB,metadata){
    const snapshot=await tx.get(referenciaVideo);
    if(snapshot.exists()){
     const remoto=snapshot.data()||{};
-    if(remoto.creadoPorUid!==uid||remoto.categoria!==datos.categoria||remoto.creadoEn!==creadoEn||remoto.usbPath!==datos.usbPath)
+    if(remoto.creadoPorUid!==uid||remoto.categoria!==datos.categoria||remoto.creadoEn!==creadoEn||remoto.tipoRegistro!=="video"||remoto.storageMode!=="usb"||remoto.usbPath!==datos.usbPath||remoto.archivoNombre!==datos.archivoNombre||Number(remoto.tamano)!==Number(datos.tamano)||Number(remoto.usbLastModified||0)!==Number(datos.usbLastModified||0))
      throw new Error("El identificador del video ya existe con otros datos; se conserva la ficha local para revisión.");
     return;
    }
@@ -1673,7 +1684,8 @@ async function persistirVinculoUSB(item,elegido){
   const pendiente=pendientes[indice];
   if(pendiente.usbPath!==item.usbPath||pendiente.archivoNombre!==item.archivoNombre||Number(pendiente.tamano)!==size||Number(pendiente.usbLastModified||0)!==Number(item.usbLastModified||0))
    throw new Error("La ficha pendiente fue modificada en otra operación. No se sobrescribió.");
-  pendientes[indice]={...pendiente,...cambios};
+  const vinculoAnterior=pendiente.usbVinculoAnterior||{usbPath:item.usbPath,archivoNombre:item.archivoNombre,tamano:Number(item.tamano),usbLastModified:Number(item.usbLastModified)||0};
+  pendientes[indice]={...pendiente,...cambios,usbVinculoAnterior:vinculoAnterior};
   guardarPendientesVideoLocal(pendientes);
   videosLocales=videosLocales.map(x=>x.id===item.id?{...x,...cambios}:x);
   return "cola";
@@ -1699,7 +1711,7 @@ $("playerWrap").addEventListener("click",async e=>{
   const detalles=$("usbMediaDetails");if(detalles)detalles.open=true;
   const elegido=await window.TORITO_USB_MEDIA?.pickVideoFile();if(!elegido)return;
   const esperado={name:item.archivoNombre,size:Number(item.tamano),lastModified:Number(item.usbLastModified)||0},actual={name:elegido.file.name,size:Number(elegido.file.size),lastModified:Number(elegido.file.lastModified)||0};
-  const identidadExacta=esperado.name===actual.name&&esperado.size===actual.size&&(!esperado.lastModified||!actual.lastModified||esperado.lastModified===actual.lastModified);
+  const identidadExacta=esperado.name===actual.name&&esperado.size===actual.size&&((!esperado.lastModified&&!actual.lastModified)||esperado.lastModified===actual.lastModified);
   if(!identidadExacta&&!confirm("El archivo seleccionado tiene un nombre o una fecha de modificación diferente al registrado. El tamaño coincide, pero TORITO no puede verificar que el contenido sea idéntico.\n\n¿Confirmás que seleccionaste el video correcto y querés actualizar su vínculo permanente?"))return;
   const guardado=await persistirVinculoUSB(item,elegido);
   liberarArchivoLocal(item.id);const url=URL.createObjectURL(elegido.file);archivosLocales.set(item.id,url);
