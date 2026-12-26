@@ -21,36 +21,44 @@ const bytes = n => {
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CATALOG = [
-  {id:"torito_jugadoras",name:"Jugadoras",area:"Plantel",reset:"plantel"},
-  {id:"torito_asistenciaTORITO",name:"Asistencias",area:"Plantel",reset:"plantel"},
-  {id:"torito_configuracionAsistenciaTORITO",name:"Configuración de asistencia",area:"Plantel",reset:"plantel"},
-  {id:"torito_lesiones",name:"Lesiones",area:"Plantel",reset:"plantel"},
-  {id:"torito_partidos",name:"Partidos",area:"Competencia",reset:"competencia"},
-  {id:"informes_partidos",name:"Informes de partidos",area:"Competencia",reset:"competencia"},
-  {id:"torito_informes_partidos",name:"Informes (histórico)",area:"Competencia",reset:"competencia"},
-  {id:"torito_video_analisis",name:"Video análisis",area:"Competencia",reset:"competencia"},
-  {id:"torito_planificacion_categoriasTORITO",name:"Planificación por categoría",area:"Entrenamiento",reset:"entrenamiento"},
-  {id:"torito_gimnasio_categoriasTORITO",name:"Gimnasio por categoría",area:"Entrenamiento",reset:"entrenamiento"},
-  {id:"torito_calculadora_categoriasTORITO",name:"Calculadora por categoría",area:"Entrenamiento",reset:"entrenamiento"},
-  {id:"torito_configuracion_temporadaTORITO",name:"Configuración de temporada",area:"Entrenamiento",reset:"entrenamiento"},
-  {id:"torito_tiemposRendimiento",name:"Tiempos de rendimiento",area:"Rendimientos",reset:"rendimientos"},
-  {id:"torito_psicologia",name:"Psicología deportiva",area:"Rendimientos",reset:"rendimientos"},
+  {id:"torito_jugadoras",name:"Jugadoras",area:"Plantel",reset:"jugadoras"},
+  {id:"torito_asistenciaTORITO",name:"Asistencias",area:"Plantel",reset:"asistencia"},
+  {id:"torito_configuracionAsistenciaTORITO",name:"Configuración de asistencia",area:"Plantel",reset:"asistencia"},
+  {id:"torito_lesiones",name:"Lesiones",area:"Plantel",reset:"lesiones"},
+  {id:"torito_partidos",name:"Partidos",area:"Competencia",reset:"partidos"},
+  {id:"informes_partidos",name:"Informes de partidos",area:"Competencia",reset:"informes"},
+  {id:"torito_informes_partidos",name:"Informes (histórico)",area:"Competencia",reset:"informes"},
+  {id:"torito_video_analisis",name:"Video análisis",area:"Competencia",reset:"video"},
+  {id:"torito_planificacion_categoriasTORITO",name:"Planificación por categoría",area:"Entrenamiento",reset:"planificacion"},
+  {id:"torito_gimnasio_categoriasTORITO",name:"Gimnasio por categoría",area:"Entrenamiento",reset:"gimnasio"},
+  {id:"torito_calculadora_categoriasTORITO",name:"Calculadora por categoría",area:"Entrenamiento",reset:"calculadora"},
+  {id:"torito_configuracion_temporadaTORITO",name:"Configuración de temporada",area:"Entrenamiento",reset:"temporada"},
+  {id:"torito_tiemposRendimiento",name:"Tiempos de rendimiento",area:"Rendimientos",reset:"tiempos"},
+  {id:"torito_psicologia",name:"Psicología deportiva",area:"Rendimientos",reset:"psicologia"},
   {id:"torito_testeos_torito",name:"Testeos",area:"Rendimientos",reset:"testeos",protected:true},
   {id:"torito_biblioteca_ejercicios",name:"Biblioteca de ejercicios",area:"Entrenamiento",reset:"biblioteca",protected:true}
 ];
 const LEGACY = [
-  {path:["torito_plantel","jugadoras"],name:"Plantel histórico",reset:"plantel"},
-  {path:["torito_planificacionTORITO","principal"],name:"Planificación histórica",reset:"entrenamiento"},
-  {path:["torito_gimnasioTORITO","principal"],name:"Gimnasio histórico",reset:"entrenamiento"},
-  {path:["torito_calculadoraTORITO","principal"],name:"Calculadora histórica",reset:"entrenamiento"}
+  {path:["torito_plantel","jugadoras"],name:"Plantel histórico",reset:"jugadoras"},
+  {path:["torito_planificacionTORITO","principal"],name:"Planificación histórica",reset:"planificacion"},
+  {path:["torito_gimnasioTORITO","principal"],name:"Gimnasio histórico",reset:"gimnasio"},
+  {path:["torito_calculadoraTORITO","principal"],name:"Calculadora histórica",reset:"calculadora"}
 ];
 const RESET_GROUPS = [
-  {id:"plantel",title:"Plantel",description:"Jugadoras, asistencias, configuración de asistencia y lesiones."},
-  {id:"entrenamiento",title:"Entrenamiento",description:"Planificación, gimnasio, calculadora y configuración de temporada. No incluye Biblioteca."},
-  {id:"competencia",title:"Competencia",description:"Partidos, informes y análisis de video."},
-  {id:"rendimientos",title:"Rendimientos",description:"Tiempos y psicología deportiva. No incluye testeos."},
+  {id:"jugadoras",title:"Jugadoras",description:"Registros del plantel y su ficha."},
+  {id:"asistencia",title:"Asistencia",description:"Asistencias y configuración de días."},
+  {id:"lesiones",title:"Lesiones",description:"Registros de lesiones."},
+  {id:"planificacion",title:"Planificación y calendario",description:"Planificaciones por categoría y documento histórico."},
+  {id:"gimnasio",title:"Gimnasio",description:"Rutinas y planificación de gimnasio."},
+  {id:"calculadora",title:"Calculadora",description:"Datos guardados de la calculadora."},
+  {id:"temporada",title:"Configuración de temporada",description:"Configuración general de temporada."},
+  {id:"partidos",title:"Partidos",description:"Partidos y sus registros."},
+  {id:"informes",title:"Informes",description:"Informes de partidos e históricos."},
+  {id:"video",title:"Video análisis",description:"Registros y análisis de video."},
+  {id:"tiempos",title:"Tiempos",description:"Registros de tiempos de rendimiento."},
+  {id:"psicologia",title:"Psicología",description:"Registros de psicología deportiva."},
   {id:"testeos",title:"Testeos",description:"Planillas y registros de testeos. Se conserva si no lo seleccionás."},
-  {id:"biblioteca",title:"Biblioteca de ejercicios",description:"Biblioteca compartida de ejercicios. Se conserva si no la seleccionás."}
+  {id:"biblioteca",title:"Biblioteca de ejercicios",description:"Biblioteca compartida. Se conserva si no la seleccionás."}
 ];
 
 let db=null, inventory=[], usbManifest=null, resetSnapshot=null, busy=false;
