@@ -579,7 +579,7 @@ render();renderConflictosBibliotecaUI();boardDraw("tactico");boardDraw("fisica")
 window.TORITO_BIBLIOTECA_CONFLICTOS={
  listar:()=>JSON.parse(JSON.stringify(leerConflictosBiblioteca())),
  usarNube:id=>{const v=leerConflictosBiblioteca(),x=v[String(id)];if(!x)return false;const p=leerPendientesBiblioteca();delete p[String(id)];if(!guardarPendientesBiblioteca(p))return false;const i=registros.findIndex(r=>String(r.id)===String(id));if(i>=0)registros[i]={...x.nube};else registros.unshift({...x.nube});if(!persistLocal())return false;delete v[String(id)];guardarConflictosBiblioteca(v);render();return true},
- conservarLocal:async id=>{const v=leerConflictosBiblioteca(),x=v[String(id)],remoto=latestCloudRecords.get(String(id));if(!x||!remoto||Number(remoto._syncRevision||0)!==Number(x.nube?._syncRevision||0))throw new Error("La versión de nube cambió; esperá la actualización y compará nuevamente.");const local={...x.local,_syncRevision:Number(remoto._syncRevision)||0};const ok=await saveRecord(local);if(!ok)return false;delete v[String(id)];guardarConflictosBiblioteca(v);return true}
+ conservarLocal:async id=>{const v=leerConflictosBiblioteca(),x=v[String(id)],remoto=latestCloudRecords.get(String(id));if(!x||!remoto||Number(remoto._syncRevision||0)!==Number(x.nube?._syncRevision||0))throw new Error("La versión de nube cambió; esperá la actualización y compará nuevamente.");const revisionNube=Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;const local={...x.local,_syncRevision:revisionNube};const ok=await saveRecord(local);if(!ok)return false;delete v[String(id)];guardarConflictosBiblioteca(v);return true}
 };
 function categoriasPermitidasRespaldoBiblioteca(){
  const p=window.TORITO_PERMISOS;
@@ -705,8 +705,8 @@ window.__clubModuleCloud={
      throw error;
     }
    }
-   const revisionRemota=Number(remoto?._syncRevision)||0;
-   const revisionEsperada=Number(r._syncRevision)||0;
+   const revisionRemota=Number.isSafeInteger(remoto?._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+   const revisionEsperada=Number.isSafeInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0;
    if(revisionRemota!==revisionEsperada){
     const error=new Error("Conflicto de edición: la versión en la nube cambió.");
     error.code="torito/conflict";
@@ -728,8 +728,12 @@ window.__clubModuleCloud={
    const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
    const esAdmin=norm(permisos.rol)==="admin";
    if(!esAdmin&&!(permisos.categorias||[]).some(c=>norm(c)===norm(remoto.categoria)))throw new Error("No tenés permiso para eliminar ejercicios de "+String(remoto.categoria||"esta categoría")+".");
-   const revisionRemota=Number(remoto._syncRevision)||0;
-   if(revisionRemota!==Number(revisionEsperada||0)){
+   const categoriaRemota=String(remoto.categoria||"");
+   const categoriaLocal=String(registro.categoria||"");
+   if(!categoriaRemota||normalizarCategoriaBiblioteca(categoriaRemota)!==normalizarCategoriaBiblioteca(categoriaLocal))throw new Error("El registro remoto no coincide con la categoría del ejercicio abierto. No se eliminó.");
+   const revisionRemota=Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+   const revisionLocal=Number.isSafeInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0;
+   if(revisionRemota!==revisionLocal){
     const error=new Error("Conflicto de eliminación: la versión en la nube cambió.");
     error.code="torito/conflict";
     throw error;
