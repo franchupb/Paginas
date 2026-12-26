@@ -508,9 +508,13 @@ window.aplicarRegistrosTiemposNube = async function(lista){
     // o que tenían una versión local más reciente.
     for (const registro of pendientesDeSubir) {
         try {
+            // La copia local puede contener registros de varias categorías.
+            // Nunca se recupera en Firestore un registro fuera del alcance del perfil.
+            exigirEdicionTiempos(registro);
             await setDoc(doc(db, "torito_tiemposRendimiento", String(registro.id)), registro);
         } catch (error) {
-            console.error("No se pudo recuperar un registro local de tiempos:", registro.id, error);
+            // Se conserva el registro local; un perfil sin alcance no lo sube a la nube.
+            console.warn("No se recuperó un registro local de tiempos (sin permiso o sin conexión):", registro.id, error);
         }
     }
 
