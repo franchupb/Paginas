@@ -2546,12 +2546,12 @@ $('formLesion').addEventListener('submit',e=>{
     if(!$('zona').value||!$('tipoLesion').value||!$('descripcion').value.trim()){mostrarAviso("Completá zona corporal, tipo/clasificación y la descripción del incidente.");return;}
     const anterior=registros,editando=idEditando!==null,viejo=editando?registros.find(r=>r.id===idEditando):null;
     const estado=viejo?.estado||"Pendiente de evaluación";
-    const nuevo={id:idEditando||crearId(),jugadora:jug.nombre,jugadoraId:jug.id,categoria:jug.categoria,fecha,fechaRetorno:viejo?.fechaRetorno||"",contexto:$('contexto').value,zona:$('zona').value.trim(),lado:$('lado').value,tipo:$('tipoLesion').value,mecanismo:$('mecanismo').value,gravedad:$('gravedad').value,estado,autorizacionRetorno:viejo?.autorizacionRetorno||"No evaluada / no consta",profesional:viejo?.profesional||"",descripcion:$('descripcion').value.trim(),atencionInicial:$('atencionInicial').value.trim(),restricciones:$('restricciones').value.trim(),observaciones:$('observaciones').value.trim(),seguimientos:viejo?.seguimientos||[],rutina:viejo?.rutina||[],creadoEn:viejo?.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()};
+    const nuevo={id:idEditando||crearId(),_syncRevision:Number.isInteger(viejo?._syncRevision)&&viejo._syncRevision>=0?viejo._syncRevision:0,jugadora:jug.nombre,jugadoraId:jug.id,categoria:jug.categoria,fecha,fechaRetorno:viejo?.fechaRetorno||"",contexto:$('contexto').value,zona:$('zona').value.trim(),lado:$('lado').value,tipo:$('tipoLesion').value,mecanismo:$('mecanismo').value,gravedad:$('gravedad').value,estado,autorizacionRetorno:viejo?.autorizacionRetorno||"No evaluada / no consta",profesional:viejo?.profesional||"",descripcion:$('descripcion').value.trim(),atencionInicial:$('atencionInicial').value.trim(),restricciones:$('restricciones').value.trim(),observaciones:$('observaciones').value.trim(),seguimientos:viejo?.seguimientos||[],rutina:viejo?.rutina||[],creadoEn:viejo?.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()};
     if(editando)registros=registros.map(r=>r.id===idEditando?nuevo:r);else registros=[nuevo,...registros];
     if(!guardarRegistros()){registros=anterior;return;}
     $('panelFormulario').classList.add("oculto");formularioLimpio();actualizarTodo();toast(editando?"Ficha de lesión actualizada.":"Caso registrado correctamente.");$('panelRegistros').scrollIntoView({behavior:"smooth",block:"start"});
 });
-async function eliminarRegistro(id){const r=registros.find(x=>x.id===String(id));if(!r||r.categoria!==categoriaActual())return;if(!confirm(`¿Eliminar definitivamente la ficha de ${r.jugadora} del ${fechaBonita(r.fecha)}? Esta acción también elimina su historial de controles y no se puede deshacer.`))return;const anterior=registros;registros=registros.filter(x=>x.id!==r.id);if(!guardarRegistros()){registros=anterior;return;}try{if(typeof window.eliminarLesionFirebase==="function")await window.eliminarLesionFirebase(id);actualizarTodo();toast("Ficha eliminada.");}catch(error){console.error("No se pudo eliminar la ficha de lesiones en Firestore:",error);registros=anterior;guardarRegistros();actualizarTodo();toast("No se pudo eliminar en la nube. Se restauró la ficha local.",true);}}
+async function eliminarRegistro(id){const r=registros.find(x=>x.id===String(id));if(!r||r.categoria!==categoriaActual())return;if(!confirm(`¿Eliminar definitivamente la ficha de ${r.jugadora} del ${fechaBonita(r.fecha)}? Esta acción también elimina su historial de controles y no se puede deshacer.`))return;const anterior=registros;registros=registros.filter(x=>x.id!==r.id);if(!guardarRegistros()){registros=anterior;return;}try{if(typeof window.eliminarLesionFirebase==="function")await window.eliminarLesionFirebase(id,r._syncRevision);actualizarTodo();toast("Ficha eliminada.");}catch(error){console.error("No se pudo eliminar la ficha de lesiones en Firestore:",error);registros=anterior;guardarRegistros();actualizarTodo();toast("No se pudo eliminar en la nube. Se restauró la ficha local.",true);}}
 function htmlDiarioSeguimiento(r){
     ordenarSeguimientos(r);
     const entradas=r.seguimientos||[];
@@ -2703,7 +2703,7 @@ let inicializado = false;
 let idsNube = new Set();
 const consultaLesiones = consultaPorCategoria(coleccion);
 
-window.eliminarLesionFirebase = async function(id) {
+window.eliminarLesionFirebase = async function(id, revisionEsperada = 0) {
     if (id == null || String(id).trim() === "") return;
     if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
         throw new Error("Tu perfil no tiene permiso para eliminar lesiones.");
@@ -2716,6 +2716,10 @@ window.eliminarLesionFirebase = async function(id) {
         if (!puedeGestionarLesion(registro)) {
             throw new Error("No podés eliminar un expediente de otra categoría.");
         }
+        const revisionRemota = Number.isInteger(registro._syncRevision) && registro._syncRevision >= 0 ? registro._syncRevision : 0;
+        if (revisionRemota !== revisionEsperada) {
+            throw new Error("El expediente cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
+        }
         transaccion.delete(referencia);
     });
 };
@@ -2725,7 +2729,8 @@ async function guardarLesionConRevision(registro) {
     const registroNormalizado = { ...registro, categoria: categoriaRegistro };
     exigirEdicionLesion(registroNormalizado);
     const referencia = doc(db, "torito_lesiones", String(registro.id));
-    return runTransaction(db, async transaccion => {
+    const revisionEsperada = Number.isInteger(registroNormalizado._syncRevision) && registroNormalizado._syncRevision >= 0 ? registroNormalizado._syncRevision : 0;
+    const revisionNueva = await runTransaction(db, async transaccion => {
         const actual = await transaccion.get(referencia);
         let revision = 0;
         if (actual.exists()) {
@@ -2737,7 +2742,11 @@ async function guardarLesionConRevision(registro) {
             ) {
                 throw new Error("El identificador ya pertenece a un expediente de otra categoría. No se sobrescribieron sus datos.");
             }
-            const fechaLocal = Date.parse(registro.actualizadoEn || registro.creadoEn || "") || 0;
+            const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
+            if (revisionRemota !== revisionEsperada) {
+                throw new Error("El expediente cambió desde otro dispositivo. Se conservó la copia local y no se sobrescribió la nube.");
+            }
+            const fechaLocal = Date.parse(registro.actualizadoEn || registro.creadoEn || "");
             const fechaRemota = Date.parse(remoto.actualizadoEn || remoto.creadoEn || "") || 0;
             if (fechaRemota > fechaLocal) {
                 throw new Error("Hay una versión más reciente de este expediente en la nube. Se canceló la sobrescritura.");
@@ -2750,7 +2759,10 @@ async function guardarLesionConRevision(registro) {
             ...registroNormalizado,
             _syncRevision: revision + 1
         }, { merge: true });
+        return revision + 1;
     });
+    registroNormalizado._syncRevision = revisionNueva;
+    return revisionNueva;
 }
 
 window.sincronizarLesionesNube = async function(lista) {
