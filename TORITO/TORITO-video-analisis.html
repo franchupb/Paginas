@@ -239,7 +239,7 @@
 <script src="torito-usb-media.js?v=20261226-usb9"></script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, or, deleteDoc, doc, runTransaction, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, or, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -642,27 +642,46 @@ async function guardarEvento(e){asegurarAcceso();const tipo=registroEditando?.ti
 async function eliminarRegistro(id){
  asegurarAcceso();
  if(!puedeEliminar)throw new Error('Tu perfil no tiene permiso para eliminar material.');
- const item=[...videos,...clips,...notas].find(x=>x.id===id);
+ const item=[...videos,...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA,...calibracionesCancha].find(x=>x.id===id);
  if(!item||!confirm("¿Eliminar este elemento de la biblioteca?"))return;
  if(item.syncPending&&!navigator.onLine)throw new Error("Este video todavía no se sincronizó. Conectate a internet antes de eliminarlo para comprobar que no exista una ficha remota.");
- if(item.tipoRegistro==="video"){
-  const relacionados=[...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA,...calibracionesCancha].filter(x=>x.videoId===id);
-  const referencias=[...relacionados.map(registro=>doc(db,COLECCION,registro.id))];
-  if(!item.localFile)referencias.push(doc(db,COLECCION,id));
-  if(referencias.length>500)throw new Error("Este video tiene más de 499 registros asociados. No se eliminó nada; hace falta una limpieza por lotes revisada.");
-  const lote=writeBatch(db);
-  referencias.forEach(referencia=>lote.delete(referencia));
-  await lote.commit();
- }else if(!item.localFile){
-  await deleteDoc(doc(db,COLECCION,id));
+ const esVideo=item.tipoRegistro==="video",referencia=doc(db,COLECCION,id),categoriaEsperada=item.categoria||categoria();
+ if(!item.localFile||esVideo){
+  await runTransaction(db,async tx=>{
+   const remoto=await tx.get(referencia);
+   if(remoto.exists()){
+    const datos=remoto.data()||{};
+    if(datos.categoria!==categoriaEsperada||datos.tipoRegistro!==item.tipoRegistro)throw new Error("El registro remoto pertenece a otra categoría o tipo. No se eliminó.");
+    if(esVideo&&datos.creadoPorUid&&item.creadoPorUid&&datos.creadoPorUid!==item.creadoPorUid)throw new Error("Cambió el propietario de la ficha. No se eliminó.");
+   }else if(!item.syncPending&&!item.localFile){
+    throw new Error("El registro ya no existe en la nube. Actualizá la biblioteca antes de continuar.");
+   }
+   let relacionados=null;
+   if(esVideo){
+    relacionados=await tx.get(query(collection(db,COLECCION),where("videoId","==",id)));
+    if(relacionados.size>499)throw new Error("Este video tiene demasiados registros asociados para una eliminación segura en una sola operación. No se eliminó nada.");
+    for(const asociado of relacionados.docs){
+     const datos=asociado.data()||{};
+     if(datos.categoria!==categoriaEsperada||datos.videoId!==id)throw new Error("Se encontró un registro asociado de otra categoría o video. No se eliminó nada.");
+    }
+   }
+   if(remoto.exists())tx.delete(referencia);
+   if(relacionados)relacionados.docs.forEach(asociado=>tx.delete(asociado.ref));
+  });
  }
  if(item.syncPending)guardarPendientesVideoLocal(leerPendientesVideoLocal().filter(x=>x.id!==id));
- if(item.tipoRegistro==="video"&&(item.localFile||item.localOnly)){
+ if(esVideo&&(item.localFile||item.localOnly)){
   liberarArchivoLocal(item.id);
   if(item.localOnly&&item.storageMode!=="usb")await borrarBlobLocal(item.id);
  }
  videos=videos.filter(v=>v.id!==id);
  videosLocales=videosLocales.filter(v=>v.id!==id);
+ clips=clips.filter(v=>v.videoId!==id&&v.id!==id);
+ notas=notas.filter(v=>v.videoId!==id&&v.id!==id);
+ seguimientosCampo=seguimientosCampo.filter(v=>v.videoId!==id);
+ deteccionesAsistidas=deteccionesAsistidas.filter(v=>v.videoId!==id);
+ pasesConfirmadosIA=pasesConfirmadosIA.filter(v=>v.videoId!==id);
+ calibracionesCancha=calibracionesCancha.filter(v=>v.videoId!==id);
  if(videoActual?.id===id){videoActual=null;limpiarReproductor();}
  renderizarVideos();
 }
