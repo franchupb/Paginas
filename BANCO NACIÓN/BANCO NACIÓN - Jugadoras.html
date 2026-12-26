@@ -1331,179 +1331,59 @@
     }
 
   
-    /* CABECERA UNIFICADA COMO EN LA REFERENCIA DE BANCO */
+    /* CABECERA INTERNA · REFERENCIA MORNING ADAPTADA A BANCO NACIÓN */
     .cabecera-plantel {
       position: relative;
       isolation: isolate;
       overflow: hidden;
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+      grid-template-columns: minmax(0, 1fr) minmax(350px, .9fr);
       align-items: center;
-      gap: 28px;
-      margin-bottom: 24px;
-      padding: 28px 34px;
-      border: 1px solid #3479ad;
-      border-radius: 18px;
-      background: linear-gradient(112deg, #102b4e 0%, #174778 48%, #2879ad 100%);
-      box-shadow: 0 9px 28px rgba(16, 43, 78, .2);
-    }
-    .cabecera-plantel::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      top: -115px;
-      right: 70px;
-      width: 310px;
-      height: 310px;
-      border: 1px solid rgba(255,255,255,.16);
-      border-radius: 50%;
-      box-shadow: 0 0 0 22px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
-      pointer-events: none;
-    }
-    .cabecera-plantel::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      right: -65px;
-      bottom: -185px;
-      width: 330px;
-      height: 330px;
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 50%;
-      box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 52px rgba(255,255,255,.025);
-      pointer-events: none;
-    }
-    .cabecera-plantel .encabezado-pagina {
-      display: block;
-      margin: 0;
-    }
-    .cabecera-plantel .eyebrow-pagina {
-      position: relative;
-      color: #e4edf8;
-      margin-bottom: 10px;
-      padding-left: 34px;
-    }
-    .cabecera-plantel .eyebrow-pagina::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 25px;
-      height: 3px;
-      border-radius: 3px;
-      background: #d6b45b;
-      transform: translateY(-50%);
-    }
-    .cabecera-plantel .encabezado-pagina h2 {
-      color: #fff;
-      font-size: clamp(25px, 2.3vw, 32px);
-      margin-bottom: 8px;
-    }
-    .cabecera-plantel .encabezado-pagina p {
-      color: rgba(255,255,255,.82);
-      max-width: 600px;
-    }
-    .cabecera-plantel .selector-categoria-principal {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 12px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-    .cabecera-plantel .selector-categoria-texto { display: none; }
-    .cabecera-plantel .selector-categoria-campo { gap: 7px; }
-    .cabecera-plantel .selector-categoria-campo label {
-      color: rgba(255,255,255,.9);
-      font-size: 10px;
-      letter-spacing: .7px;
-      text-transform: uppercase;
-    }
-    .cabecera-plantel .selector-categoria-campo select {
-      min-height: 43px;
-      border-color: rgba(255,255,255,.65);
-      border-radius: 9px;
-      font-size: 12px;
-    }
-    .cabecera-plantel .boton-principal {
-      justify-self: end;
-      align-self: end;
-      min-height: 43px;
-      padding: 9px 14px;
-      border-color: rgba(255,255,255,.35);
-      background: rgba(255,255,255,.14);
-      box-shadow: none;
-      font-size: 12px;
-    }
-    .cabecera-plantel .boton-principal:hover {
-      background: rgba(255,255,255,.24);
-      border-color: rgba(255,255,255,.6);
-      transform: translateY(-1px);
-    }
-    @media (max-width: 760px) {
-      .cabecera-plantel {
-        grid-template-columns: 1fr;
-        gap: 18px;
-        margin-bottom: 18px;
-        padding: 22px 19px;
-        border-radius: 15px;
-      }
-      .cabecera-plantel .selector-categoria-principal { gap: 11px; }
-      .cabecera-plantel .boton-principal { justify-self: start; }
-    }
-
-  
-    /* Adaptación del encabezado de MORNING a la identidad de BANCO NACIÓN */
-    .cabecera-plantel {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
-      align-items: center;
-      gap: 28px;
-      margin-bottom: 24px;
+      gap: 30px;
+      margin: 0 0 25px;
       padding: 30px 34px;
-      border: 1px solid rgba(112, 177, 220, .72);
+      border: 1px solid rgba(151,202,239,.72);
       border-radius: 18px;
       background: linear-gradient(112deg, #0b2342 0%, #123d69 48%, #287fb5 100%);
-      box-shadow: 0 10px 30px rgba(11, 35, 66, .22);
+      box-shadow: 0 10px 30px rgba(11,35,66,.22);
     }
     .cabecera-plantel::before,
     .cabecera-plantel::after {
       content: "";
       position: absolute;
-      z-index: -1;
-      border: 1px solid rgba(255,255,255,.25);
+      z-index: 0;
+      display: block;
+      border: 1px solid rgba(255,255,255,.32);
       border-radius: 50%;
       pointer-events: none;
     }
     .cabecera-plantel::before {
-      top: -125px;
-      right: 115px;
-      width: 310px;
-      height: 310px;
-      box-shadow: 0 0 0 22px rgba(255,255,255,.055), 0 0 0 48px rgba(255,255,255,.04), 0 0 0 76px rgba(255,255,255,.025);
+      top: -132px;
+      right: 125px;
+      width: 320px;
+      height: 320px;
+      box-shadow: 0 0 0 20px rgba(255,255,255,.075),
+                  0 0 0 44px rgba(255,255,255,.052),
+                  0 0 0 70px rgba(255,255,255,.032);
     }
     .cabecera-plantel::after {
-      right: -85px;
-      bottom: -205px;
-      width: 350px;
-      height: 350px;
-      box-shadow: 0 0 0 25px rgba(255,255,255,.055), 0 0 0 54px rgba(255,255,255,.04), 0 0 0 84px rgba(255,255,255,.025);
+      right: -105px;
+      bottom: -220px;
+      width: 380px;
+      height: 380px;
+      box-shadow: 0 0 0 23px rgba(255,255,255,.07),
+                  0 0 0 49px rgba(255,255,255,.048),
+                  0 0 0 79px rgba(255,255,255,.028);
     }
+    .cabecera-plantel > * { position: relative; z-index: 1; }
     .cabecera-plantel .encabezado-pagina {
       display: block;
       min-width: 0;
       margin: 0;
     }
     .cabecera-plantel .eyebrow-pagina {
-      display: block;
       position: relative;
+      display: block;
       margin: 0 0 11px;
       padding-left: 36px;
       color: #eaf5ff;
@@ -1517,180 +1397,6 @@
       left: 0;
       top: 50%;
       width: 26px;
-      height: 3px;
-      border-radius: 3px;
-      background: #d8b85e;
-      transform: translateY(-50%);
-    }
-    .cabecera-plantel .encabezado-pagina h2 {
-      margin: 0 0 9px;
-      color: #fff;
-      font-size: clamp(26px, 2.4vw, 34px);
-      line-height: 1.13;
-      font-weight: 850;
-      letter-spacing: -.7px;
-    }
-    .cabecera-plantel .encabezado-pagina p {
-      max-width: 600px;
-      color: rgba(255,255,255,.86);
-      font-size: 14px;
-      line-height: 1.65;
-    }
-    .cabecera-plantel .selector-categoria-principal {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 12px;
-      min-width: 0;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-    .cabecera-plantel .selector-categoria-texto { display: none; }
-    .cabecera-plantel .selector-categoria-campo { gap: 7px; }
-    .cabecera-plantel .selector-categoria-campo label {
-      color: rgba(255,255,255,.94);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .75px;
-      text-transform: uppercase;
-    }
-    .cabecera-plantel .selector-categoria-campo select {
-      width: 100%;
-      min-height: 46px;
-      border: 1px solid rgba(255,255,255,.72);
-      border-radius: 10px;
-      background: #fff;
-      color: #173e70;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .cabecera-plantel .selector-categoria-campo select:focus,
-    .cabecera-plantel .boton-principal:focus-visible {
-      outline: 3px solid rgba(220,239,255,.7);
-      outline-offset: 3px;
-      border-color: #fff;
-      box-shadow: 0 0 0 3px rgba(220,239,255,.18);
-    }
-    .cabecera-plantel .boton-principal {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      align-self: end;
-      justify-self: end;
-      min-height: 46px;
-      padding: 10px 15px;
-      border: 1px solid rgba(255,255,255,.55);
-      border-radius: 10px;
-      background: rgba(255,255,255,.16);
-      color: #fff;
-      box-shadow: none;
-      font-size: 12px;
-      font-weight: 850;
-      white-space: nowrap;
-    }
-    .cabecera-plantel .boton-principal:hover {
-      border-color: rgba(255,255,255,.85);
-      background: rgba(255,255,255,.27);
-      box-shadow: 0 5px 14px rgba(5,20,40,.16);
-      transform: translateY(-1px);
-    }
-    @media (max-width: 760px) {
-      .cabecera-plantel {
-        grid-template-columns: 1fr;
-        gap: 20px;
-        padding: 23px 19px;
-        border-radius: 15px;
-      }
-      .cabecera-plantel .selector-categoria-principal {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 10px;
-      }
-      .cabecera-plantel .boton-principal {
-        justify-self: end;
-        min-height: 46px;
-        padding-inline: 12px;
-      }
-    }
-    @media (max-width: 420px) {
-      .cabecera-plantel .selector-categoria-principal {
-        grid-template-columns: 1fr;
-      }
-      .cabecera-plantel .boton-principal {
-        justify-self: stretch;
-        width: 100%;
-      }
-    }
-
-  
-    /* CABECERA INTERNA DEFINITIVA · BANCO NACIÓN */
-    .cabecera-plantel {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr);
-      align-items: center;
-      gap: 30px;
-      margin: 0 0 25px;
-      padding: 30px 34px;
-      border: 1px solid rgba(151, 202, 239, .72);
-      border-radius: 18px;
-      background: linear-gradient(112deg, #071d38 0%, #103b68 46%, #287fb5 100%);
-      box-shadow: 0 12px 30px rgba(7, 29, 56, .22);
-    }
-    .cabecera-plantel::before,
-    .cabecera-plantel::after {
-      content: "";
-      position: absolute;
-      z-index: 0;
-      display: block;
-      border: 1px solid rgba(255,255,255,.32);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-    .cabecera-plantel::before {
-      top: -142px;
-      right: 100px;
-      width: 330px;
-      height: 330px;
-      box-shadow: 0 0 0 20px rgba(255,255,255,.075),
-                  0 0 0 43px rgba(255,255,255,.055),
-                  0 0 0 68px rgba(255,255,255,.035);
-    }
-    .cabecera-plantel::after {
-      right: -100px;
-      bottom: -225px;
-      width: 390px;
-      height: 390px;
-      box-shadow: 0 0 0 23px rgba(255,255,255,.075),
-                  0 0 0 49px rgba(255,255,255,.05),
-                  0 0 0 78px rgba(255,255,255,.03);
-    }
-    .cabecera-plantel > * { position: relative; z-index: 1; }
-    .cabecera-plantel .encabezado-pagina {
-      display: block;
-      min-width: 0;
-      margin: 0;
-    }
-    .cabecera-plantel .eyebrow-pagina {
-      position: relative;
-      display: block;
-      margin: 0 0 11px;
-      padding-left: 37px;
-      color: #eaf5ff;
-      font-size: 11px;
-      font-weight: 850;
-      letter-spacing: 1.4px;
-    }
-    .cabecera-plantel .eyebrow-pagina::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 27px;
       height: 3px;
       border-radius: 3px;
       background: #e0bf66;
@@ -1747,10 +1453,10 @@
       font-size: 13px;
       font-weight: 800;
     }
-    .cabecera-plantel .selector-categoria-campo select:focus {
-      outline: 3px solid rgba(224,191,102,.55);
-      outline-offset: 2px;
-      border-color: #e0bf66;
+    .cabecera-plantel .selector-categoria-campo select:focus-visible,
+    .cabecera-plantel .boton-principal:focus-visible {
+      outline: 3px solid rgba(224,191,102,.65);
+      outline-offset: 3px;
     }
     .cabecera-plantel .boton-principal {
       display: inline-flex;
@@ -1780,9 +1486,7 @@
         grid-template-columns: 1fr;
         gap: 20px;
       }
-      .cabecera-plantel .selector-categoria-principal {
-        max-width: 610px;
-      }
+      .cabecera-plantel .selector-categoria-principal { max-width: 610px; }
     }
     @media (max-width: 520px) {
       .cabecera-plantel {
