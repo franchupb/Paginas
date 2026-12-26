@@ -1115,7 +1115,10 @@ import {
     onSnapshot,
     doc,
     setDoc,
-    deleteDoc
+    deleteDoc,
+    getDoc,
+    query,
+    where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1132,13 +1135,33 @@ const app = getApps().find(item => item.name === "torito-auth") || initializeApp
 const db = getFirestore(app);
 const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
 if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+const esAdminTiempos = permisosIniciales.rol === "admin";
+const categoriasPermitidasTiempos = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoriaTiemposPermiso).filter(Boolean))];
+function normalizarCategoriaTiemposPermiso(valor) {
+    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function puedeVerRegistroTiempos(registro) {
+    if (!registro || !normalizarCategoriaTiemposPermiso(registro.categoria)) return false;
+    return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(registro.categoria));
+}
+function exigirEdicionTiempos(registro) {
+    if (permisosIniciales.activo !== true || permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
+        throw new Error("No tenés permiso para modificar registros de esta categoría.");
+    }
+}
+function consultaTiemposPorCategoria(ref) {
+    if (esAdminTiempos) return ref;
+    const originales = (permisosIniciales.categorias || []).filter(c => categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(c)));
+    return originales.length ? query(ref, where("categoria", "in", originales)) : null;
+}
 
 // ======================================
 // JUGADORAS: ESCUCHAR CAMBIOS EN FIREBASE
 // ======================================
 
-onSnapshot(
-    collection(db, "torito_jugadoras"),
+const consultaJugadorasTiempos = consultaTiemposPorCategoria(collection(db, "torito_jugadoras"));
+if (consultaJugadorasTiempos) onSnapshot(
+    consultaJugadorasTiempos,
     (snapshot) => {
         const lista = snapshot.docs.map(documento => ({
             id: documento.id,
@@ -1159,8 +1182,9 @@ onSnapshot(
 // TIEMPOS: ESCUCHAR REGISTROS EN FIREBASE
 // ======================================
 
-onSnapshot(
-    collection(db, "torito_tiemposRendimiento"),
+const consultaRegistrosTiempos = consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"));
+if (consultaRegistrosTiempos) onSnapshot(
+    consultaRegistrosTiempos,
     (snapshot) => {
         const lista = snapshot.docs.map(documento => ({
             ...documento.data(),
@@ -1188,6 +1212,7 @@ onSnapshot(
 // ======================================
 
 window.guardarRegistroTiemposNube = async function(registro) {
+    exigirEdicionTiempos(registro);
     await setDoc(
         doc(db, "torito_tiemposRendimiento", String(registro.id)),
         registro
@@ -1199,9 +1224,15 @@ window.guardarRegistroTiemposNube = async function(registro) {
 // ======================================
 
 window.eliminarRegistroTiemposNube = async function(id) {
-    await deleteDoc(
-        doc(db, "torito_tiemposRendimiento", String(id))
-    );
+    if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
+        throw new Error("Tu perfil no tiene permiso para eliminar registros.");
+    }
+    const referencia = doc(db, "torito_tiemposRendimiento", String(id));
+    const actual = await getDoc(referencia);
+    if (!actual.exists()) return;
+    const registro = { id: actual.id, ...actual.data() };
+    if (!puedeVerRegistroTiempos(registro)) throw new Error("No podés eliminar un registro de otra categoría.");
+    await deleteDoc(referencia);
 };
 
 console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
