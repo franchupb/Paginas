@@ -150,7 +150,7 @@ service cloud.firestore {
     function deleteCategoryAllowed(p, data) {
       return activeProfile(p) && (
         adminProfile(p) ||
-        (canDeleteProfile(p) && categoryFieldsAllowed(p, data))
+        (canDeleteProfile(p) && categoryFieldsWritable(p, data))
       );
     }
     function canReadCategoryDocument(id, data) {
