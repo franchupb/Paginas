@@ -538,10 +538,20 @@ function iniciarBibliotecaNube(){
  unsubscribeCloud=onSnapshot(consulta,snap=>{
   const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));let local=[];
   try{const permitidasNormalizadas=new Set(permitidas.map(norm));local=JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1")||"[]").filter(r=>permitidasNormalizadas.has(norm(r.categoria))||norm(r.categoria)==="todas")}catch(e){}
-  const mapa=new Map(cloud.map(r=>[String(r.id),r]));local.forEach(r=>{if(!mapa.has(String(r.id)))mapa.set(String(r.id),r)});
+  const idsNube=new Set(cloud.map(r=>String(r.id)));
+  const mapa=new Map(cloud.map(r=>[String(r.id),r]));
+  // Los registros que solo existen en este navegador se conservan visibles,
+  // pero nunca se restauran automáticamente en Firestore: podrían ser copias
+  // antiguas de ejercicios eliminados o versiones previas de otro dispositivo.
+  const localesPendientes=local.filter(r=>!idsNube.has(String(r.id)));
+  localesPendientes.forEach(r=>mapa.set(String(r.id),r));
   const combinados=[...mapa.values()].map(r=>({...r,categoria:categoriaCanonicaBiblioteca(r.categoria),areaKey:r.areaKey||(normalizarCategoriaBiblioteca(r.area).includes("preparacion")?"fisica":"tactico")}));
   window.__setClubRecords?.(combinados);
-  local.forEach(r=>{if(!cloud.some(x=>String(x.id)===String(r.id)))window.__clubModuleCloud.save(r).catch(console.warn)});
+  const estado=document.getElementById("syncState");
+  if(estado && localesPendientes.length){
+    estado.dataset.state="local";
+    estado.textContent=localesPendientes.length+" ejercicio(s) local(es) pendientes de revisar";
+  }
  },e=>{console.error("TORITO biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="No se pudo sincronizar con la nube";}});
 }
 window.addEventListener("torito-permisos-listos",iniciarBibliotecaNube,{once:true});
