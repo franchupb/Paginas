@@ -1029,7 +1029,7 @@
   // La única excepción es Página Principal: allí el menú inicia abierto.
   // En todas las demás páginas inicia cerrado, siguiendo el estándar TORITO.
   const archivoActual = decodeURIComponent((window.location.pathname || "").split("/").pop() || "").toLowerCase();
-  const esPaginaPrincipal = archivoActual === "banco santa fe - página principal.html";
+  const esPaginaPrincipal = archivoActual === "banco nación - página principal.html";
 
   function ajustarPantalla() {
     // Página Principal: abierta en computadoras y cerrada en celulares.
