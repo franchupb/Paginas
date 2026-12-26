@@ -4487,10 +4487,12 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
     });
 
     actualizarEstadoGuardado(
-      microcicloGuardado
-        ? "Microciclo guardado · " + hora
-        : "Borrador guardado automáticamente · " + hora,
-      false
+      recuperacionActiva
+        ? "Borrador recuperado · guardado solo en este dispositivo · " + hora
+        : microcicloGuardado
+          ? "Microciclo guardado · " + hora
+          : "Borrador guardado automáticamente · " + hora,
+      Boolean(recuperacionActiva)
     );
 
     actualizarSelectorSemana();
@@ -4958,12 +4960,14 @@ function actualizarControlesRecuperacionBorradorPlanificacion() {
   const publicar = document.getElementById("botonPublicarBorradorRecuperado");
   const cancelar = document.getElementById("botonCancelarRecuperacionBorrador");
   const selectorCategoria = document.getElementById("selectCategoria");
+  const selectorGlobal = document.getElementById("toritoCategoriaGlobal");
   const selectorSemana = document.getElementById("selectMicrociclo");
   const anterior = document.getElementById("botonMicrocicloAnterior");
   const siguiente = document.getElementById("botonMicrocicloSiguiente");
   if (publicar) publicar.hidden = !activo;
   if (cancelar) cancelar.hidden = !activo;
   if (selectorCategoria) selectorCategoria.disabled = activo;
+  if (selectorGlobal) selectorGlobal.disabled = activo;
   if (selectorSemana) selectorSemana.disabled = activo || !toritoObtenerRangoMacrociclo().valido;
   if (anterior) anterior.disabled = activo || semanaActual <= 1;
   if (siguiente) siguiente.disabled = activo || semanaActual >= toritoObtenerRangoMacrociclo().cantidadSemanas;
@@ -4996,7 +5000,9 @@ async function cargarBorradorEnEditorPlanificacion(item) {
   }
   try {
     exigirCategoriaPlanificacion(item.categoria);
-    const visible = borradoresVisiblesConflictoPlanificacion().some(actual => actual.id === item.id);
+    const visible = borradoresVisiblesConflictoPlanificacion().some(actual =>
+      (item.id && actual.id === item.id) || (!item.id && actual.clave === item.clave && actual.creadoEn === item.creadoEn)
+    );
     if (!visible) throw new Error("No tenés permiso para acceder a este borrador.");
     await window.firebasePlanificacionReady;
     const remoto = await window.consultarMicrocicloConflictoNube(item.categoria, item.claveSemana);
@@ -5876,7 +5882,7 @@ function actualizarSelectorSemana(){
  if(!rango.valido){const o=document.createElement("option");o.value="";o.textContent="Configurá el macrociclo completo";selector.appendChild(o);selector.disabled=true;if(prev)prev.disabled=true;if(next)next.disabled=true;return;}
  selector.disabled=false;
  for(let n=1;n<=rango.cantidadSemanas;n++){const key=obtenerClaveSemana(n,CICLO_NUEVO),fecha=sumarDiasISO(rango.inicio,(n-1)*7),registro=obtenerRegistroSemana(n,categoriaActual,CICLO_NUEVO,fecha),periodo=toritoObtenerPeriodoPorFecha(fecha),estado=obtenerEstadoRegistroSemana(registro,categoriaActual,n,CICLO_NUEVO),o=document.createElement("option");o.value=key;o.textContent=`${periodo?periodo+" · ":""}Semana ${n} • ${formatearRangoMicrociclo(fecha)}${estado==="Guardada"?" · Guardada":estado==="Borrador"?" · Borrador":""}`;selector.appendChild(o);}
- selector.value=obtenerClaveSemana(semanaActual,CICLO_NUEVO);if(!selector.value&&selector.options.length){semanaActual=1;selector.value=obtenerClaveSemana(1,CICLO_NUEVO);}if(prev)prev.disabled=semanaActual<=1;if(next)next.disabled=semanaActual>=rango.cantidadSemanas;
+ selector.value=obtenerClaveSemana(semanaActual,CICLO_NUEVO);if(!selector.value&&selector.options.length){semanaActual=1;selector.value=obtenerClaveSemana(1,CICLO_NUEVO);}if(prev)prev.disabled=Boolean(recuperacionBorradorPlanificacion)||semanaActual<=1;if(next)next.disabled=Boolean(recuperacionBorradorPlanificacion)||semanaActual>=rango.cantidadSemanas;if(recuperacionBorradorPlanificacion)selector.disabled=true;
 }
 
 function seleccionarSemana(valor){
