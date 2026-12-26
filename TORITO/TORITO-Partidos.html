@@ -2923,6 +2923,7 @@ let migracionInicialRealizada = (() => {
         return false;
     }
 })();
+let migracionInicialEnCurso = false;
 
 function respaldarEnLocalStorage() {
     try {
@@ -3076,10 +3077,9 @@ function iniciarSincronizacionNube() {
             // registro borrado desde otro dispositivo reaparezca desde un
             // localStorage antiguo en cada actualización del listener.
             const primeraSincronizacion = !migracionInicialRealizada;
-            migracionInicialRealizada = true;
-            try {
-                localStorage.setItem(CLAVE_MIGRACION_FIXTURE, "1");
-            } catch (_) {}
+            if (primeraSincronizacion && migracionInicialEnCurso) return;
+            if (primeraSincronizacion) migracionInicialEnCurso = true;
+            let migracionCompleta = true;
             let partidosFinales = listaNube;
 
             if (primeraSincronizacion && listaNube.length === 0 && partidos.length > 0) {
@@ -3091,9 +3091,18 @@ function iniciarSincronizacionNube() {
                 for (const pLocal of partidosFinales) {
                     const guardado = await guardarPartidoEnNube(pLocal);
                     if (!guardado) {
+                        migracionCompleta = false;
                         console.warn("Quedó pendiente la migración de un partido local:", pLocal.id);
                     }
                 }
+                if (migracionCompleta) {
+                    migracionInicialRealizada = true;
+                    try { localStorage.setItem(CLAVE_MIGRACION_FIXTURE, "1"); } catch (_) {}
+                } else {
+                    renderizarFixture();
+                    actualizarIndicadorGuardado("offline", "⚠️ Hay partidos locales pendientes de sincronizar");
+                }
+                migracionInicialEnCurso = false;
                 return;
             }
 
@@ -3117,15 +3126,25 @@ function iniciarSincronizacionNube() {
                 for (const pendiente of pendientesDeSubir) {
                     const guardado = await guardarPartidoEnNube(pendiente);
                     if (!guardado) {
+                        migracionCompleta = false;
                         console.warn("Quedó pendiente la recuperación de un partido local:", pendiente.id);
                     }
                 }
             }
 
+            if (primeraSincronizacion && migracionCompleta) {
+                migracionInicialRealizada = true;
+                try { localStorage.setItem(CLAVE_MIGRACION_FIXTURE, "1"); } catch (_) {}
+            }
             partidos = partidosFinales;
             respaldarEnLocalStorage();
             renderizarFixture();
-            actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            if (primeraSincronizacion && !migracionCompleta) {
+                actualizarIndicadorGuardado("offline", "⚠️ Hay partidos locales pendientes de sincronizar");
+            } else {
+                actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            }
+            if (primeraSincronizacion) migracionInicialEnCurso = false;
         },
         error => {
             console.error("No se pudo cargar el fixture desde Firestore:", error);
