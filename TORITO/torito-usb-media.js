@@ -123,9 +123,20 @@
       return '<article class="usb-media-item"><button type="button" class="usb-media-select" data-usb-select="' + esc(item.path) + '" aria-pressed="' + active + '"><span class="usb-media-icon">' + icon + '</span><span class="usb-media-name"><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + ' · ' + humanSize(item.size) + '</small></span><span class="usb-media-kind">' + (active ? "Seleccionado" : "Seleccionar") + '</span></button><button type="button" class="btn light small" data-usb-play="' + esc(item.path) + '">Abrir</button></article>';
     }).join("") : '<p class="usb-media-empty">Todavía no hay archivos cargados. Conectá el USB/SSD o elegí archivos desde la aplicación Archivos.</p>';
   }
+  function openLinkedFile(linked) {
+    if (!linked) return;
+    if (state.files.has(linked.path)) { openFile(linked.path); return; }
+    const matches = [...state.files.values()].filter(item =>
+      item.name === linked.name && (!Number(linked.size) || Number(item.size) === Number(linked.size))
+    );
+    if (matches.length === 1) { openFile(matches[0].path); return; }
+    status(matches.length
+      ? "Hay varios archivos con ese nombre y tamaño. Seleccioná el correcto en la lista y volvé a abrirlo."
+      : "No se encontró el archivo vinculado. Conectá el USB/SSD o volvé a elegir el archivo desde Archivos.", "warn");
+  }
   async function openFile(path) {
     const item = state.files.get(path);
-    if (!item) return;
+    if (!item) { status("El archivo no está disponible. Conectá el USB/SSD y actualizá la lista.", "warn"); return; }
     try {
       const file = await getFile(item);
       if (!file) throw new Error("El archivo ya no está disponible. Volvé a seleccionar el USB/SSD.");
@@ -170,7 +181,7 @@
     }));
     host.querySelectorAll("[data-usb-linked-open]").forEach(button => button.addEventListener("click", () => {
       const item = linked[Number(button.dataset.usbLinkedOpen)];
-      if (item) openFile(item.path);
+      if (item) openLinkedFile(item);
     }));
   }
   function injectStyles() {
