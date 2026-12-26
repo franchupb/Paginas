@@ -1235,17 +1235,22 @@ function renderizarSeguimientoTemporal(){
  $("btnGuardarSeguimientoTemporal").addEventListener("click",()=>guardarSeguimientoTemporal().catch(e=>estado(e.message,"error")));
 }
 async function guardarSeguimientoTemporal(){
- asegurarAcceso();if(!videoActual||!secuenciaDetecciones.length)throw new Error("No hay trayectorias para guardar.");
- const selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")];
- for(const tr of secuenciaDetecciones){
-  const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
-  for(const d of tr.muestras){
-   await addDoc(collection(db,COLECCION),{tipoRegistro:"deteccion_asistida",categoria:categoriaVideoActiva(videoActual),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,puntuacionEnlace:Number(d.puntuacionEnlace)||0,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+  asegurarAcceso();if(!videoActual||!secuenciaDetecciones.length)throw new Error("No hay trayectorias para guardar.");
+  const categoriaVideo=categoriaVideoActiva(videoActual),selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")],registros=[];
+  for(const tr of secuenciaDetecciones){
+   const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
+   for(const d of tr.muestras){
+    registros.push({tipoRegistro:"deteccion_asistida",categoria:categoriaVideo,videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,puntuacionEnlace:Number(d.puntuacionEnlace)||0,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid,_syncRevision:0});
+   }
   }
- }
- $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
- estado("Seguimiento temporal guardado.","ok");
+  if(!registros.length)throw new Error("No hay muestras de trayectoria para guardar.");
+  if(registros.length>450)throw new Error("Hay más de 450 muestras. Reducí el análisis para guardar en una operación segura.");
+  const referencias=registros.map(()=>doc(collection(db,COLECCION)));
+  await runTransaction(db,async tx=>{referencias.forEach((ref,i)=>tx.set(ref,registros[i]));});
+  $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
+  estado("Seguimiento temporal guardado.","ok");
 }
+
 function renderizarDetecciones(){
  const cont=$("resultadosDeteccion");
  if(!deteccionesFotograma.length){cont.innerHTML='<div class="vacio">No se detectaron personas ni pelota en este fotograma.</div>';return;}
