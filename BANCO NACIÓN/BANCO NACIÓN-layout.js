@@ -57,6 +57,13 @@
         ["BANCO NACIÓN - Lesiones.html", "Lesiones", false],
         ["BANCO NACIÓN - Psicología.html", "Psicología", true]
       ]
+    },
+    {
+      id: "grupoAdministracion",
+      nombre: "ADMINISTRACIÓN",
+      paginas: [
+        ["BANCO NACIÓN - Usuarios.html", "Usuarios", false]
+      ]
     }
   ];
 
@@ -888,6 +895,15 @@
     bloque.appendChild(submenu);
     sidebar.appendChild(bloque);
   });
+
+  // La sección de usuarios solo se muestra a administradores.
+  const grupoAdministracion = sidebar.querySelector("#grupoAdministracion");
+  const actualizarAccesoAdministracion = () => {
+    const permisos = window.BANCO_NACION_PERMISOS;
+    if (grupoAdministracion) grupoAdministracion.hidden = permisos?.rol !== "admin";
+  };
+  actualizarAccesoAdministracion();
+  window.addEventListener("banco_santa_fe-permisos-listos", actualizarAccesoAdministracion);
 
   // Ancla oculta de compatibilidad: algunas páginas antiguas todavía buscan
   // #cerrarSesion al inicializar sus scripts. El cierre visible vive en el perfil.
