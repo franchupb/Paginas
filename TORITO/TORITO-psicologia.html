@@ -214,7 +214,7 @@ body.informe-modal-open{overflow:hidden}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="torito_psicologia_v1",fields=["tipo","fecha","categoria","jugadora","tema","descripcion","responsable"];
-function normalizarCategoriaPsicologia(valor){return String(valor||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function normalizarCategoriaPsicologia(valor){return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function puedeVerCategoriaPsicologia(categoria){const p=window.TORITO_PERMISOS;if(!p)return false;if(p.rol==="admin")return true;return Array.isArray(p.categorias)&&p.categorias.some(c=>normalizarCategoriaPsicologia(c)===normalizarCategoriaPsicologia(categoria))&&normalizarCategoriaPsicologia(categoria)!=="todas"}
 function puedeGestionarRegistroPsicologia(record){return !!record&&window.TORITO_PERMISOS?.puedeEditar===true&&puedeVerCategoriaPsicologia(record.categoria)}
 let records=[],toastTimer=null,cloudReady=false,canEdit=false,canDelete=false;
@@ -299,13 +299,13 @@ import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc,getDoc,query,whe
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth");
 const db=getFirestore(app),path="torito_psicologia",col=collection(db,path);
+const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
+if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
 const perfil=permisosIniciales;
-const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const puedeVerCategoria=categoria=>perfil.rol==="admin"||(Array.isArray(perfil.categorias)&&perfil.categorias.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria))&&normalizarCategoria(categoria)!=="todas");
 const categoriasConsulta=Array.isArray(perfil.categorias)?perfil.categorias.filter(c=>normalizarCategoria(c)!=="todas"):[];
 if(perfil.rol!=="admin"&&!categoriasConsulta.length)throw new Error("El perfil no tiene categorías habilitadas para Psicología.");
-const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
-if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
 window.__clubModuleCloud={
  save:async r=>{if(perfil.puedeEditar!==true||!puedeVerCategoria(r?.categoria))throw new Error("No tenés permiso para guardar en esta categoría.");return setDoc(doc(db,path,String(r.id)),r)},
  remove:async id=>{if(perfil.puedeEliminar!==true)throw new Error("No tenés permiso para eliminar registros.");const ref=doc(db,path,String(id)),snap=await getDoc(ref);if(!snap.exists())return;if(!puedeVerCategoria(snap.data()?.categoria))throw new Error("No tenés permiso para eliminar registros de esta categoría.");return deleteDoc(ref)}
@@ -322,14 +322,17 @@ onSnapshot(consulta,snap=>{
 </script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,onSnapshot,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth"),db=getFirestore(app);
-const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
-if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
-onSnapshot(collection(db,"torito_jugadoras"),snap=>{
+const permisosJugadoras=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
+if(!permisosJugadoras)throw new Error("No se pudo validar el perfil de TORITO.");
+const categoriasJugadoras=Array.isArray(permisosJugadoras.categorias)?permisosJugadoras.categorias:[];
+const consultaJugadoras=permisosJugadoras.rol==="admin"?collection(db,"torito_jugadoras"):query(collection(db,"torito_jugadoras"),where("categoria","in",categoriasJugadoras));
+const puedeVerCategoriaJugadoras=categoria=>permisosJugadoras.rol==="admin"||categoriasJugadoras.some(c=>String(c||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")===String(categoria||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
+onSnapshot(consultaJugadoras,snap=>{
  const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
- const opts=snap.docs.map(d=>{const x=d.data(),nombre=x.nombreCompleto||[x.nombre,x.apellido].filter(Boolean).join(" ")||x.nombre||d.id;return {nombre,categoria:x.categoria||x.division||""}}).filter(x=>puedeVerCategoria(x.categoria)).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+ const opts=snap.docs.map(d=>{const x=d.data(),nombre=x.nombreCompleto||[x.nombre,x.apellido].filter(Boolean).join(" ")||x.nombre||d.id;return {nombre,categoria:x.categoria||x.division||""}}).filter(x=>puedeVerCategoriaJugadoras(x.categoria)).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
  sel.innerHTML='<option value="">Seleccionar jugadora</option>'+opts.map(x=>'<option data-cat="'+escAttr(x.categoria)+'" value="'+escAttr(x.nombre)+'">'+escText(x.nombre)+'</option>').join("");
  if([...sel.options].some(o=>o.value===old))sel.value=old;
 },err=>{console.warn("No se pudo cargar el plantel",err);const sel=document.getElementById("jugadora");if(sel)sel.innerHTML='<option value="">No se pudo cargar el plantel</option>'});
