@@ -68,7 +68,8 @@
     const mime = String(type || "").toLowerCase();
     if (mime && mime !== "application/octet-stream" && mime !== "binary/octet-stream") return mime;
     return mimeFromName(name);
-  }\n  function mimeFromName(name) {
+  }
+  function mimeFromName(name) {
     const ext = String(name).split(".").pop().toLowerCase();
     return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",avi:"video/x-msvideo",mkv:"video/x-matroska",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
   }
