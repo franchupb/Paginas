@@ -2746,7 +2746,14 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
     const dbNube = getFirestore(app);
     const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
     if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
-    const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
+    const referenciaLegada = doc(dbNube, "torito_planificacionTORITO", "principal");
+    const categoriasBase = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+    const esAdminPlanificacionInicio = permisosIniciales.rol === "admin";
+    const categoriasVisiblesInicio = esAdminPlanificacionInicio
+      ? categoriasBase
+      : categoriasBase.filter(categoria => puedeVerCategoriaDashboard(categoria));
+    const idCategoriaInicio = categoria => String(categoria || "").normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaInicio || ""))) return "";
@@ -2819,11 +2826,42 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
       });
       return resultado;
     };
-    onSnapshot(referencia, snapshot => {
-      const datos = snapshot.exists() ? (snapshot.data()?.datos || {}) : {};
+    const datosPorCategoriaInicio = new Map();
+    let datosLegadosInicio = {};
+    const actualizarCalendarioInicio = () => {
+      const datos = {};
+      categoriasVisiblesInicio.forEach(categoria => {
+        const nuevos = datosPorCategoriaInicio.get(idCategoriaInicio(categoria));
+        if (nuevos && Object.keys(nuevos).length) {
+          datos[categoria] = nuevos;
+          return;
+        }
+        // El documento histórico compartido queda reservado al administrador.
+        if (esAdminPlanificacionInicio) {
+          const clave = Object.keys(datosLegadosInicio).find(item =>
+            idCategoriaInicio(item) === idCategoriaInicio(categoria));
+          if (clave) datos[categoria] = datosLegadosInicio[clave];
+        }
+      });
       window.actividadesPlanificacionNube = construirActividades(datos);
       if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
-    }, error => console.error("No se pudo sincronizar el calendario de Inicio:", error));
+    };
+    categoriasVisiblesInicio.forEach(categoria => {
+      const referenciaCategoria = doc(dbNube, "torito_planificacion_categoriasTORITO", idCategoriaInicio(categoria));
+      onSnapshot(referenciaCategoria, snapshot => {
+        const datos = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos : {};
+        datosPorCategoriaInicio.set(idCategoriaInicio(categoria), datos);
+        actualizarCalendarioInicio();
+      }, error => console.error("No se pudo sincronizar la categoría " + categoria + " en Inicio:", error));
+    });
+    if (esAdminPlanificacionInicio) {
+      onSnapshot(referenciaLegada, snapshot => {
+        datosLegadosInicio = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos : {};
+        actualizarCalendarioInicio();
+      }, error => console.error("No se pudo leer el respaldo histórico de Planificación en Inicio:", error));
+    }
   } catch (error) {
     console.error("No se pudo iniciar la sincronización del calendario de Inicio:", error);
   }
