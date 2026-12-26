@@ -1192,7 +1192,7 @@ a {
 
           <div class="panel-cabecera">
             <div>
-              <h3>ÚLTIMOS PARTIDOS JUGADOS</h3>
+              <h3>⚽ ÚLTIMOS PARTIDOS</h3>
               <p>Últimos 2 encuentros disputados </p>
             </div>
 
@@ -1250,7 +1250,7 @@ a {
 
         <div class="panel-cabecera">
           <div>
-            <h3>Calendario del club</h3>
+            <h3>CALENDARIO DEL CLUB</h3>
             <p>Actividades guardadas en el Calendario</p>
           </div>
 
@@ -1780,14 +1780,31 @@ function fechaFixture(partido) {
   return fechaISOValida(valor);
 }
 
+function obtenerGolesBanco(partido) {
+  return partido.golesbanco_santa_fe ??
+    partido.golesBancoNacion ??
+    partido.golesBANCO_NACION ??
+    partido.golesBanco ??
+    partido.golesLocal ??
+    "";
+}
+
+function obtenerGolesRival(partido) {
+  return partido.golesRival ??
+    partido.marcadorRival ??
+    partido.golesVisitante ??
+    "";
+}
+
 function partidoTieneMarcador(partido) {
+  const golesBanco = obtenerGolesBanco(partido);
+  const golesRival = obtenerGolesRival(partido);
+
   const tieneGolesSeparados =
-    partido.golesbanco_santa_fe !== undefined &&
-    partido.golesbanco_santa_fe !== null &&
-    String(partido.golesbanco_santa_fe).trim() !== "" &&
-    partido.golesRival !== undefined &&
-    partido.golesRival !== null &&
-    String(partido.golesRival).trim() !== "";
+    golesBanco !== undefined && golesBanco !== null &&
+    String(golesBanco).trim() !== "" &&
+    golesRival !== undefined && golesRival !== null &&
+    String(golesRival).trim() !== "";
 
   const tieneResultadoTexto =
     partido.resultado !== undefined &&
@@ -1871,16 +1888,16 @@ function crearPartidoJugadoCard(partido) {
   const marcador = document.createElement("div");
   marcador.className = "marcador";
 
+  const golesBanco = obtenerGolesBanco(partido);
+  const golesRival = obtenerGolesRival(partido);
   const tieneGoles =
-    partido.golesbanco_santa_fe !== undefined &&
-    partido.golesbanco_santa_fe !== null &&
-    String(partido.golesbanco_santa_fe).trim() !== "" &&
-    partido.golesRival !== undefined &&
-    partido.golesRival !== null &&
-    String(partido.golesRival).trim() !== "";
+    golesBanco !== undefined && golesBanco !== null &&
+    String(golesBanco).trim() !== "" &&
+    golesRival !== undefined && golesRival !== null &&
+    String(golesRival).trim() !== "";
 
   if (tieneGoles) {
-    marcador.textContent = `${partido.golesbanco_santa_fe} - ${partido.golesRival}`;
+    marcador.textContent = `${golesBanco} - ${golesRival}`;
   } else if (partido.resultado) {
     marcador.textContent = String(partido.resultado).trim();
   } else {
