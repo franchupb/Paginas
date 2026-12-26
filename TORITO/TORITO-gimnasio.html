@@ -2474,6 +2474,38 @@ a:focus-visible,
     display: none !important;
   }
 }
+
+/* RESOLUCIÓN SEGURA DE CONFLICTOS */
+.conflicto-gimnasio {
+  margin: 0 0 22px;
+  padding: 20px;
+  border: 1px solid #e7b56e;
+  border-left: 4px solid #d98a20;
+  border-radius: 13px;
+  background: #fffaf1;
+  box-shadow: var(--sombra);
+}
+.conflicto-gimnasio h3 { margin: 0 0 7px; color: #603b0c; font-size: 17px; }
+.conflicto-gimnasio p { margin: 0 0 13px; color: #755a34; font-size: 12px; line-height: 1.65; }
+.conflicto-resumen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.conflicto-version { padding:12px; border:1px solid #eadfce; border-radius:9px; background:#fff; min-width:0; }
+.conflicto-version strong { display:block; margin-bottom:5px; font-size:12px; color:#333; }
+.conflicto-version span { display:block; color:#777; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+.conflicto-acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.conflicto-comparacion { margin-top:16px; padding-top:14px; border-top:1px solid #eadfce; }
+.conflicto-comparacion h4 { margin:0 0 6px; color:#333; font-size:13px; }
+.conflicto-lista { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.conflicto-item { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); align-items:center; gap:12px; padding:10px; border:1px solid #e9e9e9; border-radius:9px; background:#fff; }
+.conflicto-item strong { display:block; color:#333; font-size:11px; overflow-wrap:anywhere; }
+.conflicto-item small { display:block; margin-top:3px; color:#777; font-size:10px; }
+.conflicto-item select { width:100%; min-height:38px; padding:7px 9px; border:1px solid #d9dce1; border-radius:7px; background:#fff; color:#333; font-size:11px; }
+.conflicto-ayuda { margin-top:10px !important; font-size:10px !important; }
+@media(max-width:600px) {
+  .conflicto-resumen { grid-template-columns:1fr; }
+  .conflicto-item { grid-template-columns:1fr; }
+  .conflicto-acciones .boton { width:100%; white-space:normal; }
+}
+
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -2577,6 +2609,8 @@ a:focus-visible,
   </aside>
 
   <main class="contenido">
+
+    <section class="conflicto-gimnasio oculto" id="panelConflictoGimnasio" role="alert" aria-live="polite"></section>
 
     <section class="cabecera-pagina">
       <h2>Gimnasio</h2>
@@ -2848,6 +2882,42 @@ const firebaseConfig = {
 
   window.establecerRevisionGimnasioNube = revision => {
     revisionGimnasioNube = Number.isSafeInteger(revision) ? revision : 0;
+  };
+
+  // Resolución explícita: la transacción comprueba que la versión comparada
+  // siga siendo la actual antes de aceptar una elección local o combinada.
+  window.resolverGimnasioConflicto = async (estrategia, datos, revisionEsperada) => {
+    return runTransaction(dbCloud, async transaccion => {
+      const actual = await transaccion.get(referenciaCloud);
+      const contenidoActual = actual.exists() ? (actual.data() || {}) : {};
+      const revisionActual = Number.isSafeInteger(contenidoActual.revision)
+        ? contenidoActual.revision : 0;
+
+      if (revisionActual !== revisionEsperada) {
+        const conflicto = new Error("La nube volvió a cambiar mientras resolvías el conflicto. Actualizá la comparación antes de continuar.");
+        conflicto.code = "gimnasio/conflict";
+        throw conflicto;
+      }
+
+      if (estrategia === "nube") {
+        return {
+          datos: contenidoActual.datos || {},
+          revision: revisionActual
+        };
+      }
+
+      const copia = JSON.parse(JSON.stringify(datos || {}));
+      const nuevaRevision = revisionActual + 1;
+      transaccion.set(referenciaCloud, {
+        datos: copia,
+        revision: nuevaRevision,
+        actualizado: serverTimestamp()
+      });
+      return { datos: copia, revision: nuevaRevision };
+    }).then(resultado => {
+      revisionGimnasioNube = resultado.revision;
+      return resultado;
+    });
   };
 
   return true;
@@ -3564,20 +3634,23 @@ function guardarDB() {
         mostrarEstado("Rutinas guardadas y sincronizadas con la nube.");
         console.log("TORITO: Rutinas sincronizadas con Firestore.");
       })
-      .catch(error => {
-        // Ante conflicto o error de red se bloquean nuevas escrituras automáticas.
-        // La copia local permanece intacta para una recuperación controlada.
+      .catch(async error => {
+        // Ante conflicto se preservan ambas versiones y se bloquea toda subida automática.
         nubeListaParaGuardar = false;
-        if (error.code === "gimnasio/conflict") {
-          try { localStorage.setItem(CONFLICT_KEY, "1"); } catch {}
-        }
         console.error("ERROR AL GUARDAR EN FIREBASE:", error);
 
-        mostrarEstado(
-          error.code === "gimnasio/conflict"
-            ? "Conflicto entre dispositivos: tus cambios siguen guardados en este equipo. Recargá los datos antes de volver a guardar."
-            : "No se pudo sincronizar. Tus cambios siguen guardados en este equipo. Revisá la conexión antes de reintentar."
-        );
+        if (error.code === "gimnasio/conflict") {
+          try {
+            const actual = await window.cargarGimnasioNube();
+            const conflicto = guardarConflictoGimnasio(actual.datos, actual.revision);
+            renderizarConflictoGimnasio(conflicto);
+          } catch (lecturaError) {
+            console.error("No se pudo recuperar la versión de Firebase para comparar:", lecturaError);
+            mostrarEstado("Conflicto detectado. Tus datos locales están protegidos, pero no se pudo leer la copia de Firebase. Revisá la conexión para comparar.");
+          }
+        } else {
+          mostrarEstado("No se pudo sincronizar. Tus cambios siguen guardados en este equipo. Revisá la conexión antes de reintentar.");
+        }
       });
 
     return true;
@@ -5161,7 +5234,237 @@ document.addEventListener("keydown", e => {
    INICIALIZACIÓN
 ===================================================== */
 
-async function sincronizarGimnasioConNube() {
+async 
+function clonarDatosGimnasio(datos) {
+  return JSON.parse(JSON.stringify(datos && typeof datos === "object" ? datos : {}));
+}
+
+function leerConflictoGimnasio() {
+  try {
+    const valor = localStorage.getItem(CONFLICT_KEY);
+    if (!valor) return null;
+    const conflicto = JSON.parse(valor);
+    return conflicto && typeof conflicto === "object" ? conflicto : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarConflictoGimnasio(datosNube, revisionNube) {
+  const conflicto = {
+    version: 1,
+    detectado: new Date().toISOString(),
+    local: clonarDatosGimnasio(db),
+    nube: clonarDatosGimnasio(datosNube || {}),
+    revisionNube: Number.isSafeInteger(revisionNube) ? revisionNube : 0
+  };
+  localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
+  return conflicto;
+}
+
+function nombreRutinaConflicto(rutina, indice) {
+  if (!rutina) return "Registro vacío";
+  return String(rutina.nombre || (rutina.eliminada ? "Rutina eliminada" : "Rutina " + (indice + 1)));
+}
+
+function construirDatosCombinadosDesdeSeleccion(conflicto) {
+  const local = conflicto.local || {};
+  const nube = conflicto.nube || {};
+  const combinado = { ...nube, ...local };
+  const claves = new Set([
+    ...Object.keys(local).filter(k => Array.isArray(local[k])),
+    ...Object.keys(nube).filter(k => Array.isArray(nube[k]))
+  ]);
+
+  claves.forEach(clave => {
+    const listaLocal = Array.isArray(local[clave]) ? local[clave] : [];
+    const listaNube = Array.isArray(nube[clave]) ? nube[clave] : [];
+    const cantidad = Math.max(listaLocal.length, listaNube.length);
+    const lista = [];
+
+    for (let i = 0; i < cantidad; i++) {
+      const selector = document.querySelector('[data-conflicto-choice="' +
+        CSS.escape(encodeURIComponent(clave)) + '"][data-conflicto-index="' + i + '"]');
+      const origen = selector ? selector.value : "nube";
+      const elegido = origen === "local" ? listaLocal[i] : listaNube[i];
+      if (elegido !== undefined) lista[i] = clonarDatosGimnasio(elegido);
+    }
+    combinado[clave] = lista;
+  });
+
+  return combinado;
+}
+
+function renderizarConflictoGimnasio(conflicto) {
+  const panel = $("panelConflictoGimnasio");
+  if (!panel) return;
+
+  panel.classList.remove("oculto");
+  const fecha = conflicto.detectado
+    ? new Date(conflicto.detectado).toLocaleString("es-AR")
+    : "No disponible";
+  const revision = Number.isSafeInteger(conflicto.revisionNube)
+    ? conflicto.revisionNube : "No disponible";
+  const local = conflicto.local || {};
+  const nube = conflicto.nube || {};
+  const claves = new Set([
+    ...Object.keys(local).filter(k => Array.isArray(local[k])),
+    ...Object.keys(nube).filter(k => Array.isArray(nube[k]))
+  ]);
+  const items = [];
+
+  claves.forEach(clave => {
+    const a = Array.isArray(local[clave]) ? local[clave] : [];
+    const b = Array.isArray(nube[clave]) ? nube[clave] : [];
+    for (let i = 0; i < Math.max(a.length,b.length); i++) {
+      const x = a[i], y = b[i];
+      if (JSON.stringify(x) === JSON.stringify(y)) {
+        if (x !== undefined) items.push({clave,i,x,y,igual:true});
+        continue;
+      }
+      if (x === undefined && y === undefined) continue;
+      const fechaLocal = Date.parse(x?.actualizada || "") || 0;
+      const fechaNube = Date.parse(y?.actualizada || "") || 0;
+      items.push({clave,i,x,y,igual:false,preferido:fechaLocal > fechaNube ? "local" : "nube"});
+    }
+  });
+
+  const opciones = items.map(item => {
+    const titulo = escaparHTML(nombreRutinaConflicto(item.x || item.y,item.i));
+    const clave = escaparHTML(item.clave);
+    const descripcion = escaparHTML(item.clave + " · posición " + (item.i + 1));
+    if (item.igual) {
+      return '<div class="conflicto-item"><div><strong>' + titulo + '</strong><small>' + descripcion + ' · Sin diferencias</small></div><span>Coinciden</span></div>';
+    }
+    const valorLocal = item.x === undefined ? "No existe" : nombreRutinaConflicto(item.x,item.i);
+    const valorNube = item.y === undefined ? "No existe" : nombreRutinaConflicto(item.y,item.i);
+    return '<div class="conflicto-item"><div><strong>' + titulo + '</strong><small>' + descripcion + '<br>Local: ' + escaparHTML(valorLocal) + ' · Nube: ' + escaparHTML(valorNube) + '</small></div><select data-conflicto-choice="' + encodeURIComponent(item.clave) + '" data-conflicto-index="' + item.i + '" aria-label="Versión a conservar para ' + titulo + '"><option value="nube"' + (item.preferido === "nube" ? " selected" : "") + '>Conservar nube</option><option value="local"' + (item.preferido === "local" ? " selected" : "") + '>Conservar este dispositivo</option></select></div>';
+  }).join("");
+
+  panel.innerHTML = `
+    <h3>Conflicto de sincronización del Gimnasio</h3>
+    <p>Se detectaron cambios distintos entre este dispositivo y Firebase. La sincronización automática está pausada. Las dos copias se conservaron para que elijas cómo resolverlas.</p>
+    <div class="conflicto-resumen">
+      <div class="conflicto-version"><strong>Este dispositivo · copia local</strong><span>Se conserva en este navegador. Detectado: ${escaparHTML(fecha)}</span></div>
+      <div class="conflicto-version"><strong>Firebase · copia en la nube</strong><span>Revisión comparada: ${escaparHTML(revision)}. No se modificará hasta confirmar.</span></div>
+    </div>
+    <div class="conflicto-acciones">
+      <button type="button" class="boton boton-secundario" id="resolverUsarNube">Conservar versión de la nube</button>
+      <button type="button" class="boton boton-secundario" id="resolverUsarLocal">Conservar versión de este dispositivo</button>
+      <button type="button" class="boton boton-principal" id="resolverCombinar">Comparar y combinar</button>
+    </div>
+    <div class="conflicto-comparacion oculto" id="detalleComparacionConflicto">
+      <h4>Elegí qué versión conservar en cada rutina</h4>
+      <p class="conflicto-ayuda">La selección inicial favorece la fecha de modificación más reciente. Podés cambiar cada elección. Los registros iguales se conservan sin duplicarlos.</p>
+      <div class="conflicto-lista">${opciones || '<p>No se encontraron rutinas diferentes para combinar.</p>'}</div>
+      <div class="conflicto-acciones"><button type="button" class="boton boton-principal" id="confirmarCombinacion">Confirmar combinación</button></div>
+    </div>
+    <p class="conflicto-ayuda">Antes de aplicar una opción se vuelve a verificar la revisión de Firebase. Si la nube cambió desde esta comparación, no se sobrescribe nada y habrá que actualizarla.</p>
+  `;
+
+  $("resolverUsarNube").addEventListener("click", () => aplicarResolucionConflicto("nube", conflicto));
+  $("resolverUsarLocal").addEventListener("click", () => {
+    if (confirm("Vas a reemplazar la versión de Firebase por la copia local de este dispositivo. Se conservará una copia local previa. ¿Continuar?")) {
+      aplicarResolucionConflicto("local", conflicto);
+    }
+  });
+  $("resolverCombinar").addEventListener("click", () => {
+    $("detalleComparacionConflicto").classList.toggle("oculto");
+  });
+  $("confirmarCombinacion").addEventListener("click", () => {
+    if (confirm("Se guardará en Firebase la combinación que seleccionaste. ¿Confirmar?")) {
+      aplicarResolucionConflicto("combinar", conflicto);
+    }
+  });
+}
+
+async function aplicarResolucionConflicto(estrategia, conflicto) {
+  if (!esStaff) {
+    mostrarEstado("No tenés permisos para resolver conflictos del Gimnasio.");
+    return;
+  }
+  if (!conflicto || !Number.isSafeInteger(conflicto.revisionNube)) {
+    mostrarEstado("No se puede verificar la versión de la nube. Actualizá la comparación antes de resolver.");
+    return;
+  }
+
+  const panel = $("panelConflictoGimnasio");
+  panel.querySelectorAll("button").forEach(b => b.disabled = true);
+  mostrarEstado("Verificando la versión de Firebase y resolviendo el conflicto…");
+
+  try {
+    // Copia de seguridad adicional de ambas versiones antes de modificar Firebase.
+    const respaldo = {
+      fecha: new Date().toISOString(),
+      local: clonarDatosGimnasio(conflicto.local),
+      nube: clonarDatosGimnasio(conflicto.nube),
+      revisionNube: conflicto.revisionNube,
+      estrategia
+    };
+    localStorage.setItem(CONFLICT_KEY + "_respaldo_" + Date.now(), JSON.stringify(respaldo));
+
+    const datosElegidos = estrategia === "nube"
+      ? null
+      : estrategia === "local"
+        ? clonarDatosGimnasio(conflicto.local)
+        : construirDatosCombinadosDesdeSeleccion(conflicto);
+
+    const resultado = await window.resolverGimnasioConflicto(
+      estrategia, datosElegidos, conflicto.revisionNube
+    );
+
+    db = clonarDatosGimnasio(resultado.datos);
+    localStorage.setItem(KEY, JSON.stringify(db));
+    localStorage.removeItem(CONFLICT_KEY);
+    nubeListaParaGuardar = true;
+
+    rutinaActual = obtenerRutinaActual() || crearRutina();
+    tituloInput.value = rutinaActual.nombre || "";
+    semanasSelect.value = String(rutinaActual.semanas || 4);
+    actualizarModoVisual();
+    renderizarEditor();
+    renderizarBiblioteca();
+    panel.classList.add("oculto");
+    mostrarEstado(
+      estrategia === "nube"
+        ? "Conflicto resuelto. Se recuperó la versión confirmada en Firebase."
+        : "Conflicto resuelto. La versión elegida quedó guardada y sincronizada en Firebase."
+    );
+  } catch (error) {
+    console.error("No se pudo resolver el conflicto del Gimnasio:", error);
+    panel.querySelectorAll("button").forEach(b => b.disabled = false);
+    mostrarEstado(
+      error.code === "gimnasio/conflict"
+        ? "Firebase cambió mientras resolvías el conflicto. No se sobrescribió nada; actualizá la comparación."
+        : "No se pudo resolver el conflicto. Las dos versiones siguen conservadas."
+    );
+    if (error.code === "gimnasio/conflict") {
+      try {
+        const actual = await window.cargarGimnasioNube();
+        const actualizado = guardarConflictoGimnasio(actual.datos, actual.revision);
+        renderizarConflictoGimnasio(actualizado);
+      } catch (errorLectura) {
+        console.warn("No se pudo actualizar la comparación:", errorLectura);
+      }
+    }
+  }
+}
+
+async function prepararConflictoPendiente(datosNube, revisionNube) {
+  let conflicto = leerConflictoGimnasio();
+  if (!conflicto || !conflicto.local || !conflicto.nube) {
+    conflicto = guardarConflictoGimnasio(datosNube, revisionNube);
+  } else {
+    // Actualizar la nube de referencia, preservando la copia local original.
+    conflicto.nube = clonarDatosGimnasio(datosNube || {});
+    conflicto.revisionNube = Number.isSafeInteger(revisionNube) ? revisionNube : 0;
+    localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
+  }
+  nubeListaParaGuardar = false;
+  renderizarConflictoGimnasio(conflicto);
+}
+
+function sincronizarGimnasioConNube() {
   try {
     // La conexión a Firebase ocurre en segundo plano.
     await window.firebaseGimnasioReady;
@@ -5177,32 +5480,32 @@ async function sincronizarGimnasioConNube() {
       window.establecerRevisionGimnasioNube(resultadoNube?.revision ?? 0);
     }
 
-    // La nube y el almacenamiento local se comparan por actualización.
+    // Si existe un conflicto pendiente, conservar la copia local original y
+    // mostrar la comparación antes de combinar o escribir cualquier dato.
+    if (localStorage.getItem(CONFLICT_KEY)) {
+      await prepararConflictoPendiente(
+        datosNube && typeof datosNube === "object" ? datosNube : {},
+        resultadoNube?.revision ?? 0
+      );
+      rutinaActual = obtenerRutinaActual() || crearRutina();
+      tituloInput.value = rutinaActual.nombre || "";
+      semanasSelect.value = String(rutinaActual.semanas || 4);
+      renderizarEditor();
+      renderizarBiblioteca();
+      mostrarEstado("Conflicto pendiente: elegí cómo conservar las versiones. No se realizó ninguna sobrescritura.");
+      return;
+    }
+
+    // Sin conflicto pendiente, se conserva el comportamiento de sincronización
+    // inicial por fecha de actualización.
     db = combinarBases(
       db,
       datosNube && typeof datosNube === "object" ? datosNube : {}
     );
 
     DIVISIONES.forEach(division => asegurarRutinasGenerales(division));
-
-    obtenerTodasLasJugadoras().forEach(jugadora => {
-      asegurarRutinasIndividuales(jugadora);
-    });
-
+    obtenerTodasLasJugadoras().forEach(jugadora => asegurarRutinasIndividuales(jugadora));
     localStorage.setItem(KEY, JSON.stringify(db));
-
-    // Si hubo un conflicto entre dispositivos, no reintentar una subida automática
-    // ni siquiera después de recargar: primero debe resolverse explícitamente.
-    if (localStorage.getItem(CONFLICT_KEY) === "1") {
-      nubeListaParaGuardar = false;
-      rutinaActual = obtenerRutinaActual() || crearRutina();
-      tituloInput.value = rutinaActual.nombre || "";
-      semanasSelect.value = String(rutinaActual.semanas || 4);
-      renderizarEditor();
-      renderizarBiblioteca();
-      mostrarEstado("Hay un conflicto pendiente entre dispositivos. Los cambios locales se conservaron y la subida automática quedó pausada para evitar sobrescrituras.");
-      return;
-    }
 
     // Habilitar la nube recién después de terminar la lectura y combinación.
     nubeListaParaGuardar = true;
