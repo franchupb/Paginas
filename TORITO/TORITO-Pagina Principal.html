@@ -2091,7 +2091,12 @@ function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
   const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      const local = JSON.parse(raw);
+      return Array.isArray(local)
+        ? local.filter(j => puedeVerCategoriaDashboard(j?.categoria || j?.division))
+        : [];
+    } catch (e) {}
   }
   return [];
 }
