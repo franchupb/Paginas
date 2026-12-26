@@ -3515,7 +3515,10 @@ async function guardarPartido(event) {
         escudoAdiur: LOGO_TORITO_FIJO,
         escudoRival: escudoRival || (anterior?.escudoRival || ""),
         golesAdiur: golesAdiurIngresados,
-        golesRival: golesRivalIngresados
+        golesRival: golesRivalIngresados,
+        _syncRevision: Number.isSafeInteger(anterior?._syncRevision) && anterior._syncRevision >= 0
+            ? anterior._syncRevision
+            : 0
     };
 
     const btnGuardar = document.getElementById("btnGuardar");
@@ -3532,7 +3535,17 @@ async function guardarPartido(event) {
     cerrarModal();
     renderizarFixture();
 
-    await guardarPartidoEnNube(partido);
+    const guardado = await guardarPartidoEnNube(partido);
+    if (!guardado) {
+        if (anterior) {
+            partidos = partidos.map(p => String(p.id) === String(anterior.id) ? anterior : p);
+        } else {
+            partidos = partidos.filter(p => String(p.id) !== String(partido.id));
+        }
+        respaldarEnLocalStorage();
+        renderizarFixture();
+        alert("No se pudo confirmar el guardado en la nube. Se restauró la versión anterior para evitar sobrescribir cambios de otro dispositivo.");
+    }
     btnGuardar.disabled = false;
 }
 
