@@ -68,27 +68,16 @@ service cloud.firestore {
         (!hasDivision || canonicalCategory(categoria) == canonicalCategory(division)));
     }
     function categoryIdCategory(id) {
-      return
-        (id in ['sub10', 'Sub10'] ||
-         id.matches('^Sub_10_.*') || id.matches('^Sub10_.*') ||
-         id.matches('^__biblioteca__Sub_10_.*') || id.matches('^__biblioteca__Sub10_.*') ||
-         id == 'diasEntrenamientoSemanaTORITO_sub%2010') ? 'Sub 10' :
-        (id in ['sub12', 'Sub12'] ||
-         id.matches('^Sub_12_.*') || id.matches('^Sub12_.*') ||
-         id.matches('^__biblioteca__Sub_12_.*') || id.matches('^__biblioteca__Sub12_.*') ||
-         id == 'diasEntrenamientoSemanaTORITO_sub%2012') ? 'Sub 12' :
-        (id in ['sub14', 'Sub14'] ||
-         id.matches('^Sub_14_.*') || id.matches('^Sub14_.*') ||
-         id.matches('^__biblioteca__Sub_14_.*') || id.matches('^__biblioteca__Sub14_.*') ||
-         id == 'diasEntrenamientoSemanaTORITO_sub%2014') ? 'Sub 14' :
-        (id in ['sub16', 'Sub16'] ||
-         id.matches('^Sub_16_.*') || id.matches('^Sub16_.*') ||
-         id.matches('^__biblioteca__Sub_16_.*') || id.matches('^__biblioteca__Sub16_.*') ||
-         id == 'diasEntrenamientoSemanaTORITO_sub%2016') ? 'Sub 16' :
-        (id in ['primera', 'Primera'] ||
-         id.matches('^Primera_.*') || id.matches('^primera_.*') ||
-         id.matches('^__biblioteca__Primera_.*') || id.matches('^__biblioteca__primera_.*') ||
-         id == 'diasEntrenamientoSemanaTORITO_primera') ? 'Primera' : '';
+      return id in ['sub10', 'Sub10'] ? 'Sub 10' :
+        id in ['sub12', 'Sub12'] ? 'Sub 12' :
+        id in ['sub14', 'Sub14'] ? 'Sub 14' :
+        id in ['sub16', 'Sub16'] ? 'Sub 16' :
+        id in ['primera', 'Primera'] ? 'Primera' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2010' ? 'Sub 10' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2012' ? 'Sub 12' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2014' ? 'Sub 14' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2016' ? 'Sub 16' :
+        id == 'diasEntrenamientoSemanaTORITO_primera' ? 'Primera' : '';
     }
     function categoryIdForScopedDocument(id) {
       return id in ['sub10', 'Sub10'] ? 'Sub 10' :
@@ -264,7 +253,8 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_testeos_torito/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
+      allow get: if canGetCategoryDocument(id, resource.data) ||
+        (activeUser() && !exists(/databases/$(database)/documents/torito_testeos_torito/$(id)));
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
