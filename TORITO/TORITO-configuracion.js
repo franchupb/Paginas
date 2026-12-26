@@ -213,9 +213,8 @@ async function executeReset(){
         status("resetStatus","Reinicio en curso · "+fmt(done)+" / "+fmt(total)+" documentos del respaldo.");
       }
     }
-    for(const item of LEGACY.filter(x=>resetSnapshot.ids.includes(x.reset))){
-      const ref=doc(db,...item.path),snap=await getDoc(ref);
-      if(snap.exists()){await deleteDoc(ref);done++;}
+    for(const path of Object.keys(resetSnapshot.payload.legacyDocuments)){
+      await deleteDoc(doc(db,...path.split("/")));done++;
     }
     status("resetStatus","Reinicio completado para los módulos seleccionados. Se conservaron Biblioteca, Testeos o cualquier módulo que no hayas marcado. Los archivos del USB permanecen intactos. Revisá el estado y el respaldo descargado.");
     $("resetPhrase").value="";
