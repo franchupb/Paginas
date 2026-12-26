@@ -161,6 +161,7 @@
 <p class="subtexto" id="estadoCampo">Activá “Marcar en cancha” y tocá una posición. Los movimientos se dibujan arrastrando.</p>
   <div id="listaMapasGuardados" class="lista-eventos"></div>
 </section>
+<details class="panel panel-pad" id="usbMediaDetails" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Gestor de archivos USB/SSD · conectar, explorar y revisar vínculos</summary><div id="usbMediaManager" style="margin-top:12px"></div></details>
 <section class="panel panel-pad">
 <div class="seccion-titulo"><div><h3>Biblioteca de videos</h3><p class="subtexto">Partidos completos, grabaciones propias y enlaces a Veo.</p></div><button class="btn btn-primary" id="btnAgregarVideo">＋ Agregar video</button></div>
 <div id="estadoVideosPendientes" class="estado oculto" style="margin-bottom:12px" role="status"><span id="textoVideosPendientes"></span> <button type="button" class="btn btn-light" id="btnReintentarVideosPendientes">Reintentar sincronización</button></div>
@@ -207,7 +208,7 @@
 <div class="modal"><div class="modal-head"><h3 id="modalVideoTitulo">Agregar material audiovisual</h3><button class="icon-btn" data-cerrar="modalVideo" aria-label="Cerrar">✕</button></div>
 <div class="tabs"><button class="tab active" data-tipo="archivo">Abrir archivo local</button><button class="tab" data-tipo="veo">Enlace Veo / externo</button></div>
 <form id="formVideo"><div id="bloqueArchivo" class="form-grid">
-<div class="campo full"><label for="archivoVideo">ARCHIVO DE VIDEO</label><input id="archivoVideo" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" required><small>MP4, WebM o MOV. El archivo se guarda en este navegador y dispositivo; solo la ficha se sincroniza con el cuerpo técnico. Máximo 2 GB por archivo.</small></div>
+<div class="campo full"><label for="archivoVideo">ARCHIVO DE VIDEO EN ESTE DISPOSITIVO</label><input id="archivoVideo" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v"><small>El archivo se conserva en este navegador y dispositivo; solo la ficha se sincroniza. Máximo 2 GB.</small><div class="acciones" style="margin-top:9px"><button class="btn" type="button" id="btnElegirVideoUSB">Elegir desde USB/SSD</button><span class="subtexto" id="videoUsbSeleccionado" role="status">También podés usar un archivo local.</span></div></div>
 </div><div id="bloqueEnlace" class="form-grid oculto">
 <div class="campo full"><label for="urlVideo">ENLACE DE VEO O VIDEO EXTERNO</label><input id="urlVideo" type="url" placeholder="https://…"><small>Guardamos el enlace original. Los enlaces privados de Veo pueden requerir iniciar sesión en Veo y abrirse en una pestaña nueva.</small></div>
 </div>
@@ -235,6 +236,7 @@
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 <script src="TORITO-layout.js?v=20261226-perf1"></script>
 <script src="TORITO-pitch-replay-config.js?v=2"></script>
+<script src="torito-usb-media.js?v=20261226-usb9"></script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, or, deleteDoc, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
