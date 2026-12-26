@@ -2307,7 +2307,7 @@ function normalizarRegistro(r){
         mecanismo:String(r.mecanismo||"No determinado"),gravedad:String(r.gravedad||"No evaluada"),estado:ESTADOS.includes(r.estado)?r.estado:"Pendiente de evaluación",
         proximoControl:String(r.proximoControl||""),fechaRetorno:String(r.fechaRetorno||""),autorizacionRetorno:String(r.autorizacionRetorno||"No evaluada / no consta"),profesional:String(r.profesional||""),
         descripcion:String(r.descripcion||""),atencionInicial:String(r.atencionInicial||""),restricciones:String(r.restricciones||""),observaciones:String(r.observaciones||""),seguimientos,rutina,
-        creadoEn:String(r.creadoEn||new Date().toISOString()),actualizadoEn:String(r.actualizadoEn||"")
+        creadoEn:String(r.creadoEn||new Date().toISOString()),actualizadoEn:String(r.actualizadoEn||""),_syncRevision:Number.isSafeInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0
     };
 }
 function cargarRegistros(){const v=leerJSON(STORAGE_KEY);registros=Array.isArray(v)?v.map(normalizarRegistro).filter(r=>r&&r.jugadora&&r.fecha):[];}
