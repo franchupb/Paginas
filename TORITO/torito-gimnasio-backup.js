@@ -142,9 +142,19 @@
   status("Restaurando rutinas…","info");
   const result=await window.resolverGimnasioConflicto("local",restoreData,Number(cloud&&cloud.revision)||0);
   window.establecerRevisionGimnasioNube?.(result.revision);
-  localStorage.setItem(KEY,JSON.stringify(result.datos));
-  localStorage.removeItem(KEY+"_conflictoPendiente");
-  status("Rutinas restauradas. La página se actualizará para volver a cargar la versión de la nube.","ok");
+  let cacheLocalActualizada=true;
+  try{
+   localStorage.setItem(KEY,JSON.stringify(result.datos));
+   localStorage.removeItem(KEY+"_conflictoPendiente");
+  }catch(error){
+   // La transacción de nube ya confirmó la restauración. Un fallo de caché local
+   // no debe presentarse como si la escritura remota hubiera fallado.
+   cacheLocalActualizada=false;
+   console.warn("La nube restauró las rutinas, pero no se pudo actualizar la caché local:",error);
+  }
+  status(cacheLocalActualizada
+   ?"Rutinas restauradas en la nube. La página se actualizará para volver a cargar la versión sincronizada."
+   :"Rutinas restauradas en la nube. No se pudo actualizar la caché local; la página se recargará para recuperar los datos sincronizados.","ok");
   setTimeout(()=>location.reload(),900);
  }
  function init(){
