@@ -683,7 +683,7 @@ window.__clubModuleCloud={
    const snap=await tx.get(ref);
    if(!snap.exists())return {removed:false};
    const remoto=snap.data()||{};
-   const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();
+   const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
    const esAdmin=norm(permisos.rol)==="admin";
    if(!esAdmin&&!(permisos.categorias||[]).some(c=>norm(c)===norm(remoto.categoria)))throw new Error("No tenés permiso para eliminar ejercicios de "+String(remoto.categoria||"esta categoría")+".");
    const revisionRemota=Number(remoto._syncRevision)||0;
