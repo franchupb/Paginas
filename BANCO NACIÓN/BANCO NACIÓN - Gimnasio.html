@@ -2396,6 +2396,42 @@ a:focus-visible,
 .cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{position:relative;z-index:2;align-self:center;white-space:nowrap}
 @media(max-width:700px){.cabecera-pagina,.encabezado-calendario,.encabezado-seccion,.encabezado,.page-heading,header.page-heading{align-items:flex-start;flex-direction:column;padding:22px 20px;gap:15px;border-radius:18px}.cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{align-self:stretch;width:100%}}
 
+
+/* Selector integrado en la cabecera azul de BANCO NACIÓN */
+.cabecera-pagina .selector-categoria-panel,
+.cabecera-pagina .selector-categoria,
+.cabecera-pagina .selector-panel,
+.cabecera-pagina .selector-categoria-superior,
+.page-heading .selector-categoria-principal,
+.encabezado .selector-categoria,
+.encabezado-seccion .selector-panel {
+  box-sizing:border-box;
+  background:rgba(255,255,255,.09)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  border-radius:13px!important;
+  box-shadow:none!important;
+  color:#fff!important;
+}
+.cabecera-pagina .selector-categoria-panel label,
+.cabecera-pagina .selector-categoria label,
+.cabecera-pagina .selector-panel label,
+.cabecera-pagina .selector-categoria-superior strong,
+.cabecera-pagina .selector-categoria-superior span,
+.page-heading .selector-categoria-principal label,
+.page-heading .selector-categoria-texto,
+.page-heading .selector-categoria-texto p,
+.encabezado .selector-categoria,
+.encabezado-seccion .selector-panel label {color:#fff!important}
+.cabecera-pagina .selector-categoria-panel select,
+.cabecera-pagina .selector-categoria select,
+.cabecera-pagina .selector-panel select,
+.cabecera-pagina .selector-categoria-superior select,
+.page-heading .selector-categoria-principal select,
+.encabezado .selector-categoria select,
+.encabezado-seccion .selector-panel select {
+  background:#fff!important;color:#173b60!important;border-color:rgba(255,255,255,.35)!important
+}
+
 </style>
 <script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 </head>
@@ -2491,9 +2527,8 @@ a:focus-visible,
     <section class="cabecera-pagina">
       <h2>Gimnasio</h2>
       <p>Creá, organizá y consultá las rutinas de fuerza del plantel.</p>
-    </section>
-
-    <section class="selector-categoria-superior" aria-label="Selección de categoría del plantel">
+    
+<section class="selector-categoria-superior" aria-label="Selección de categoría del plantel">
       <div class="icono-categoria-superior" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <circle cx="9" cy="8" r="3"></circle>
@@ -2515,6 +2550,9 @@ a:focus-visible,
         </select>
       </div>
     </section>
+</section>
+
+    
 
     <section class="tarjeta tarjeta-configuracion" id="panelControlesRutina">
       <div class="cabecera-configuracion">
