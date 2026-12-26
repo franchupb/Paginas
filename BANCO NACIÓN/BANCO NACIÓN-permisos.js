@@ -363,6 +363,16 @@
   function aplicarAccesosPagina() {
     if (!configActiva) return;
     const pagina = paginaActual();
+    if (pagina === "banconación-usuarios.html" && configActiva.rol !== "admin") {
+      accesoPaginaDenegado = true;
+      mostrarErrorInicializacion(
+        new Error("La administración de usuarios está reservada a administradores."),
+        "Acceso restringido",
+        "Solo una cuenta administradora de BANCO NACIÓN puede consultar la lista de usuarios.",
+        { href: INICIO_URL, texto: "Volver al inicio" }
+      );
+      return false;
+    }
     if (configActiva.rol !== "admin" && Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => normalizarNombreArchivo(x) === pagina)) {
       accesoPaginaDenegado = true;
       mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de BANCO NACIÓN no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
