@@ -2887,8 +2887,10 @@ const firebaseConfig = {
   async function leerCategoriaGym(categoria){
     const destino=await getDoc(referenciaCategoriaGym(categoria));
     if(destino.exists())return {datos:destino.data()?.datos||{},revision:Number.isSafeInteger(destino.data()?.revision)?destino.data().revision:0};
-    // Compatibilidad temporal con el documento compartido mientras se completa
-    // la migración administrativa. El documento legado nunca se elimina.
+    // Los perfiles limitados nunca leen el documento histórico compartido:
+    // podría contener rutinas de categorías ajenas. Solo administración conserva
+    // el respaldo temporal mientras se verifica la migración completa.
+    if(permisos.rol!=="admin")return {datos:{},revision:0};
     const legado=await getDoc(referenciaCloud),contenido=legado.exists()?legado.data()||{}:{};
     return {datos:clavesGymDeCategoria(contenido.datos||{},categoria),revision:0};
   }
