@@ -104,11 +104,17 @@
   }
   async function refresh() {
     if (!state.root) state.root = await readRoot();
-    if (!state.root) { status("Conectá el USB/SSD para explorar sus archivos.", "warn"); renderFiles(); return; }
+    if (!state.root) {
+      state.files.clear();
+      state.mobileFiles.forEach((file,path) => state.files.set(path,{path,name:file.name,type:file.type||mimeFromName(file.name),size:file.size,lastModified:file.lastModified,source:"selection"}));
+      status("No hay carpeta USB/SSD conectada. Se conservan los archivos seleccionados manualmente en esta sesión.", "warn");
+      renderFiles(); return;
+    }
     try {
       if (!(await permission(state.root, true))) { status("El navegador necesita permiso para volver a leer el USB/SSD.", "warn"); return; }
       state.files.clear();
       await scanDirectory(state.root, "", 0);
+      state.mobileFiles.forEach((file,path) => { if(!state.files.has(path)) state.files.set(path,{path,name:file.name,type:file.type||mimeFromName(file.name),size:file.size,lastModified:file.lastModified,source:"selection"}); });
       status("USB/SSD conectado · " + state.files.size + " archivos encontrados. Los archivos no se copiaron a la nube.", "ok");
       renderFiles();
     } catch (error) {
@@ -120,9 +126,9 @@
     if (input) input.click();
   }
   function acceptFiles(files) {
-    Array.from(files || []).forEach(file => {
+    Array.from(files || []).forEach((file,index) => {
       if (!SUPPORTED.test(file.name)) return;
-      const path = "seleccionado/" + file.name;
+      const path = "seleccionado/" + encodeURIComponent(file.name) + "__" + file.size + "__" + file.lastModified + "__" + index;
       state.mobileFiles.set(path, file);
       state.files.set(path, { path, name: file.name, type: file.type || mimeFromName(file.name), size: file.size, lastModified: file.lastModified, source: "selection" });
     });
@@ -143,16 +149,24 @@
       return '<article class="usb-media-item"><button type="button" class="usb-media-select" data-usb-select="' + esc(item.path) + '" aria-pressed="' + active + '"><span class="usb-media-icon">' + icon + '</span><span class="usb-media-name"><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + ' · ' + humanSize(item.size) + '</small></span><span class="usb-media-kind">' + (active ? "Seleccionado" : "Seleccionar") + '</span></button><button type="button" class="btn light small" data-usb-play="' + esc(item.path) + '">Abrir</button></article>';
     }).join("") : '<p class="usb-media-empty">Todavía no hay archivos cargados. Conectá el USB/SSD o elegí archivos desde la aplicación Archivos.</p>';
   }
+  function sameFileIdentity(item, linked) {
+    if (!item || !linked) return false;
+    if (String(item.name) !== String(linked.name)) return false;
+    if (Number(linked.size) > 0 && Number(item.size) !== Number(linked.size)) return false;
+    if (Number(linked.lastModified) > 0 && Number(item.lastModified) > 0 && Number(item.lastModified) !== Number(linked.lastModified)) return false;
+    return true;
+  }
   function openLinkedFile(linked) {
     if (!linked) return;
-    if (state.files.has(linked.path)) { openFile(linked.path); return; }
-    const matches = [...state.files.values()].filter(item =>
-      item.name === linked.name && (!Number(linked.size) || Number(item.size) === Number(linked.size))
-    );
+    const exact = state.files.get(linked.path);
+    if (exact && sameFileIdentity(exact,linked)) { openFile(exact.path); return; }
+    const matches = [...state.files.values()].filter(item => sameFileIdentity(item,linked));
     if (matches.length === 1) { openFile(matches[0].path); return; }
     status(matches.length
-      ? "Hay varios archivos con ese nombre y tamaño. Seleccioná el correcto en la lista y volvé a abrirlo."
-      : "No se encontró el archivo vinculado. Conectá el USB/SSD o volvé a elegir el archivo desde Archivos.", "warn");
+      ? "Hay varios archivos con ese nombre y datos. Seleccioná el correcto en la lista y volvé a abrirlo."
+      : exact
+        ? "El archivo de esa ruta cambió de tamaño o fecha. No lo abrí para evitar mostrar un archivo distinto; revisá el vínculo."
+        : "No se encontró el archivo vinculado. Conectá el USB/SSD o volvé a elegir el archivo desde Archivos.", "warn");
   }
   async function openFile(path) {
     const item = state.files.get(path);
@@ -222,23 +236,24 @@
       return;
     }
     const records = bridge.exportRecords();
-    const report = { total: 0, available: 0, missing: [], ambiguous: [] };
+    const report = { total: 0, available: 0, missing: [], ambiguous: [], changed: [] };
     records.forEach(record => {
       (Array.isArray(record.mediaFiles) ? record.mediaFiles : []).forEach(link => {
         report.total++;
-        if (state.files.has(link.path)) { report.available++; return; }
-        const matches = [...state.files.values()].filter(file =>
-          file.name === link.name && (!Number(link.size) || Number(file.size) === Number(link.size))
-        );
+        const exact = state.files.get(link.path);
+        if (exact && sameFileIdentity(exact,link)) { report.available++; return; }
+        const matches = [...state.files.values()].filter(file => sameFileIdentity(file,link));
         if (matches.length === 1) report.available++;
         else if (matches.length > 1) report.ambiguous.push(record.nombre + ": " + link.name);
+        else if (exact) report.changed.push(record.nombre + ": " + link.name + " (ruta existente, archivo modificado)");
         else report.missing.push(record.nombre + ": " + link.name);
       });
     });
     const details = [];
-    if (report.missing.length) details.push("Faltan: " + report.missing.slice(0, 4).join(" · "));
-    if (report.ambiguous.length) details.push("Coincidencias ambiguas: " + report.ambiguous.slice(0, 4).join(" · "));
-    const clean = report.missing.length === 0 && report.ambiguous.length === 0;
+    if (report.missing.length) details.push("Faltan: " + report.missing.slice(0, 3).join(" · "));
+    if (report.changed.length) details.push("Archivos modificados: " + report.changed.slice(0, 3).join(" · "));
+    if (report.ambiguous.length) details.push("Ambiguos: " + report.ambiguous.slice(0, 3).join(" · "));
+    const clean = report.missing.length === 0 && report.ambiguous.length === 0 && report.changed.length === 0;
     status("Revisión de vínculos: " + report.available + "/" + report.total + " disponibles. " +
       (clean ? "No se detectaron referencias rotas." : details.join(" | ")),
       clean ? "ok" : "warn");
