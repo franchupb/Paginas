@@ -2772,6 +2772,11 @@ window.firebasePlanificacionReady = (async () => {
   // La estructura Firestore actual contiene todas las categorías en un único
   // documento. Se conserva esa compatibilidad, pero el módulo solo entrega a
   // la interfaz las categorías habilitadas por el perfil central.
+  // Revisión optimista por microciclo. Cada dispositivo conserva la revisión
+  // que leyó y solo puede guardar/eliminar si esa versión sigue vigente.
+  const revisionesMicrocicloLeidas = new Map();
+  const claveRevisionMicrociclo = (categoria, claveSemana) => String(categoria) + "::" + String(claveSemana);
+
   window.cargarPlanificacionNube = async () => {
     const p = window.TORITO_PERMISOS;
     if (!p) throw new Error("TORITO todavía está validando tu perfil.");
@@ -2785,12 +2790,25 @@ window.firebasePlanificacionReady = (async () => {
     if (!permitidas.length) throw new Error("Tu perfil no tiene categorías habilitadas para consultar la planificación.");
     const resultado = await getDoc(referencia);
     const datos = resultado.exists() ? (resultado.data()?.datos || {}) : {};
-    return Object.fromEntries(Object.entries(datos).filter(([categoria]) =>
-      permitidas.some(item => normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria))
+    revisionesMicrocicloLeidas.clear();
+    const datosPermitidos = Object.fromEntries(Object.entries(datos).filter(([categoria, semanas]) =>
+      permitidas.some(item => normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria)) &&
+      semanas && typeof semanas === "object" && !Array.isArray(semanas)
     ));
+    Object.entries(datosPermitidos).forEach(([categoria, semanas]) => {
+      Object.entries(semanas).forEach(([claveSemana, registro]) => {
+        revisionesMicrocicloLeidas.set(
+          claveRevisionMicrociclo(categoria, claveSemana),
+          Number.isSafeInteger(Number(registro?._syncRevision)) && Number(registro?._syncRevision) >= 0
+            ? Number(registro._syncRevision)
+            : 0
+        );
+      });
+    });
+    return datosPermitidos;
   };
 
-  // La configuración de temporada se guarda en un campo independiente del
+  // La configuración de temporada se guarda en un campo independiente del  // La configuración de temporada se guarda en un campo independiente del
   // documento compartido para que no se mezcle con las semanas por categoría.
   window.cargarConfiguracionTemporadaNube = async () => {
     const resultado = await getDoc(referencia);
@@ -2869,22 +2887,29 @@ window.firebasePlanificacionReady = (async () => {
           ? datosActualizados[categoria]
           : {};
         const registroRemoto = semanasCategoria[claveSemana];
+        const claveRevision = claveRevisionMicrociclo(categoria, claveSemana);
+        const revisionEsperada = revisionesMicrocicloLeidas.get(claveRevision) ?? 0;
+        const revisionRemota = Number.isSafeInteger(Number(registroRemoto?._syncRevision)) && Number(registroRemoto?._syncRevision) >= 0
+          ? Number(registroRemoto._syncRevision)
+          : 0;
+        if (revisionRemota !== revisionEsperada) {
+          throw new Error("Conflicto de microciclo: otro dispositivo modificó esta semana desde la última lectura. Se conservó la copia local; recargá antes de resolverlo.");
+        }
         const marcaRemota = Number(registroRemoto?.actualizadoEn || 0);
         const marcaNueva = Number(copia.actualizadoEn || 0);
 
-        // Si el registro remoto es legado y no tiene versión, no hay forma
-        // fiable de saber si la copia local es más nueva (aunque tenga fecha:
-        // puede venir de otro dispositivo o de un reloj desajustado).
-        // Se bloquea la sobrescritura y se conserva el respaldo local.
+        // Para datos históricos sin revisión explícita se conserva la protección
+        // adicional por fecha; la revisión optimista cubre los cambios nuevos.
         if (registroRemoto && (!marcaRemota || !marcaNueva)) {
-          throw new Error("Conflicto de microciclo legado: la nube o la copia local no tiene una versión verificable. Se conservó el respaldo local.");
+          throw new Error("Conflicto de microciclo legado: la nube o la copia local no tiene una fecha verificable. Se conservó el respaldo local.");
         }
         if (registroRemoto && marcaNueva <= marcaRemota) {
           throw new Error("Conflicto de microciclo: existe una versión igual o más reciente en la nube. Se conservó el respaldo local.");
         }
+        const registroConRevision = { ...copia, _syncRevision: revisionRemota + 1 };
         datosActualizados[categoria] = {
           ...semanasCategoria,
-          [claveSemana]: copia
+          [claveSemana]: registroConRevision
         };
         transaccion.set(referencia, {
           ...(snapshot.exists() ? snapshot.data() : {}),
@@ -2895,7 +2920,14 @@ window.firebasePlanificacionReady = (async () => {
       })
     );
 
-    return colaGuardado;
+    return colaGuardado.then(resultado => {
+      if (resultado === true) {
+        const claveRevision = claveRevisionMicrociclo(categoria, claveSemana);
+        const revisionActual = revisionesMicrocicloLeidas.get(claveRevision) ?? 0;
+        revisionesMicrocicloLeidas.set(claveRevision, revisionActual + 1);
+      }
+      return resultado;
+    });
   };
 
   // Restauración estricta: agrega una semana solo si sigue ausente al momento
@@ -2936,10 +2968,25 @@ window.firebasePlanificacionReady = (async () => {
         const datos = JSON.parse(JSON.stringify(documento.datos || {}));
         const semanas = datos[categoria];
         if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return true;
+        // No eliminar una semana que otro dispositivo haya actualizado desde
+        // que se abrió esta planificación.
+        lista.forEach(clave => {
+          const registro = semanas[clave];
+          if (!Object.prototype.hasOwnProperty.call(semanas, clave)) return;
+          const claveRevision = claveRevisionMicrociclo(categoria, clave);
+          const revisionEsperada = revisionesMicrocicloLeidas.get(claveRevision) ?? 0;
+          const revisionRemota = Number.isSafeInteger(Number(registro?._syncRevision)) && Number(registro?._syncRevision) >= 0
+            ? Number(registro._syncRevision)
+            : 0;
+          if (revisionRemota !== revisionEsperada) {
+            throw new Error("No se eliminó " + clave + ": otro dispositivo modificó esa semana desde la última lectura. Recargá y volvé a revisar.");
+          }
+        });
         let cambio = false;
         lista.forEach(clave => {
           if (Object.prototype.hasOwnProperty.call(semanas, clave)) {
             delete semanas[clave];
+            revisionesMicrocicloLeidas.delete(claveRevisionMicrociclo(categoria, clave));
             cambio = true;
           }
         });
