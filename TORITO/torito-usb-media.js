@@ -196,7 +196,7 @@
     if (!item || !linked) return false;
     if (String(item.name) !== String(linked.name)) return false;
     if (Number(linked.size) > 0 && Number(item.size) !== Number(linked.size)) return false;
-    if (Number(linked.lastModified) > 0 && Number(item.lastModified) > 0 && Number(item.lastModified) !== Number(linked.lastModified)) return false;
+    if (Number(linked.lastModified) > 0 && Number(item.lastModified) !== Number(linked.lastModified)) return false;
     return true;
   }
   function openLinkedFile(linked) {
