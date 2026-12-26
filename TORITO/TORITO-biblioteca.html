@@ -558,6 +558,29 @@ window.__setClubRecords=list=>{
 };
 try{registros=JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}))}catch(e){registros=[]}$("selectorCategoria")?.addEventListener("change",render);
 render();boardDraw("tactico");boardDraw("fisica");
+window.TORITO_BIBLIOTECA_BACKUP={
+ exportRecords:()=>JSON.parse(JSON.stringify(registros)),
+ importRecords:async incoming=>{
+  if(!canEdit())throw new Error("Tu perfil no tiene permiso para importar ejercicios.");
+  if(!Array.isArray(incoming))throw new Error("El respaldo no contiene una lista válida de ejercicios.");
+  if(incoming.length>2000)throw new Error("El respaldo supera el límite seguro de 2.000 ejercicios por importación.");
+  const existing=new Set(registros.map(r=>String(r.id))),result={imported:0,duplicates:0,pending:0,failed:0};
+  for(const raw of incoming){
+   if(!raw||typeof raw!=="object"||Array.isArray(raw)||!raw.id||!String(raw.nombre||"").trim()){result.failed++;continue}
+   const id=String(raw.id);
+   if(id.length>180){result.failed++;continue}
+   if(existing.has(id)){result.duplicates++;continue}
+   const record={...raw,id,nombre:String(raw.nombre).trim(),mediaFiles:Array.isArray(raw.mediaFiles)?raw.mediaFiles.filter(m=>m&&typeof m==="object"&&typeof m.path==="string"&&typeof m.name==="string").map(m=>({path:m.path,name:m.name,type:String(m.type||""),size:Number(m.size)||0,lastModified:Number(m.lastModified)||0,source:String(m.source||"usb")})):[]};
+   record.areaKey=record.areaKey||(String(record.area||"").toLowerCase().includes("preparación")?"fisica":"tactico");
+   const synced=await saveRecord(record);
+   const stillPending=!!leerPendientesBiblioteca()[id];
+   if(registros.some(r=>String(r.id)===id)){existing.add(id);result.imported++;if(!synced&&stillPending)result.pending++}
+   else result.failed++;
+  }
+  render();
+  return result;
+ }
+};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){const k=$("view-fisica").hidden?"tactico":"fisica";e.preventDefault();e.shiftKey?redo(k):undo(k)}if(e.key==="Escape")$("detalle").innerHTML=""});
 function applyPermissions(){const editable=canEdit();document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset]").forEach(el=>{el.disabled=!editable});document.querySelectorAll(".board-tools .tool,.board-actions button,.board-angle-control select,.board-angle-control input").forEach(el=>{el.disabled=!editable});render()}
 window.addEventListener("torito-permisos-listos",applyPermissions);setTimeout(applyPermissions,500);
