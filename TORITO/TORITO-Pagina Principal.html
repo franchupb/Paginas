@@ -2017,7 +2017,7 @@ window.renderizarFixture = function() {
 ===================================================== */
 
 function normalizarCategoriaDashboard(valor) {
-  return String(valor || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
@@ -2039,8 +2039,8 @@ async function sincronizarJugadorasDesdeNube() {
       if (permisosDashboard?.rol === "admin") {
         consulta = referenciaJugadoras;
       } else {
-        const categorias = ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]
-          .filter(categoria => puedeVerCategoriaDashboard(categoria));
+        const categorias = (Array.isArray(permisosDashboard?.categorias) ? permisosDashboard.categorias : [])
+          .filter(categoria => ["sub10","sub12","sub14","sub16","primera"].includes(normalizarCategoriaDashboard(categoria)));
         if (categorias.length) {
           consulta = query(referenciaJugadoras, or(
             where("categoria", "in", categorias),
