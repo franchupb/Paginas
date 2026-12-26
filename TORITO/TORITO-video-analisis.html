@@ -270,7 +270,7 @@ const formatoTiempo=seg=>{const s=Math.max(0,Math.floor(Number(seg)||0));return 
 const escapar=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estado=(mensaje,tipo="")=>{const e=$("estadoConexion");e.className="estado "+tipo;e.innerHTML='<span class="punto"></span><span>'+escapar(mensaje)+'</span>'};
 const fechaLegible=v=>{if(!v)return "Sin fecha";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("es-AR")};
-function rolPuedeEditar(p){return !!p&&(p.rol==="admin"||p.puedeEditar===true||p.rol==="editor"||p.rol==="coordinadora"||p.rol==="cuerpo_tecnico"||p.rol==="coordinador");}
+function rolPuedeEditar(p){return !!p&&(p.rol==="admin"||p.puedeEditar===true);}
 function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(permisos.rol!=="admin"&&!permisos.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria())))throw new Error("Tu perfil no tiene acceso a esta categoría.");if(!puedeEditar)throw new Error("Tu perfil tiene acceso de solo lectura en vídeo análisis.");}
 function nombreJugadorAnalisis(j){return String(j.nombre||j.nombreCompleto||j.nombre_completo||[j.nombres,j.apellido||j.apellidos].filter(Boolean).join(" ")||"").trim();}
 function categoriaJugadorAnalisis(j){return j.categoria||j.division||j.categoría||j.category||j.divisionNombre||"";}
