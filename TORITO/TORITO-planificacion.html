@@ -2846,13 +2846,11 @@ window.firebasePlanificacionReady = (async () => {
           transaccion.get(destino),
           transaccion.get(referencia)
         ]);
-        if (!legado.exists()) return "vacia";
-        const datos = normalizarSemanasPlanificacion(legado.data()?.datos);
+        const datos = legado.exists() ? normalizarSemanasPlanificacion(legado.data()?.datos) : {};
         const claveLegada = Object.keys(datos).find(item =>
           normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria)
         );
         const semanas = claveLegada ? normalizarSemanasPlanificacion(datos[claveLegada]) : {};
-        if (!Object.keys(semanas).length) return "vacia";
         if (actual.exists()) {
           const categoriaRemota = actual.data()?.categoria || "";
           if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
@@ -2868,7 +2866,7 @@ window.firebasePlanificacionReady = (async () => {
         };
         medirDocumentoPlanificacionSeguro(documento);
         transaccion.set(destino, documento);
-        return "migrada";
+        return Object.keys(semanas).length ? "migrada" : "vacia";
       });
       if (resultado === "migrada") resumen.migradas++;
       else if (resultado === "existente") resumen.existentes++;
