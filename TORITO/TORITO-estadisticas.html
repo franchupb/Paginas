@@ -1346,7 +1346,7 @@ tbody tr:hover td.fija-izquierda {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONEXIÓN A FIRESTORE (TORITO)
@@ -1363,17 +1363,42 @@ const firebaseConfig = {
 
 let db = null;
 let nubeActiva = false;
+let permisosEstadisticas = null;
 try {
   const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
-  const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
-  if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+  permisosEstadisticas = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosEstadisticas) throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva = true;
 } catch (e) {
   console.warn("Firebase en modo local:", e);
 }
 
 let cacheJugadorasNube = [];
+const esAdminEstadisticas = permisosEstadisticas?.rol === "admin";
+const categoriasPermitidasEstadisticas = [...new Set((permisosEstadisticas?.categorias || []).map(normalizarCategoriaEstadisticas).filter(Boolean))];
+function normalizarCategoriaEstadisticas(valor) {
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function categoriaRegistroEstadisticas(registro) {
+  return normalizarCategoriaEstadisticas(registro?.categoria || registro?.division || registro?.category || "");
+}
+function puedeVerCategoriaEstadisticas(valor) {
+  const categoria = normalizarCategoriaEstadisticas(valor);
+  return Boolean(categoria) && (esAdminEstadisticas || categoriasPermitidasEstadisticas.includes(categoria));
+}
+function puedeVerRegistroEstadisticas(registro) {
+  return Boolean(registro) && puedeVerCategoriaEstadisticas(registro.categoria || registro.division || registro.category);
+}
+function consultaEstadisticasPorCategoria(referencia, incluirDivision = false) {
+  if (esAdminEstadisticas) return referencia;
+  const originales = (permisosEstadisticas?.categorias || []).filter(c => categoriasPermitidasEstadisticas.includes(normalizarCategoriaEstadisticas(c)));
+  if (!originales.length) return null;
+  return query(referencia, incluirDivision
+    ? or(where("categoria", "in", originales), where("division", "in", originales))
+    : where("categoria", "in", originales));
+}
+
 
 const NOMBRES_MESES = {
   "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril",
@@ -1504,13 +1529,14 @@ async function sincronizarJugadorasDesdeBase() {
   let lista = [];
   if (nubeActiva && db) {
     try {
-      const snapCol = await getDocs(collection(db,"torito_jugadoras"));
-      snapCol.forEach(docSnap => lista.push({ id: docSnap.id, ...docSnap.data() }));
+      const consultaPlantel = consultaEstadisticasPorCategoria(collection(db,"torito_jugadoras"), true);
+      const snapCol = consultaPlantel ? await getDocs(consultaPlantel) : null;
+      snapCol?.forEach(docSnap => lista.push({ id: docSnap.id, ...docSnap.data() }));
 
       if (lista.length === 0) {
         const docPlantel = await getDoc(doc(db,"torito_plantel", "jugadoras"));
         if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
-          lista = docPlantel.data().lista;
+          lista = docPlantel.data().lista.filter(j => puedeVerCategoriaEstadisticas(j?.categoria || j?.division));
         }
       }
     } catch (e) {
@@ -1521,11 +1547,11 @@ async function sincronizarJugadorasDesdeBase() {
   if (lista.length === 0) {
     const rawLocal = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
     if (rawLocal) {
-      try { lista = JSON.parse(rawLocal); } catch (e) {}
+      try { const local = JSON.parse(rawLocal); lista = Array.isArray(local) ? local.filter(j => puedeVerCategoriaEstadisticas(j?.categoria || j?.division)) : []; } catch (e) {}
     }
   }
 
-  cacheJugadorasNube = lista.map((j, index) => {
+  cacheJugadorasNube = lista.filter(j => puedeVerCategoriaEstadisticas(j?.categoria || j?.division)).map((j, index) => {
     const nombreCompleto = (j.nombre && j.apellido)
       ? `${j.nombre.trim()} ${j.apellido.trim()}`
       : (j.nombre || j.nombreCompleto || `Jugadora ${index + 1}`).trim();
@@ -1550,6 +1576,7 @@ function obtenerJugadorasFiltradasActuales() {
   const divNorm = divisionSeleccionada.toLowerCase().replace(/\s+/g, "");
 
   return obtenerJugadoras()
+    .filter(j => puedeVerCategoriaEstadisticas(j.categoria))
     .filter(j => (j.categoria || "").toLowerCase().replace(/\s+/g, "") === divNorm)
     .filter(j => {
       if (jugadoraSelId && String(j.id) !== String(jugadoraSelId)) return false;
@@ -1812,8 +1839,9 @@ async function obtenerTodosPartidosExternos() {
 
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_partidos"));
-      snap.forEach(d => partidos.push({ id: d.id, ...d.data() }));
+      const consultaPartidos = consultaEstadisticasPorCategoria(collection(db,"torito_partidos"), true);
+      const snap = consultaPartidos ? await getDocs(consultaPartidos) : null;
+      snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) partidos.push(registro); });
     } catch (e) {}
   }
 
@@ -1822,7 +1850,7 @@ async function obtenerTodosPartidosExternos() {
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) partidos.push(...parsed);
+        if (Array.isArray(parsed)) partidos.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
       } catch (e) {}
     }
   });
@@ -1835,8 +1863,15 @@ async function obtenerTodosInformesExternos() {
 
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_informes"));
-      snap.forEach(d => informes.push({ id: d.id, ...d.data() }));
+      for (const nombreColeccion of ["torito_informes", "torito_informes_partidos", "informes_partidos"]) {
+        const consulta = consultaEstadisticasPorCategoria(collection(db, nombreColeccion), true);
+        if (!consulta) continue;
+        const snap = await getDocs(consulta);
+        snap?.forEach(d => {
+          const registro = { id: d.id, ...d.data() };
+          if (puedeVerRegistroEstadisticas(registro)) informes.push(registro);
+        });
+      }
     } catch (e) {}
   }
 
@@ -1845,7 +1880,7 @@ async function obtenerTodosInformesExternos() {
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) informes.push(...parsed);
+        if (Array.isArray(parsed)) informes.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
       } catch (e) {}
     }
   });
@@ -1964,9 +1999,11 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
 
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_asistenciaTORITO"));
+      const consultaAsistencia = consultaEstadisticasPorCategoria(collection(db,"torito_asistenciaTORITO"));
+      const snap = consultaAsistencia ? await getDocs(consultaAsistencia) : null;
       snap.forEach(d => {
         const dato = d.data();
+        if (!puedeVerRegistroEstadisticas(dato)) return;
         // Si el ID del documento contiene la fecha (ej: Sub_14_2026-11-15), la preservamos
         if (!dato.fecha && d.id) {
           const matchFechaId = d.id.match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2})/);
@@ -1992,17 +2029,17 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        registros.push(...parsed);
+        registros.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
       } else if (typeof parsed === "object" && parsed !== null) {
         Object.entries(parsed).forEach(([claveObj, val]) => {
           if (Array.isArray(val)) {
             val.forEach(item => {
-              if (item && typeof item === "object") {
+              if (item && typeof item === "object" && puedeVerRegistroEstadisticas(item)) {
                 if (!item.fecha) item.fecha = claveObj;
                 registros.push(item);
               }
             });
-          } else if (typeof val === "object" && val !== null) {
+          } else if (typeof val === "object" && val !== null && puedeVerRegistroEstadisticas(val)) {
             const copia = { ...val };
             if (!copia.fecha) copia.fecha = claveObj;
             registros.push(copia);
@@ -2117,8 +2154,9 @@ async function obtenerInfoTiemposJugadora(jugadora) {
 
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_tiemposRendimiento"));
-      snap.forEach(d => tiempos.push({ id: d.id, ...d.data() }));
+      const consultaTiempos = consultaEstadisticasPorCategoria(collection(db,"torito_tiemposRendimiento"));
+      const snap = consultaTiempos ? await getDocs(consultaTiempos) : null;
+      snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) tiempos.push(registro); });
     } catch (e) {}
   }
 
@@ -2127,7 +2165,7 @@ async function obtenerInfoTiemposJugadora(jugadora) {
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) tiempos.push(...parsed);
+        if (Array.isArray(parsed)) tiempos.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
       } catch (e) {}
     }
   });
@@ -2163,8 +2201,9 @@ async function obtenerInfoLesionesJugadora(jugadora) {
 
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_lesiones"));
-      snap.forEach(d => lesiones.push({ id: d.id, ...d.data() }));
+      const consultaLesiones = consultaEstadisticasPorCategoria(collection(db,"torito_lesiones"));
+      const snap = consultaLesiones ? await getDocs(consultaLesiones) : null;
+      snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) lesiones.push(registro); });
     } catch (e) {}
   }
 
@@ -2173,7 +2212,7 @@ async function obtenerInfoLesionesJugadora(jugadora) {
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) lesiones.push(...parsed);
+        if (Array.isArray(parsed)) lesiones.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
       } catch (e) {}
     }
   });
