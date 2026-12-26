@@ -5757,29 +5757,27 @@ function guardarPartido(evento) {
   mostrarMensaje(id?"Informe actualizado y estadísticas recalculadas.":"Informe guardado correctamente.","exito");
 }
 
-function borrarPartido(id) {
+async function borrarPartido(id) {
   const p=partidos.find(p=>String(p.id)===String(id));
   if (!p) return;
-  if(!puedeGestionarInformeCategoria(p.division,"eliminar")){mostrarMensaje("Tu perfil no tiene permiso para eliminar este informe.","error");return;}
-
+  if(!puedeGestionarInformeCategoria(p.division||p.categoria,"eliminar")){mostrarMensaje("Tu perfil no tiene permiso para eliminar este informe.","error");return;}
   if (!confirm(`¿Eliminar el informe contra ${p.rival} del ${formatearFecha(p.fecha)}?\n\nSus datos dejarán de integrar los acumulados.`)) return;
-
   const anterior=partidos;
   partidos=partidos.filter(p=>String(p.id)!==String(id));
-
-  if (!guardarJSON(CLAVE_PARTIDOS,partidos)) {
+  if (!guardarJSON(CLAVE_PARTIDOS,partidos)) { partidos=anterior; return; }
+  try {
+    if (typeof window.eliminarInformeFirebase === "function") {
+      await window.eliminarInformeFirebase(id,p._syncRevision,p.division||p.categoria);
+    }
+    renderizarTodo();
+    mostrarMensaje("Informe eliminado y estadísticas recalculadas.","exito");
+  } catch(error) {
     partidos=anterior;
-    return;
+    guardarJSON(CLAVE_PARTIDOS,partidos);
+    renderizarTodo();
+    console.error("No se pudo eliminar el informe de Firestore:",error);
+    mostrarMensaje(error?.message||"No se pudo confirmar el borrado en la nube. Se restauró el informe local.","error");
   }
-
-  if (typeof window.eliminarInformeFirebase === "function") {
-    window.eliminarInformeFirebase(id).catch(error =>
-      console.error("No se pudo eliminar el informe de Firestore:", error)
-    );
-  }
-
-  renderizarTodo();
-  mostrarMensaje("Informe eliminado y estadísticas recalculadas.","exito");
 }
 
 /* =====================================================
@@ -6681,7 +6679,7 @@ window.addEventListener("storage",evento=>{
   };
 
   // Solo se elimina de la nube cuando el usuario borra explícitamente ese informe.
-  window.eliminarInformeFirebase = async function(id) {
+  window.eliminarInformeFirebase = async function(id,revisionEsperada=0,categoriaEsperada="") {
     if (!id) return;
     if(!puedeEliminarInformes())throw new Error("Tu perfil no tiene permiso para eliminar informes.");
     const referencia=doc(dbInformes,"informes_partidos",String(id));
@@ -6689,9 +6687,12 @@ window.addEventListener("storage",evento=>{
       const actual=await transaccion.get(referencia);
       if(!actual.exists())return;
       const registro=actual.data()||{};
-      if(!categoriaPermitidaInforme(registro.division||registro.categoria)) {
-        throw new Error("No podés eliminar informes de otra categoría.");
-      }
+      const categoriaRemota=registro.division||registro.categoria||"";
+      if(!categoriaPermitidaInforme(categoriaRemota))throw new Error("No podés eliminar informes de otra categoría.");
+      if(categoriaEsperada&&claveCategoriaInforme(categoriaRemota)!==claveCategoriaInforme(categoriaEsperada))throw new Error("El informe remoto cambió de categoría. Se canceló la eliminación.");
+      const revisionRemota=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
+      const revisionLocal=Number.isInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0;
+      if(revisionRemota!==revisionLocal)throw new Error("El informe cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
       transaccion.delete(referencia);
     });
   };
