@@ -287,7 +287,7 @@ async function saveRecord(r){
 async function removeRecord(id){
  if(!window.__clubModuleCloud){setSyncState("error");aviso("No se puede eliminar sin conexión con Firebase. El ejercicio se conserva.");return false}
  try{marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");await window.__clubModuleCloud.remove(id);limpiarPendienteBiblioteca(id);setSyncState("ok");return true}
- catch(e){console.error("No se pudo eliminar el ejercicio:",e);setSyncState("local");aviso("No se confirmó el borrado en la nube. El cambio queda pendiente de revisión.");return false}
+ catch(e){console.error("No se pudo eliminar el ejercicio:",e);limpiarPendienteBiblioteca(id);setSyncState("error");aviso("No se confirmó el borrado en la nube. El ejercicio se conserva.");return false}
 }
 function setTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tabview").forEach(v=>v.hidden=v.id!=="view-"+name);if(name==="biblioteca"){render();$("detalle").innerHTML="";return}requestAnimationFrame(()=>boardDraw(name))}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));document.querySelectorAll("[data-tab]").forEach(b=>{if(!b.classList.contains("tab"))b.addEventListener("click",()=>setTab(b.dataset.tab))});
