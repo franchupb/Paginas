@@ -1,173 +1,204 @@
-/* TORITO · Almacenamiento USB/SSD global
- * Un solo gestor compartido por todos los módulos. El USB guarda archivos;
- * Firestore sigue siendo la fuente de verdad para datos y permisos.
- * No exporta automáticamente datos personales o sensibles.
+/* TORITO · Gestor multimedia global USB/SSD
+ * Se carga desde TORITO-layout.js en todos los módulos.
+ * Los archivos originales nunca se mueven ni eliminan: se COPIAN al USB.
+ * Firestore conserva datos y permisos; el USB conserva multimedia.
  */
 (() => {
   "use strict";
   if (window.TORITO_USB_GLOBAL) return;
-  const VERSION = 1;
+  const VERSION = 2;
   const DB = "torito-usb-global-v1";
   const STORE = "handles";
   const ROOTS = ["01_EJERCICIOS","02_RUTINAS","03_MICROCICLOS","04_VIDEOS","05_IMAGENES","06_DOCUMENTOS","07_RESPALDOS","08_PARTIDOS","09_PIZARRAS","10_INFORMES","11_RENDIMIENTOS","12_RECURSOS"];
-  const TYPES = {
-    ejercicioFisico:["EF","01_EJERCICIOS"], ejercicioTactico:["ET","01_EJERCICIOS"],
-    rutina:["RU","02_RUTINAS"], microciclo:["MC","03_MICROCICLOS"], sesion:["SE","03_MICROCICLOS"],
-    video:["VI","04_VIDEOS"], imagen:["IM","05_IMAGENES"], documento:["DO","06_DOCUMENTOS"],
-    partido:["PA","08_PARTIDOS"], pizarra:["PZ","09_PIZARRAS"], informe:["IN","10_INFORMES"],
-    testeo:["TE","11_RENDIMIENTOS"], recurso:["RE","12_RECURSOS"]
+  const MODULES = {
+    biblioteca:["01_EJERCICIOS","Ejercicios"], gimnasio:["02_RUTINAS","Gimnasio y rutinas"],
+    planificacion:["03_MICROCICLOS","Planificación"], calendario:["03_MICROCICLOS","Calendario"],
+    partidos:["08_PARTIDOS","Partidos"], pizarra:["09_PIZARRAS","Pizarra táctica"],
+    video_analisis:["08_PARTIDOS","Video análisis"], informes:["10_INFORMES","Informes"],
+    estadisticas:["11_RENDIMIENTOS","Estadísticas"], rendimientos:["11_RENDIMIENTOS","Rendimientos"],
+    plantel:["12_RECURSOS","Plantel"], general:["12_RECURSOS","Material general"]
   };
-  const state = { root:null, manifest:null, busy:false };
-  const $ = (id) => document.getElementById(id);
-  const clean = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,48) || "SIN_NOMBRE";
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const state = {root:null,manifest:null,busy:false};
+  const $ = id => document.getElementById(id);
+  const clean = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,56) || "SIN_NOMBRE";
+  const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const page = () => {
-    const p = (location.pathname.split("/").pop() || "").toLowerCase();
-    if (p.includes("biblioteca")) return "biblioteca";
-    if (p.includes("gimnasio")) return "gimnasio";
-    if (p.includes("planificacion")) return "planificacion";
-    if (p.includes("video-analisis")) return "video_analisis";
-    if (p.includes("pizarra")) return "pizarra";
-    if (p.includes("partidos")) return "partidos";
-    if (p.includes("calendario")) return "calendario";
-    if (p.includes("informe")) return "informes";
-    if (p.includes("estadistica")) return "estadisticas";
-    if (p.includes("testeos") || p.includes("tiempos")) return "rendimientos";
-    if (p.includes("jugadoras") || p.includes("asistencia")) return "plantel";
-    if (p.includes("lesiones") || p.includes("psicologia") || p.includes("encuestas")) return "datos_restringidos";
+    const p=(location.pathname.split("/").pop()||"").toLowerCase();
+    if(p.includes("biblioteca"))return "biblioteca";
+    if(p.includes("gimnasio"))return "gimnasio";
+    if(p.includes("planificacion"))return "planificacion";
+    if(p.includes("calendario"))return "calendario";
+    if(p.includes("video-analisis"))return "video_analisis";
+    if(p.includes("pizarra"))return "pizarra";
+    if(p.includes("partidos"))return "partidos";
+    if(p.includes("informe"))return "informes";
+    if(p.includes("estadistica"))return "estadisticas";
+    if(p.includes("testeos")||p.includes("tiempos"))return "rendimientos";
+    if(p.includes("jugadoras")||p.includes("asistencia"))return "plantel";
     return "general";
   };
-  const openDB = () => new Promise((resolve,reject) => {
-    const r=indexedDB.open(DB,1);
-    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE);};
-    r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error);
+  const moduleInfo = () => MODULES[page()] || MODULES.general;
+  const openDB = () => new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE);};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
   });
-  async function saveHandle(handle) {
+  async function saveHandle(handle){
     const db=await openDB();
     await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(handle,"root");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
     db.close();
   }
-  async function loadHandle() {
-    try { const db=await openDB(); const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).get("root");r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});db.close();return value; } catch(_){return null;}
+  async function loadHandle(){
+    try{const db=await openDB();const value=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get("root");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}catch(_){return null;}
   }
-  async function permission(handle,ask=true) {
+  async function permission(handle,ask=true){
     if(!handle)return false;
     let p=await handle.queryPermission({mode:"readwrite"});
     if(p!=="granted"&&ask)p=await handle.requestPermission({mode:"readwrite"});
     return p==="granted";
   }
-  function notify(msg,kind="info") {
+  function notify(message,kind="info"){
     const el=$("toritoUsbGlobalStatus");
-    if(el){el.textContent=msg;el.dataset.kind=kind;}
+    if(el){el.textContent=message;el.dataset.kind=kind;}
   }
-  async function readManifest() {
-    try {
+  async function readManifest(){
+    try{
       const h=await state.root.getFileHandle("TORITO_USB_INDEX.json");
-      const f=await h.getFile();
-      const j=JSON.parse(await f.text());
-      if(!j || j.format!=="TORITO_USB_GLOBAL" || !Array.isArray(j.records)) {
-        throw new Error("El índice tiene un formato desconocido.");
-      }
+      const j=JSON.parse(await (await h.getFile()).text());
+      if(!j||j.format!=="TORITO_USB_GLOBAL"||!Array.isArray(j.records))throw new Error("Formato de índice no reconocido.");
       return j;
-    } catch(error) {
-      if(error && error.name==="NotFoundError") {
-        return {format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]};
-      }
-      throw new Error("El índice TORITO_USB_INDEX.json existe pero no se pudo leer. No se sobrescribió para proteger el respaldo. Revisá el archivo en 07_RESPALDOS.");
+    }catch(error){
+      if(error?.name==="NotFoundError")return {format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]};
+      throw new Error("No se pudo leer TORITO_USB_INDEX.json. No se sobrescribió para proteger el índice existente.");
     }
   }
-  async function writeManifest() {
+  async function writeManifest(){
     const h=await state.root.getFileHandle("TORITO_USB_INDEX.json",{create:true});
     const w=await h.createWritable();await w.write(JSON.stringify(state.manifest,null,2));await w.close();
   }
-  async function connect() {
-    if(!window.showDirectoryPicker){notify("Este navegador no permite escribir carpetas USB desde la página. En iPhone/iPad podés elegir archivos, pero para copiarlos al USB usá Archivos.", "warn");return;}
-    try {
+  async function ensureRoots(){for(const name of ROOTS)await state.root.getDirectoryHandle(name,{create:true});}
+  async function connect(){
+    if(!window.showDirectoryPicker){notify("Este navegador no permite escribir directamente en carpetas USB. En iPhone/iPad usá Archivos para copiar los elementos seleccionados.","warn");return;}
+    try{
       const h=await window.showDirectoryPicker({id:"torito-usb-global",mode:"readwrite"});
       if(!await permission(h))throw new Error("No se otorgó permiso de lectura y escritura.");
-      state.root=h;await saveHandle(h);
-      for(const name of ROOTS)await state.root.getDirectoryHandle(name,{create:true});
-      state.manifest=await readManifest();await writeManifest();await render();
-      notify("USB/SSD conectado. Las "+ROOTS.length+" carpetas principales se crearon o verificaron automáticamente. Índice "+state.manifest.records.length+" archivos registrados.","ok");
-    } catch(e){if(e.name!=="AbortError")notify(e.message||"No se pudo conectar el USB.","error");}
+      state.root=h;await saveHandle(h);await ensureRoots();state.manifest=await readManifest();state.manifest.version=VERSION;await writeManifest();render();
+      notify("USB/SSD conectado. Carpetas verificadas; no se movió ni eliminó ningún archivo.","ok");
+    }catch(error){if(error?.name!=="AbortError")notify(error.message||"No se pudo conectar el USB/SSD.","error");}
   }
-  async function restore() {
-    const h=await loadHandle();if(!h)return;
-    if(await permission(h,false)){state.root=h;state.manifest=await readManifest();}
-    await render();
+  async function restore(){
+    const h=await loadHandle();
+    if(h&&await permission(h,false)){state.root=h;try{state.manifest=await readManifest();}catch(e){notify(e.message,"error");}}
+    render();
   }
-  async function backupIndex() {
-    if(!state.root||!await permission(state.root))throw new Error("Conectá el USB y autorizá escritura.");
+  function nextCode(){
+    const used=new Set((state.manifest?.records||[]).map(r=>r.code));
+    let n=(state.manifest?.records||[]).length+1,code;
+    do{code="AR-"+String(n++).padStart(4,"0");}while(used.has(code));
+    return code;
+  }
+  function destination(file){
+    const type=String(file.type||"").toLowerCase(),name=String(file.name||"").toLowerCase();
+    if(type.startsWith("image/")||/\.(png|jpe?g|gif|webp|bmp|heic|svg)$/.test(name))return "05_IMAGENES";
+    if(type.startsWith("video/")||/\.(mp4|mov|avi|mkv|webm|m4v|mpeg|mpg)$/.test(name))return "04_VIDEOS";
+    return "06_DOCUMENTOS";
+  }
+  function safeFileName(name){
+    const raw=String(name||"archivo"),dot=raw.lastIndexOf(".");
+    const ext=dot>0?raw.slice(dot).replace(/[^.a-zA-Z0-9]/g,"").slice(0,12):"";
+    const base=clean(dot>0?raw.slice(0,dot):raw).slice(0,72);
+    return base+ext.toLowerCase();
+  }
+  async function writeUnique(folder,file){
+    const base=safeFileName(file.name),dot=base.lastIndexOf("."),stem=dot>0?base.slice(0,dot):base,ext=dot>0?base.slice(dot):"";
+    let name=base,n=2;
+    while(true){try{await folder.getFileHandle(name);name=stem+"_"+n+++ext;}catch(error){if(error?.name==="NotFoundError")break;throw error;}}
+    const handle=await folder.getFileHandle(name,{create:true});
+    const writable=await handle.createWritable();await writable.write(file);await writable.close();
+    return name;
+  }
+  async function addFiles(files,recordName,reference=""){
+    const list=Array.from(files||[]);
+    if(!list.length)return null;
+    if(state.busy)throw new Error("Ya hay una transferencia en curso.");
+    if(!state.root||!await permission(state.root))throw new Error("Primero conectá el USB/SSD y autorizá escritura.");
+    state.busy=true;
+    try{
+      await ensureRoots();state.manifest=state.manifest||await readManifest();
+      const info=moduleInfo(),label=clean(recordName||"MATERIAL_"+new Date().toISOString().slice(0,10)),code=nextCode();
+      const stored=[],total=list.length;
+      for(let i=0;i<total;i++){
+        const file=list[i],rootName=destination(file),root=await state.root.getDirectoryHandle(rootName,{create:true});
+        const folder=await root.getDirectoryHandle(code+"_"+label,{create:true});
+        const storedAs=await writeUnique(folder,file);
+        stored.push({name:file.name,storedAs,folder:rootName+"/"+code+"_"+label,size:file.size,mime:file.type||"application/octet-stream",lastModified:file.lastModified||0});
+        notify("Copiando al USB/SSD: "+(i+1)+" de "+total+" · "+file.name,"info");
+      }
+      const record={code,type:"adjuntos",module:page(),moduleLabel:info[1],reference:String(reference||""),label:String(recordName||label),createdAt:new Date().toISOString(),files:stored};
+      state.manifest.records.push(record);state.manifest.version=VERSION;await writeManifest();render();
+      notify("Transferencia completada: "+stored.length+" archivo(s) copiados. Los originales siguen en su ubicación.","ok");
+      return record;
+    }finally{state.busy=false;}
+  }
+  async function backupIndex(){
+    if(!state.root||!await permission(state.root))throw new Error("Conectá el USB/SSD y autorizá escritura.");
     state.manifest=state.manifest||await readManifest();
     const folder=await state.root.getDirectoryHandle("07_RESPALDOS",{create:true});
     const stamp=new Date().toISOString().replace(/[:.]/g,"-");
-    const handle=await folder.getFileHandle("TORITO_USB_INDEX_"+stamp+".json",{create:true});
-    const writable=await handle.createWritable();
-    await writable.write(JSON.stringify(state.manifest,null,2));
-    await writable.close();
-    notify("Respaldo del índice guardado en 07_RESPALDOS. Los archivos multimedia ya están en sus carpetas.","ok");
+    const h=await folder.getFileHandle("TORITO_USB_INDEX_"+stamp+".json",{create:true});
+    const w=await h.createWritable();await w.write(JSON.stringify(state.manifest,null,2));await w.close();
+    notify("Índice respaldado en 07_RESPALDOS.","ok");
   }
-  async function prepare() {
-    if(!state.root||!await permission(state.root))throw new Error("Conectá el USB y autorizá escritura.");
-    for(const name of ROOTS)await state.root.getDirectoryHandle(name,{create:true});
-    state.manifest=state.manifest||await readManifest();await writeManifest();
-    notify("Estructura global creada. No se movió ni borró ningún archivo.","ok");
+  async function prepare(){
+    if(!state.root||!await permission(state.root))throw new Error("Conectá el USB/SSD y autorizá escritura.");
+    await ensureRoots();state.manifest=state.manifest||await readManifest();await writeManifest();
+    notify("Estructura USB/SSD verificada. No se movió ni borró ningún archivo.","ok");
   }
-  function nextCode(type) {
-    const def=TYPES[type]||TYPES.recurso;
-    const count=(state.manifest.records||[]).filter(x=>x.type===type).length+1;
-    let code=def[0]+"-"+String(count).padStart(3,"0");
-    while(state.manifest.records.some(x=>x.code===code)){const n=Number(code.split("-")[1])+1;code=def[0]+"-"+String(n).padStart(3,"0");}
-    return code;
-  }
-  async function addFiles(files,type,recordName) {
-    if(!state.root||!await permission(state.root))throw new Error("Conectá el USB y autorizá escritura.");
-    await prepare();
-    const def=TYPES[type]||TYPES.recurso, code=nextCode(type), label=clean(recordName||files[0]?.name||type);
-    const folder=await state.root.getDirectoryHandle(def[1],{create:true});
-    const recordFolder=await folder.getDirectoryHandle(code+"_"+label,{create:true});
-    const stored=[];
-    for(const file of files){
-      const name=clean(file.name).slice(0,90)+(file.name.includes(".")?"."+file.name.split(".").pop().toLowerCase():"");
-      let storedName=name, suffix=2;
-      while(true){try{await recordFolder.getFileHandle(storedName);storedName=name.replace(/(\\.[^.]+)?$/, "_"+suffix+++"$1");}catch(_){break;}}
-      const handle=await recordFolder.getFileHandle(storedName,{create:true});
-      const writable=await handle.createWritable();await writable.write(file);await writable.close();
-      stored.push({name:file.name,storedAs:storedName,size:file.size,mime:file.type||"application/octet-stream",lastModified:file.lastModified||0});
-    }
-    state.manifest.records.push({code,type,module:page(),folder:def[1]+"/"+code+"_"+label,createdAt:new Date().toISOString(),files:stored});
-    await writeManifest();await render();
-    notify("Guardado en USB: "+code+" · "+stored.length+" archivo(s).","ok");
-  }
-  function render() {
+  function render(){
     const panel=$("toritoUsbGlobalPanel"),status=$("toritoUsbGlobalStatus");
     if(!panel||!status)return;
-    const connected=!!state.root;
-    status.textContent=connected?"USB/SSD conectado · "+(state.manifest?.records?.length||0)+" registros":"USB/SSD no conectado";
-    status.dataset.kind=connected?"ok":"warn";
-    $("toritoUsbGlobalRecords").innerHTML=(state.manifest?.records||[]).slice(-12).reverse().map(r=>'<div class="tug-row"><b>'+esc(r.code)+'</b><span>'+esc(r.type)+' · '+esc(r.module)+'</span><small>'+esc(r.folder)+'</small></div>').join("")||'<p class="tug-muted">Todavía no hay archivos registrados.</p>';
-    $("toritoUsbGlobalConnect").textContent=connected?"Cambiar USB/SSD":"Conectar USB/SSD";
+    const records=state.manifest?.records||[];
+    status.textContent=state.root?"USB/SSD conectado · "+records.length+" registros":"USB/SSD no conectado";
+    status.dataset.kind=state.root?"ok":"warn";
+    $("toritoUsbGlobalRecords").innerHTML=records.slice(-10).reverse().map(r=>'<div class="tug-row"><b>'+esc(r.code)+'</b><span>'+esc(r.label||r.type)+' · '+esc(r.moduleLabel||r.module)+'</span><small>'+esc((r.files||[]).length)+' archivo(s) · '+esc(r.reference||"Sin referencia")+'</small></div>').join("")||'<p class="tug-muted">Todavía no hay archivos registrados.</p>';
+    $("toritoUsbGlobalConnect").textContent=state.root?"Cambiar USB/SSD":"Conectar USB/SSD";
   }
-  function inject() {
-    if(document.getElementById("toritoUsbGlobalLauncher"))return;
+  function inject(){
+    if($("toritoUsbGlobalLauncher"))return;
     const style=document.createElement("style");
-    style.textContent="#toritoUsbGlobalLauncher{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:#202a35;color:#fff;font-weight:750;box-shadow:0 5px 22px #0003;cursor:pointer}#toritoUsbGlobalPanel{position:fixed;right:18px;bottom:72px;z-index:9999;width:min(390px,calc(100vw - 28px));max-height:78vh;overflow:auto;background:var(--fondo,#fff);color:var(--texto,#202124);border:1px solid var(--borde,#ddd);border-radius:15px;box-shadow:0 12px 40px #0003;padding:16px;font:14px system-ui}#toritoUsbGlobalPanel[hidden]{display:none}.tug-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.tug-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tug-actions button{border:1px solid var(--borde,#ddd);border-radius:8px;background:var(--superficie,#f7f7f7);color:inherit;padding:9px 11px;cursor:pointer}.tug-row{display:grid;grid-template-columns:80px 1fr;gap:3px 8px;padding:8px 0;border-top:1px solid var(--borde,#eee)}.tug-row small{grid-column:1/-1;color:var(--texto-secundario,#777);overflow-wrap:anywhere}.tug-muted{color:var(--texto-secundario,#777)}#toritoUsbGlobalStatus[data-kind=error]{color:#c0392b}#toritoUsbGlobalStatus[data-kind=ok]{color:#24784a}#toritoUsbGlobalStatus[data-kind=warn]{color:#a56812}";
+    style.textContent=`
+      #toritoUsbGlobalLauncher{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:#202a35;color:#fff;font-weight:750;box-shadow:0 5px 22px #0003;cursor:pointer}
+      #toritoUsbGlobalPanel{position:fixed;right:18px;bottom:72px;z-index:9999;width:min(410px,calc(100vw - 28px));max-height:82vh;overflow:auto;background:var(--fondo,#fff);color:var(--texto,#202124);border:1px solid var(--borde,#ddd);border-radius:15px;box-shadow:0 12px 40px #0003;padding:16px;font:14px system-ui}
+      #toritoUsbGlobalPanel[hidden]{display:none}.tug-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+      .tug-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tug-actions button{border:1px solid var(--borde,#ddd);border-radius:8px;background:var(--superficie,#f7f7f7);color:inherit;padding:9px 11px;cursor:pointer}
+      .tug-field{display:block;margin:10px 0;color:var(--texto-secundario,#666);font-size:12px;font-weight:700}.tug-field input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid var(--borde,#ddd);border-radius:8px;background:var(--superficie,#fff);color:inherit}
+      .tug-row{display:grid;grid-template-columns:80px 1fr;gap:3px 8px;padding:8px 0;border-top:1px solid var(--borde,#eee)}.tug-row small{grid-column:1/-1;color:var(--texto-secundario,#777);overflow-wrap:anywhere}
+      .tug-muted{color:var(--texto-secundario,#777)}#toritoUsbGlobalStatus[data-kind=error]{color:#c0392b}#toritoUsbGlobalStatus[data-kind=ok]{color:#24784a}#toritoUsbGlobalStatus[data-kind=warn]{color:#a56812}
+    `;
     document.head.appendChild(style);
-    const button=document.createElement("button");button.id="toritoUsbGlobalLauncher";button.type="button";button.textContent="USB / SSD";button.setAttribute("aria-expanded","false");
-    const panel=document.createElement("section");panel.id="toritoUsbGlobalPanel";panel.hidden=true;panel.innerHTML='<div class="tug-head"><b>TORITO · Archivos globales</b><button type="button" id="toritoUsbGlobalClose" aria-label="Cerrar">✕</button></div><p id="toritoUsbGlobalStatus" data-kind="warn">Comprobando almacenamiento…</p><div class="tug-actions"><button id="toritoUsbGlobalConnect" type="button">Conectar USB/SSD</button><button id="toritoUsbGlobalAdd" type="button">Guardar archivos</button><button id="toritoUsbGlobalBackup" type="button">Respaldar índice</button></div><label>Tipo de material<select id="toritoUsbGlobalType" style="display:block;width:100%;padding:9px;margin:6px 0 10px"><option value="ejercicioFisico">Ejercicio físico</option><option value="ejercicioTactico">Ejercicio táctico</option><option value="rutina">Rutina</option><option value="microciclo">Microciclo</option><option value="sesion">Sesión</option><option value="video">Video</option><option value="imagen">Imagen</option><option value="documento">Documento</option><option value="partido">Partido</option><option value="pizarra">Pizarra</option><option value="informe">Informe</option><option value="testeo">Testeo / rendimiento</option><option value="recurso">Recurso general</option></select></label><label>Nombre o referencia<input id="toritoUsbGlobalName" type="text" placeholder="Ej.: Movilidad dinámica" style="display:block;width:100%;padding:9px;margin:6px 0 10px"></label><input id="toritoUsbGlobalFiles" type="file" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv" hidden><div id="toritoUsbGlobalRecords"></div><p class="tug-muted" style="font-size:12px">El USB guarda archivos. Los datos y permisos siguen en Firestore. No se exportan automáticamente datos personales o sensibles.</p>';
+    const button=document.createElement("button");button.id="toritoUsbGlobalLauncher";button.type="button";button.textContent="USB / Adjuntos";button.setAttribute("aria-expanded","false");
+    const panel=document.createElement("section");panel.id="toritoUsbGlobalPanel";panel.hidden=true;
+    panel.innerHTML='<div class="tug-head"><b>TORITO · Adjuntar archivos</b><button type="button" id="toritoUsbGlobalClose" aria-label="Cerrar">✕</button></div><p id="toritoUsbGlobalStatus" data-kind="warn">Comprobando USB/SSD…</p><div class="tug-actions"><button id="toritoUsbGlobalConnect" type="button">Conectar USB/SSD</button><button id="toritoUsbGlobalChoose" type="button">Seleccionar archivos</button><button id="toritoUsbGlobalBackup" type="button">Respaldar índice</button></div><label class="tug-field">Nombre del elemento o actividad<input id="toritoUsbGlobalName" type="text" placeholder="Ej.: Ejercicio de definición"></label><label class="tug-field">Referencia opcional (ID o nombre del registro)<input id="toritoUsbGlobalReference" type="text" placeholder="Ej.: ID del ejercicio o de la rutina"></label><input id="toritoUsbGlobalFiles" type="file" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt" hidden><p class="tug-muted" style="font-size:12px">Los archivos se copian a carpetas separadas de imágenes, videos y documentos, identificadas con el mismo código. Los originales no se mueven ni se borran.</p><div id="toritoUsbGlobalRecords"></div>';
     document.body.append(button,panel);
     button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
     $("toritoUsbGlobalClose").addEventListener("click",()=>{panel.hidden=true;button.setAttribute("aria-expanded","false");});
     $("toritoUsbGlobalConnect").addEventListener("click",connect);
-    $("toritoUsbGlobalAdd").addEventListener("click",()=>{if(!state.root){notify("Primero conectá el USB/SSD.","warn");return;}$("toritoUsbGlobalFiles").click();});\n    $("toritoUsbGlobalBackup").addEventListener("click",()=>backupIndex().catch(e=>notify(e.message,"error")));
-    $("toritoUsbGlobalFiles").addEventListener("change",async e=>{const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;try{await addFiles(files,$("toritoUsbGlobalType").value,$("toritoUsbGlobalName").value);}catch(err){notify(err.message||"No se pudieron guardar los archivos.","error");}});
+    $("toritoUsbGlobalChoose").addEventListener("click",()=>{if(!state.root){notify("Primero conectá el USB/SSD.","warn");return;}$("toritoUsbGlobalFiles").click();});
+    $("toritoUsbGlobalBackup").addEventListener("click",()=>backupIndex().catch(e=>notify(e.message,"error")));
+    $("toritoUsbGlobalFiles").addEventListener("change",async e=>{
+      const files=Array.from(e.target.files||[]);e.target.value="";if(!files.length)return;
+      try{await addFiles(files,$("toritoUsbGlobalName").value,$("toritoUsbGlobalReference").value);}
+      catch(error){notify(error.message||"No se pudieron copiar los archivos.","error");}
+    });
     render();restore();
   }
   window.TORITO_USB_GLOBAL={
-    version:VERSION,types:Object.keys(TYPES),connect,prepare,backupIndex,backupIndex,
-    addFiles:(files,type,recordName)=>addFiles(Array.from(files||[]),type,recordName),
+    version:VERSION,connect,prepare,backupIndex,
+    addFiles:(files,name,reference)=>addFiles(files,name,reference),
     getManifest:()=>state.manifest?JSON.parse(JSON.stringify(state.manifest)):null,
-    getStatus:()=>({connected:!!state.root,records:state.manifest?.records?.length||0,module:page()})
+    getStatus:()=>({connected:!!state.root,busy:state.busy,records:state.manifest?.records?.length||0,module:page()}),
+    open:()=>{const panel=$("toritoUsbGlobalPanel"),button=$("toritoUsbGlobalLauncher");if(panel){panel.hidden=false;button?.setAttribute("aria-expanded","true");}},
+    attachToRecord:({files,name,reference}={})=>addFiles(files,name,reference)
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inject,{once:true});else inject();
 })();
