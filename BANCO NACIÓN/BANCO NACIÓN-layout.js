@@ -70,6 +70,13 @@
   const estilo = document.createElement("style");
   estilo.id = "banco_santa_fe-layout-compartido";
   estilo.textContent = `
+    :root {
+      --naranja: #1269A8 !important;
+      --naranja-oscuro: #123B68 !important;
+      --naranja-claro: #E3F4FC !important;
+      --azul-marino: #123B68 !important;
+      --celeste: #5ABDE2 !important;
+    }
     .barra-superior {
       position: sticky !important;
       top: 0 !important;
