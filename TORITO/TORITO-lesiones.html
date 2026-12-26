@@ -2672,8 +2672,9 @@ function normalizarCategoriaLesiones(valor) {
     return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 function puedeGestionarLesion(registro) {
-    if (!registro || !normalizarCategoriaLesiones(registro.categoria)) return false;
-    return esAdmin || categoriasPermitidas.includes(normalizarCategoriaLesiones(registro.categoria));
+    const categoria = registro?.categoria || registro?.division || "";
+    if (!normalizarCategoriaLesiones(categoria)) return false;
+    return esAdmin || categoriasPermitidas.includes(normalizarCategoriaLesiones(categoria));
 }
 function exigirEdicionLesion(registro) {
     if (permisosIniciales.puedeEditar !== true || !puedeGestionarLesion(registro)) {
@@ -2720,7 +2721,9 @@ window.eliminarLesionFirebase = async function(id) {
 };
 
 async function guardarLesionConRevision(registro) {
-    exigirEdicionLesion(registro);
+    const categoriaRegistro = registro?.categoria || registro?.division || "";
+    const registroNormalizado = { ...registro, categoria: categoriaRegistro };
+    exigirEdicionLesion(registroNormalizado);
     const referencia = doc(db, "torito_lesiones", String(registro.id));
     return runTransaction(db, async transaccion => {
         const actual = await transaccion.get(referencia);
@@ -2730,7 +2733,7 @@ async function guardarLesionConRevision(registro) {
             const categoriaRemota = remoto.categoria || remoto.division || "";
             if (
                 normalizarCategoriaLesiones(categoriaRemota) !==
-                normalizarCategoriaLesiones(registro.categoria)
+                normalizarCategoriaLesiones(registroNormalizado.categoria)
             ) {
                 throw new Error("El identificador ya pertenece a un expediente de otra categoría. No se sobrescribieron sus datos.");
             }
@@ -2744,7 +2747,7 @@ async function guardarLesionConRevision(registro) {
                 : 0;
         }
         transaccion.set(referencia, {
-            ...registro,
+            ...registroNormalizado,
             _syncRevision: revision + 1
         }, { merge: true });
     });
@@ -2765,7 +2768,10 @@ window.sincronizarLesionesNube = async function(lista) {
 };
 
 if (consultaLesiones) onSnapshot(consultaLesiones, async snapshot => {
-    const nube = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(puedeGestionarLesion);
+    const nube = snapshot.docs.map(d => {
+        const datos = d.data() || {};
+        return { id: d.id, ...datos, categoria: datos.categoria || datos.division || "" };
+    }).filter(puedeGestionarLesion);
     idsNube = new Set(nube.map(r => String(r.id)));
     if (typeof window.aplicarLesionesNube !== "function") return;
     const pendientes = window.aplicarLesionesNube(nube);
