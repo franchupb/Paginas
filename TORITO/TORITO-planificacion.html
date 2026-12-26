@@ -2835,7 +2835,7 @@ window.firebasePlanificacionReady = (async () => {
     for (const categoria of categoriasPlanificacionPermitidas) {
       const claveLegada = Object.keys(datos).find(item => normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria));
       const semanas = claveLegada ? normalizarSemanasPlanificacion(datos[claveLegada]) : {};
-      if (!Object.keys(semanas).length) { resumen.vacias++; continue; }
+      if (!Object.keys(semanas).length) resumen.vacias++;
       const destino = referenciaCategoriaPlanificacion(categoria);
       const creada = await runTransaction(db, async transaccion => {
         const actual = await transaccion.get(destino);
