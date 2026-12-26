@@ -348,7 +348,7 @@ async function sincronizarVideosPendientes(){
         const anterior=item.usbVinculoAnterior;
         const coincideAnterior=anterior&&remoto.usbPath===anterior.usbPath&&remoto.archivoNombre===anterior.archivoNombre&&Number(remoto.tamano)===Number(anterior.tamano)&&Number(remoto.usbLastModified||0)===Number(anterior.usbLastModified||0);
         if(!coincideAnterior)throw new Error("La ficha remota tiene otro vínculo USB/SSD. Se conserva la copia local para revisión.");
-        tx.update(referencia,{archivoNombre:item.archivoNombre,contentType:item.contentType||"video/mp4",tamano:item.tamano,storageMode:"usb",usbPath:item.usbPath,usbSource:item.usbSource||"usb",usbLastModified:Number(item.usbLastModified)||0,usbVinculoActualizadoEn:item.usbVinculoActualizadoEn||new Date().toISOString(),usbVinculoActualizadoPorUid:item.usbVinculoActualizadoPorUid||uid});
+        tx.update(referencia,{archivoNombre:item.archivoNombre,contentType:item.contentType||"video/mp4",tamano:item.tamano,storageMode:"usb",usbPath:item.usbPath,usbSource:item.usbSource||"usb",usbLastModified:Number(item.usbLastModified)||0,usbVinculoActualizadoEn:item.usbVinculoActualizadoEn||new Date().toISOString(),usbVinculoActualizadoPorUid:item.usbVinculoActualizadoPorUid||uid,_syncRevision:(Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0)+1});
         return;
        }
        if(remoto.titulo!==item.titulo||remoto.localOnly!==item.localOnly||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano||0)!==Number(item.tamano||0))
@@ -482,7 +482,7 @@ async function guardarArchivoUSB(file,referenciaUSB,metadata){
  const uid=auth.currentUser.uid,progreso=$("progresoSubida");
  progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando la ficha del video USB/SSD…";
  const referenciaVideo=doc(collection(db,COLECCION)),id=referenciaVideo.id,creadoEn=new Date().toISOString();
- const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:referenciaUSB.type||file.type||"video/mp4",tamano:file.size,storageMode:"usb",usbPath:referenciaUSB.path,usbSource:referenciaUSB.source||"selection",usbLastModified:Number(file.lastModified)||Number(referenciaUSB.lastModified)||0,localOnly:true,storagePath:null,downloadURL:null,creadoEn,creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
+ const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:referenciaUSB.type||file.type||"video/mp4",tamano:file.size,storageMode:"usb",usbPath:referenciaUSB.path,usbSource:referenciaUSB.source||"selection",usbLastModified:Number(file.lastModified)||Number(referenciaUSB.lastModified)||0,localOnly:true,storagePath:null,downloadURL:null,creadoEn,creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid,_syncRevision:1};
  const pendiente={...datos,id,syncPending:true};
  guardarPendientesVideoLocal([...leerPendientesVideoLocal().filter(x=>x.id!==id),pendiente]);
  let sincronizado=false;
@@ -516,7 +516,7 @@ async function guardarArchivo(file,metadata){
   progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando el video en esta computadora…";
   let registro=null,idGuardado=null;
   try{
-    const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
+    const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid,_syncRevision:1};
     const referenciaVideo=doc(collection(db,COLECCION));idGuardado=referenciaVideo.id;
     await guardarBlobLocal(idGuardado,file);
     let sincronizado=true;
@@ -1782,7 +1782,7 @@ async function persistirVinculoUSB(item,elegido){
    throw new Error("La ficha cambió de propietario, categoría o tipo. No se modificó el vínculo.");
   if(remoto.usbPath!==item.usbPath||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano)!==size||Number(remoto.usbLastModified||0)!==Number(item.usbLastModified||0))
    throw new Error("Otro dispositivo modificó el vínculo desde que abriste esta ficha. Actualizá la biblioteca y volvé a intentarlo.");
-  tx.update(referencia,cambios);
+  tx.update(referencia,{...cambios,_syncRevision:(Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0)+1});
  });
  return "nube";
 }
