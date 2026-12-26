@@ -271,23 +271,37 @@ async function saveRecord(r){
  if(indice>=0)registros[indice]={...r};else registros.unshift({...r});
  try{marcarPendienteBiblioteca(id,"upsert",r)}catch(e){aviso(e.message);return false}
  if(!persistLocal()){aviso("El cambio quedó en memoria, pero no se pudo crear la copia local. No cierres esta página hasta resolverlo.");return false}
- if(!window.__clubModuleCloud){
-  cloudError=true;setSyncState("local");
-  aviso("El ejercicio quedó protegido en este dispositivo, pero todavía no se sincronizó con Firebase.");
-  return false;
- }
+ if(!window.__clubModuleCloud){cloudError=true;setSyncState("local");aviso("El ejercicio quedó protegido en este dispositivo, pero todavía no se sincronizó con Firebase.");return false}
  setSyncState("sync");
- try{await window.__clubModuleCloud.save(r);limpiarPendienteBiblioteca(id);cloudError=false;setSyncState("ok");return true}
- catch(e){
+ try{
+  const resultado=await window.__clubModuleCloud.save(r);
+  if(Number.isFinite(resultado?.revision)){
+   r._syncRevision=resultado.revision;
+   const pos=registros.findIndex(x=>String(x.id)===id);
+   if(pos>=0)registros[pos]._syncRevision=resultado.revision;
+   persistLocal();
+  }
+  limpiarPendienteBiblioteca(id);cloudError=false;setSyncState("ok");return true
+ }catch(e){
   console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("local");
-  const detail=e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
+  const detail=e?.code==="torito/conflict"
+   ?"Este ejercicio cambió desde otro dispositivo. Conservé tu versión local y no sobrescribí la versión de la nube. Compará ambas antes de volver a guardar."
+   :e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
   aviso("El cambio se conservó localmente, pero no se sincronizó: "+detail);return false;
  }
 }
 async function removeRecord(id){
  if(!window.__clubModuleCloud){setSyncState("error");aviso("No se puede eliminar sin conexión con Firebase. El ejercicio se conserva.");return false}
- try{marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");await window.__clubModuleCloud.remove(id);limpiarPendienteBiblioteca(id);setSyncState("ok");return true}
- catch(e){console.error("No se pudo eliminar el ejercicio:",e);limpiarPendienteBiblioteca(id);setSyncState("error");aviso("No se confirmó el borrado en la nube. El ejercicio se conserva.");return false}
+ const registro=registros.find(x=>String(x.id)===String(id));
+ try{
+  marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");
+  await window.__clubModuleCloud.remove(id,Number(registro?._syncRevision)||0);
+  limpiarPendienteBiblioteca(id);setSyncState("ok");return true
+ }catch(e){
+  console.error("No se pudo eliminar el ejercicio:",e);limpiarPendienteBiblioteca(id);setSyncState("error");
+  aviso(e?.code==="torito/conflict"?"El ejercicio cambió desde otro dispositivo. No se eliminó ninguna versión; actualizá la ficha y volvé a revisar.":"No se confirmó el borrado en la nube. El ejercicio se conserva.");
+  return false
+ }
 }
 function setTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tabview").forEach(v=>v.hidden=v.id!=="view-"+name);if(name==="biblioteca"){render();$("detalle").innerHTML="";return}requestAnimationFrame(()=>boardDraw(name))}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));document.querySelectorAll("[data-tab]").forEach(b=>{if(!b.classList.contains("tab"))b.addEventListener("click",()=>setTab(b.dataset.tab))});
@@ -517,7 +531,7 @@ function actualizarFiltroSubcategorias(){const area=$("filtroArea")?.value||"",s
 function makeBoardPreview(r){if((!Array.isArray(r.boardData)||!r.boardData.length)&&!r.boardBackground)return "";const kind=r.areaKey==="fisica"?"fisica":"tactico",canvas=document.createElement("canvas");canvas.width=900;canvas.height=520;boardDraw(kind,canvas,null,Array.isArray(r.boardData)?r.boardData:[]);const id="board-preview-"+(++boardPreviewSequence),initial=canvas.toDataURL("image/png");if(r.boardBackground){const bg=new Image();bg.onload=()=>{boardDraw(kind,canvas,bg,Array.isArray(r.boardData)?r.boardData:[]);const el=$(id);if(el)el.src=canvas.toDataURL("image/png")};bg.onerror=()=>console.warn("No se pudo cargar la imagen de vista previa del ejercicio",r.id);bg.src=r.boardBackground}return '<img class="preview" id="'+id+'" alt="Diseño de '+esc(r.nombre)+'" src="'+initial+'">'}
 function detail(r){const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Jugadoras / organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo y consignas"],["variantes","Variantes / progresiones"]];$("detalle").innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre)+'</h3><button class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+makeBoardPreview(r)+'<div class="actions" style="margin-top:14px"><button class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>'}
 function printRecord(r){const w=window.open("","_blank");if(!w){aviso("Permití las ventanas emergentes para imprimir.");return}const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo"],["variantes","Variantes"]];w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(r.nombre)+'</title><style>body{font:14px Arial;padding:30px;color:#222}h1{color:#171717}h2{font-size:12px;color:#777;text-transform:uppercase}p{white-space:pre-wrap;line-height:1.5}img{max-width:100%;margin-top:15px}</style><h1>'+esc(r.nombre)+'</h1><h2>TORITO · '+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+' · '+esc(r.categoria||"Todas")+'</h2>'+labels.map(([k,l])=>'<h3>'+l+'</h3><p>'+esc(r[k]||"—")+'</p>').join("")+makeBoardPreview(r)+'</html>');w.document.close();w.focus();w.print()}
-$("lista").addEventListener("click",async e=>{const b=e.target.closest("[data-action],[data-close-detail]");if(!b)return;if(b.hasAttribute("data-close-detail")){$("detalle").innerHTML="";return}const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;const action=b.dataset.action;if(action==="view"){detail(r);return}if(action==="edit"){editRecord(r);return}if(action==="print"){printRecord(r);return}if(action==="favorite"){if(!canEdit()){aviso("Tu perfil no tiene permiso para modificar favoritos.");return}r.favorito=!r.favorito;r.actualizadoEn=new Date().toISOString();await saveRecord(r);render();if($("detalle").innerHTML)detail(r);return}if(action==="duplicate"){if(!canEdit())return;const copy={...r,id:"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),nombre:r.nombre+" (copia)",creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString(),favorito:false,boardData:Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[]};registros.unshift(copy);await saveRecord(copy);render();detail(copy);aviso("Se creó una copia independiente del ejercicio.");return}if(action==="delete"){if(!canDelete()){aviso("Tu perfil no tiene permiso para eliminar.");return}if(!confirm("¿Eliminar definitivamente “"+r.nombre+"”?"))return;const backup=registros.slice();registros=registros.filter(x=>String(x.id)!==String(r.id));persistLocal();const ok=await removeRecord(r.id);if(!ok){registros=backup;persistLocal();aviso("No se pudo eliminar de la nube. El ejercicio se conservó.");return}$("detalle").innerHTML="";render();aviso("Ejercicio eliminado.")}});
+$("lista").addEventListener("click",async e=>{const b=e.target.closest("[data-action],[data-close-detail]");if(!b)return;if(b.hasAttribute("data-close-detail")){$("detalle").innerHTML="";return}const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;const action=b.dataset.action;if(action==="view"){detail(r);return}if(action==="edit"){editRecord(r);return}if(action==="print"){printRecord(r);return}if(action==="favorite"){if(!canEdit()){aviso("Tu perfil no tiene permiso para modificar favoritos.");return}r.favorito=!r.favorito;r.actualizadoEn=new Date().toISOString();await saveRecord(r);render();if($("detalle").innerHTML)detail(r);return}if(action==="duplicate"){if(!canEdit())return;const copy={...r,id:"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),_syncRevision:0,nombre:r.nombre+" (copia)",creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString(),favorito:false,boardData:Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[]};registros.unshift(copy);await saveRecord(copy);render();detail(copy);aviso("Se creó una copia independiente del ejercicio.");return}if(action==="delete"){if(!canDelete()){aviso("Tu perfil no tiene permiso para eliminar.");return}if(!confirm("¿Eliminar definitivamente “"+r.nombre+"”?"))return;const backup=registros.slice();registros=registros.filter(x=>String(x.id)!==String(r.id));persistLocal();const ok=await removeRecord(r.id);if(!ok){registros=backup;persistLocal();aviso("No se pudo eliminar de la nube. El ejercicio se conservó.");return}$("detalle").innerHTML="";render();aviso("Ejercicio eliminado.")}});
 $("busqueda").addEventListener("input",render);$("filtroArea").addEventListener("change",()=>{actualizarFiltroSubcategorias();render()});$("filtroSubcategoria")?.addEventListener("change",render);["orden","soloFavoritos"].forEach(id=>$(id)?.addEventListener("change",render));actualizarFiltroSubcategorias();
 window.__setClubRecords=list=>{
  const pendientes=leerPendientesBiblioteca(),nube=Array.isArray(list)?list:[],mapa=new Map(nube.map(r=>[String(r.id),{...r}]));
@@ -543,7 +557,7 @@ $("detalle").addEventListener("click",e=>{const b=e.target.closest("[data-action
 
 <script type="module">
 import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,onSnapshot,doc,runTransaction,deleteDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"torito-biblioteca");
 const db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
@@ -551,8 +565,44 @@ let unsubscribeCloud=null;
 const escriturasBiblioteca=new Map();
 function encolarEscrituraBiblioteca(id,trabajo){const anterior=escriturasBiblioteca.get(id)||Promise.resolve();const actual=anterior.catch(()=>{}).then(trabajo);escriturasBiblioteca.set(id,actual);return actual.finally(()=>{if(escriturasBiblioteca.get(id)===actual)escriturasBiblioteca.delete(id)})}
 window.__clubModuleCloud={
- save:r=>{const p=window.TORITO_PERMISOS;const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const esAdmin=norm(p?.rol)==="admin";if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));return encolarEscrituraBiblioteca(String(r.id),()=>setDoc(doc(db,nombreColeccion,String(r.id)),r));},
- remove:id=>{if(!window.TORITO_PERMISOS?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));return encolarEscrituraBiblioteca(String(id),()=>deleteDoc(doc(db,nombreColeccion,String(id))));}
+ save:r=>{
+  const p=window.TORITO_PERMISOS;
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+  const esAdmin=norm(p?.rol)==="admin";
+  if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));
+  if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));
+  return encolarEscrituraBiblioteca(String(r.id),()=>runTransaction(db,async tx=>{
+   const ref=doc(db,nombreColeccion,String(r.id));
+   const snap=await tx.get(ref);
+   const remoto=snap.exists()?snap.data():null;
+   const revisionRemota=Number(remoto?._syncRevision)||0;
+   const revisionEsperada=Number(r._syncRevision)||0;
+   if(revisionRemota!==revisionEsperada){
+    const error=new Error("Conflicto de edición: la versión en la nube cambió.");
+    error.code="torito/conflict";
+    throw error;
+   }
+   const revisionNueva=revisionRemota+1;
+   tx.set(ref,{...r,_syncRevision:revisionNueva,_syncUpdatedAt:serverTimestamp()});
+   return {revision:revisionNueva};
+  }));
+ },
+ remove:(id,revisionEsperada=0)=>{
+  if(!window.TORITO_PERMISOS?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));
+  return encolarEscrituraBiblioteca(String(id),()=>runTransaction(db,async tx=>{
+   const ref=doc(db,nombreColeccion,String(id));
+   const snap=await tx.get(ref);
+   if(!snap.exists())return {removed:false};
+   const revisionRemota=Number(snap.data()._syncRevision)||0;
+   if(revisionRemota!==Number(revisionEsperada||0)){
+    const error=new Error("Conflicto de eliminación: la versión en la nube cambió.");
+    error.code="torito/conflict";
+    throw error;
+   }
+   tx.delete(ref);
+   return {removed:true};
+  }));
+ }
 };
 function iniciarBibliotecaNube(){
  const p=window.TORITO_PERMISOS;if(!p)return;
