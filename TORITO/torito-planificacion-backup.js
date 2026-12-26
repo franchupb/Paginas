@@ -88,9 +88,21 @@
  }
  function init(){
   const panel=$("toritoPlanBackup");if(!panel)return;
-  const importButton=$("toritoPlanImport"),fileInput=$("toritoPlanBackupFile");
+  const importButton=$("toritoPlanImport"),fileInput=$("toritoPlanBackupFile"),migrationButton=$("toritoPlanMigrateCategories");
   if(importButton)importButton.hidden=!window.TORITO_PERMISOS?.puedeEditar;
-  window.addEventListener("torito-permisos-listos",event=>{if(importButton)importButton.hidden=!event.detail?.puedeEditar;});
+  if(migrationButton)migrationButton.hidden=window.TORITO_PERMISOS?.rol!=="admin";
+  migrationButton?.addEventListener("click",async()=>{
+   if(window.TORITO_PERMISOS?.rol!=="admin")return;
+   if(!window.confirm("Se copiarán los microciclos y la configuración de temporada a documentos separados por categoría. Los documentos originales no se borrarán ni sobrescribirán. ¿Continuar?"))return;
+   migrationButton.disabled=true;status("Migrando planificación por categoría…","info");
+   try{
+    const semanas=await window.toritoMigrarPlanificacionPorCategoria();
+    const configuracion=await window.toritoMigrarConfiguracionTemporadaNube();
+    status("Migración finalizada · categorías con datos copiadas: "+semanas.migradas+" · ya existentes: "+semanas.existentes+" · vacías: "+semanas.vacias+" · configuración: "+(configuracion.migrada?"copiada":configuracion.existente?"ya existía":"sin datos")+". Los originales se conservaron.","ok");
+   }catch(error){console.error("Migración de planificación",error);status(error.message||"No se pudo completar la migración.","error");}
+   finally{migrationButton.disabled=false;}
+  });
+  window.addEventListener("torito-permisos-listos",event=>{if(importButton)importButton.hidden=!event.detail?.puedeEditar;if(migrationButton)migrationButton.hidden=event.detail?.rol!=="admin";});
   $("toritoPlanExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar el respaldo.","error")));
   importButton?.addEventListener("click",()=>fileInput?.click());
   fileInput?.addEventListener("change",async e=>{
