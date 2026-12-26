@@ -4728,7 +4728,8 @@ function construirDiferenciasPorSesionPlanificacion(local, remoto) {
       !usadosNube.has(posicion) && String(candidata?.diaSemana ?? "sin-dia") === dia &&
       sesionesNube.slice(0, posicion).filter(item => String(item?.diaSemana ?? "sin-dia") === dia).length === ocurrencia
     );
-    if (indiceNube < 0 && sesionesNube[indice] && !usadosNube.has(indice)) indiceNube = indice;
+    // No emparejar por índice: si una sesión cambió de día o se reordenó,
+    // compararla con otra sesión produciría diferencias falsas y ocultaría altas/bajas.
     const nombreDia = Number.isInteger(Number(sesion?.diaSemana)) && DIAS_SEMANA[Number(sesion.diaSemana)]
       ? DIAS_SEMANA[Number(sesion.diaSemana)]
       : "día sin identificar";
