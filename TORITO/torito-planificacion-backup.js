@@ -59,7 +59,7 @@
    if(!CATEGORIES.some(c=>norm(c)===norm(category))||!allowed.some(c=>norm(c)===norm(category))){result.forbidden+=weeks&&typeof weeks==="object"?Object.keys(weeks).length:0;continue;}
    if(!weeks||typeof weeks!=="object"||Array.isArray(weeks))continue;
    for(const [weekKey,record] of Object.entries(weeks)){
-    if(!record||typeof record!=="object"||Array.isArray(record)){result.failed++;continue;}
+    if(!weekKey||weekKey.length>160||["__proto__","prototype","constructor"].includes(weekKey)||!record||typeof record!=="object"||Array.isArray(record)){result.failed++;continue;}
     const canonicalCategory=CATEGORIES.find(item=>norm(item)===norm(category));
     const remoteCategory=remote&&remote[canonicalCategory]&&typeof remote[canonicalCategory]==="object"?remote[canonicalCategory]:{};
     if(Object.prototype.hasOwnProperty.call(remoteCategory,weekKey)){result.existing++;continue;}
