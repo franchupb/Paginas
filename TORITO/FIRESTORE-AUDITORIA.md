@@ -44,10 +44,11 @@ Se preparó un primer conjunto de reglas cerradas por defecto y pruebas automati
 6. Las reglas no hacen una migración automática ni borran documentos existentes. La migración de los documentos compartidos sigue siendo una acción administrativa explícita.
 
 
-7. Las escrituras nuevas validan ambos campos si coexisten y rechazan documentos cuya `categoria` y `division` se contradicen. Para mantener compatibilidad con consultas mixtas históricas, la lectura por perfil se autoriza si coincide uno de los dos campos. Antes de publicar en producción hay que exportar y revisar los documentos históricos que tengan ambos campos y valores distintos; esas filas deben normalizarse para evitar ambigüedad de clasificación.
+7. Se unificaron las consultas de perfiles no administradores para usar únicamente el campo canónico `categoria`. Las escrituras nuevas lo exigen y, si también incluyen `division`, validan que ambos campos representen la misma categoría. Los documentos históricos que solo tengan `division` deben pasar por la herramienta admin-only `TORITO-Migrar-Categorias.html`; esta agrega `categoria` sin borrar ni reemplazar `division`. Los registros con campos contradictorios quedan excluidos de la migración y requieren revisión manual. El administrador conserva acceso a todas las colecciones para poder ejecutar esta normalización incluso después de publicar las reglas.
 
 ## Verificación pendiente
 
+- Ejecutar `TORITO-Migrar-Categorias.html` con la cuenta admin, revisar los conflictos y repetir el análisis hasta que no queden documentos históricos sin categoría verificable.
 - Ejecutar `npm install` y `npm run test:rules` dentro de `TORITO`; el workflow de GitHub Actions también ejecuta estas pruebas.
 - Revisar el resultado del emulador antes de desplegar reglas.
 - Hacer una prueba de lectura/escritura controlada en producción y probar el hosting publicado.
