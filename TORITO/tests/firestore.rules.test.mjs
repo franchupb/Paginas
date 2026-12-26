@@ -28,6 +28,10 @@ before(async () => {
       categorias: ["Primera"], puedeEditar: true,
       puedeEliminar: false, puedeGestionarUsuarios: false
     });
+    await setDoc(doc(db, "usuarios", "coordinator-default-uid"), {
+      activo: true, usuario: "coordinador", rol: "coordinadora",
+      categorias: ["Primera"], puedeEliminar: false
+    });
     await setDoc(doc(db, "usuarios", "inactivo-uid"), {
       activo: false, usuario: "inactivo", rol: "editor",
       categorias: ["Primera"], puedeEditar: true
@@ -134,4 +138,12 @@ test("Liana no puede crear una categoría autorizada bajo el ID de otra categor�
   await assertFails(setDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14"), {
     categoria: "Primera", datos: {}
   }));
+});
+
+test("coordinadora conserva el permiso de edición predeterminado del sistema", async () => {
+  const db = env.authenticatedContext("coordinator-default-uid").firestore();
+  await assertSucceeds(updateDoc(
+    doc(db, "torito_planificacion_categoriasTORITO", "primera"),
+    { datos: { semana2: { sesiones: [] } } }
+  ));
 });
