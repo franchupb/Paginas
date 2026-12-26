@@ -404,7 +404,7 @@
     readRoot().then(async root => {
       if (!root) return;
       state.root = root;
-      if (await permission(root, false)) refresh();
+      if (await permission(root, false, "read")) refresh();
       else status("Hay una carpeta USB/SSD guardada. Reconectala y autorizá el acceso para explorarla.", "warn");
     });
     renderFiles();
