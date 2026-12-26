@@ -78,10 +78,19 @@
     if (!frame.hasAttribute("loading")) frame.loading = "lazy";
   });
 
-  // Prefetch discreto de páginas internas al apuntar o enfocar enlaces del menú.
+  // Precarga de navegación con intención: solo enlaces internos del menú,
+  // con conexión razonable y sin ahorro de datos. Evita descargar páginas
+  // por simples movimientos del puntero o consumir datos móviles innecesarios.
   const precargadas = new Set();
+  const esperasPrecarga = new WeakMap();
+  function puedePrecargar() {
+    const red = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return !document.hidden && !red?.saveData &&
+      !["slow-2g", "2g"].includes(red?.effectiveType || "");
+  }
   function precargar(enlace) {
-    if (!enlace || enlace.hasAttribute("download") || enlace.target === "_blank") return;
+    if (!puedePrecargar() || !enlace || enlace.hasAttribute("download") ||
+        (enlace.target && enlace.target.toLowerCase() !== "_self")) return;
     let url;
     try { url = new URL(enlace.href, location.href); } catch (_) { return; }
     if (url.origin !== location.origin || !/\.html?$/i.test(url.pathname) ||
@@ -91,10 +100,23 @@
     link.rel = "prefetch";
     link.href = url.href;
     link.as = "document";
+    link.setAttribute("fetchpriority", "low");
     document.head.appendChild(link);
   }
-  document.addEventListener("pointerover", event => precargar(event.target.closest?.("a[href]")), { passive: true });
-  document.addEventListener("focusin", event => precargar(event.target.closest?.("a[href]")));
+  function programarPrecarga(enlace) {
+    if (!enlace || !enlace.closest("#sidebar")) return;
+    if (esperasPrecarga.has(enlace)) clearTimeout(esperasPrecarga.get(enlace));
+    esperasPrecarga.set(enlace, setTimeout(() => precargar(enlace), 130));
+  }
+  document.addEventListener("pointerover", event => {
+    if (event.pointerType === "touch") return;
+    programarPrecarga(event.target.closest?.("#sidebar a[href]"));
+  }, { passive: true });
+  document.addEventListener("focusin", event => programarPrecarga(event.target.closest?.("#sidebar a[href]")));
+  document.addEventListener("touchstart", event => {
+    const enlace = event.target.closest?.("#sidebar a[href]");
+    if (enlace) precargar(enlace);
+  }, { passive: true });
 
   // Recuerda filtros de consulta (no formularios de alta/edición, contraseñas ni datos escritos).
   const selectorFiltro = [
