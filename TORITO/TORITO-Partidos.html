@@ -3010,7 +3010,7 @@ async function eliminarPartidoEnNube(id, revisionEsperada = 0, categoriaEsperada
             if (!puedeGestionarCategoriaPartido(categoriaRemota)) {
                 throw new Error("El partido en la nube pertenece a una categoría que tu perfil no puede gestionar.");
             }
-            if (!categoriaRemota || normalizarCategoriaPartidos(categoriaRemota) !== normalizarCategoriaPartidos(categoriaEsperada || partidoLocal?.division)) {
+            if (!categoriaRemota || normalizarCategoriaPartidos(categoriaRemota) !== normalizarCategoriaPartidos(categoriaEsperada)) {
                 throw new Error("La categoría del partido cambió o no se puede verificar. Se canceló la eliminación.");
             }
             const revisionRemota = Number.isSafeInteger(datosRemotos._syncRevision) && datosRemotos._syncRevision >= 0
