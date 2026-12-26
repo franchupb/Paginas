@@ -2422,12 +2422,13 @@ const firebaseConfig = {
 
 let db=null;
 let nubeActiva=false;
+let permisosTesteos=null;
 
 try{
   const app=getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db=getFirestore(app);
-  const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
-  if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
+  permisosTesteos=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
+  if(!permisosTesteos)throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva=true;
 }catch(error){
   console.warn("Modo local:",error);
@@ -2445,6 +2446,28 @@ let esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
 let esBianca=rolTORITO==="jugadora";
 let puedeEditar=localStorage.getItem("puedeEditarTORITO")==="true";
 let puedeGestionarPruebas=false;
+const esAdminTesteos=permisosTesteos?.rol==="admin";
+const categoriasPermitidasTesteos=[...new Set((permisosTesteos?.categorias||[]).map(normalizarCategoriaTesteos).filter(Boolean))];
+function normalizarCategoriaTesteos(valor){
+  return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function puedeVerCategoriaTesteos(division){
+  const categoria=normalizarCategoriaTesteos(division);
+  return Boolean(categoria)&&(esAdminTesteos||categoriasPermitidasTesteos.includes(categoria));
+}
+function exigirEdicionTesteos(division){
+  if(permisosTesteos?.activo===false||permisosTesteos?.puedeEditar!==true||!puedeGestionarPruebas||!puedeVerCategoriaTesteos(division)){
+    throw new Error("No tenés permiso para modificar testeos de esta categoría.");
+  }
+}
+function consultaTesteosPorCategoria(referencia,incluirDivision=false){
+  if(esAdminTesteos)return referencia;
+  const originales=(permisosTesteos?.categorias||[]).filter(c=>categoriasPermitidasTesteos.includes(normalizarCategoriaTesteos(c)));
+  if(!originales.length)return null;
+  return query(referencia,incluirDivision
+    ?or(where("categoria","in",originales),where("division","in",originales))
+    :where("division","in",originales));
+}
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
 ["accionesTecnico","accionesGestion"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
@@ -2458,6 +2481,7 @@ function aplicarPerfilCentralTesteos(perfil){
   esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
   esBianca=rolTORITO==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
+  permisosTesteos=perfil;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
@@ -2825,17 +2849,19 @@ async function cargarJugadorasPorDivision(division){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"torito_jugadoras"));
+      const consultaPlantel=consultaTesteosPorCategoria(collection(db,"torito_jugadoras"),true);
+      const snap=consultaPlantel?await getDocs(consultaPlantel):null;
 
-      snap.forEach(d=>{
-        listaTotal.push({id:d.id,...d.data()});
+      snap?.forEach(d=>{
+        const registro={id:d.id,...d.data()};
+        if(puedeVerCategoriaTesteos(registro.categoria||registro.division))listaTotal.push(registro);
       });
 
       if(listaTotal.length===0){
         const plantel=await getDoc(doc(db,"torito_plantel","jugadoras"));
 
         if(plantel.exists()&&Array.isArray(plantel.data().lista)){
-          listaTotal=plantel.data().lista;
+          listaTotal=plantel.data().lista.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division));
         }
       }
     }catch(error){
@@ -2847,13 +2873,14 @@ async function cargarJugadorasPorDivision(division){
     const raw=localStorage.getItem("jugadorasTORITO")||localStorage.getItem("plantelTORITO");
 
     if(raw){
-      try{listaTotal=JSON.parse(raw)}catch(e){}
+      try{const local=JSON.parse(raw);listaTotal=Array.isArray(local)?local.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division)):[]}catch(e){}
     }
   }
 
+  if(!puedeVerCategoriaTesteos(division))return [];
   const categoria=normalizar(division).replace(/\s+/g,"");
 
-  datosJugadorasDivision=listaTotal.filter(j=>{
+  datosJugadorasDivision=listaTotal.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division)).filter(j=>{
     const cat=normalizar(j.categoria||j.division||j.category||"").replace(/\s+/g,"");
     return cat===categoria&&jugadoraEstaActiva(j);
   });
@@ -2911,6 +2938,7 @@ function combinarObjetosSinPerderLocales(local,nube){
 
 async function cargarDatosPlanilla(division,mes){
 
+  if(!puedeVerCategoriaTesteos(division)){throw new Error("No tenés acceso a los testeos de esta categoría.");}
   const version=++versionCarga;
 
   actualizarEstadoNube("guardando","☁️ Sincronizando...");
@@ -2977,7 +3005,7 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(columnasCombinadas)!==JSON.stringify(dataNube.columnas)||
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
-  if(window.TORITO_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
+  if(puedeEditar&&puedeGestionarPruebas&&puedeVerCategoriaTesteos(division)&&nubeActiva&&db&&necesitaSubir){
     try{await setDoc(doc(db,"torito_testeos_torito",clave),payloadCombinado);}
     catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
   }
@@ -3009,6 +3037,7 @@ async function cargarDatosPlanilla(division,mes){
 function programarGuardadoNube(){
 
   const division=document.getElementById("selectDivision").value;
+  try{exigirEdicionTesteos(division);}catch(error){actualizarEstadoNube("error","⛔ Sin permiso para esta categoría");console.warn(error);return;}
   const mes=document.getElementById("selectMes").value;
   const clave=obtenerClavePlanilla(division,mes);
 
@@ -3780,10 +3809,12 @@ async function cargarBiblioteca(){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"torito_testeos_torito"));
+      const consultaBiblioteca=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+      const snap=consultaBiblioteca?await getDocs(consultaBiblioteca):null;
 
-      snap.forEach(d=>{
+      snap?.forEach(d=>{
         const data=d.data();
+        if(!puedeVerCategoriaTesteos(data?.division))return;
 
         if(
           data?.tipo==="biblioteca_testeos"&&
@@ -3900,13 +3931,12 @@ function renderizarBiblioteca(){
 
 window.eliminarPlanillaBiblioteca=async function(indice){
 
-  if(!puedeEditar){
+  const item=planillasBiblioteca[indice];
+  if(!item||!item.clave)return;
+  if(!puedeEditar||!puedeGestionarPruebas||!puedeVerCategoriaTesteos(item.division)){
     alert("No tenés permisos para eliminar evaluaciones.");
     return;
   }
-
-  const item=planillasBiblioteca[indice];
-  if(!item||!item.clave)return;
 
   const clave=item.clave;
   const nombre=item.mes||"este período";
@@ -3969,12 +3999,13 @@ window.eliminarPlanillaBiblioteca=async function(indice){
 
 window.guardarPlanillaEnBiblioteca=async function(){
 
-  if(!puedeEditar)return;
+  if(!puedeEditar||!puedeGestionarPruebas)return;
 
   await promesaCargaPlanilla;
 
   const division=document.getElementById("selectDivision").value;
   const periodo=document.getElementById("selectMes").value.trim();
+  try{exigirEdicionTesteos(division);}catch(error){alert(error.message);return;}
 
   const estado=document.getElementById("estadoGuardarPlanilla");
   const boton=document.getElementById("btnGuardarPlanilla");
