@@ -22,7 +22,8 @@
   status("Respaldo exportado. Fuente: "+backup.source+". Guardá el JSON en TORITO_MULTIMEDIA/07_RESPALDOS del USB/SSD.","ok");
  }
  async function importBackup(file){
-  const p=window.TORITO_PERMISOS||{};
+  const p=window.TORITO_PERMISOS;
+  if(!p)throw new Error("TORITO todavía está validando tu perfil.");
   if(!p.puedeEditar)throw new Error("Tu perfil no tiene permiso para restaurar rutinas.");
   if(file.size>25*1024*1024)throw new Error("El respaldo supera 25 MB.");
   const backup=JSON.parse(await file.text());
@@ -43,8 +44,9 @@
  function init(){
   if(!$("toritoGymBackup"))return;
   $("toritoGymExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar.","error")));
-  $("toritoGymImport")?.addEventListener("click",()=>{if(!window.TORITO_PERMISOS?.puedeEditar){status("Tu perfil no tiene permiso para restaurar rutinas.","error");return;}$("toritoGymBackupFile")?.click()});
+  $("toritoGymImport")?.addEventListener("click",()=>{if(!window.TORITO_PERMISOS){status("TORITO todavía está validando tu perfil.","warn");return;}if(!window.TORITO_PERMISOS.puedeEditar){status("Tu perfil no tiene permiso para restaurar rutinas.","error");return;}$("toritoGymBackupFile")?.click()});
   $("toritoGymBackupFile")?.addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;try{await importBackup(file)}catch(error){status(error.message||"No se pudo importar el respaldo.","error")}});
+  if($("toritoGymImport"))$("toritoGymImport").hidden=!window.TORITO_PERMISOS?.puedeEditar;
   window.addEventListener("torito-permisos-listos",event=>{if($("toritoGymImport"))$("toritoGymImport").hidden=!event.detail?.puedeEditar;});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
