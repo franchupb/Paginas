@@ -651,7 +651,16 @@ window.TORITO_BIBLIOTECA_BACKUP={
    const record={...raw,id,nombre,categoria,areaKey,mediaFiles};
    const synced=await saveRecord(record);
    const stillPending=!!leerPendientesBiblioteca()[id];
-   if(registros.some(r=>String(r.id)===id)){existing.add(id);result.imported++;if(!synced&&stillPending)result.pending++}
+   const remains=registros.some(r=>String(r.id)===id);
+   if(!synced&&!stillPending){
+    // saveRecord may have changed only in-memory state before a local persistence failure.
+    // Do not report that record as imported when neither the pending queue nor local copy exists.
+    registros=registros.filter(r=>String(r.id)!==id);
+    persistLocal();
+    result.failed++;
+    continue;
+   }
+   if(remains){existing.add(id);result.imported++;if(!synced&&stillPending)result.pending++}
    else result.failed++;
   }
   render();
