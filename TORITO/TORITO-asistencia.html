@@ -2374,7 +2374,7 @@ a {
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, onSnapshot, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -2402,10 +2402,13 @@ function exigirEdicionAsistencia(categoria) {
     throw new Error("No tenés permiso para modificar la asistencia de esta categoría.");
   }
 }
-function consultaAsistenciaPorCategoria(referencia) {
+function consultaAsistenciaPorCategoria(referencia, incluirDivision = false) {
   if (esAdminAsistencia) return referencia;
   const originales = (permisosIniciales.categorias || []).filter(c => puedeGestionarAsistencia(c));
-  return originales.length ? query(referencia, where("categoria", "in", originales)) : null;
+  if (!originales.length) return null;
+  return query(referencia, incluirDivision
+    ? or(where("categoria", "in", originales), where("division", "in", originales))
+    : where("categoria", "in", originales));
 }
 
 /* =====================================================
@@ -2635,7 +2638,7 @@ function cargarJugadorasLocales() {
 
 jugadoras = cargarJugadorasLocales();
 
-const consultaJugadorasAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_jugadoras"));
+const consultaJugadorasAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_jugadoras"), true);
 if (consultaJugadorasAsistencia) onSnapshot(consultaJugadorasAsistencia, (snapshot) => {
   let listaNube = [];
   snapshot.forEach((docSnap) => {
