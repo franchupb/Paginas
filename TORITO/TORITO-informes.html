@@ -6663,6 +6663,7 @@ window.addEventListener("storage",evento=>{
       const siguiente = revisionRemota + 1;
       transaccion.set(referencia, {
         ...partido,
+        categoria: partido.categoria || partido.division || categoria,
         actualizadoEn: new Date().toISOString(),
         _syncRevision: siguiente
       }, { merge: true });
