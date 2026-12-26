@@ -349,7 +349,7 @@ window.__clubModuleCloud={
   });
  }
 };
-const consulta=perfil.rol==="admin"?col:query(col,or(where("categoria","in",categoriasConsulta),where("division","in",categoriasConsulta)));
+const consulta=perfil.rol==="admin"?col:query(col,where("categoria","in",categoriasConsulta));
 const recuperacionesPsicologiaEnCurso=new Set();
 onSnapshot(consulta,snap=>{
  const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));
