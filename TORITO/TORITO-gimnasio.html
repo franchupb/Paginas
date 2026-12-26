@@ -2886,7 +2886,13 @@ const firebaseConfig = {
 
   async function leerCategoriaGym(categoria){
     const destino=await getDoc(referenciaCategoriaGym(categoria));
-    if(destino.exists())return {datos:destino.data()?.datos||{},revision:Number.isSafeInteger(destino.data()?.revision)?destino.data().revision:0};
+    if(destino.exists()){
+      const categoriaRemota=destino.data()?.categoria||"";
+      if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+        throw new Error("El documento de Gimnasio no coincide con la categoría solicitada. Se bloqueó la lectura.");
+      }
+      return {datos:destino.data()?.datos||{},revision:Number.isSafeInteger(destino.data()?.revision)?destino.data().revision:0};
+    }
     // Los perfiles limitados nunca leen el documento histórico compartido:
     // podría contener rutinas de categorías ajenas. Solo administración conserva
     // el respaldo temporal mientras se verifica la migración completa.
@@ -2923,6 +2929,10 @@ const firebaseConfig = {
         const seccion=clavesGymDeCategoria(datosLegados,categoria);
         if(!Object.keys(seccion).length)return "vacia";
         if(actual.exists()){
+          const categoriaRemota=actual.data()?.categoria||"";
+          if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+            throw new Error("El documento de destino de Gimnasio pertenece a otra categoría. No se migró.");
+          }
           const datosActuales=actual.data()?.datos;
           const tieneDatos=datosActuales&&typeof datosActuales==="object"&&!Array.isArray(datosActuales)&&Object.keys(datosActuales).length>0;
           if(tieneDatos)return "existente";
@@ -2950,6 +2960,12 @@ const firebaseConfig = {
       for(const [categoria,ref] of destinos){
         const snap=await tx.get(ref);
         let contenido=snap.exists()?snap.data()||{}:null;
+        if(snap.exists()){
+          const categoriaRemota=contenido?.categoria||"";
+          if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+            throw new Error("El documento de Gimnasio pertenece a otra categoría. Se bloqueó la operación.");
+          }
+        }
         if(!contenido){
           if(permisos.rol!=="admin")contenido={datos:{},revision:0};
           else{
@@ -2992,6 +3008,12 @@ const firebaseConfig = {
       for(const categoria of permitidas){
         const ref=referenciaCategoriaGym(categoria),snap=await tx.get(ref);
         let contenido=snap.exists()?snap.data()||{}:null;
+        if(snap.exists()){
+          const categoriaRemota=contenido?.categoria||"";
+          if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+            throw new Error("El documento de Gimnasio pertenece a otra categoría. Se bloqueó la operación.");
+          }
+        }
         if(!contenido){
           if(permisos.rol!=="admin")contenido={datos:{},revision:0};
           else{const legacy=await tx.get(referenciaCloud);contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};}
