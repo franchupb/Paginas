@@ -7,7 +7,7 @@
   const DB_NAME = "torito-usb-media-v1";
   const DB_STORE = "handles";
   const SUPPORTED = /\.(mp4|m4v|mov|webm|ogv|jpg|jpeg|png|webp|gif|pdf)$/i;
-  const state = { root: null, files: new Map(), selected: "", mobileFiles: new Map(), objectUrl: null, record: null, onChange: null };
+  const state = { root: null, files: new Map(), selected: "", mobileFiles: new Map(), objectUrl: null, record: null, onChange: null, pendingPickerResolve: null };
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const isVideo = type => /^video\//i.test(type);
@@ -124,6 +124,29 @@
   function chooseFiles() {
     const input = $("usbMediaFiles");
     if (input) input.click();
+  }
+  // Selector público para módulos como Vídeo análisis. El File se entrega en memoria:
+  // esta función no lo copia a IndexedDB ni lo sube a Firebase.
+  function pickVideoFile() {
+    const input = $("usbMediaFiles");
+    if (!input) return Promise.reject(new Error("El gestor multimedia USB/SSD todavía no está inicializado."));
+    if (state.pendingPickerResolve) return Promise.reject(new Error("Ya hay un selector de archivos abierto."));
+    input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv";
+    return new Promise(resolve => {
+      state.pendingPickerResolve = resolve;
+      input.click();
+    });
+  }
+  async function resolveLinkedFile(linked) {
+    if (!linked) return null;
+    const exact = state.files.get(linked.path);
+    if (exact && sameFileIdentity(exact, linked)) return getFile(exact);
+    const matches = [...state.files.values()].filter(item => sameFileIdentity(item, linked));
+    if (matches.length !== 1) {
+      if (matches.length > 1) throw new Error("Hay varios archivos coincidentes. Elegí el archivo correcto en el USB/SSD.");
+      throw new Error("No se encontró el archivo vinculado. Conectá el USB/SSD o volvé a seleccionarlo.");
+    }
+    return getFile(matches[0]);
   }
   function acceptFiles(files) {
     Array.from(files || []).forEach((file,index) => {
@@ -315,7 +338,26 @@
       event.target.value = "";
       if (file) await importLibraryBackup(file);
     });
-    $("usbMediaFiles").addEventListener("change", event => { acceptFiles(event.target.files); event.target.value = ""; });
+    $("usbMediaFiles").addEventListener("change", event => {
+      const selected = Array.from(event.target.files || []);
+      acceptFiles(selected);
+      const resolver = state.pendingPickerResolve;
+      if (resolver) {
+        state.pendingPickerResolve = null;
+        const file = selected.find(item => item.type.startsWith("video/") || /\.(mp4|m4v|mov|webm|ogv)$/i.test(item.name)) || null;
+        if (!file) resolver(null);
+        else {
+          const entry = [...state.files.values()].find(item => state.mobileFiles.get(item.path) === file);
+          resolver(entry ? { file, reference: { path:entry.path, name:entry.name, type:entry.type, size:entry.size, lastModified:entry.lastModified, source:"selection" } } : null);
+        }
+      }
+      event.target.value = "";
+    });
+    $("usbMediaFiles").addEventListener("cancel", () => {
+      const resolver = state.pendingPickerResolve;
+      state.pendingPickerResolve = null;
+      if (resolver) resolver(null);
+    });
     $("usbMediaFilesList").addEventListener("click", event => {
       const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]");
       if (select) { state.selected = select.dataset.usbSelect; renderFiles(); if (state.record) renderRecordPanel(state.record, state.onChange); }
@@ -329,6 +371,6 @@
     });
     renderFiles();
   }
-  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure, auditLibraryLinks };
+  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure, auditLibraryLinks, pickVideoFile, resolveLinkedFile };
   document.addEventListener("DOMContentLoaded", init, { once: true });
 })();
