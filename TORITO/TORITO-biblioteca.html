@@ -768,8 +768,10 @@ function iniciarBibliotecaNube(){
   // podrían corresponder a ejercicios eliminados o versiones antiguas.
   const pendientes=leerPendientesBiblioteca();
   Object.entries(pendientes).forEach(([id,p])=>{const remoto=latestCloudRecords.get(String(id));if(p?.operacion==="upsert"&&remoto&&Number(remoto._syncRevision||0)!==Number(p.registro?._syncRevision||0))registrarConflictoBiblioteca(id,p.registro,remoto)});
-  const localesPendientes=local.filter(r=>!idsNube.has(String(r.id))&&!pendientes[String(r.id)]);
-  localesPendientes.forEach(r=>mapa.set(String(r.id),r));
+  // Firestore es la fuente de verdad para los registros confirmados.
+  // No reinsertar copias locales sin operación pendiente: podrían ser ejercicios
+  // eliminados desde otro dispositivo y su restauración los resucitaría.
+
   const combinados=[...mapa.values()].map(r=>({...r,categoria:categoriaCanonicaBiblioteca(r.categoria),areaKey:r.areaKey||(normalizarCategoriaBiblioteca(r.area).includes("preparacion")?"fisica":"tactico")}));
   window.__setClubRecords?.(combinados);
  },e=>{console.error("TORITO biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="No se pudo sincronizar con la nube";}});
