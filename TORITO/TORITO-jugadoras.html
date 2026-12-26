@@ -1712,7 +1712,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -2199,8 +2199,16 @@
               transaction.update(docRef, { ...datos, actualizadoEn: new Date().toISOString(), actualizadoPor: usuarioGuardado });
             });
           } else {
-            await addDoc(collection(db, "torito_jugadoras"), {
-              ...datos, creadoEn: new Date().toISOString(), actualizadoPor: usuarioGuardado
+            const nuevaReferencia = doc(collection(db, "torito_jugadoras"));
+            await runTransaction(db, async transaction => {
+              const existente = await transaction.get(nuevaReferencia);
+              if (existente.exists()) throw new Error("El identificador generado ya existe. Volvé a intentar.");
+              transaction.set(nuevaReferencia, {
+                ...datos,
+                creadoEn: new Date().toISOString(),
+                actualizadoPor: usuarioGuardado,
+                _syncRevision: 1
+              });
             });
           }
           window.TORITO_ESTADO_GUARDADO?.("guardado", "Plantel guardado en la nube");
