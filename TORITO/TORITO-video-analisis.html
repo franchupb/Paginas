@@ -1678,14 +1678,14 @@ async function persistirVinculoUSB(item,elegido){
   videosLocales=videosLocales.map(x=>x.id===item.id?{...x,...cambios}:x);
   return "cola";
  }
- if(item.creadoPorUid!==uid)throw new Error("Por seguridad, solo quien creó esta ficha puede guardar un nuevo vínculo USB/SSD.");
+ if(item.creadoPorUid!==uid&&permisos.rol!=="admin")throw new Error("Por seguridad, solo quien creó esta ficha o un administrador puede guardar un nuevo vínculo USB/SSD.");
  if(!navigator.onLine)throw new Error("Para guardar el nuevo vínculo en la nube necesitás conexión. No se modificó la ficha.");
  const referencia=doc(db,COLECCION,item.id);
  await runTransaction(db,async tx=>{
   const snap=await tx.get(referencia);
   if(!snap.exists())throw new Error("La ficha ya no existe en la nube. No se modificó el vínculo.");
   const remoto=snap.data()||{};
-  if(remoto.tipoRegistro!=="video"||remoto.storageMode!=="usb"||remoto.creadoPorUid!==uid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
+  if(remoto.tipoRegistro!=="video"||remoto.storageMode!=="usb"||remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
    throw new Error("La ficha cambió de propietario, categoría o tipo. No se modificó el vínculo.");
   if(remoto.usbPath!==item.usbPath||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano)!==size||Number(remoto.usbLastModified||0)!==Number(item.usbLastModified||0))
    throw new Error("Otro dispositivo modificó el vínculo desde que abriste esta ficha. Actualizá la biblioteca y volvé a intentarlo.");
