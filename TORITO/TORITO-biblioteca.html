@@ -249,7 +249,7 @@ const CONFLICT_KEY=KEY+"_conflictos";
 let latestCloudRecords=new Map();
 function leerConflictosBiblioteca(){try{const v=JSON.parse(localStorage.getItem(CONFLICT_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
 function guardarConflictosBiblioteca(v){try{localStorage.setItem(CONFLICT_KEY,JSON.stringify(v));return true}catch(e){console.error("No se pudieron guardar los conflictos:",e);return false}}
-function registrarConflictoBiblioteca(id,local,remoto){if(!remoto||!local)return;const v=leerConflictosBiblioteca();v[String(id)]={local:JSON.parse(JSON.stringify(local)),nube:JSON.parse(JSON.stringify(remoto)),detectadoEn:new Date().toISOString()};guardarConflictosBiblioteca(v)}
+function registrarConflictoBiblioteca(id,local,remoto){if(!remoto||!local)return;const v=leerConflictosBiblioteca();v[String(id)]={local:JSON.parse(JSON.stringify(local)),nube:JSON.parse(JSON.stringify(remoto)),detectadoEn:new Date().toISOString()};guardarConflictosBiblioteca(v);renderConflictosBibliotecaUI()}
 const CLUB="TORITO";
 function leerPendientesBiblioteca(){try{const v=JSON.parse(localStorage.getItem(PENDING_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
 function guardarPendientesBiblioteca(v){try{localStorage.setItem(PENDING_KEY,JSON.stringify(v));return true}catch(e){console.error("No se pudo guardar la cola local de Biblioteca:",e);return false}}
