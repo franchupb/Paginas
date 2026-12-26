@@ -48,9 +48,10 @@ Se preparó un primer conjunto de reglas cerradas por defecto y pruebas automati
 ## Verificación pendiente
 
 - Ejecutar `TORITO-Migrar-Categorias.html` con la cuenta admin, revisar los conflictos y repetir el análisis hasta que no queden documentos históricos sin categoría verificable.
-- Ejecutar `npm install` y `npm run test:rules` dentro de `TORITO`; el workflow de GitHub Actions también ejecuta estas pruebas.
-- Revisar el resultado del emulador antes de desplegar reglas.
-- Hacer una prueba de lectura/escritura controlada en producción y probar el hosting publicado.
+- **Completado:** GitHub Actions ejecutó Firebase Emulator Suite; 17/17 pruebas de reglas pasaron (0 fallidas).
+- **Completado:** validación de sintaxis JavaScript de TORITO, comprobaciones locales de Pitch Replay y validación JavaScript de ADIUR: todas exitosas.
+- **Pendiente:** ejecutar la migración sobre los documentos reales de producción y verificar los perfiles existentes.
+- Hacer una prueba de lectura/escritura controlada en producción y probar el hosting publicado; no se ha desplegado ni probado el hosting desde esta auditoría.
 - Confirmar que los perfiles existentes tengan los campos y categorías de `PERFILES-FIREBASE.md`.
 
 **Importante:** hasta completar esas verificaciones, no desplegar `firestore.rules` en producción. El despliegue de Hosting por sí solo no publica las reglas.
