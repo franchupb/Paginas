@@ -157,6 +157,42 @@ button,input,select,textarea{font-family:inherit}
 .cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{position:relative;z-index:2;align-self:center;white-space:nowrap}
 @media(max-width:700px){.cabecera-pagina,.encabezado-calendario,.encabezado-seccion,.encabezado,.page-heading,header.page-heading{align-items:flex-start;flex-direction:column;padding:22px 20px;gap:15px;border-radius:18px}.cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{align-self:stretch;width:100%}}
 
+
+/* Selector integrado en la cabecera azul de BANCO NACIÓN */
+.cabecera-pagina .selector-categoria-panel,
+.cabecera-pagina .selector-categoria,
+.cabecera-pagina .selector-panel,
+.cabecera-pagina .selector-categoria-superior,
+.page-heading .selector-categoria-principal,
+.encabezado .selector-categoria,
+.encabezado-seccion .selector-panel {
+  box-sizing:border-box;
+  background:rgba(255,255,255,.09)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  border-radius:13px!important;
+  box-shadow:none!important;
+  color:#fff!important;
+}
+.cabecera-pagina .selector-categoria-panel label,
+.cabecera-pagina .selector-categoria label,
+.cabecera-pagina .selector-panel label,
+.cabecera-pagina .selector-categoria-superior strong,
+.cabecera-pagina .selector-categoria-superior span,
+.page-heading .selector-categoria-principal label,
+.page-heading .selector-categoria-texto,
+.page-heading .selector-categoria-texto p,
+.encabezado .selector-categoria,
+.encabezado-seccion .selector-panel label {color:#fff!important}
+.cabecera-pagina .selector-categoria-panel select,
+.cabecera-pagina .selector-categoria select,
+.cabecera-pagina .selector-panel select,
+.cabecera-pagina .selector-categoria-superior select,
+.page-heading .selector-categoria-principal select,
+.encabezado .selector-categoria select,
+.encabezado-seccion .selector-panel select {
+  background:#fff!important;color:#173b60!important;border-color:rgba(255,255,255,.35)!important
+}
+
 </style>
 </head>
 <body>
@@ -177,8 +213,10 @@ button,input,select,textarea{font-family:inherit}
 <div class="separador-sesion"><a class="enlace-cerrar-sesion" href="#" onclick="cerrarSesion(event)">↪ Cerrar sesión</a></div>
 </aside>
 <main class="contenido">
-<section class="cabecera-pagina"><div><span class="etiqueta">RENDIMIENTO · SEGUIMIENTO DIARIO</span><h2>Encuestas del plantel</h2><p id="descripcionPagina">Publicaciones, respuestas y seguimiento del bienestar y la carga de entrenamiento.</p></div></section>
+<section class="cabecera-pagina"><div><span class="etiqueta">RENDIMIENTO · SEGUIMIENTO DIARIO</span><h2>Encuestas del plantel</h2><p id="descripcionPagina">Publicaciones, respuestas y seguimiento del bienestar y la carga de entrenamiento.</p></div>
 <section class="selector-categoria" id="bloqueCategoria"><div style="flex:1"><label for="filtroCategoria">CATEGORÍA</label><select id="filtroCategoria"></select></div><div class="pie-nota">Cada categoría conserva sus propias publicaciones y resultados.</div></section>
+</section>
+
 <div id="estadoGeneral" class="mensaje">Conectando con BANCO NACIÓN...</div>
 <section id="vistaJugadora" class="oculto">
  <div class="jugadora-bienvenida"><div class="bienvenida-icono">✦</div><div><span class="etiqueta">TU ESPACIO DE RESPUESTAS</span><h3>¿Cómo estuvo tu día?</h3><p>Elegí la encuesta disponible y completala. Es rápido y nos ayuda a acompañar mejor tu entrenamiento.</p></div></div>
