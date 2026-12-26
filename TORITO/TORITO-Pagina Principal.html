@@ -1351,6 +1351,8 @@ let nubeActiva = false;
 try {
   const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
+  const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva = true;
 } catch (e) {
   console.warn("Modo local activo:", e);
