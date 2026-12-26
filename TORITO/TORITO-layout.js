@@ -948,35 +948,11 @@
   ajustarPantalla();
   window.addEventListener("resize", actualizarEstado);
 
-  // Navegación interna uniforme: transición breve sin demorar la apertura.
-  // No intercepta enlaces externos, descargas, nuevas pestañas ni acciones con modificadores.
-  let navegacionEnCurso = false;
-  document.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const enlace = event.target.closest?.("a[href]");
-    if (!enlace || enlace.hasAttribute("download") ||
-        (enlace.target && enlace.target.toLowerCase() !== "_self")) return;
-    let destino;
-    try { destino = new URL(enlace.href, window.location.href); }
-    catch (_) { return; }
-    if (destino.origin !== window.location.origin) return;
-    // Los navegadores modernos usan la transición nativa entre documentos.
-    // El desvanecido manual queda como respaldo para navegadores anteriores.
-    if (window.CSS?.supports?.("view-transition-name: root")) return;
-    if (!/\.html?$/i.test(destino.pathname)) return;
-    if (destino.pathname === window.location.pathname &&
-        destino.search === window.location.search) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    event.preventDefault();
-    if (navegacionEnCurso) return;
-    navegacionEnCurso = true;
-    document.body.classList.add("torito-navegando");
-    window.setTimeout(() => window.location.assign(destino.href), 110);
-  });
+  // No agregamos esperas artificiales al cambiar de página.
+  // Los navegadores compatibles usan View Transitions; los demás navegan
+  // inmediatamente y aplican solo una entrada visual breve al llegar.
   window.addEventListener("pageshow", () => {
     document.body?.classList.remove("torito-navegando");
-    navegacionEnCurso = false;
     if (!window.CSS?.supports?.("view-transition-name: root") &&
         !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       document.body?.classList.add("torito-entrada");
