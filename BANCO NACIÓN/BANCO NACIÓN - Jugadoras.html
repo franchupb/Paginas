@@ -1258,6 +1258,78 @@
       .puestos-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .puesto-mini { min-height: 58px; }
     }
+  
+    /* CABECERA INTERNA · MISMO FORMATO QUE BANCO/JUGADORAS */
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 34px 34px 48px;
+    }
+    .encabezado-pagina {
+      align-items: flex-end;
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+    .eyebrow-pagina {
+      display: block;
+      margin-bottom: 8px;
+      color: #102b4e;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.35px;
+    }
+    .encabezado-pagina h2 {
+      margin-bottom: 8px;
+      color: #17181c;
+      font-size: clamp(25px, 2.3vw, 32px);
+      line-height: 1.15;
+      font-weight: 850;
+      letter-spacing: -.65px;
+    }
+    .encabezado-pagina p {
+      max-width: 690px;
+      color: #727783;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .boton-principal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 1px solid #173e70;
+      border-radius: 11px;
+      background: #173e70;
+      color: #fff;
+      box-shadow: 0 5px 12px rgba(23, 62, 112, .16);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .boton-principal:hover {
+      background: #102b4e;
+      border-color: #102b4e;
+      box-shadow: 0 7px 16px rgba(23, 62, 112, .22);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 1250px) {
+      main { padding: 30px 24px 40px; }
+    }
+    @media (max-width: 760px) {
+      main { margin: 0 auto; padding: 24px 15px 34px; }
+      .encabezado-pagina {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 17px;
+        margin-bottom: 20px;
+      }
+      .encabezado-pagina h2 { font-size: 25px; }
+      .encabezado-pagina p { font-size: 13px; }
+      .boton-principal { min-height: 43px; padding: 11px 14px; font-size: 12px; }
+    }
+
   </style>
 <script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 </head>
