@@ -54,3 +54,14 @@ Se preparó un primer conjunto de reglas cerradas por defecto y pruebas automati
 - Confirmar que los perfiles existentes tengan los campos y categorías de `PERFILES-FIREBASE.md`.
 
 **Importante:** hasta completar esas verificaciones, no desplegar `firestore.rules` en producción. El despliegue de Hosting por sí solo no publica las reglas.
+
+## Secuencia de publicación segura
+
+1. Publicar primero una vista previa de Hosting, sin cambiar las reglas activas:
+   `firebase.cmd hosting:channel:deploy torito-categorias --project torito-56078`
+2. Abrir la URL de vista previa que devuelve Firebase y entrar en `TORITO-Migrar-Categorias.html` con Fran.
+3. Ejecutar el análisis, revisar los conflictos y aplicar solo los cambios seguros. Repetir el análisis hasta verificar los documentos.
+4. Publicar las reglas: `firebase.cmd deploy --only firestore:rules --project torito-56078`.
+5. Probar con Fran y Liana; después publicar Hosting en el sitio `torito-futbol`: `firebase.cmd deploy --only hosting --project torito-56078`.
+
+La vista previa evita publicar inmediatamente el nuevo código a todos los usuarios mientras se normalizan los datos. El despliegue real y la lectura de datos de producción todavía requieren la cuenta Firebase del administrador.
