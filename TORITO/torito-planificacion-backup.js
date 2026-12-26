@@ -6,7 +6,8 @@
  const CATEGORIES=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
  const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();
  function allowedCategories(){
-  const p=window.TORITO_PERMISOS||{};
+  const p=window.TORITO_PERMISOS;
+  if(!p)throw new Error("Esperá a que TORITO termine de validar tu perfil antes de respaldar.");
   if(norm(p.rol)==="admin"||p.esAdmin===true)return CATEGORIES.slice();
   const raw=Array.isArray(p.categorias)?p.categorias:[];
   return CATEGORIES.filter(c=>raw.some(x=>norm(x)===norm(c)));
@@ -23,9 +24,12 @@
  }
  async function exportBackup(){
   if(typeof window.cargarPlanificacionNube!=="function")throw new Error("La conexión con la planificación todavía no está disponible.");
+  const permissions=window.TORITO_PERMISOS;
+  if(!permissions)throw new Error("TORITO todavía está validando tu perfil.");
   status("Leyendo planificación sincronizada…","info");
   const all=await window.cargarPlanificacionNube();
   const allowed=allowedCategories();
+  if(!allowed.length)throw new Error("Tu perfil no tiene categorías habilitadas para respaldar.");
   const datos={};
   allowed.forEach(category=>{
    const weeks=all&&all[category];
@@ -39,7 +43,8 @@
  }
  async function importBackup(file){
   if(file.size>25*1024*1024)throw new Error("El archivo supera 25 MB.");
-  const p=window.TORITO_PERMISOS||{};
+  const p=window.TORITO_PERMISOS;
+  if(!p)throw new Error("TORITO todavía está validando tu perfil.");
   if(!p.puedeEditar)throw new Error("Tu perfil no tiene permiso para importar planificación.");
   if(typeof window.cargarPlanificacionNube!=="function"||typeof window.importarMicrocicloSiAusenteNube!=="function")throw new Error("La conexión con la planificación todavía no está disponible.");
   const backup=JSON.parse(await file.text());
@@ -54,7 +59,8 @@
     if(!record||typeof record!=="object"||Array.isArray(record)){result.failed++;continue;}
     const remoteCategory=remote&&remote[category]&&typeof remote[category]==="object"?remote[category]:{};
     if(Object.prototype.hasOwnProperty.call(remoteCategory,weekKey)){result.existing++;continue;}
-    tasks.push({category,weekKey,record});
+    const canonicalCategory=CATEGORIES.find(item=>norm(item)===norm(category));
+    tasks.push({category:canonicalCategory,weekKey,record});
    }
   }
   const ok=window.confirm("El respaldo contiene "+tasks.length+" microciclos que faltan en la nube. Se agregarán solamente esos microciclos; los existentes no se reemplazarán ni eliminarán. ¿Continuar?");
@@ -76,7 +82,7 @@
  function init(){
   const panel=$("toritoPlanBackup");if(!panel)return;
   const importButton=$("toritoPlanImport"),fileInput=$("toritoPlanBackupFile");
-  if(importButton)importButton.hidden=false;
+  if(importButton)importButton.hidden=!window.TORITO_PERMISOS?.puedeEditar;
   window.addEventListener("torito-permisos-listos",event=>{if(importButton)importButton.hidden=!event.detail?.puedeEditar;});
   $("toritoPlanExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar el respaldo.","error")));
   importButton?.addEventListener("click",()=>fileInput?.click());
