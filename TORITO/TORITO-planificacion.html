@@ -2845,20 +2845,23 @@ window.firebasePlanificacionReady = (async () => {
         const marcaRemota = Number(registroRemoto?.actualizadoEn || 0);
         const marcaNueva = Number(copia.actualizadoEn || 0);
 
-        const mismoContenidoSinVersion = marcaNueva === 0 &&
-          marcaRemota === 0 &&
-          JSON.stringify(copia) !== JSON.stringify(registroRemoto);
-        if (!registroRemoto || marcaNueva > marcaRemota || mismoContenidoSinVersion) {
-          datosActualizados[categoria] = {
-            ...semanasCategoria,
-            [claveSemana]: copia
-          };
-          transaccion.set(referencia, {
-            ...(snapshot.exists() ? snapshot.data() : {}),
-            datos: datosActualizados,
-            actualizado: serverTimestamp()
-          });
+        // Un registro legado sin versión no puede considerarse más nuevo que
+        // otro registro remoto también sin versión. En ese caso se conserva la
+        // nube: la copia local sigue intacta para una recuperación manual.
+        if (registroRemoto && marcaNueva === 0) return false;
+        if (registroRemoto && marcaNueva <= marcaRemota) {
+          throw new Error("Conflicto de microciclo: existe una versión igual o más reciente en la nube. Se conservó el respaldo local.");
         }
+        datosActualizados[categoria] = {
+          ...semanasCategoria,
+          [claveSemana]: copia
+        };
+        transaccion.set(referencia, {
+          ...(snapshot.exists() ? snapshot.data() : {}),
+          datos: datosActualizados,
+          actualizado: serverTimestamp()
+        });
+        return true;
       })
     );
 
