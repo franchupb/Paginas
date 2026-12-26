@@ -9,7 +9,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 
 const firebaseConfig = {
   apiKey: "AIzaSyAinfRr-k4GCa9g6u0Bdiy2h06cofLqr00",
-  authDomain: "banco-santa-fe-futsal.firebaseapp.com",
+  authDomain: "banconacion.firebase.app",
   projectId: "banco-santa-fe-futsal",
   storageBucket: "banco-santa-fe-futsal.firebasestorage.app",
   messagingSenderId: "907708170696",
@@ -36,11 +36,11 @@ export function correoTecnicoBANCO_NACION(usuario) {
   // Se conserva la distinción entre las dos cuentas llamadas Kevin.
   // Los alias pertenecen exclusivamente al proyecto de BANCO_NACION.
   const correosEspeciales = {
-    "kevin": "kevin@banco-santa-fe-futsal.firebaseapp.com",
-    "kevin_": "kevin_@banco-santa-fe-futsal.firebaseapp.com"
+    "kevin": "kevin@banconacion.firebase.app",
+    "kevin_": "kevin_@banconacion.firebase.app"
   };
 
-  return correosEspeciales[limpio] || (limpio + "@banco-santa-fe-futsal.firebaseapp.com");
+  return correosEspeciales[limpio] || (limpio + "@banconacion.firebase.app");
 }
 
 export async function obtenerPerfilBANCO_NACION(user) {
