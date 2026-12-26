@@ -933,9 +933,12 @@ function eliminarRegistro(id){
     mostrarToast("Registro eliminado.");
 
     if(typeof window.eliminarRegistroTiemposNube==="function"){
-        Promise.resolve(window.eliminarRegistroTiemposNube(id)).catch(error=>{
+        Promise.resolve(window.eliminarRegistroTiemposNube(id,r._syncRevision)).catch(error=>{
             console.error("Error al eliminar el registro en Firestore:",error);
-            mostrarToast("El registro se eliminó localmente, pero no se pudo eliminar de la nube.",true);
+            datasetRendimiento=anterior;
+            guardarRegistros();
+            actualizarTodo();
+            mostrarToast("No se pudo confirmar la eliminación en la nube. Se restauró el registro local.",true);
         });
     }
 }
@@ -1261,7 +1264,7 @@ window.guardarRegistroTiemposNube = async function(registro) {
 // ELIMINAR UNA EVALUACIÓN
 // ======================================
 
-window.eliminarRegistroTiemposNube = async function(id) {
+window.eliminarRegistroTiemposNube = async function(id, revisionEsperada = 0) {
     if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
         throw new Error("Tu perfil no tiene permiso para eliminar registros.");
     }
@@ -1271,6 +1274,8 @@ window.eliminarRegistroTiemposNube = async function(id) {
         if(!actual.exists())return;
         const registro=actual.data()||{};
         if(!puedeVerRegistroTiempos(registro))throw new Error("No podés eliminar un registro de otra categoría.");
+        const revisionRemota=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
+        if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
         transaccion.delete(referencia);
     });
 };
