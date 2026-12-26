@@ -5282,8 +5282,11 @@ function construirDatosCombinadosDesdeSeleccion(conflicto) {
     const lista = [];
 
     for (let i = 0; i < cantidad; i++) {
-      const selector = document.querySelector('[data-conflicto-choice="' +
-        CSS.escape(encodeURIComponent(clave)) + '"][data-conflicto-index="' + i + '"]');
+      const selector = Array.from(document.querySelectorAll("[data-conflicto-choice]"))
+        .find(element =>
+          element.dataset.conflictoChoice === encodeURIComponent(clave) &&
+          Number(element.dataset.conflictoIndex) === i
+        );
       const fechaLocal = Date.parse(listaLocal[i]?.actualizada || "") || 0;
       const fechaNube = Date.parse(listaNube[i]?.actualizada || "") || 0;
       const origen = selector
