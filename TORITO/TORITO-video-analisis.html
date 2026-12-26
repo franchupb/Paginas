@@ -239,7 +239,7 @@
 <script src="torito-usb-media.js?v=20261226-usb9"></script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, or, deleteDoc, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, or, deleteDoc, doc, runTransaction, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -569,11 +569,16 @@ async function eliminarRegistro(id){
  if(!item||!confirm("¿Eliminar este elemento de la biblioteca?"))return;
  if(item.syncPending&&!navigator.onLine)throw new Error("Este video todavía no se sincronizó. Conectate a internet antes de eliminarlo para comprobar que no exista una ficha remota.");
  if(item.tipoRegistro==="video"){
-  const relacionados=[...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA].filter(x=>x.videoId===id);
-  for(const relacionado of relacionados)await deleteDoc(doc(db,COLECCION,relacionado.id));
+  const relacionados=[...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA,...calibracionesCancha].filter(x=>x.videoId===id);
+  const referencias=[...relacionados.map(registro=>doc(db,COLECCION,registro.id))];
+  if(!item.localFile)referencias.push(doc(db,COLECCION,id));
+  if(referencias.length>500)throw new Error("Este video tiene más de 499 registros asociados. No se eliminó nada; hace falta una limpieza por lotes revisada.");
+  const lote=writeBatch(db);
+  referencias.forEach(referencia=>lote.delete(referencia));
+  await lote.commit();
+ }else if(!item.localFile){
+  await deleteDoc(doc(db,COLECCION,id));
  }
- // Primero se elimina la ficha remota; el archivo local se conserva si esa operación falla.
- if(!item.localFile)await deleteDoc(doc(db,COLECCION,id));
  if(item.syncPending)guardarPendientesVideoLocal(leerPendientesVideoLocal().filter(x=>x.id!==id));
  if(item.tipoRegistro==="video"&&(item.localFile||item.localOnly)){
   liberarArchivoLocal(item.id);
