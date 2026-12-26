@@ -1661,10 +1661,14 @@ $("playerWrap").addEventListener("click",async e=>{
  try{const item=videos.find(v=>v.id===boton.dataset.relinkUsb);if(!item||item.storageMode!=="usb")throw new Error("No se encontró el vínculo USB/SSD.");
   const detalles=$("usbMediaDetails");if(detalles)detalles.open=true;
   const elegido=await window.TORITO_USB_MEDIA?.pickVideoFile();if(!elegido)return;
-  const esperado={name:item.archivoNombre,size:item.tamano,lastModified:item.usbLastModified},actual={name:elegido.file.name,size:elegido.file.size,lastModified:elegido.file.lastModified};
-  if(esperado.name!==actual.name||Number(esperado.size)!==Number(actual.size)||(Number(esperado.lastModified)>0&&Number(actual.lastModified)>0&&Number(esperado.lastModified)!==Number(actual.lastModified)))throw new Error("El archivo elegido no coincide con el original registrado. No se modificó el vínculo.");
+  const esperado={name:item.archivoNombre,size:Number(item.tamano),lastModified:Number(item.usbLastModified)||0},actual={name:elegido.file.name,size:Number(elegido.file.size),lastModified:Number(elegido.file.lastModified)||0};
+  if(!(elegido.file.type||"").startsWith("video/")&&!/\\.(mp4|m4v|mov|webm|ogv|avi|mkv)$/i.test(elegido.file.name))throw new Error("El archivo elegido no parece ser un video.");
+  if(!(esperado.size>0)||actual.size!==esperado.size)throw new Error("El tamaño del archivo no coincide con el original registrado. No se modificó el vínculo.");
+  const identidadExacta=esperado.name===actual.name&&(!esperado.lastModified||!actual.lastModified||esperado.lastModified===actual.lastModified);
+  if(!identidadExacta&&!confirm("El archivo seleccionado tiene un nombre o una fecha de modificación diferente al registrado. El tamaño coincide, pero TORITO no puede verificar que el contenido sea idéntico.\\n\\n¿Querés usarlo igualmente solo durante esta sesión? La ficha guardada en la nube no se modificará y tendrás que volver a vincularlo después de recargar."))return;
   liberarArchivoLocal(item.id);const url=URL.createObjectURL(elegido.file);archivosLocales.set(item.id,url);const actualizado={...item,localURL:url,localUnavailable:false,usbNeedsReselect:false};
   videos=videos.map(v=>v.id===item.id?actualizado:v);reproducirVideo(actualizado);
+  if(!identidadExacta)estado("Archivo renombrado/reemplazado vinculado solo en esta sesión. La ficha original permanece sin cambios.","warn");
  }catch(error){estado(error.message,"error");alert(error.message);}
 });
 $("listaClips").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-evento]"),borrar=e.target.closest("[data-borrar-evento]"),b=e.target.closest("[data-ir-clip]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarEvento);}catch(err){estado(err.message,"error");alert(err.message);}return;}if(borrar){eliminarRegistro(borrar.dataset.borrarEvento).catch(err=>estado(err.message,"error"));return;}if(!b)return;const clip=clips.find(x=>x.id===b.dataset.irClip),v=$("playerWrap").querySelector("video");if(v&&clip){clipActivo={fin:clip.fin};v.currentTime=clip.inicio;v.play();}});
