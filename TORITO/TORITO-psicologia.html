@@ -322,13 +322,13 @@ onSnapshot(consulta,snap=>{
 </script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,onSnapshot,query,where,or} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth"),db=getFirestore(app);
 const permisosJugadoras=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
 if(!permisosJugadoras)throw new Error("No se pudo validar el perfil de TORITO.");
 const categoriasJugadoras=Array.isArray(permisosJugadoras.categorias)?permisosJugadoras.categorias:[];
-const consultaJugadoras=permisosJugadoras.rol==="admin"?collection(db,"torito_jugadoras"):query(collection(db,"torito_jugadoras"),where("categoria","in",categoriasJugadoras));
+const consultaJugadoras=permisosJugadoras.rol==="admin"?collection(db,"torito_jugadoras"):query(collection(db,"torito_jugadoras"),or(where("categoria","in",categoriasJugadoras),where("division","in",categoriasJugadoras)));
 const puedeVerCategoriaJugadoras=categoria=>permisosJugadoras.rol==="admin"||categoriasJugadoras.some(c=>String(c||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")===String(categoria||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
 onSnapshot(consultaJugadoras,snap=>{
  const sel=document.getElementById("jugadora");if(!sel)return;const old=sel.value;
