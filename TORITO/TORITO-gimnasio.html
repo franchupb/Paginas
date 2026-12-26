@@ -2835,6 +2835,36 @@ const firebaseConfig = {
   const dbCloud = getFirestore(app);
   const referenciaCloud = doc(dbCloud,"torito_gimnasioTORITO", "principal");
 
+  const normalizarCategoriaGymPermiso=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const categoriasGymPermitidas=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+  function categoriaDeClaveGym(key){
+    const general=String(key).match(/^GENERAL::(.+)$/i);
+    if(general)return categoriasGymPermitidas.find(c=>normalizarCategoriaGymPermiso(c)===normalizarCategoriaGymPermiso(general[1]))||null;
+    const individual=String(key).match(/^INDIVIDUAL::([^:]+)::/i);
+    if(individual)return categoriasGymPermitidas.find(c=>normalizarCategoriaGymPermiso(c)===normalizarCategoriaGymPermiso(individual[1]))||null;
+    return null;
+  }
+  function fusionarDatosGymPorPermiso(actuales,entrantes){
+    const permisos=window.TORITO_PERMISOS;
+    if(!permisos)throw new Error("TORITO todavía está validando tu perfil.");
+    if(permisos.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para modificar el Gimnasio.");
+    if(!entrantes||typeof entrantes!=="object"||Array.isArray(entrantes))throw new Error("La base de rutinas no tiene un formato válido.");
+    if(permisos.rol==="admin")return JSON.parse(JSON.stringify(entrantes));
+    const permitidas=new Set((Array.isArray(permisos.categorias)?permisos.categorias:[]).map(normalizarCategoriaGymPermiso));
+    if(!permitidas.size)throw new Error("Tu perfil no tiene categorías habilitadas para modificar el Gimnasio.");
+    const resultado=actuales&&typeof actuales==="object"&&!Array.isArray(actuales)?JSON.parse(JSON.stringify(actuales)):{};
+    const claves=new Set([...Object.keys(resultado),...Object.keys(entrantes)]);
+    for(const key of claves){
+      const categoria=categoriaDeClaveGym(key);
+      if(!categoria||!permitidas.has(normalizarCategoriaGymPermiso(categoria)))continue;
+      if(Object.prototype.hasOwnProperty.call(entrantes,key))resultado[key]=JSON.parse(JSON.stringify(entrantes[key]));
+      else delete resultado[key];
+    }
+    return resultado;
+  }
+
+
+
   window.cargarGimnasioNube = async () => {
     const resultado = await getDoc(referenciaCloud);
     if (!resultado.exists()) return { datos: null, revision: 0 };
@@ -2853,7 +2883,7 @@ const firebaseConfig = {
   window.guardarGimnasioEnNube = (datos) => {
     const copia = JSON.parse(JSON.stringify(datos));
 
-    colaGuardado = colaGuardado.then(async () => {
+    colaGuardado = colaGuardado.catch(() => {}).then(async () => {
       const nuevaRevision = await runTransaction(dbCloud, async (transaccion) => {
         const actual = await transaccion.get(referenciaCloud);
         const contenidoActual = actual.exists() ? (actual.data() || {}) : {};
@@ -2869,8 +2899,9 @@ const firebaseConfig = {
           throw conflicto;
         }
 
+        const datosAutorizados = fusionarDatosGymPorPermiso(contenidoActual.datos || {}, copia);
         transaccion.set(referenciaCloud, {
-          datos: copia,
+          datos: datosAutorizados,
           revision: revisionActual + 1,
           actualizado: serverTimestamp()
         });
@@ -2911,7 +2942,7 @@ const firebaseConfig = {
         };
       }
 
-      const copia = JSON.parse(JSON.stringify(datos || {}));
+      const copia = fusionarDatosGymPorPermiso(contenidoActual.datos || {}, datos || {});
       const nuevaRevision = revisionActual + 1;
       transaccion.set(referenciaCloud, {
         datos: copia,
