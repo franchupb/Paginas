@@ -130,7 +130,7 @@ service cloud.firestore {
     function createCategoryAllowed(p, id, data) {
       return activeProfile(p) && (
         adminProfile(p) ||
-        (canEditProfile(p) && categoryFieldsAllowed(p, data) &&
+        (canEditProfile(p) && categoryFieldsWritable(p, data) &&
           (!isCategoryScopedId(id) ||
             (profileHasCategory(p, categoryIdCategory(id)) && categoryIdMatchesData(id, data))))
       );
