@@ -65,6 +65,42 @@
 .cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{position:relative;z-index:2;align-self:center;white-space:nowrap}
 @media(max-width:700px){.cabecera-pagina,.encabezado-calendario,.encabezado-seccion,.encabezado,.page-heading,header.page-heading{align-items:flex-start;flex-direction:column;padding:22px 20px;gap:15px;border-radius:18px}.cabecera-pagina button,.encabezado-calendario button,.encabezado-seccion button,.encabezado button,.page-heading button,header.page-heading button{align-self:stretch;width:100%}}
 
+
+/* Selector integrado en la cabecera azul de BANCO NACIÓN */
+.cabecera-pagina .selector-categoria-panel,
+.cabecera-pagina .selector-categoria,
+.cabecera-pagina .selector-panel,
+.cabecera-pagina .selector-categoria-superior,
+.page-heading .selector-categoria-principal,
+.encabezado .selector-categoria,
+.encabezado-seccion .selector-panel {
+  box-sizing:border-box;
+  background:rgba(255,255,255,.09)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  border-radius:13px!important;
+  box-shadow:none!important;
+  color:#fff!important;
+}
+.cabecera-pagina .selector-categoria-panel label,
+.cabecera-pagina .selector-categoria label,
+.cabecera-pagina .selector-panel label,
+.cabecera-pagina .selector-categoria-superior strong,
+.cabecera-pagina .selector-categoria-superior span,
+.page-heading .selector-categoria-principal label,
+.page-heading .selector-categoria-texto,
+.page-heading .selector-categoria-texto p,
+.encabezado .selector-categoria,
+.encabezado-seccion .selector-panel label {color:#fff!important}
+.cabecera-pagina .selector-categoria-panel select,
+.cabecera-pagina .selector-categoria select,
+.cabecera-pagina .selector-panel select,
+.cabecera-pagina .selector-categoria-superior select,
+.page-heading .selector-categoria-principal select,
+.encabezado .selector-categoria select,
+.encabezado-seccion .selector-panel select {
+  background:#fff!important;color:#173b60!important;border-color:rgba(255,255,255,.35)!important
+}
+
 </style>
 </head>
 <body>
@@ -77,12 +113,14 @@
 <div class="contenedor">
 <aside id="sidebar"></aside>
 <main class="contenido">
-<section class="encabezado-seccion"><div><div class="eyebrow">BANCO NACIÓN · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugador.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div></section>
+<section class="encabezado-seccion"><div><div class="eyebrow">BANCO NACIÓN · CENTRO DE ANÁLISIS</div><h2>Estadísticas del club</h2><p>El rendimiento, la evolución y el seguimiento del plantel en una sola mirada. Explorá los datos por categoría o abrí el perfil integral de cada jugador.</p></div><div class="hero-side"><span class="hero-dot"></span> Panel de seguimiento deportivo</div>
 <section class="selector-panel">
 <div class="selector-campo"><label for="selectorCategoria">FILTRAR POR CATEGORÍA</label><select id="selectorCategoria"><option value="">Todas las categorías</option></select></div>
 <div class="selector-campo" id="campoJugadora"><label for="selectorJugadora">CONSULTAR JUGADOR</label><select id="selectorJugadora"><option value="">Todos los jugadores · visión general del club</option></select></div>
 <div class="estado-carga" id="estadoCarga" role="status" aria-live="polite">Conectando con los registros del club…</div>
 </section>
+</section>
+
 <section id="vistaGeneral">
 <div class="metricas">
 <article class="metric-card"><small>JUGADORES ACTIVOS</small><strong id="mJugadoras">—</strong><span>Plantel completo de banco_santa_fe</span></article>
