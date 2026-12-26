@@ -2888,9 +2888,18 @@ window.firebasePlanificacionReady = (async () => {
   };
 
   const referenciaConfiguracionTemporada = doc(db, "torito_configuracion_temporadaTORITO", "principal");
+  let revisionConfiguracionTemporadaNube = 0;
+  let configuracionTemporadaNubeInicializada = false;
   window.cargarConfiguracionTemporadaNube = async () => {
     const resultado = await getDoc(referenciaConfiguracionTemporada);
-    if (resultado.exists()) return resultado.data()?.configuracionTemporada || null;
+    if (resultado.exists()) {
+      const datos = resultado.data() || {};
+      revisionConfiguracionTemporadaNube = Number.isSafeInteger(datos._syncRevision) && datos._syncRevision >= 0 ? datos._syncRevision : 0;
+      configuracionTemporadaNubeInicializada = true;
+      return datos.configuracionTemporada || null;
+    }
+    revisionConfiguracionTemporadaNube = 0;
+    configuracionTemporadaNubeInicializada = true;
     // Lectura transitoria de la configuración original hasta ejecutar la migración.
     const legado = await getDoc(referencia);
     return legado.exists() ? legado.data()?.configuracionTemporada || null : null;
@@ -2901,17 +2910,35 @@ window.firebasePlanificacionReady = (async () => {
     if (destino.exists()) return { migrada: false, existente: true };
     const configuracion = legado.exists() ? legado.data()?.configuracionTemporada : null;
     if (!configuracion || typeof configuracion !== "object" || Array.isArray(configuracion)) return { migrada: false, vacia: true };
-    await runTransaction(db, async tx => {
+    const revisionNueva = await runTransaction(db, async tx => {
       const actual = await tx.get(referenciaConfiguracionTemporada);
-      if (actual.exists()) return;
-      tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: JSON.parse(JSON.stringify(configuracion)), versionEstructura: 2, actualizado: serverTimestamp() });
+      if (actual.exists()) return Number.isSafeInteger(actual.data()?._syncRevision) ? actual.data()._syncRevision : 0;
+      tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: JSON.parse(JSON.stringify(configuracion)), versionEstructura: 2, _syncRevision: 1, actualizado: serverTimestamp() });
+      return 1;
     });
+    revisionConfiguracionTemporadaNube = revisionNueva;
+    configuracionTemporadaNubeInicializada = true;
     return { migrada: true, existente: false };
   };
   window.toritoGuardarConfiguracionTemporadaNube = async configuracion => {
     exigirAdminPlanificacion();
     const copia = JSON.parse(JSON.stringify(configuracion || {}));
-    await setDoc(referenciaConfiguracionTemporada, { configuracionTemporada: copia, versionEstructura: 2, actualizado: serverTimestamp() }, { merge: true });
+    if (!configuracionTemporadaNubeInicializada) await window.cargarConfiguracionTemporadaNube();
+    const revisionEsperada = revisionConfiguracionTemporadaNube;
+    const revisionNueva = await runTransaction(db, async tx => {
+      const actual = await tx.get(referenciaConfiguracionTemporada);
+      const datos = actual.exists() ? actual.data() || {} : {};
+      const revisionRemota = Number.isSafeInteger(datos._syncRevision) && datos._syncRevision >= 0 ? datos._syncRevision : 0;
+      if (revisionRemota !== revisionEsperada) {
+        const error = new Error("La configuración de temporada cambió desde otro dispositivo. Volvé a cargarla antes de guardar.");
+        error.code = "torito/temporada-conflict";
+        throw error;
+      }
+      const siguiente = revisionRemota + 1;
+      tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: copia, versionEstructura: 2, _syncRevision: siguiente, actualizado: serverTimestamp() });
+      return siguiente;
+    });
+    revisionConfiguracionTemporadaNube = revisionNueva;
     return true;
   };
   window.toritoImportarConfiguracionTemporadaSiAusenteNube = configuracion => {
@@ -2921,7 +2948,11 @@ window.firebasePlanificacionReady = (async () => {
     return runTransaction(db, async tx => {
       const snapshot = await tx.get(referenciaConfiguracionTemporada);
       if (snapshot.exists() && snapshot.data()?.configuracionTemporada) return false;
-      tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: copia, versionEstructura: 2, actualizado: serverTimestamp() });
+      const revisionRemota = snapshot.exists() && Number.isSafeInteger(snapshot.data()?._syncRevision) ? snapshot.data()._syncRevision : 0;
+      const siguiente = revisionRemota + 1;
+      tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: copia, versionEstructura: 2, _syncRevision: siguiente, actualizado: serverTimestamp() });
+      revisionConfiguracionTemporadaNube = siguiente;
+      configuracionTemporadaNubeInicializada = true;
       return true;
     });
   };
