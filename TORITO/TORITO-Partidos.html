@@ -2367,8 +2367,8 @@ let rolTORITO = localStorage.getItem("rolTORITO") || "";
 function esFran() { return rolTORITO === "admin"; }
 function esToto() { return rolTORITO === "cuerpo_tecnico"; }
 function esBianca() { return rolTORITO === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolTORITO);
+let puedeEditar = window.TORITO_PERMISOS?.puedeEditar === true;
+let puedeEliminar = window.TORITO_PERMISOS?.puedeEliminar === true;
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
@@ -2377,8 +2377,9 @@ function sincronizarPerfilPartidos(evento) {
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
     rolTORITO = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolTORITO);
+    // La matriz central de permisos es la única fuente de autorización.
+    puedeEditar = perfil.puedeEditar === true;
+    puedeEliminar = perfil.puedeEliminar === true;
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
@@ -2401,27 +2402,11 @@ function obtenerCategoriasVisiblesPartidos() {
     // El rol Admin es el único que obtiene la vista completa.
     if (perfil?.rol === "admin" || rolTORITO === "admin") return [...DIVISIONES];
 
-    let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
-    if (!categorias) {
-        try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasTORITO") || "null");
-            if (Array.isArray(guardadas)) categorias = guardadas;
-        } catch (_) {}
-    }
-    if (!Array.isArray(categorias) || !categorias.length) return [];
-
-    const permitidas = new Set(categorias.map(valor =>
-        String(valor || "").normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase().replace(/[^a-z0-9]/g, "")
-    ));
-
-    return DIVISIONES.filter(division => {
-        const clave = division.normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase().replace(/[^a-z0-9]/g, "");
-        return permitidas.has(clave);
-    });
+    if (!perfil || perfil.activo === false) return [];
+    const categorias = Array.isArray(perfil.categorias) ? perfil.categorias : [];
+    if (!categorias.length) return [];
+    const permitidas = new Set(categorias.map(normalizarCategoriaPartidos));
+    return DIVISIONES.filter(division => permitidas.has(normalizarCategoriaPartidos(division)));
 }
 
 /* Información del usuario */
@@ -2603,6 +2588,20 @@ const DIVISIONES = [
     "Sub 16",
     "Primera"
 ];
+
+function normalizarCategoriaPartidos(valor) {
+    return String(valor || "").normalize("NFD")
+        .replace(/[\\u0300-\\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function puedeGestionarCategoriaPartido(division) {
+    const perfil = window.TORITO_PERMISOS;
+    if (!perfil || perfil.puedeEditar !== true) return false;
+    if (perfil.rol === "admin") return DIVISIONES.includes(division);
+    return Array.isArray(perfil.categorias) &&
+        perfil.categorias.some(c => normalizarCategoriaPartidos(c) === normalizarCategoriaPartidos(division));
+}
 
 const COMPETICIONES_POR_DIVISION = {
     "Sub 10": [
@@ -2832,9 +2831,11 @@ completarSelectorRival();
 ===================================================== */
 
 function normalizarObjetoPartido(p, indice = 0) {
-    const division = DIVISIONES.includes(p.division)
-        ? p.division
-        : "Sub 10";
+    const categoriaOriginal = p.division || p.categoria || p.categoría ||
+        p.category || p.divisionNombre || "";
+    const claveCategoria = normalizarCategoriaPartidos(categoriaOriginal);
+    const division = DIVISIONES.find(d => normalizarCategoriaPartidos(d) === claveCategoria) ||
+        "Categoría pendiente";
 
     let competicion = p.competicion || "";
 
@@ -2924,6 +2925,9 @@ function respaldarEnLocalStorage() {
 }
 
 async function guardarPartidoEnNube(partido) {
+    if (!puedeGestionarCategoriaPartido(partido?.division)) {
+        throw new Error("No tenés permiso para guardar partidos en esta categoría.");
+    }
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -2948,6 +2952,10 @@ async function guardarPartidoEnNube(partido) {
 }
 
 async function eliminarPartidoEnNube(id) {
+    const partido = partidos.find(p => String(p.id) === String(id));
+    if (!puedeEliminar || !puedeGestionarCategoriaPartido(partido?.division)) {
+        throw new Error("No tenés permiso para eliminar partidos de esta categoría.");
+    }
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -3380,6 +3388,10 @@ async function guardarPartido(event) {
         alert("Seleccioná una categoría válida.");
         return;
     }
+    if (!puedeGestionarCategoriaPartido(division)) {
+        alert("Tu perfil no tiene permiso para modificar partidos de esta categoría.");
+        return;
+    }
 
     const competenciasValidas = COMPETICIONES_POR_DIVISION[division] || [];
     const competicionValida = competenciasValidas.includes(competicion);
@@ -3482,6 +3494,10 @@ async function eliminarPartido(id) {
 
     const partido = partidos.find(p => String(p.id) === String(id));
     if (!partido) return;
+    if (!puedeGestionarCategoriaPartido(partido.division)) {
+        alert("Tu perfil no tiene permiso para eliminar partidos de esta categoría.");
+        return;
+    }
 
     const confirmar = confirm(
         `¿Querés eliminar el partido de ${partido.division}, Fecha ${partido.jornada}, contra ${partido.rival}?`
