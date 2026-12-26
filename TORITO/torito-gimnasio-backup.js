@@ -4,6 +4,51 @@
  "use strict";
  const $=id=>document.getElementById(id);
  const KEY="gimnasioTORITORutinasV1";
+ const DIVISIONES=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+ const normalizarDivision=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ function permisosActuales(){
+  const p=window.TORITO_PERMISOS;
+  if(!p)throw new Error("TORITO todavía está validando tu perfil.");
+  if(p.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para gestionar respaldos de Gimnasio.");
+  const admin=p.rol==="admin";
+  const permitidas=new Set((admin?DIVISIONES:(Array.isArray(p.categorias)?p.categorias:[]))
+   .map(normalizarDivision).filter(Boolean));
+  if(!admin&&!permitidas.size)throw new Error("Tu perfil no tiene categorías habilitadas para respaldar.");
+  return {admin,permitidas};
+ }
+ function categoriaDeClave(key){
+  const general=String(key).match(/^GENERAL::(.+)$/i);
+  if(general)return DIVISIONES.find(d=>normalizarDivision(d)===normalizarDivision(general[1]))||null;
+  const individual=String(key).match(/^INDIVIDUAL::([^:]+)::/i);
+  if(individual)return DIVISIONES.find(d=>normalizarDivision(d)===normalizarDivision(individual[1]))||null;
+  return null;
+ }
+ function filtrarDatosPorPermiso(data,label,modoImportacion=false){
+  const permisos=permisosActuales(),resultado={};
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error(label+" no tiene una estructura válida.");
+  for(const [key,value] of Object.entries(data)){
+   const categoria=categoriaDeClave(key);
+   if(!categoria){
+    if(permisos.admin){resultado[key]=value;continue;}
+    if(modoImportacion)throw new Error(label+" contiene una sección que no se puede asociar a una categoría autorizada. No se importó nada.");
+    continue;
+   }
+   if(!permisos.admin&&!permisos.permitidas.has(normalizarDivision(categoria))){
+    if(modoImportacion)throw new Error(label+" contiene datos de "+categoria+", categoría no habilitada para tu perfil. No se importó nada.");
+    continue;
+   }
+   resultado[key]=value;
+  }
+  if(!Object.keys(resultado).length)throw new Error(label+" no contiene datos de tus categorías habilitadas.");
+  return resultado;
+ }
+ function filtrarCopiaConflicto(conflict,label){
+  if(!conflict||typeof conflict!=="object")return null;
+  const salida={...conflict};
+  if(conflict.local)salida.local=filtrarDatosPorPermiso(conflict.local,label+" (local)");
+  if(conflict.nube)salida.nube=filtrarDatosPorPermiso(conflict.nube,label+" (nube)");
+  return salida;
+ }
  function status(message,kind){const el=$("toritoGymBackupStatus");if(el){el.textContent=message;el.dataset.state=kind||"info";}}
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
  function hasData(data){
@@ -39,13 +84,18 @@
   if(typeof window.cargarGimnasioNube!=="function")throw new Error("La conexión con Gimnasio todavía no está disponible.");
  }
  async function exportBackup(){
+  const permisos=permisosActuales();
   await waitCloud();
   const cloud=await window.cargarGimnasioNube();
-  const local=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}})();
-  const data=cloud&&cloud.datos?cloud.datos:local;
-  if(!data||typeof data!=="object")throw new Error("No se encontraron rutinas para exportar.");
-  const conflict=(()=>{try{return JSON.parse(localStorage.getItem(KEY+"_conflictoPendiente")||"null")}catch(_){return null}})();
-  const backup={format:"TORITO_GYM_BACKUP",version:1,exportedAt:new Date().toISOString(),source:cloud&&cloud.datos?"cloud":"local-device",includesMediaBinary:false,includesLocalCopy:!!local,includesConflictCopies:!!(conflict&&conflict.local&&conflict.nube),note:"Incluye la copia principal, una copia local adicional y, si existe, las dos versiones de un conflicto. Los videos, imágenes y PDF originales siguen en el USB/SSD.",datos:data,copiaLocal:local,conflictoPendiente:conflict};
+  const localOriginal=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}})();
+  const cloudOriginal=cloud&&cloud.datos?cloud.datos:null;
+  const principalOriginal=cloudOriginal||localOriginal;
+  if(!principalOriginal||typeof principalOriginal!=="object")throw new Error("No se encontraron rutinas para exportar.");
+  const data=filtrarDatosPorPermiso(principalOriginal,"La copia principal");
+  const local=localOriginal?filtrarDatosPorPermiso(localOriginal,"La copia local"):null;
+  const conflictOriginal=(()=>{try{return JSON.parse(localStorage.getItem(KEY+"_conflictoPendiente")||"null")}catch(_){return null}})();
+  const conflict=conflictOriginal?filtrarCopiaConflicto(conflictOriginal,"El conflicto guardado"):null;
+  const backup={format:"TORITO_GYM_BACKUP",version:1,exportedAt:new Date().toISOString(),source:cloudOriginal?"cloud":"local-device",categories:permisos.admin?DIVISIONES.filter(d=>Object.keys(data).some(k=>categoriaDeClave(k)===d)):DIVISIONES.filter(d=>permisos.permitidas.has(normalizarDivision(d))),includesMediaBinary:false,includesLocalCopy:!!local,includesConflictCopies:!!(conflict&&conflict.local&&conflict.nube),note:"Incluye solamente las categorías habilitadas para el perfil que genera el respaldo. Los videos, imágenes y PDF originales siguen en el USB/SSD.",datos:data,copiaLocal:local,conflictoPendiente:conflict};
   download(backup,"TORITO_Gimnasio_Respaldo_"+new Date().toISOString().slice(0,10)+".json");
   status("Respaldo exportado. Fuente: "+backup.source+". Guardá el JSON en TORITO_MULTIMEDIA/07_RESPALDOS del USB/SSD.","ok");
  }
@@ -57,12 +107,15 @@
   const backup=JSON.parse(await file.text());
   if(!backup||backup.format!=="TORITO_GYM_BACKUP"||backup.version!==1||!backup.datos||typeof backup.datos!=="object"||Array.isArray(backup.datos))throw new Error("El archivo no es un respaldo compatible de Gimnasio TORITO.");
   validarDatosRutinas(backup.datos,"La copia principal");
-  if(backup.copiaLocal!==null&&backup.copiaLocal!==undefined)validarDatosRutinas(backup.copiaLocal,"La copia local");
+  filtrarDatosPorPermiso(backup.datos,"La copia principal",true);
+  if(backup.copiaLocal!==null&&backup.copiaLocal!==undefined){validarDatosRutinas(backup.copiaLocal,"La copia local");filtrarDatosPorPermiso(backup.copiaLocal,"La copia local",true);}
   if(backup.conflictoPendiente!==null&&backup.conflictoPendiente!==undefined){
    const c=backup.conflictoPendiente;
    if(!c||typeof c!=="object"||Array.isArray(c)||!c.local||!c.nube)throw new Error("El respaldo contiene un conflicto incompleto.");
    validarDatosRutinas(c.local,"La versión local del conflicto");
    validarDatosRutinas(c.nube,"La versión de nube del conflicto");
+   filtrarDatosPorPermiso(c.local,"La versión local del conflicto",true);
+   filtrarDatosPorPermiso(c.nube,"La versión de nube del conflicto",true);
   }
   await waitCloud();
   const cloud=await window.cargarGimnasioNube();
