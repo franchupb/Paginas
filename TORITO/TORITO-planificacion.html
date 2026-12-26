@@ -2732,7 +2732,7 @@ window.firebasePlanificacionReady = (async () => {
     return snapshot.docs.map(documento => ({ id: documento.id, ...documento.data() }));
   };
 
-  const normalizarCategoriaPermisoPlanificacion=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase().replace(/\\s+/g," ");
+  const normalizarCategoriaPermisoPlanificacion=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
   const categoriasPlanificacionPermitidas=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
   function puedeGestionarCategoriaPlanificacion(categoria){
     const p=window.TORITO_PERMISOS;
