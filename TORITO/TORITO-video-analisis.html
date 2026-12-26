@@ -1678,6 +1678,7 @@ async function persistirVinculoUSB(item,elegido){
  if(!(size>0)||Number(file.size)!==size)throw new Error("El tamaño del archivo no coincide con el original registrado. No se modificó el vínculo.");
  const cambios={archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:size,storageMode:"usb",usbPath:ref.path,usbSource:ref.source||"usb",usbLastModified:modified,usbVinculoActualizadoEn:new Date().toISOString(),usbVinculoActualizadoPorUid:uid};
  if(item.syncPending){
+  if(sincronizacionVideosEnCurso)throw new Error("La ficha se está sincronizando. Esperá a que termine y volvé a vincular el archivo.");
   if(item.creadoPorUid!==uid)throw new Error("Solo la cuenta que creó esta ficha puede modificar su vínculo pendiente.");
   const pendientes=leerPendientesVideoLocal(),indice=pendientes.findIndex(x=>x.id===item.id&&clavePendienteVideo(x)===clavePendienteVideo(item));
   if(indice<0)throw new Error("La ficha pendiente cambió o ya no está en la cola local. Actualizá la biblioteca antes de continuar.");
