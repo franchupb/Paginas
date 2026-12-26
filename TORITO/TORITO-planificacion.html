@@ -2792,7 +2792,13 @@ window.firebasePlanificacionReady = (async () => {
   }
   async function leerSemanasCategoriaPlanificacion(categoria) {
     const nueva = await getDoc(referenciaCategoriaPlanificacion(categoria));
-    if (nueva.exists()) return normalizarSemanasPlanificacion(nueva.data()?.datos);
+    if (nueva.exists()) {
+      const categoriaRemota = nueva.data()?.categoria || "";
+      if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
+        throw new Error("El documento de planificación no coincide con la categoría solicitada. Se bloqueó la lectura.");
+      }
+      return normalizarSemanasPlanificacion(nueva.data()?.datos);
+    }
     // Compatibilidad transitoria: los documentos viejos siguen intactos.
     // Una vez migradas todas las categorías, los clientes dejan de necesitar
     // esta lectura y las reglas podrán bloquear el documento compartido.
@@ -2847,6 +2853,10 @@ window.firebasePlanificacionReady = (async () => {
         const semanas = claveLegada ? normalizarSemanasPlanificacion(datos[claveLegada]) : {};
         if (!Object.keys(semanas).length) return "vacia";
         if (actual.exists()) {
+          const categoriaRemota = actual.data()?.categoria || "";
+          if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
+            throw new Error("El documento de destino de Planificación pertenece a otra categoría. No se migró.");
+          }
           const datosActuales = normalizarSemanasPlanificacion(actual.data()?.datos);
           if (Object.keys(datosActuales).length) return "existente";
         }
@@ -2929,6 +2939,12 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      if (actual.exists()) {
+        const categoriaRemota = actual.data()?.categoria || "";
+        if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
+          throw new Error("El documento de Planificación pertenece a otra categoría. Se bloqueó la operación.");
+        }
+      }
       const legado = actual.exists() ? null : await transaccion.get(referencia);
       let semanas = actual.exists() ? normalizarSemanasPlanificacion(actual.data()?.datos) : {};
       if (!actual.exists() && legado?.exists()) {
@@ -2962,6 +2978,12 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria), copia = JSON.parse(JSON.stringify(registro));
     colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      if (actual.exists()) {
+        const categoriaRemota = actual.data()?.categoria || "";
+        if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
+          throw new Error("El documento de Planificación pertenece a otra categoría. Se bloqueó la operación.");
+        }
+      }
       const legado = actual.exists() ? null : await transaccion.get(referencia);
       let semanas = actual.exists() ? normalizarSemanasPlanificacion(actual.data()?.datos) : {};
       if (!actual.exists() && legado?.exists()) {
@@ -2989,6 +3011,12 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      if (actual.exists()) {
+        const categoriaRemota = actual.data()?.categoria || "";
+        if (normalizarCategoriaPermisoPlanificacion(categoriaRemota) !== normalizarCategoriaPermisoPlanificacion(categoria)) {
+          throw new Error("El documento de Planificación pertenece a otra categoría. Se bloqueó la operación.");
+        }
+      }
       const legado = actual.exists() ? null : await transaccion.get(referencia);
       let semanas = actual.exists() ? normalizarSemanasPlanificacion(actual.data()?.datos) : {};
       if (!actual.exists() && legado?.exists()) {
