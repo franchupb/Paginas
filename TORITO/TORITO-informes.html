@@ -3726,6 +3726,19 @@ function leerJSON(clave, defecto) {
   }
 }
 
+function puedeGestionarInformeCategoria(categoria, accion="ver") {
+  const perfil=window.TORITO_PERMISOS;
+  if(!perfil||!categoria||!Array.isArray(perfil.categorias))return false;
+  const normalizar=c=>String(c||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const permitida=perfil.rol==="admin"||(perfil.categorias||[]).some(c=>normalizar(c)===normalizar(categoria));
+  if(!permitida)return false;
+  if(accion==="editar")return perfil.puedeEditar===true;
+  if(accion==="eliminar")return perfil.puedeEliminar===true;
+  return true;
+}
+function partidosVisiblesPorPermiso() {
+  return (Array.isArray(partidos)?partidos:[]).filter(p=>puedeGestionarInformeCategoria(p.division||p.categoria));
+}
 function guardarJSON(clave, valor) {
   try {
     localStorage.setItem(clave,JSON.stringify(valor));
@@ -5230,7 +5243,7 @@ function actualizarAvisoGoles() {
 ===================================================== */
 
 function normalizarPartidoGuardado(p) {
-  const division=normalizarDivision(p.division)||"Primera";
+  const division=normalizarDivision(p.division||p.categoria)||"Categoría pendiente";
   const duracion=numeroSeguro(p.duracionPartido)||90;
 
   const jugadoras=Array.isArray(p.jugadoras)?p.jugadoras.map(j=>{
@@ -5312,7 +5325,7 @@ function normalizarInformeDeRespaldo(registro, claveOrigen, indice) {
   const fecha = p.fecha || p.fechaReal || p.fechaPartido || "";
   const rival = p.rival || p.clubRival || p.nombre || "Rival sin nombre";
   const torneo = p.torneo || p.competicion || "Rosarina";
-  const division = p.division || p.categoria || p.categoría || "Primera";
+  const division = p.division || p.categoria || p.categoría || "Categoría pendiente";
   const identidad = [fecha, division, rival, torneo, p.jornada || "", p.golesFavor ?? p.golesAdiur ?? (resultado ? resultado[1] : ""), p.golesContra ?? p.golesRival ?? (resultado ? resultado[2] : "")]
     .map(v => normalizarTexto(v)).join("-").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").slice(0, 100);
   const origen = String(claveOrigen || "respaldo").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 35);
@@ -5460,6 +5473,7 @@ window.recibirInformesFirebase = function(listaNube) {
 ===================================================== */
 
 function nuevoPartido() {
+  if(!puedeGestionarInformeCategoria(p.division,"editar")){mostrarMensaje("No tenés permiso para editar informes de esta categoría.","error");return;}
   $("formularioPartido").reset();
   $("partidoId").value="";
   $("fixtureIdVinculado").value="";
@@ -5580,6 +5594,7 @@ function guardarPartido(evento) {
   const gfTexto=$("golesAdiur").value;
   const gcTexto=$("golesRival").value;
 
+  if (!puedeGestionarInformeCategoria(division,"editar")) { mostrarMensaje("Tu perfil no tiene permiso para guardar informes de esta categoría.","error"); return; }
   if (!DIVISIONES.includes(division)) {
     mostrarMensaje("Seleccioná una categoría antes de guardar el informe.","error");
     $("division").focus();
@@ -5741,6 +5756,7 @@ function guardarPartido(evento) {
 function borrarPartido(id) {
   const p=partidos.find(p=>String(p.id)===String(id));
   if (!p) return;
+  if(!puedeGestionarInformeCategoria(p.division,"eliminar")){mostrarMensaje("Tu perfil no tiene permiso para eliminar este informe.","error");return;}
 
   if (!confirm(`¿Eliminar el informe contra ${p.rival} del ${formatearFecha(p.fecha)}?\n\nSus datos dejarán de integrar los acumulados.`)) return;
 
@@ -5772,7 +5788,7 @@ function obtenerEstadisticasFiltradas() {
   const busqueda=normalizarTexto($("buscarEstadistica").value);
   const mapa=new Map();
 
-  partidos.forEach(p=>{
+  partidosVisiblesPorPermiso().forEach(p=>{
     if (division&&p.division!==division) return;
     if (torneo&&p.torneo!==torneo) return;
 
@@ -5815,8 +5831,9 @@ function obtenerEstadisticasFiltradas() {
 
 function actualizarResumen() {
   const divisionSeleccionada = $("division")?.value || "";
+  const visibles=partidosVisiblesPorPermiso();
   const partidosCategoria = divisionSeleccionada
-    ? partidos.filter(p=>normalizarDivision(p.division)===divisionSeleccionada)
+    ? visibles.filter(p=>normalizarDivision(p.division)===divisionSeleccionada)
     : [];
 
   $("totalPartidos").textContent=partidosCategoria.length;
@@ -5920,7 +5937,7 @@ function renderizarPartidos() {
   const torneo=$("filtroTorneoPartidos").value;
   const orden=$("ordenPartidos").value;
 
-  let lista=partidos.filter(p=>{
+  let lista=partidosVisiblesPorPermiso().filter(p=>{
     const texto=normalizarTexto([p.rival,p.lugar,p.division,p.torneo,p.localia].join(" "));
     return (!buscar||texto.includes(buscar))&&(!division||p.division===division)&&(!torneo||p.torneo===torneo);
   });
@@ -6067,7 +6084,7 @@ function exportarPartidosCSV() {
     "Amarillas","Rojas","Minutos totales","Observaciones"
   ]];
 
-  partidos.forEach(p=>{
+  partidosVisiblesPorPermiso().forEach(p=>{
     const js=p.jugadoras||[];
     filas.push([
       p.fecha,p.hora,p.division,p.torneo,p.jornada,p.localia,p.rival,p.lugar,
