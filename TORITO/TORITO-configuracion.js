@@ -67,12 +67,15 @@ const status=(id,msg)=>{const el=$(id);if(el)el.textContent=msg;};
 function applyTheme(){
   const dark=localStorage.getItem("toritoTema")==="oscuro";
   document.documentElement.dataset.toritoTema=dark?"oscuro":"claro";
+  document.documentElement.style.colorScheme=dark?"dark":"light";
   $("themeToggle").textContent=dark?"☀ Usar tema claro":"◐ Usar tema oscuro";
+  window.dispatchEvent(new Event("torito-tema-cambio"));
 }
 $("themeToggle").addEventListener("click",()=>{
   localStorage.setItem("toritoTema",localStorage.getItem("toritoTema")==="oscuro"?"claro":"oscuro");
   applyTheme();
 });
+window.addEventListener("storage",event=>{if(event.key==="toritoTema")applyTheme();});
 applyTheme();
 
 function buildResetChoices(){
