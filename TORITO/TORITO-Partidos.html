@@ -2301,6 +2301,8 @@ import {
     doc,
     setDoc,
     deleteDoc,
+    getDoc,
+    runTransaction,
     onSnapshot,
     query,
     where,
@@ -2940,10 +2942,24 @@ async function guardarPartidoEnNube(partido) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Guardando en la nube...");
     try {
-        await setDoc(doc(db, "torito_partidos", String(partido.id)), {
-            ...partido,
-            actualizadoPor: usuarioGuardado,
-            actualizadoEl: new Date().toISOString()
+        const referencia = doc(db, "torito_partidos", String(partido.id));
+        await runTransaction(db, async transaccion => {
+            const existente = await transaccion.get(referencia);
+            if (existente.exists()) {
+                const datosExistentes = existente.data() || {};
+                const categoriaExistente = datosExistentes.division || datosExistentes.categoria || "";
+                if (
+                    normalizarCategoriaPartidos(categoriaExistente) !==
+                    normalizarCategoriaPartidos(partido.division)
+                ) {
+                    throw new Error("El identificador ya pertenece a un partido de otra categoría. No se sobrescribieron sus datos.");
+                }
+            }
+            transaccion.set(referencia, {
+                ...partido,
+                actualizadoPor: usuarioGuardado,
+                actualizadoEl: new Date().toISOString()
+            });
         });
         actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
         return true;
@@ -2955,8 +2971,8 @@ async function guardarPartidoEnNube(partido) {
 }
 
 async function eliminarPartidoEnNube(id) {
-    const partido = partidos.find(p => String(p.id) === String(id));
-    if (!puedeEliminar || !puedeGestionarCategoriaPartido(partido?.division)) {
+    const partidoLocal = partidos.find(p => String(p.id) === String(id));
+    if (!puedeEliminar || !puedeGestionarCategoriaPartido(partidoLocal?.division)) {
         throw new Error("No tenés permiso para eliminar partidos de esta categoría.");
     }
     respaldarEnLocalStorage();
@@ -2968,7 +2984,23 @@ async function eliminarPartidoEnNube(id) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Eliminando en la nube...");
     try {
-        await deleteDoc(doc(db, "torito_partidos", String(id)));
+        const referencia = doc(db, "torito_partidos", String(id));
+        await runTransaction(db, async transaccion => {
+            const remoto = await transaccion.get(referencia);
+            if (!remoto.exists()) return;
+            const datosRemotos = remoto.data() || {};
+            const categoriaRemota = datosRemotos.division || datosRemotos.categoria || "";
+            if (!puedeGestionarCategoriaPartido(categoriaRemota)) {
+                throw new Error("El partido en la nube pertenece a una categoría que tu perfil no puede gestionar.");
+            }
+            if (
+                normalizarCategoriaPartidos(categoriaRemota) !==
+                normalizarCategoriaPartidos(partidoLocal?.division)
+            ) {
+                throw new Error("La categoría del partido cambió en la nube. Se canceló la eliminación para proteger los datos.");
+            }
+            transaccion.delete(referencia);
+        });
         actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
         return true;
     } catch (error) {
