@@ -6511,7 +6511,7 @@ window.addEventListener("storage",evento=>{
 
   // INICIALIZAR FIREBASE
 
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   const dbInformes = getFirestore(app);
 
 
