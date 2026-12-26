@@ -174,7 +174,7 @@
       color: var(--naranja-oscuro);
     }
     .menu-inicio.activo:hover {
-      background: #ffe7d6;
+      background: #e8f2fa;
     }
     .menu-inicio .icono-inicio {
       width: 15px;
@@ -247,7 +247,7 @@
       font-weight: 800;
     }
     .submenu a.activo:hover {
-      background: #ffe7d6;
+      background: #e8f2fa;
       color: var(--naranja-oscuro);
     }
     .nav-punto {
@@ -398,7 +398,7 @@
       font-size: 14px;
     }
     tbody tr:hover {
-      background: #fff9fa;
+      background: #f4f8fc;
     }
     .nombre-jugador {
       font-weight: bold;
@@ -409,8 +409,8 @@
       border-radius: 20px;
       font-size: 12px;
       font-weight: bold;
-      background: #fbe9ec;
-      color: #b20d2a;
+      background: #e8f2fa;
+      color: #173e70;
       white-space: nowrap;
     }
     .estado {
@@ -454,10 +454,10 @@
       background: #eee;
     }
     .boton-eliminar {
-      color: #b20d2a;
+      color: #173e70;
     }
     .boton-eliminar:hover {
-      background: #fbe9ec;
+      background: #e8f2fa;
     }
     .vacio {
       text-align: center;
@@ -844,7 +844,7 @@
       width: 135px;
       height: 135px;
       border-radius: 50%;
-      background: #fff6ef;
+      background: #e8f2fa;
       content: "";
       pointer-events: none;
     }
@@ -862,7 +862,7 @@
       flex: 0 0 56px;
       width: 56px;
       height: 56px;
-      border: 1px solid #ffdfc9;
+      border: 1px solid #c8dced;
       border-radius: 16px;
       background: #eef0fb;
       color: #102b4e;
@@ -908,7 +908,7 @@
       white-space: nowrap;
     }
     .boton-limpiar svg { width: 15px; height: 15px; }
-    .boton-limpiar:hover { border-color: #b8d9e8; background: #fff8f3; color: #102b4e; }
+    .boton-limpiar:hover { border-color: #b8d9e8; background: #edf5fb; color: #102b4e; }
     .controles {
       display: grid;
       grid-template-columns: minmax(230px, 1.55fr) repeat(3, minmax(145px, 1fr));
@@ -942,7 +942,7 @@
     }
     .campo-filtro input::placeholder { color: #a0a4ad; }
     .campo-filtro input:focus, .campo-filtro select:focus {
-      border-color: #e58b91;
+      border-color: #78b8df;
       box-shadow: 0 0 0 3px rgba(198, 40, 40, .12);
     }
     .tabla-contenedor {
@@ -982,16 +982,16 @@
       vertical-align: middle;
     }
     tbody tr { background: #fff; transition: background .15s ease; }
-    tbody tr:hover { background: #fffaf6; }
+    tbody tr:hover { background: #f4f8fc; }
     tbody tr:last-child td { border-bottom: 0; }
     .nombre-jugador { color: #22242a; font-size: 13px; font-weight: 800; }
     .etiqueta {
       display: inline-flex;
       align-items: center;
       padding: 5px 9px;
-      border: 1px solid #ffe0cc;
+      border: 1px solid #c8dced;
       border-radius: 7px;
-      background: #fff3ea;
+      background: #e8f2fa;
       color: #c9570b;
       font-size: 11px;
       font-weight: 800;
@@ -1016,7 +1016,7 @@
       font-size: 11px;
       font-weight: 750;
     }
-    .boton-secundario:hover { border-color: #b8d9e8; background: #fff7f1; color: #102b4e; }
+    .boton-secundario:hover { border-color: #b8d9e8; background: #edf5fb; color: #102b4e; }
     .boton-eliminar { border-color: #f1d3d3; color: #b42323; }
     .boton-eliminar:hover { border-color: #e9b6b6; background: #fff1f1; }
     .vacio-contenedor { display: none; padding: 28px 16px 12px; text-align: center; }
@@ -1065,7 +1065,7 @@
       font-size: 13px;
       transition: border-color .18s ease, box-shadow .18s ease;
     }
-    .campo input:focus, .campo select:focus { outline: none; border-color: #e58b91; box-shadow: 0 0 0 3px rgba(198,40,40,.12); }
+    .campo input:focus, .campo select:focus { outline: none; border-color: #78b8df; box-shadow: 0 0 0 3px rgba(23,62,112,.14); }
     .campo input[readonly] { background: #f6f7f9; color: #666b75; }
     .campo:first-child, .campo:nth-child(7), .botones-modal { grid-column: 1 / -1; }
     .ayuda { color: #8a909a; font-size: 11px; line-height: 1.5; }
@@ -1141,9 +1141,9 @@
       gap: 24px;
       margin: 0 0 22px;
       padding: 24px 26px;
-      border: 1px solid #f2d7c4;
+      border: 1px solid #c8dced;
       border-radius: 18px;
-      background: linear-gradient(115deg, #fffaf6 0%, #fff 72%);
+      background: linear-gradient(115deg, #f4f8fc 0%, #fff 72%);
       box-shadow: 0 4px 16px rgba(40, 35, 28, .035);
     }
     .selector-categoria-texto { min-width: 0; }
@@ -1179,7 +1179,7 @@
       width: 100%;
       min-height: 48px;
       padding: 11px 14px;
-      border: 1px solid #e3b894;
+      border: 1px solid #9fc5e2;
       border-radius: 11px;
       outline: none;
       background: #fff;
@@ -1333,24 +1333,66 @@
   
     /* CABECERA UNIFICADA COMO EN LA REFERENCIA DE BANCO */
     .cabecera-plantel {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
       align-items: center;
       gap: 28px;
       margin-bottom: 24px;
       padding: 28px 34px;
-      border: 1px solid #28558a;
+      border: 1px solid #3479ad;
       border-radius: 18px;
-      background: linear-gradient(110deg, #173e70 0%, #245b91 100%);
-      box-shadow: 0 8px 24px rgba(16, 43, 78, .14);
+      background: linear-gradient(112deg, #102b4e 0%, #174778 48%, #2879ad 100%);
+      box-shadow: 0 9px 28px rgba(16, 43, 78, .2);
+    }
+    .cabecera-plantel::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -115px;
+      right: 70px;
+      width: 310px;
+      height: 310px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
+      pointer-events: none;
+    }
+    .cabecera-plantel::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -65px;
+      bottom: -185px;
+      width: 330px;
+      height: 330px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+      box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 52px rgba(255,255,255,.025);
+      pointer-events: none;
     }
     .cabecera-plantel .encabezado-pagina {
       display: block;
       margin: 0;
     }
     .cabecera-plantel .eyebrow-pagina {
-      color: #d8e6f5;
+      position: relative;
+      color: #e4edf8;
       margin-bottom: 10px;
+      padding-left: 34px;
+    }
+    .cabecera-plantel .eyebrow-pagina::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 25px;
+      height: 3px;
+      border-radius: 3px;
+      background: #d6b45b;
+      transform: translateY(-50%);
     }
     .cabecera-plantel .encabezado-pagina h2 {
       color: #fff;
