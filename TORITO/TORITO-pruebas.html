@@ -1119,7 +1119,7 @@ async function cargarJugadorasPorDivision(division) {
     try {
       const permitidas = permisosCentralPruebas?.rol === "admin" ? [] : (permisosCentralPruebas?.categorias || []);
       const referenciaJugadoras = collection(db, "torito_jugadoras");
-      const consultaJugadoras = permisosCentralPruebas?.rol === "admin" ? referenciaJugadoras : query(referenciaJugadoras, or(where("categoria", "in", permitidas), where("division", "in", permitidas)));
+      const consultaJugadoras = permisosCentralPruebas?.rol === "admin" ? referenciaJugadoras : query(referenciaJugadoras, where("categoria", "in", permitidas));
       const snapCol = await getDocs(consultaJugadoras);
       snapCol.forEach(docSnap => {
         listaTotal.push({ id: docSnap.id, ...docSnap.data() });
