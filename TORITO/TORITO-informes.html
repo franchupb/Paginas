@@ -3729,7 +3729,7 @@ function leerJSON(clave, defecto) {
 function puedeGestionarInformeCategoria(categoria, accion="ver") {
   const perfil=window.TORITO_PERMISOS;
   if(!perfil||!categoria||!Array.isArray(perfil.categorias))return false;
-  const normalizar=c=>String(c||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const normalizar=c=>String(c||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const permitida=perfil.rol==="admin"||(perfil.categorias||[]).some(c=>normalizar(c)===normalizar(categoria));
   if(!permitida)return false;
   if(accion==="editar")return perfil.puedeEditar===true;
@@ -6550,9 +6550,9 @@ window.addEventListener("storage",evento=>{
   esperarPermisosTORITO().then(perfil => {
   if(!perfil)throw new Error("No se pudo validar el perfil para Informes.");
   const esAdminInformes=perfil.rol==="admin";
-  const categoriasInformes=(perfil.categorias||[]).map(c=>String(c).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
+  const categoriasInformes=(perfil.categorias||[]).map(c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
   function categoriaPermitidaInforme(valor){
-    const categoria=String(valor||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const categoria=String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
     return Boolean(categoria)&&(esAdminInformes||categoriasInformes.includes(categoria));
   }
   function consultaInformesPorCategoria(ref,incluirDivision=false){
