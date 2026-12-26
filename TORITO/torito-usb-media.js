@@ -201,9 +201,12 @@
     if (!host) return;
     const linked = Array.isArray(record.mediaFiles) ? record.mediaFiles : [];
     const availability = item => {
-      if (state.files.has(item.path)) return "Disponible";
-      const matches = [...state.files.values()].filter(file => file.name === item.name && (!Number(item.size) || Number(file.size) === Number(item.size)));
-      return matches.length === 1 ? "Disponible por nombre" : matches.length > 1 ? "Coincidencia ambigua" : "No encontrado";
+      const exact = state.files.get(item.path);
+      if (exact && sameFileIdentity(exact,item)) return "Disponible";
+      const matches = [...state.files.values()].filter(file => sameFileIdentity(file,item));
+      if (matches.length === 1) return "Disponible por coincidencia verificada";
+      if (matches.length > 1) return "Coincidencia ambigua";
+      return exact ? "Archivo modificado" : "No encontrado";
     };
     host.innerHTML = '<section class="usb-record-media"><div class="usb-record-media-head"><div><h4>Material multimedia asociado</h4><p>Los archivos permanecen en el USB/SSD. TORITO guarda solamente sus referencias.</p></div><span>' + linked.length + ' archivos</span></div>' +
       (linked.length ? '<ul>' + linked.map((item,index) => '<li><span><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + '</small><em class="usb-media-link-state" data-state="' + (availability(item).startsWith("Disponible") ? "ok" : "warn") + '">' + availability(item) + '</em></span><button type="button" class="btn light small" data-usb-linked-open="' + index + '">Abrir</button><button type="button" class="btn danger small" data-usb-unlink="' + index + '">Desvincular</button></li>').join("") + '</ul>' : '<p class="usb-media-empty">Todavía no vinculaste archivos a este ejercicio.</p>') +
