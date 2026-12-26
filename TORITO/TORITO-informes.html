@@ -6555,9 +6555,12 @@ window.addEventListener("storage",evento=>{
   esperarPermisosTORITO().then(perfil => {
   if(!perfil)throw new Error("No se pudo validar el perfil para Informes.");
   const esAdminInformes=perfil.rol==="admin";
-  const categoriasInformes=(perfil.categorias||[]).map(c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
+  function claveCategoriaInforme(valor){
+    return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  }
+  const categoriasInformes=(perfil.categorias||[]).map(claveCategoriaInforme).filter(Boolean);
   function categoriaPermitidaInforme(valor){
-    const categoria=String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const categoria=claveCategoriaInforme(valor);
     return Boolean(categoria)&&(esAdminInformes||categoriasInformes.includes(categoria));
   }
   function consultaInformesPorCategoria(ref,incluirDivision=false){
@@ -6649,8 +6652,7 @@ window.addEventListener("storage",evento=>{
         if (!categoriaPermitidaInforme(categoriaRemota)) {
           throw new Error("El informe remoto pertenece a otra categoría. No se sobrescribieron sus datos.");
         }
-        if (String(categoriaRemota).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"") !==
-            String(categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")) {
+        if (claveCategoriaInforme(categoriaRemota) !== claveCategoriaInforme(categoria)) {
           throw new Error("El identificador ya pertenece a un informe de otra categoría.");
         }
       }
