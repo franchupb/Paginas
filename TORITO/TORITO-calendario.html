@@ -3794,7 +3794,7 @@ window.actividadesPlanificacionNube = {};
 
 (async () => {
   try {
-    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocs, onSnapshot }] =
+    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocs, onSnapshot, query, where }] =
       await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
@@ -3818,10 +3818,44 @@ window.actividadesPlanificacionNube = {};
     const db = getFirestore(app);
     const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
     if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+
+    // El Calendario solo ofrece y procesa las categorías habilitadas por el
+    // perfil central. La Biblioteca se consulta por esas categorías y "Todas".
+    const categoriasValidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+    const normalizarCategoria = valor => String(valor || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    const esAdmin = permisosIniciales.rol === "admin" || permisosIniciales.esAdmin === true;
+    const categoriasVisibles = esAdmin
+      ? categoriasValidas.slice()
+      : categoriasValidas.filter(categoriaPermitida =>
+          Array.isArray(permisosIniciales.categorias) &&
+          permisosIniciales.categorias.some(item => normalizarCategoria(item) === normalizarCategoria(categoriaPermitida))
+        );
+    if (!categoriasVisibles.length) throw new Error("Tu perfil no tiene categorías habilitadas para consultar el Calendario.");
+
+    const selectorCategoria = document.getElementById("categoria");
+    if (selectorCategoria) {
+      const seleccionAnterior = selectorCategoria.value;
+      selectorCategoria.replaceChildren(...categoriasVisibles.map(nombre => {
+        const opcion = document.createElement("option");
+        opcion.value = nombre;
+        opcion.textContent = nombre;
+        return opcion;
+      }));
+      selectorCategoria.value = categoriasVisibles.includes(seleccionAnterior)
+        ? seleccionAnterior
+        : (categoriasVisibles.includes("Primera") ? "Primera" : categoriasVisibles[0]);
+      selectorCategoria.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
     const referencia = doc(db, "torito_planificacionTORITO", "principal");
     // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
     // no duplicar archivos base64 dentro del documento semanal de planificación.
-    const bibliotecaSnapshot = await getDocs(collection(db, "torito_biblioteca_ejercicios"));
+    const consultaBiblioteca = query(
+      collection(db, "torito_biblioteca_ejercicios"),
+      where("categoria", "in", [...categoriasVisibles, "Todas"])
+    );
+    const bibliotecaSnapshot = await getDocs(consultaBiblioteca);
     const bibliotecaPorId = new Map(
       bibliotecaSnapshot.docs.map(documento => [String(documento.id), { id: documento.id, ...documento.data() }])
     );
@@ -3869,6 +3903,7 @@ window.actividadesPlanificacionNube = {};
     const construirActividades = datos => {
       const resultado = {};
       Object.entries(datos || {}).forEach(([categoria, semanas]) => {
+        if (!categoriasVisibles.some(item => normalizarCategoria(item) === normalizarCategoria(categoria))) return;
         if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
         Object.values(semanas).forEach(registro => {
           if (!registro || typeof registro !== "object" || registro.guardada !== true ||
