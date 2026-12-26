@@ -37,12 +37,11 @@ Se preparó un primer conjunto de reglas cerradas por defecto y pruebas automati
 ## Hallazgos que requieren atención
 
 1. El permiso de interfaz no es seguridad. Las reglas ahora consultan el perfil activo de `usuarios/{uid}` y no aceptan que el usuario se modifique a sí mismo.
-2. Los documentos históricos pueden usar `division`; las reglas contemplan `categoria` y `division`, sin autorizar categorías ajenas.
+2. Las consultas de lista de perfiles no administradores usan exclusivamente `categoria` canónica. Los documentos que solo tengan `division` deben normalizarse antes de que esos perfiles puedan listarlos; el administrador conserva acceso para ejecutar la migración.
 3. Los documentos compartidos históricos se reservan al administrador para no filtrar el conjunto de categorías.
-4. Se detectó una consulta en Vídeo Análisis que busca registros relacionados únicamente por `videoId`. Con reglas por categoría, esa consulta no demuestra el alcance autorizado. Debe incorporar también el filtro de categoría antes de activar estas reglas.
-5. La biblioteca de ejercicios consulta por `categoria`; los registros nuevos deben seguir incluyendo ese campo. Los registros antiguos sin categoría verificable quedarán denegados hasta que se clasifiquen manualmente.
-6. Las reglas no hacen una migración automática ni borran documentos existentes. La migración de los documentos compartidos sigue siendo una acción administrativa explícita.
-
+4. Se corrigieron las consultas de Vídeo Análisis: tanto la lista de jugadoras como los registros relacionados filtran por `categoria`, además de `videoId` cuando corresponde.
+5. La biblioteca de ejercicios separa lectura directa de listados por categoría; `Todas` se conserva como lectura compartida directa y no se mezcla con la consulta por categoría.
+6. Las reglas no hacen una migración automática ni borran documentos existentes. La normalización es una acción administrativa explícita y revisable.
 
 7. Se unificaron las consultas de perfiles no administradores para usar únicamente el campo canónico `categoria`. Las escrituras nuevas lo exigen y, si también incluyen `division`, validan que ambos campos representen la misma categoría. Los documentos históricos que solo tengan `division` deben pasar por la herramienta admin-only `TORITO-Migrar-Categorias.html`; esta agrega `categoria` sin borrar ni reemplazar `division`. Los registros con campos contradictorios quedan excluidos de la migración y requieren revisión manual. El administrador conserva acceso a todas las colecciones para poder ejecutar esta normalización incluso después de publicar las reglas.
 
