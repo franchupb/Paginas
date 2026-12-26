@@ -6509,7 +6509,11 @@ window.addEventListener("storage",evento=>{
     onSnapshot,
     doc,
     setDoc,
-    deleteDoc
+    deleteDoc,
+    getDoc,
+    query,
+    where,
+    or
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 
@@ -6543,11 +6547,27 @@ window.addEventListener("storage",evento=>{
     });
   }
 
-  esperarPermisosTORITO().then(() => {
+  esperarPermisosTORITO().then(perfil => {
+  if(!perfil)throw new Error("No se pudo validar el perfil para Informes.");
+  const esAdminInformes=perfil.rol==="admin";
+  const categoriasInformes=(perfil.categorias||[]).map(c=>String(c).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
+  function categoriaPermitidaInforme(valor){
+    const categoria=String(valor||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    return Boolean(categoria)&&(esAdminInformes||categoriasInformes.includes(categoria));
+  }
+  function consultaInformesPorCategoria(ref,incluirDivision=false){
+    if(esAdminInformes)return ref;
+    const originales=perfil.categorias||[];
+    if(!originales.length)return null;
+    return query(ref,incluirDivision?or(where("categoria","in",originales),where("division","in",originales)):where("division","in",originales));
+  }
+  const puedeEditarInformes=()=>perfil.puedeEditar===true;
+  const puedeEliminarInformes=()=>perfil.puedeEliminar===true;
   // ESCUCHAR LA COLECCIÓN DE JUGADORAS
 
-  onSnapshot(
-    collection(dbInformes, "torito_jugadoras"),
+  const consultaPlantelInformes=consultaInformesPorCategoria(collection(dbInformes,"torito_jugadoras"),true);
+  if(consultaPlantelInformes)onSnapshot(
+    consultaPlantelInformes,
 
     (snapshot) => {
 
@@ -6555,10 +6575,8 @@ window.addEventListener("storage",evento=>{
 
       snapshot.forEach((documento) => {
 
-        listaNube.push({
-          id: documento.id,
-          ...documento.data()
-        });
+        const registro={id:documento.id,...documento.data()};
+        if(categoriaPermitidaInforme(registro.categoria||registro.division))listaNube.push(registro);
 
       });
 
@@ -6585,8 +6603,9 @@ window.addEventListener("storage",evento=>{
 
   // Fixture compartido: Informes debe leer la misma colección en la nube que
   // utiliza Partidos, no depender del localStorage de este dispositivo.
-  onSnapshot(collection(dbInformes, "torito_partidos"), snapshot => {
-    const fixtureNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  const consultaFixtureInformes=consultaInformesPorCategoria(collection(dbInformes,"torito_partidos"),true);
+  if(consultaFixtureInformes)onSnapshot(consultaFixtureInformes, snapshot => {
+    const fixtureNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
     try {
       localStorage.setItem("fixtureTORITO", JSON.stringify(fixtureNube));
     } catch (error) {
@@ -6601,11 +6620,15 @@ window.addEventListener("storage",evento=>{
   });
 
   // Sincronización de informes: comparte la colección que consume Estadísticas.
-  const coleccionInformes = collection(dbInformes, "torito_informes_partidos");
+  // La escritura histórica usa "informes_partidos". Se escucha esa colección
+  // y también la anterior sin migrar ni borrar documentos existentes.
+  const coleccionInformes = collection(dbInformes, "informes_partidos");
+  const coleccionInformesLegacy = collection(dbInformes, "torito_informes_partidos");
   let idsInformesNube = new Set();
 
   window.guardarInformesFirebase = async function(lista) {
-    const actuales = Array.isArray(lista) ? lista : [];
+    if(!puedeEditarInformes())throw new Error("Tu perfil no tiene permiso para editar informes.");
+    const actuales = (Array.isArray(lista) ? lista : []).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
     for (const partido of actuales) {
       await setDoc(
         doc(dbInformes, "informes_partidos", String(partido.id)),
@@ -6618,17 +6641,23 @@ window.addEventListener("storage",evento=>{
   // Solo se elimina de la nube cuando el usuario borra explícitamente ese informe.
   window.eliminarInformeFirebase = async function(id) {
     if (!id) return;
-    await deleteDoc(doc(dbInformes, "informes_partidos", String(id)));
+    if(!puedeEliminarInformes())throw new Error("Tu perfil no tiene permiso para eliminar informes.");
+    const referencia=doc(dbInformes,"informes_partidos",String(id));
+    const actual=await getDoc(referencia);
+    if(!actual.exists())return;
+    const registro={id:actual.id,...actual.data()};
+    if(!categoriaPermitidaInforme(registro.division||registro.categoria))throw new Error("No podés eliminar informes de otra categoría.");
+    await deleteDoc(referencia);
   };
 
-  onSnapshot(coleccionInformes, async snapshot => {
-    const listaNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  async function procesarInformesRemotos(snapshot,recuperarLocales){
+    const listaNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
     idsInformesNube = new Set(listaNube.map(p => String(p.id)));
     if (typeof window.recibirInformesFirebase !== "function") return;
     const pendientes = window.recibirInformesFirebase(listaNube);
-    if (pendientes.length) {
+    if (recuperarLocales && pendientes.length && puedeEditarInformes()) {
       try {
-        for (const partido of pendientes) {
+        for (const partido of pendientes.filter(p=>categoriaPermitidaInforme(p.division||p.categoria))) {
           await setDoc(doc(dbInformes, "informes_partidos", String(partido.id)), partido);
           idsInformesNube.add(String(partido.id));
         }
@@ -6637,9 +6666,11 @@ window.addEventListener("storage",evento=>{
         console.error("No se pudieron recuperar todos los informes locales:", error);
       }
     }
-  }, error => {
-    console.error("Error al sincronizar informes en Firestore:", error);
-  });
+  }
+  const consultaInformesActuales=consultaInformesPorCategoria(coleccionInformes,true);
+  const consultaInformesAnteriores=consultaInformesPorCategoria(coleccionInformesLegacy,true);
+  if(consultaInformesActuales)onSnapshot(consultaInformesActuales,snapshot=>procesarInformesRemotos(snapshot,true),error=>console.error("Error al sincronizar informes en Firestore:",error));
+  if(consultaInformesAnteriores)onSnapshot(consultaInformesAnteriores,snapshot=>procesarInformesRemotos(snapshot,false),error=>console.error("Error al leer informes históricos:",error));
   }).catch(error => {
     console.error("No se pudo iniciar la sincronización de Informes:", error);
   });
