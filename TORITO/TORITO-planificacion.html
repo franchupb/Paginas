@@ -2799,9 +2799,10 @@ window.firebasePlanificacionReady = (async () => {
       }
       return normalizarSemanasPlanificacion(nueva.data()?.datos);
     }
-    // Compatibilidad transitoria: los documentos viejos siguen intactos.
-    // Una vez migradas todas las categorías, los clientes dejan de necesitar
-    // esta lectura y las reglas podrán bloquear el documento compartido.
+    // Solo administración puede consultar el documento histórico compartido:
+    // una lectura de Firestore entrega el documento completo, no solo la categoría.
+    // Los perfiles limitados esperan la migración y no leen datos ajenos.
+    if (window.TORITO_PERMISOS?.rol !== "admin") return {};
     const legado = await getDoc(referencia);
     const datosLegado = legado.exists() ? normalizarSemanasPlanificacion(legado.data()?.datos) : {};
     const clave = Object.keys(datosLegado).find(item =>
@@ -2900,25 +2901,25 @@ window.firebasePlanificacionReady = (async () => {
     }
     revisionConfiguracionTemporadaNube = 0;
     configuracionTemporadaNubeInicializada = true;
-    // Lectura transitoria de la configuración original hasta ejecutar la migración.
+    // El documento legado contiene también datos de todas las categorías.
+    // Los perfiles limitados no deben leerlo durante la transición.
+    if (window.TORITO_PERMISOS?.rol !== "admin") return null;
     const legado = await getDoc(referencia);
     return legado.exists() ? legado.data()?.configuracionTemporada || null : null;
   };
   window.toritoMigrarConfiguracionTemporadaNube = async () => {
     exigirAdminPlanificacion();
-    const [destino, legado] = await Promise.all([getDoc(referenciaConfiguracionTemporada), getDoc(referencia)]);
-    if (destino.exists()) return { migrada: false, existente: true };
-    const configuracion = legado.exists() ? legado.data()?.configuracionTemporada : null;
-    if (!configuracion || typeof configuracion !== "object" || Array.isArray(configuracion)) return { migrada: false, vacia: true };
-    const revisionNueva = await runTransaction(db, async tx => {
-      const actual = await tx.get(referenciaConfiguracionTemporada);
-      if (actual.exists()) return Number.isSafeInteger(actual.data()?._syncRevision) ? actual.data()._syncRevision : 0;
+    const resultado = await runTransaction(db, async tx => {
+      const [actual, legado] = await Promise.all([tx.get(referenciaConfiguracionTemporada), tx.get(referencia)]);
+      if (actual.exists()) return { estado: "existente", revision: Number.isSafeInteger(actual.data()?._syncRevision) ? actual.data()._syncRevision : 0 };
+      const configuracion = legado.exists() ? legado.data()?.configuracionTemporada : null;
+      if (!configuracion || typeof configuracion !== "object" || Array.isArray(configuracion)) return { estado: "vacia", revision: 0 };
       tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: JSON.parse(JSON.stringify(configuracion)), versionEstructura: 2, _syncRevision: 1, actualizado: serverTimestamp() });
-      return 1;
+      return { estado: "migrada", revision: 1 };
     });
-    revisionConfiguracionTemporadaNube = revisionNueva;
-    configuracionTemporadaNubeInicializada = true;
-    return { migrada: true, existente: false };
+    revisionConfiguracionTemporadaNube = resultado.revision;
+    configuracionTemporadaNubeInicializada = resultado.estado !== "vacia";
+    return { migrada: resultado.estado === "migrada", existente: resultado.estado === "existente", vacia: resultado.estado === "vacia" };
   };
   window.toritoGuardarConfiguracionTemporadaNube = async configuracion => {
     exigirAdminPlanificacion();
@@ -2976,7 +2977,7 @@ window.firebasePlanificacionReady = (async () => {
           throw new Error("El documento de Planificación pertenece a otra categoría. Se bloqueó la operación.");
         }
       }
-      const legado = actual.exists() ? null : await transaccion.get(referencia);
+      const legado = actual.exists() || window.TORITO_PERMISOS?.rol !== "admin" ? null : await transaccion.get(referencia);
       let semanas = actual.exists() ? normalizarSemanasPlanificacion(actual.data()?.datos) : {};
       if (!actual.exists() && legado?.exists()) {
         const datos = normalizarSemanasPlanificacion(legado.data()?.datos);
@@ -3015,7 +3016,7 @@ window.firebasePlanificacionReady = (async () => {
           throw new Error("El documento de Planificación pertenece a otra categoría. Se bloqueó la operación.");
         }
       }
-      const legado = actual.exists() ? null : await transaccion.get(referencia);
+      const legado = actual.exists() || window.TORITO_PERMISOS?.rol !== "admin" ? null : await transaccion.get(referencia);
       let semanas = actual.exists() ? normalizarSemanasPlanificacion(actual.data()?.datos) : {};
       if (!actual.exists() && legado?.exists()) {
         const datos = normalizarSemanasPlanificacion(legado.data()?.datos);
@@ -3048,7 +3049,7 @@ window.firebasePlanificacionReady = (async () => {
           throw new Error("El documento de Planificación pertenece a otra categoría. Se bloqueó la operación.");
         }
       }
-      const legado = actual.exists() ? null : await transaccion.get(referencia);
+      const legado = actual.exists() || window.TORITO_PERMISOS?.rol !== "admin" ? null : await transaccion.get(referencia);
       let semanas = actual.exists() ? normalizarSemanasPlanificacion(actual.data()?.datos) : {};
       if (!actual.exists() && legado?.exists()) {
         const datos = normalizarSemanasPlanificacion(legado.data()?.datos);
