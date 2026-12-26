@@ -1197,6 +1197,10 @@ if (consultaJugadorasTiempos) onSnapshot(
 // ======================================
 
 const consultaRegistrosTiempos = consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"), true);
+// Firestore puede emitir snapshots consecutivos mientras la recuperación local
+// todavía está subiendo registros. Serializamos el trabajo para evitar dos
+// transacciones simultáneas con la misma revisión esperada.
+let colaSincronizacionTiempos = Promise.resolve();
 if (consultaRegistrosTiempos) onSnapshot(
     consultaRegistrosTiempos,
     (snapshot) => {
@@ -1210,7 +1214,9 @@ if (consultaRegistrosTiempos) onSnapshot(
         }).filter(puedeVerRegistroTiempos);
 
         if (typeof window.aplicarRegistrosTiemposNube === "function") {
-            window.aplicarRegistrosTiemposNube(lista);
+            colaSincronizacionTiempos = colaSincronizacionTiempos
+                .then(() => window.aplicarRegistrosTiemposNube(lista))
+                .catch(error => console.error("Error al recuperar registros de tiempos:", error));
         }
     },
     (error) => {
