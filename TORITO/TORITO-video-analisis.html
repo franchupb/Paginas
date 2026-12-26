@@ -1274,7 +1274,9 @@ function renderizarSeguimientoTemporal(){
 }
 async function guardarSeguimientoTemporal(){
   asegurarAcceso();if(!videoActual||!secuenciaDetecciones.length)throw new Error("No hay trayectorias para guardar.");
-  const categoriaVideo=categoriaVideoActiva(videoActual),selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")],registros=[];
+  const categoriaVideo=categoriaVideoActiva(videoActual);
+  if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las trayectorias.");
+  const selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")],registros=[];
   for(const tr of secuenciaDetecciones){
    const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
    for(const d of tr.muestras){
@@ -1310,15 +1312,15 @@ function renderizarDetecciones(){
 async function guardarDetecciones(){
   asegurarAcceso();
   if(!videoActual||!deteccionesFotograma.length)throw new Error("No hay detecciones para guardar.");
+  const categoriaVideo=categoriaVideoActiva(videoActual);
+  if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las detecciones.");
   const selects=[...$("resultadosDeteccion").querySelectorAll("[data-deteccion-jugadora]")];
   const lote=deteccionesFotograma.map(d=>{
    const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
    const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
-   return {tipoRegistro:"deteccion_asistida",categoria:videoActual.categoria||categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+   return {tipoRegistro:"deteccion_asistida",categoria:categoriaVideo,videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
   });
   if(lote.length>450)throw new Error("Hay demasiadas detecciones para guardar en una sola operación segura. Reducí la selección y volvé a intentar.");
-  const categoriaVideo=videoActual.categoria||categoria();
-  if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las detecciones.");
   const uid=auth.currentUser?.uid;
   if(!uid)throw new Error("La sesión expiró. Iniciá sesión nuevamente antes de guardar detecciones.");
   const autorizado=permisos?.rol==="admin"||(permisos?.categorias||[]).some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaVideo));
