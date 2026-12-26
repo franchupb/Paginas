@@ -106,6 +106,7 @@
   const p=window.TORITO_PERMISOS;
   if(!p)throw new Error("TORITO todavía está validando tu perfil.");
   if(!p.puedeEditar)throw new Error("Tu perfil no tiene permiso para restaurar rutinas.");
+  if(!file||typeof file.size!=="number"||file.size<=0)throw new Error("Seleccioná un archivo de respaldo válido.");
   if(file.size>25*1024*1024)throw new Error("El respaldo supera 25 MB.");
   const backup=JSON.parse(await file.text());
   if(!backup||backup.format!=="TORITO_GYM_BACKUP"||backup.version!==1||!backup.datos||typeof backup.datos!=="object"||Array.isArray(backup.datos))throw new Error("El archivo no es un respaldo compatible de Gimnasio TORITO.");
