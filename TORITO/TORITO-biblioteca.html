@@ -573,7 +573,6 @@ window.TORITO_BIBLIOTECA_CONFLICTOS={
 function categoriasPermitidasRespaldoBiblioteca(){
  const p=window.TORITO_PERMISOS;
  if(!p)throw new Error("TORITO todavía está validando tu perfil.");
- if(p.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para gestionar respaldos de Biblioteca.");
  const todas=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
  const norm=v=>normalizarCategoriaBiblioteca(v);
  return norm(p.rol)==="admin"?todas:(Array.isArray(p.categorias)?p.categorias:[])
