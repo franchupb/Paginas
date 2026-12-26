@@ -2685,9 +2685,7 @@ const categoriasOriginalesLesiones = categoriasPermitidas.map(c =>
     (permisosIniciales.categorias || []).find(x => normalizarCategoriaLesiones(x) === c) || c
 );
 const consultaPorCategoria = (ref, incluirDivision = false) => esAdmin ? ref : categoriasOriginalesLesiones.length
-    ? query(ref, incluirDivision
-        ? or(where("categoria", "in", categoriasOriginalesLesiones), where("division", "in", categoriasOriginalesLesiones))
-        : where("categoria", "in", categoriasOriginalesLesiones))
+    ? query(ref, where("categoria", "in", categoriasOriginalesLesiones))
     : null;
 
 const consultaJugadoras = consultaPorCategoria(coleccionJugadoras, true);
