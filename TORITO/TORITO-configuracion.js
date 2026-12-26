@@ -84,7 +84,7 @@ function readUsb(){
   const size=files.reduce((sum,f)=>sum+(Number(f.size)||0),0);
   $("metricFiles").textContent=fmt(files.length);
   $("metricSize").textContent=bytes(size);
-  status("usbStatus",state.connected?"USB/SSD conectado · "+fmt(state.records)+" elementos indexados · "+fmt(files.length)+" archivos · "+bytes(size):"USB/SSD no conectado. La nube sigue disponible; conectá el dispositivo desde el gestor para consultar su índice.");
+  const images=files.filter(f=>/^image\\//i.test(f.mime||"")).length, videos=files.filter(f=>/^video\\//i.test(f.mime||"")).length, pdf=files.filter(f=>/pdf/i.test(f.mime||f.name||"")).length;\n  status("usbStatus",state.connected?"USB/SSD conectado · "+fmt(state.records)+" elementos indexados · "+fmt(files.length)+" archivos · "+bytes(size)+"\\n"+fmt(images)+" imágenes · "+fmt(videos)+" videos · "+fmt(pdf)+" PDF":"USB/SSD no conectado. La nube sigue disponible; conectá el dispositivo desde el gestor para consultar su índice.");
 }
 $("openUsb").addEventListener("click",()=>window.TORITO_USB_GLOBAL?.open?.());
 $("refreshUsb").addEventListener("click",readUsb);
@@ -117,16 +117,33 @@ async function loadInventory(){
 function renderInventory(){
   const q=$("searchInventory").value.trim().toLowerCase();
   const sort=$("sortInventory").value;
-  const files=(usbManifest?.records||[]).flatMap(r=>r.files||[]);
-  const sizeByRoot={};
-  files.forEach(f=>{const root=String(f.folder||"").split("/")[0];sizeByRoot[root]=(sizeByRoot[root]||0)+(Number(f.size)||0);});
-  const list=inventory.map(item=>{
-    const areaCode={Plantel:"12_RECURSOS",Competencia:"08_PARTIDOS",Entrenamiento:"03_MICROCICLOS",Rendimientos:"11_RENDIMIENTOS"}[item.area];
-    const size=Object.values(sizeByRoot).reduce((a,b)=>a+b,0);
-    return {...item,usbSize:size};
-  }).filter(x=>(x.name+" "+x.id+" "+x.area).toLowerCase().includes(q));
-  list.sort((a,b)=>sort==="count"?(b.count??-1)-(a.count??-1):sort==="size"?b.usbSize-a.usbSize:a.name.localeCompare(b.name,"es"));
-  $("inventoryBody").innerHTML=list.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.id)+'</small></td><td>'+(x.count==null?"No disponible":fmt(x.count))+'</td><td><span class="cfg-tag">'+esc(x.area)+'</span></td><td>—</td><td>'+(x.error?'<span title="'+esc(x.error)+'">Sin acceso</span>':"Consultado")+'</td></tr>').join("")||'<tr><td colspan="5" class="cfg-empty">No hay resultados para ese filtro.</td></tr>';
+  const records=usbManifest?.records||[];
+  const moduleMap={
+    torito_biblioteca_ejercicios:["biblioteca"],
+    torito_planificacion_categoriasTORITO:["planificacion","calendario"],
+    torito_gimnasio_categoriasTORITO:["gimnasio"],
+    torito_calculadora_categoriasTORITO:["calculadora"],
+    torito_partidos:["partidos","video_analisis"],
+    informes_partidos:["informes"],torito_informes_partidos:["informes"],
+    torito_video_analisis:["video_analisis"],
+    torito_jugadoras:["plantel"],torito_asistenciaTORITO:["plantel"],
+    torito_configuracionAsistenciaTORITO:["plantel"],torito_lesiones:["plantel"],
+    torito_testeos_torito:["rendimientos"],torito_tiemposRendimiento:["rendimientos"],
+    torito_psicologia:["rendimientos"]
+  };
+  const statsFor=item=>{
+    const modules=moduleMap[item.id]||[];
+    const files=records.filter(r=>modules.includes(r.module)).flatMap(r=>r.files||[]);
+    const total=files.reduce((n,f)=>n+(Number(f.size)||0),0);
+    const pdf=files.filter(f=>/pdf/i.test(f.mime||f.name||"")).length;
+    const images=files.filter(f=>/^image\\//i.test(f.mime||"")||/\\.(png|jpe?g|gif|webp|heic)$/i.test(f.name||"")).length;
+    const videos=files.filter(f=>/^video\\//i.test(f.mime||"")||/\\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(f.name||"")).length;
+    return {files:files.length,total,pdf,images,videos};
+  };
+  const list=inventory.map(item=>({...item,usb:statsFor(item)}))
+    .filter(x=>(x.name+" "+x.id+" "+x.area).toLowerCase().includes(q));
+  list.sort((a,b)=>sort==="count"?(b.count??-1)-(a.count??-1):sort==="size"?b.usb.total-a.usb.total:a.name.localeCompare(b.name,"es"));
+  $("inventoryBody").innerHTML=list.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.id)+'</small></td><td>'+(x.count==null?"No disponible":fmt(x.count))+'</td><td><span class="cfg-tag">'+esc(x.area)+'</span></td><td>'+fmt(x.usb.files)+'<br><small>'+fmt(x.usb.images)+' img · '+fmt(x.usb.videos)+' video · '+fmt(x.usb.pdf)+' PDF</small></td><td>'+bytes(x.usb.total)+'</td><td>'+(x.error?'<span title="'+esc(x.error)+'">Sin acceso</span>':"Consultado")+'</td></tr>').join("")||'<tr><td colspan="6" class="cfg-empty">No hay resultados para ese filtro.</td></tr>';
 }
 $("searchInventory").addEventListener("input",renderInventory);
 $("sortInventory").addEventListener("change",renderInventory);
