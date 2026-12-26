@@ -1258,7 +1258,7 @@ async function guardarDetecciones(){
   const lote=deteccionesFotograma.map(d=>{
    const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
    const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
-   return {tipoRegistro:"deteccion_asistida",categoria:videoActual.categoria||categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.ancho},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+   return {tipoRegistro:"deteccion_asistida",categoria:videoActual.categoria||categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
   });
   if(lote.length>450)throw new Error("Hay demasiadas detecciones para guardar en una sola operación segura. Reducí la selección y volvé a intentar.");
   const categoriaVideo=videoActual.categoria||categoria();
