@@ -4,7 +4,7 @@
  "use strict";
  const $=id=>document.getElementById(id);
  const CATEGORIES=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
- const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLowerCase();
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
  function allowedCategories(){
   const p=window.TORITO_PERMISOS;
   if(!p)throw new Error("Esperá a que TORITO termine de validar tu perfil antes de respaldar.");
