@@ -1194,6 +1194,12 @@ function programarGuardadoNube() {
 
   if (timeoutGuardado) clearTimeout(timeoutGuardado);
   timeoutGuardado = setTimeout(async () => {
+    // Revalidar al ejecutar el debounce: el perfil o la categoría pueden haber cambiado
+    // durante los 600 ms de espera, por lo que no alcanza con validar al programarlo.
+    if (!puedeEditar || !puedeGestionarCategoriaPruebas(division)) {
+      actualizarEstadoNube("error", "Permiso vencido; se conserva el respaldo local");
+      return;
+    }
     if (nubeActiva && db) {
       try {
         await setDoc(doc(db, "torito_testeos_torito", clave), payload);
