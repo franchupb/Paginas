@@ -2998,7 +2998,10 @@ window.firebasePlanificacionReady = (async () => {
         return true;
       })
     );
-    return colaGuardado;
+    return colaGuardado.then(resultado => {
+      if (resultado === true) lista.forEach(clave => revisionesMicrocicloLeidas.delete(claveRevisionMicrociclo(categoria, clave)));
+      return resultado;
+    });
   };
 
   // Sincronizar semanas locales existentes sin reemplazar versiones remotas
