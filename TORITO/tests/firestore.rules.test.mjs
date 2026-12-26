@@ -144,9 +144,12 @@ test("Liana no puede leer el perfil privado de otro usuario", async () => {
   await assertFails(getDoc(doc(db, "usuarios", "admin-uid")));
 });
 
-test("los usuarios activos pueden leer la biblioteca de ejercicios de su categoría", async () => {
+test("los usuarios activos pueden leer y consultar la biblioteca de su categoría", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertSucceeds(getDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera")));
+  await assertSucceeds(getDocs(query(
+    collection(db, "torito_biblioteca_ejercicios"), where("categoria", "in", ["Primera"])
+  )));
 });
 
 test("Liana no puede crear una categoría autorizada bajo el ID de otra categoría", async () => {
