@@ -40,7 +40,10 @@ before(async () => {
       nombre: "Primera", categoria: "Primera"
     });
     await setDoc(doc(db, "torito_jugadoras", "jugadora-sub14"), {
-      nombre: "Sub 14", division: "Sub 14"
+      nombre: "Sub 14", categoria: "Sub 14", division: "Sub 14"
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-legacy-division"), {
+      nombre: "Legacy division only", division: "Primera"
     });
     await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "primera"), {
       categoria: "Primera", datos: {}
@@ -55,12 +58,12 @@ before(async () => {
       ["torito_partidos", "partido-primera", { categoria: "Primera" }],
       ["torito_asistenciaTORITO", "asistencia-primera", { categoria: "Primera" }],
       ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera", { categoria: "Primera", dias: [] }],
-      ["torito_lesiones", "lesion-primera", { division: "Primera" }],
-      ["torito_testeos_torito", "Primera_2026-12", { division: "Primera" }],
+      ["torito_lesiones", "lesion-primera", { categoria: "Primera", division: "Primera" }],
+      ["torito_testeos_torito", "Primera_2026-12", { categoria: "Primera", division: "Primera" }],
       ["torito_tiemposRendimiento", "tiempo-primera", { categoria: "Primera" }],
       ["torito_video_analisis", "video-primera", { categoria: "Primera" }],
       ["torito_psicologia", "psico-primera", { categoria: "Primera" }],
-      ["informes_partidos", "informe-primera", { division: "Primera" }],
+      ["informes_partidos", "informe-primera", { categoria: "Primera", division: "Primera" }],
       ["torito_informes_partidos", "informe-legacy-primera", { categoria: "Primera" }],
       ["torito_gimnasio_categoriasTORITO", "primera", { categoria: "Primera", datos: {} }],
       ["torito_calculadora_categoriasTORITO", "primera", { categoria: "Primera", plan: {} }]
@@ -86,14 +89,11 @@ test("Fran administrador puede consultar jugadoras de todas las categorías", as
   assert.equal(snap.size, 2);
 });
 
-test("Liana puede consultar Primera con campos categoria y division", async () => {
+test("Liana puede consultar Primera por el campo canónico categoria", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   const q = query(
     collection(db, "torito_jugadoras"),
-    or(
-      where("categoria", "in", ["Primera"]),
-      where("division", "in", ["Primera"])
-    )
+    where("categoria", "in", ["Primera"])
   );
   const snap = await assertSucceeds(getDocs(q));
   assert.equal(snap.size, 1);
@@ -102,13 +102,7 @@ test("Liana puede consultar Primera con campos categoria y division", async () =
 
 test("Liana no puede consultar ni leer documentos de Sub 14", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
-  const q = query(
-    collection(db, "torito_jugadoras"),
-    or(
-      where("categoria", "in", ["Sub 14"]),
-      where("division", "in", ["Sub 14"])
-    )
-  );
+  const q = query(collection(db, "torito_jugadoras"), where("categoria", "in", ["Sub 14"]));
   await assertFails(getDocs(q));
   await assertFails(getDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14")));
 });
@@ -226,13 +220,11 @@ test("Liana no puede crear registros con categoria y division contradictorias", 
   }));
 });
 
-test("Liana puede leer por separado los esquemas categoria y division", async () => {
+test("Liana consulta listas usando exclusivamente categoria canónica", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
   await assertSucceeds(getDocs(query(
     collection(db, "torito_jugadoras"), where("categoria", "in", ["Primera"])
   )));
-  await assertSucceeds(getDocs(query(
-    collection(db, "torito_jugadoras"), where("division", "in", ["Primera"])
-  )));
+  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-legacy-division")));
 });
