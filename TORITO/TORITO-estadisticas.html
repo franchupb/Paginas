@@ -1864,13 +1864,17 @@ async function obtenerTodosInformesExternos() {
   if (nubeActiva && db) {
     try {
       for (const nombreColeccion of ["torito_informes", "torito_informes_partidos", "informes_partidos"]) {
-        const consulta = consultaEstadisticasPorCategoria(collection(db, nombreColeccion), true);
-        if (!consulta) continue;
-        const snap = await getDocs(consulta);
-        snap?.forEach(d => {
-          const registro = { id: d.id, ...d.data() };
-          if (puedeVerRegistroEstadisticas(registro)) informes.push(registro);
-        });
+        try {
+          const consulta = consultaEstadisticasPorCategoria(collection(db, nombreColeccion), true);
+          if (!consulta) continue;
+          const snap = await getDocs(consulta);
+          snap?.forEach(d => {
+            const registro = { id: d.id, ...d.data() };
+            if (puedeVerRegistroEstadisticas(registro)) informes.push(registro);
+          });
+        } catch (errorColeccion) {
+          console.warn("No se pudo consultar la colección de informes", nombreColeccion, errorColeccion);
+        }
       }
     } catch (e) {}
   }
