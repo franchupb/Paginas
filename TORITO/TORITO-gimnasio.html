@@ -2924,10 +2924,8 @@ const firebaseConfig = {
       // la migración. Firestore reintentará si cualquiera de los dos cambia.
       const resultado=await runTransaction(dbCloud,async tx=>{
         const [actual,legado]=await Promise.all([tx.get(destino),tx.get(referenciaCloud)]);
-        if(!legado.exists())return "vacia";
-        const datosLegados=legado.data()?.datos||{};
+        const datosLegados=legado.exists()?legado.data()?.datos||{}:{};
         const seccion=clavesGymDeCategoria(datosLegados,categoria);
-        if(!Object.keys(seccion).length)return "vacia";
         if(actual.exists()){
           const categoriaRemota=actual.data()?.categoria||"";
           if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
@@ -2941,7 +2939,7 @@ const firebaseConfig = {
         const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
         if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB; se requiere dividirlos antes de migrar.");
         tx.set(destino,documento);
-        return "migrada";
+        return Object.keys(seccion).length?"migrada":"vacia";
       });
       if(resultado==="migrada")resumen.migradas++;
       else if(resultado==="existente")resumen.existentes++;
