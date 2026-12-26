@@ -59,11 +59,12 @@ service cloud.firestore {
     }
     function categoryFieldsWritable(p, data) {
       let admin = adminProfile(p);
+      let categories = p.get('categorias', []);
       let categoria = data is map ? data.get('categoria', null) : null;
       let division = data is map ? data.get('division', null) : null;
       let hasDivision = division is string && division != '';
-      return admin || (data is map && categoria is string && categoria != '' &&
-        profileHasCategory(p, categoria) &&
+      return admin || (data is map && categories is list &&
+        categoria is string && categoria in categories &&
         (!hasDivision || canonicalCategory(categoria) == canonicalCategory(division)));
     }
     function categoryIdCategory(id) {
@@ -89,12 +90,24 @@ service cloud.firestore {
          id.matches('^__biblioteca__Primera_.*') || id.matches('^__biblioteca__primera_.*') ||
          id == 'diasEntrenamientoSemanaTORITO_primera') ? 'Primera' : '';
     }
+    function categoryIdForScopedDocument(id) {
+      return id in ['sub10', 'Sub10'] ? 'Sub 10' :
+        id in ['sub12', 'Sub12'] ? 'Sub 12' :
+        id in ['sub14', 'Sub14'] ? 'Sub 14' :
+        id in ['sub16', 'Sub16'] ? 'Sub 16' :
+        id in ['primera', 'Primera'] ? 'Primera' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2010' ? 'Sub 10' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2012' ? 'Sub 12' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2014' ? 'Sub 14' :
+        id == 'diasEntrenamientoSemanaTORITO_sub%2016' ? 'Sub 16' :
+        id == 'diasEntrenamientoSemanaTORITO_primera' ? 'Primera' : '';
+    }
     function isCategoryScopedId(id) {
-      return categoryIdCategory(id) != '';
+      return categoryIdForScopedDocument(id) != '';
     }
     function categoryIdMatchesData(id, data) {
       return canonicalCategory(data.get('categoria', data.get('division', ''))) ==
-        categoryIdCategory(id);
+        categoryIdForScopedDocument(id);
     }
     function categoryUnchanged() {
       return
@@ -126,7 +139,7 @@ service cloud.firestore {
         adminProfile(p) ||
         (canEditProfile(p) && categoryFieldsWritable(p, data) &&
           (!isCategoryScopedId(id) ||
-            (profileHasCategory(p, categoryIdCategory(id)) && categoryIdMatchesData(id, data))))
+            (profileHasCategory(p, categoryIdForScopedDocument(id)) && categoryIdMatchesData(id, data))))
       );
     }
     function updateCategoryAllowed(p, id) {
@@ -137,7 +150,7 @@ service cloud.firestore {
           categoryFieldsWritable(p, request.resource.data) &&
           categoryUnchanged() &&
           (!isCategoryScopedId(id) ||
-            (profileHasCategory(p, categoryIdCategory(id)) &&
+            (profileHasCategory(p, categoryIdForScopedDocument(id)) &&
              categoryIdMatchesData(id, request.resource.data))))
       );
     }
