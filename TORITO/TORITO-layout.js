@@ -53,6 +53,13 @@
         ["TORITO-lesiones.html", "Lesiones", false],
         ["TORITO-psicologia.html", "Psicología", true]
       ]
+    },
+    {
+      id: "grupoConfiguracion",
+      nombre: "CONFIGURACIÓN",
+      paginas: [
+        ["TORITO-configuracion.html", "Configuración", true]
+      ]
     }
   ];
 
@@ -63,9 +70,42 @@
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
 
+  // Tema global persistente: se aplica a todas las páginas TORITO.
+  try {
+    if (localStorage.getItem("toritoTema") === "oscuro") document.documentElement.dataset.toritoTema = "oscuro";
+  } catch (_) {}
   const estilo = document.createElement("style");
   estilo.id = "torito-layout-compartido";
   estilo.textContent = `
+    html[data-torito-tema="oscuro"] body { background:#11151b !important; color:#e7eaf0 !important; color-scheme:dark; }
+    html[data-torito-tema="oscuro"] .barra-superior,
+    html[data-torito-tema="oscuro"] #sidebar.sidebar,
+    html[data-torito-tema="oscuro"] #sidebar.barra-lateral { background:#171d26 !important; color:#e7eaf0 !important; border-color:#303947 !important; }
+    html[data-torito-tema="oscuro"] .barra-superior .boton-menu,
+    html[data-torito-tema="oscuro"] .barra-superior .menu-boton,
+    html[data-torito-tema="oscuro"] .barra-superior .menu-perfil,
+    html[data-torito-tema="oscuro"] .barra-superior .accion-cerrar-perfil { background:#202936 !important; color:#e7eaf0 !important; border-color:#394555 !important; }
+    html[data-torito-tema="oscuro"] .barra-superior .titulo-superior h1,
+    html[data-torito-tema="oscuro"] .barra-superior .textos-club h1,
+    html[data-torito-tema="oscuro"] .barra-superior .nombre-perfil,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio { color:#f2f4f8 !important; }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a { color:#b7c0ce !important; }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:hover,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:hover,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:hover { background:#263242 !important; color:#fff !important; }
+    html[data-torito-tema="oscuro"] main,
+    html[data-torito-tema="oscuro"] .contenido,
+    html[data-torito-tema="oscuro"] .panel,
+    html[data-torito-tema="oscuro"] .card,
+    html[data-torito-tema="oscuro"] .tarjeta,
+    html[data-torito-tema="oscuro"] .modal-content { background-color:#171d26 !important; color:#e7eaf0 !important; border-color:#303947 !important; }
+    html[data-torito-tema="oscuro"] input,
+    html[data-torito-tema="oscuro"] select,
+    html[data-torito-tema="oscuro"] textarea { background:#111822 !important; color:#e7eaf0 !important; border-color:#394555 !important; }
+    html[data-torito-tema="oscuro"] table th,
+    html[data-torito-tema="oscuro"] table td { border-color:#303947 !important; }
+    html[data-torito-tema="oscuro"] .capa-sidebar { background:rgba(0,0,0,.62) !important; }
     /* Transiciones entre documentos: rápidas y respetan accesibilidad. */
     @view-transition { navigation: auto; }
     ::view-transition-old(root),
