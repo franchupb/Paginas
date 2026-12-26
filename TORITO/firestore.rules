@@ -60,16 +60,26 @@ service cloud.firestore {
         (data.get('division', '') is string && data.get('division', '') != '')
       );
     }
-    function categoryFieldsAllowed(p, data) {
+    function categoryFieldsReadable(p, data) {
+      let categoria = data is map ? data.get('categoria', null) : null;
+      let division = data is map ? data.get('division', null) : null;
+      return data is map && (
+        (categoria is string && profileHasCategory(p, categoria)) ||
+        (division is string && profileHasCategory(p, division))
+      );
+    }
+    function categoryFieldsWritable(p, data) {
       let admin = adminProfile(p);
-      let categoria = data.get('categoria', '');
-      let division = data.get('division', '');
+      let categoria = data is map ? data.get('categoria', null) : null;
+      let division = data is map ? data.get('division', null) : null;
       let hasCategoria = categoria is string && categoria != '';
       let hasDivision = division is string && division != '';
       return data is map && (hasCategoria || hasDivision) && (
         admin ||
         ((!hasCategoria || profileHasCategory(p, categoria)) &&
-         (!hasDivision || profileHasCategory(p, division)))
+         (!hasDivision || profileHasCategory(p, division)) &&
+         (!hasCategoria || !hasDivision ||
+           canonicalCategory(categoria) == canonicalCategory(division)))
       );
     }
     function categoryIdCategory(id) {
@@ -112,7 +122,7 @@ service cloud.firestore {
     function readCategoryAllowed(p, id, data) {
       return activeProfile(p) && (
         adminProfile(p) ||
-        (hasCategoryField(data) && categoryFieldsAllowed(p, data) &&
+        (hasCategoryField(data) && categoryFieldsReadable(p, data) &&
           (!isCategoryScopedId(id) || categoryIdMatchesData(id, data))) ||
         (!hasCategoryField(data) && profileHasCategory(p, categoryIdCategory(id)))
       );
@@ -129,8 +139,8 @@ service cloud.firestore {
       return activeProfile(p) && (
         adminProfile(p) ||
         (canEditProfile(p) &&
-          categoryFieldsAllowed(p, resource.data) &&
-          categoryFieldsAllowed(p, request.resource.data) &&
+          categoryFieldsWritable(p, resource.data) &&
+          categoryFieldsWritable(p, request.resource.data) &&
           categoryUnchanged() &&
           (!isCategoryScopedId(id) ||
             (profileHasCategory(p, categoryIdCategory(id)) &&
