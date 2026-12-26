@@ -295,7 +295,7 @@ if(window.TORITO_PERMISOS)updatePermissions();else{canEdit=false;canDelete=false
 </script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc,getDoc,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,onSnapshot,doc,runTransaction,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth");
 const db=getFirestore(app),path="torito_psicologia",col=collection(db,path);
@@ -307,8 +307,35 @@ const puedeVerCategoria=categoria=>perfil.rol==="admin"||(Array.isArray(perfil.c
 const categoriasConsulta=Array.isArray(perfil.categorias)?perfil.categorias.filter(c=>normalizarCategoria(c)!=="todas"):[];
 if(perfil.rol!=="admin"&&!categoriasConsulta.length)throw new Error("El perfil no tiene categorías habilitadas para Psicología.");
 window.__clubModuleCloud={
- save:async r=>{if(perfil.puedeEditar!==true||!puedeVerCategoria(r?.categoria))throw new Error("No tenés permiso para guardar en esta categoría.");return setDoc(doc(db,path,String(r.id)),r)},
- remove:async id=>{if(perfil.puedeEliminar!==true)throw new Error("No tenés permiso para eliminar registros.");const ref=doc(db,path,String(id)),snap=await getDoc(ref);if(!snap.exists())return;if(!puedeVerCategoria(snap.data()?.categoria))throw new Error("No tenés permiso para eliminar registros de esta categoría.");return deleteDoc(ref)}
+ save:async r=>{
+  if(perfil.puedeEditar!==true||!puedeVerCategoria(r?.categoria))throw new Error("No tenés permiso para guardar en esta categoría.");
+  const ref=doc(db,path,String(r.id));
+  const revisionEsperada=Number.isInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0;
+  const revisionNueva=await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref),remoto=snap.exists()?(snap.data()||{}):{};
+   if(snap.exists()){
+    if(!puedeVerCategoria(remoto.categoria))throw new Error("El registro remoto pertenece a otra categoría o no tiene categoría verificable.");
+    if(normalizarCategoria(remoto.categoria)!==normalizarCategoria(r.categoria))throw new Error("El identificador ya pertenece a otra categoría.");
+   }
+   const revisionRemota=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+   if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
+   const siguiente=revisionRemota+1;
+   tx.set(ref,{...r,actualizadoEn:new Date().toISOString(),_syncRevision:siguiente},{merge:true});
+   return siguiente;
+  });
+  r._syncRevision=revisionNueva;
+  return revisionNueva;
+ },
+ remove:async id=>{
+  if(perfil.puedeEliminar!==true)throw new Error("No tenés permiso para eliminar registros.");
+  const ref=doc(db,path,String(id));
+  return runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);
+   if(!snap.exists())return;
+   if(!puedeVerCategoria(snap.data()?.categoria))throw new Error("No tenés permiso para eliminar registros de esta categoría.");
+   tx.delete(ref);
+  });
+ }
 };
 const consulta=perfil.rol==="admin"?col:query(col,where("categoria","in",categoriasConsulta));
 onSnapshot(consulta,snap=>{
