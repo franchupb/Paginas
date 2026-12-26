@@ -107,18 +107,19 @@
       status(error.message || "No se pudo preparar la estructura del USB/SSD.", "error");
     }
   }
-  function slugPart(value, max = 28) {
-    return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+  function slugPart(value, max = 40) {
+    // Normaliza tildes sin eliminar letras del nombre original.
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, max) || "SIN_DATO";
   }
   function stableExerciseCode(record) {
     const id = String(record?.id || record?.nombre || "ejercicio");
     let hash = 2166136261;
     for (let i = 0; i < id.length; i++) { hash ^= id.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-    const area = slugPart(record?.areaKey || record?.area || "GENERAL", 5);
-    const categoria = slugPart(record?.categoria || "TODAS", 8);
-    const tipo = slugPart(record?.subcategoria || record?.tipo || record?.grupo || record?.area || "EJERCICIO", 12);
-    const nombre = slugPart(record?.nombre || "EJERCICIO", 30);
+    const area = slugPart(record?.areaKey || record?.area || "GENERAL", 12);
+    const categoria = slugPart(record?.categoria || "TODAS", 16);
+    const tipo = slugPart(record?.subcategoria || record?.tipo || record?.grupo || record?.area || "EJERCICIO", 20);
+    const nombre = slugPart(record?.nombre || "EJERCICIO", 40);
     const suffix = (hash >>> 0).toString(36).toUpperCase().slice(-5).padStart(5, "0");
     return [area, categoria, tipo, nombre, suffix].join("-");
   }
@@ -156,7 +157,7 @@
       const index = {
         format: "TORITO_USB_EXERCISE_FOLDERS", version: 1,
         generatedAt: new Date().toISOString(), count: entries.length,
-        naming: "AREA-CATEGORIA-TIPO-NOMBRE-CODIGO; el sufijo estable evita colisiones y no cambia al renombrar el ejercicio.",
+        naming: "AREA-CATEGORIA-TIPO-NOMBRE-CODIGO; nombres completos normalizados, sin perder la primera letra; el sufijo estable evita colisiones.",
         entries
       };
       const indexHandle = await rootExercises.getFileHandle("INDICE_CARPETAS_EJERCICIOS.json", { create: true });
