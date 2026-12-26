@@ -79,6 +79,10 @@
    if(total>10000)throw new Error(label+" supera el límite de 10.000 rutinas.");
    if(rutinas.some(rutina=>!rutina||typeof rutina!=="object"||Array.isArray(rutina)))throw new Error(label+" contiene una rutina inválida.");
   }
+  // Firestore limita cada documento a 1 MiB; dejamos margen para campos de revisión y metadatos.
+  let bytes=0;
+  try{bytes=new TextEncoder().encode(JSON.stringify(data)).length}catch(_){throw new Error(label+" contiene datos que no se pueden serializar.");}
+  if(bytes>850*1024)throw new Error(label+" supera el tamaño seguro de restauración (850 KB). Dividí el respaldo antes de restaurarlo.");
   return true;
  }
  async function waitCloud(){
