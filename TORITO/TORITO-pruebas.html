@@ -938,7 +938,7 @@ thead .col-fija-nombre {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (torito-56078)
@@ -955,12 +955,13 @@ const firebaseConfig = {
 
 let db = null;
 let nubeActiva = false;
+let permisosCentralPruebas = null;
 
 try {
   const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
-  const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
-  if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+  permisosCentralPruebas = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosCentralPruebas) throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva = true;
 } catch (e) {
   console.warn("Modo offline/localStorage activado:", e);
@@ -983,6 +984,14 @@ function normalizarCategoriaPruebas(valor) {
   return alias ? "sub" + alias[1] : clave;
 }
 
+function puedeGestionarCategoriaPruebas(division) {
+  const perfil = permisosCentralPruebas || window.TORITO_PERMISOS;
+  if (!perfil || !division) return false;
+  if (perfil.rol === "admin") return true;
+  const objetivo = normalizarCategoriaPruebas(division);
+  return Array.isArray(perfil.categorias) && perfil.categorias.some(c => normalizarCategoriaPruebas(c) === objetivo);
+}
+
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
   usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioTORITO") || "").trim();
@@ -991,7 +1000,7 @@ function aplicarPerfilCentralPruebas(perfil) {
   esFran = rolTORITO === "admin";
   esToto = rolTORITO === "cuerpo_tecnico";
   esBianca = rolTORITO === "jugadora";
-  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
+  puedeEditar = rolTORITO === "admin" || perfil.puedeEditar === true;
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
   document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolTORITO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club TORITO";
@@ -1067,22 +1076,21 @@ let timeoutGuardado = null;
    OBTENER JUGADORAS DESDE LA NUBE O LOCALSTORAGE
 ===================================================== */
 async function cargarJugadorasPorDivision(division) {
+  if (!puedeGestionarCategoriaPruebas(division)) return [];
   let listaTotal = [];
 
   // 1. Intentar leer desde Firestore (colección "jugadoras" o documento "plantel/jugadoras")
   if (nubeActiva && db) {
     try {
-      const snapCol = await getDocs(collection(db, "torito_jugadoras"));
+      const permitidas = permisosCentralPruebas?.rol === "admin" ? [] : (permisosCentralPruebas?.categorias || []);
+      const referenciaJugadoras = collection(db, "torito_jugadoras");
+      const consultaJugadoras = permisosCentralPruebas?.rol === "admin" ? referenciaJugadoras : query(referenciaJugadoras, or(where("categoria", "in", permitidas), where("division", "in", permitidas)));
+      const snapCol = await getDocs(consultaJugadoras);
       snapCol.forEach(docSnap => {
         listaTotal.push({ id: docSnap.id, ...docSnap.data() });
       });
 
-      if (listaTotal.length === 0) {
-        const docPlantel = await getDoc(doc(db, "torito_plantel", "jugadoras"));
-        if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
-          listaTotal = docPlantel.data().lista;
-        }
-      }
+
     } catch (err) {
       console.warn("Leyendo jugadoras desde respaldo local:", err);
     }
@@ -1118,6 +1126,7 @@ function obtenerClavePlanilla(division, mes) {
 }
 
 async function cargarDatosPlanilla(division, mes) {
+  if (!puedeGestionarCategoriaPruebas(division)) { jugadorasDivision = []; columnasActuales = JSON.parse(JSON.stringify(COLUMNAS_POR_DEFECTO)); valoresActuales = {}; actualizarEstadoNube("error", "Categoría no autorizada"); renderizarTablaPlanilla(); return; }
   actualizarEstadoNube("guardando", "☁️ Sincronizando...");
   const clave = obtenerClavePlanilla(division, mes);
 
@@ -1163,6 +1172,7 @@ async function cargarDatosPlanilla(division, mes) {
 
 function programarGuardadoNube() {
   const division = document.getElementById("selectDivision").value;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(division)) { actualizarEstadoNube("error", "Sin permiso para editar esta categoría"); return; }
   const mes = document.getElementById("selectMes").value;
   const clave = obtenerClavePlanilla(division, mes);
 
@@ -1379,7 +1389,7 @@ function renderizarFilaPromedios() {
    INTERACCIONES DEL USUARIO (EDICIÓN, AGREGAR, QUITAR)
 ===================================================== */
 window.actualizarCelda = function(jugadora, colId, nuevoValor) {
-  if (!puedeEditar) return;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
   if (!valoresActuales[jugadora]) valoresActuales[jugadora] = {};
   valoresActuales[jugadora][colId] = nuevoValor.trim();
 
@@ -1394,6 +1404,7 @@ window.cambiarFiltroPlanilla = function() {
 };
 
 window.abrirModalAgregarTest = function() {
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
   document.getElementById("formAgregarTest").reset();
   document.getElementById("modalAgregarTest").classList.add("activo");
 };
@@ -1404,7 +1415,7 @@ window.cerrarModal = function(id) {
 
 window.agregarNuevaColumnaTest = function(event) {
   event.preventDefault();
-  if (!puedeEditar) return;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
 
   const grupo = document.getElementById("categoriaTest").value;
   const nombre = document.getElementById("nombreTest").value.trim();
@@ -1454,7 +1465,7 @@ window.alternarModoEliminar = function() {
 };
 
 window.eliminarColumna = function(indice) {
-  if (!puedeEditar) return;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
   const col = columnasActuales[indice];
   if (!confirm(`¿Quitar la columna "${col.label}" (${col.grupo}) de esta planilla?`)) return;
 
