@@ -107,6 +107,68 @@
       status(error.message || "No se pudo preparar la estructura del USB/SSD.", "error");
     }
   }
+  function slugPart(value, max = 28) {
+    return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, max) || "SIN_DATO";
+  }
+  function stableExerciseCode(record) {
+    const id = String(record?.id || record?.nombre || "ejercicio");
+    let hash = 2166136261;
+    for (let i = 0; i < id.length; i++) { hash ^= id.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+    const area = slugPart(record?.areaKey || record?.area || "GENERAL", 5);
+    const categoria = slugPart(record?.categoria || "TODAS", 8);
+    const tipo = slugPart(record?.subcategoria || record?.tipo || record?.grupo || record?.area || "EJERCICIO", 12);
+    const nombre = slugPart(record?.nombre || "EJERCICIO", 30);
+    const suffix = (hash >>> 0).toString(36).toUpperCase().slice(-5).padStart(5, "0");
+    return [area, categoria, tipo, nombre, suffix].join("-");
+  }
+  async function organizeExerciseFolders() {
+    if (!state.root) { status("Primero conectá la carpeta raíz del USB/SSD.", "warn"); return; }
+    const bridge = window.TORITO_BIBLIOTECA_BACKUP;
+    if (!bridge || typeof bridge.exportRecords !== "function") {
+      status("La Biblioteca todavía se está inicializando. Volvé a intentar en unos segundos.", "warn"); return;
+    }
+    try {
+      if (!(await permission(state.root, true, "readwrite"))) throw new Error("No se concedió permiso de escritura para organizar las carpetas.");
+      const records = bridge.exportRecords();
+      if (!Array.isArray(records) || !records.length) throw new Error("No hay ejercicios disponibles para organizar con tu perfil.");
+      const rootExercises = await state.root.getDirectoryHandle("01_EJERCICIOS", { create: true });
+      const rootVideos = await state.root.getDirectoryHandle("04_VIDEOS", { create: true });
+      const rootImages = await state.root.getDirectoryHandle("05_IMAGENES", { create: true });
+      const entries = [];
+      for (const record of records) {
+        if (!record || !record.id || !String(record.nombre || "").trim()) continue;
+        const code = stableExerciseCode(record);
+        await rootExercises.getDirectoryHandle(code, { create: true });
+        await rootVideos.getDirectoryHandle(code, { create: true });
+        await rootImages.getDirectoryHandle(code, { create: true });
+        entries.push({
+          id: String(record.id), codigo: code, nombre: String(record.nombre).slice(0, 160),
+          categoria: String(record.categoria || ""), area: String(record.area || record.areaKey || ""),
+          tipo: String(record.subcategoria || record.tipo || record.grupo || ""),
+          carpetas: {
+            material: "01_EJERCICIOS/" + code,
+            videos: "04_VIDEOS/" + code,
+            imagenes: "05_IMAGENES/" + code
+          }
+        });
+      }
+      const index = {
+        format: "TORITO_USB_EXERCISE_FOLDERS", version: 1,
+        generatedAt: new Date().toISOString(), count: entries.length,
+        naming: "AREA-CATEGORIA-TIPO-NOMBRE-CODIGO; el sufijo estable evita colisiones y no cambia al renombrar el ejercicio.",
+        entries
+      };
+      const indexHandle = await rootExercises.getFileHandle("INDICE_CARPETAS_EJERCICIOS.json", { create: true });
+      const writable = await indexHandle.createWritable();
+      await writable.write(JSON.stringify(index, null, 2));
+      await writable.close();
+      await refresh();
+      status("Organización lista: " + entries.length + " ejercicios. Se crearon carpetas individuales en EJERCICIOS, VIDEOS e IMAGENES y un índice JSON. No se movió ni eliminó ningún archivo.", "ok");
+    } catch (error) {
+      status(error.message || "No se pudieron organizar las carpetas por ejercicio.", "error");
+    }
+  }
   async function refresh() {
     if (!state.root) state.root = await readRoot();
     if (!state.root) {
@@ -367,11 +429,12 @@
   function init() {
     const host = $("usbMediaManager"); if (!host) return;
     injectStyles();
-    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbPrepareFolders">Preparar carpetas</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
+    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbPrepareFolders">Preparar carpetas</button><button type="button" class="btn light" id="usbOrganizeExercises">Organizar por ejercicio</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
     $("usbConnect").addEventListener("click", connectFolder);
     $("usbChooseFiles").addEventListener("click", chooseFiles);
     $("usbRefresh").addEventListener("click", refresh);
     $("usbPrepareFolders").addEventListener("click", prepareFolderStructure);
+    $("usbOrganizeExercises").addEventListener("click", organizeExerciseFolders);
     $("usbAuditLinks").addEventListener("click", auditLibraryLinks);
     $("usbExportBackup").addEventListener("click", exportLibraryBackup);
     $("usbImportBackup").addEventListener("click", () => $("usbBackupFile").click());
