@@ -128,3 +128,10 @@ test("los usuarios activos pueden leer la biblioteca de ejercicios de su categor
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertSucceeds(getDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera")));
 });
+
+test("Liana no puede crear una categoría autorizada bajo el ID de otra categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14"), {
+    categoria: "Primera", datos: {}
+  }));
+});
