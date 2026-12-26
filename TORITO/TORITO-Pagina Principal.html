@@ -1607,9 +1607,31 @@ function construirEscudo(url, nombre) {
 async function sincronizarPartidosDesdeNube() {
   if (!nubeActiva || !db) return;
   try {
-    const snap = await getDocs(collection(db,"torito_partidos"));
+    const referencia = collection(db, "torito_partidos");
+    const perfil = permisosDashboard || window.TORITO_PERMISOS;
+    let consulta = null;
+    if (perfil?.rol === "admin") {
+      consulta = referencia;
+    } else {
+      const categorias = (Array.isArray(perfil?.categorias) ? perfil.categorias : [])
+        .filter(categoria => ["sub10", "sub12", "sub14", "sub16", "primera"].includes(normalizarCategoriaDashboard(categoria)));
+      if (categorias.length) {
+        consulta = query(referencia, or(
+          where("division", "in", categorias),
+          where("categoria", "in", categorias)
+        ));
+      }
+    }
+    if (!consulta) {
+      cachePartidosNube = [];
+      return;
+    }
+    const snap = await getDocs(consulta);
     const lista = [];
-    snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+    snap.forEach(d => {
+      const partido = { id: d.id, ...d.data() };
+      if (puedeVerCategoriaDashboard(partido.categoria || partido.division)) lista.push(partido);
+    });
     cachePartidosNube = lista;
   } catch (e) {
     console.warn("No se pudieron cargar partidos desde Firestore:", e);
