@@ -381,7 +381,7 @@
       const resolver = state.pendingPickerResolve;
       if (resolver) {
         state.pendingPickerResolve = null;
-        const file = selected.find(item => item.type.startsWith("video/") || /\.(mp4|m4v|mov|webm|ogv)$/i.test(item.name)) || null;
+        const file = selected.find(item => /^video\//i.test(item.type || "") || /\.(mp4|m4v|mov|webm|ogv|avi|mkv)$/i.test(item.name)) || null;
         if (!file) resolver(null);
         else {
           const entry = [...state.files.values()].find(item => state.mobileFiles.get(item.path) === file);
