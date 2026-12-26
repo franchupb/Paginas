@@ -79,9 +79,22 @@
       return;
     }
     try {
-      const handle = await window.showDirectoryPicker({ mode: "read" });
-      if (!(await permission(handle, true, "read"))) throw new Error("No se concedió permiso de lectura para la carpeta.");
-      state.root = handle; await storeRoot(handle); await refresh();
+      const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      if (!(await permission(handle, true, "readwrite"))) throw new Error("No se concedió permiso de lectura y escritura para la carpeta.");
+      state.root = handle;
+      await storeRoot(handle);
+      const folders = ["01_EJERCICIOS","02_RUTINAS","03_MICROCICLOS","04_VIDEOS","05_IMAGENES","06_DOCUMENTOS","07_RESPALDOS","08_PARTIDOS","09_PIZARRAS","10_INFORMES","11_RENDIMIENTOS","12_RECURSOS"];
+      for (const name of folders) await state.root.getDirectoryHandle(name, { create: true });
+      status("USB/SSD conectado. Estructura completa creada automáticamente; organizando ejercicios…", "ok");
+      await refresh();
+      let bridgeReady = false;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const bridge = window.TORITO_BIBLIOTECA_BACKUP;
+        if (bridge && typeof bridge.exportRecords === "function") { bridgeReady = true; break; }
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+      if (bridgeReady) await organizeExerciseFolders();
+      else status("Carpetas generales creadas. La biblioteca todavía no terminó de cargar; al estar lista se podrán generar sus subcarpetas por ejercicio.", "warn");
     } catch (error) {
       if (error && error.name === "AbortError") return;
       status(error.message || "No se pudo conectar el almacenamiento.", "error");
@@ -430,12 +443,10 @@
   function init() {
     const host = $("usbMediaManager"); if (!host) return;
     injectStyles();
-    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbPrepareFolders">Preparar carpetas</button><button type="button" class="btn light" id="usbOrganizeExercises">Organizar por ejercicio</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
+    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
     $("usbConnect").addEventListener("click", connectFolder);
     $("usbChooseFiles").addEventListener("click", chooseFiles);
     $("usbRefresh").addEventListener("click", refresh);
-    $("usbPrepareFolders").addEventListener("click", prepareFolderStructure);
-    $("usbOrganizeExercises").addEventListener("click", organizeExerciseFolders);
     $("usbAuditLinks").addEventListener("click", auditLibraryLinks);
     $("usbExportBackup").addEventListener("click", exportLibraryBackup);
     $("usbImportBackup").addEventListener("click", () => $("usbBackupFile").click());
