@@ -71,7 +71,7 @@
   }
   function mimeFromName(name) {
     const ext = String(name).split(".").pop().toLowerCase();
-    return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",avi:"video/x-msvideo",mkv:"video/x-matroska",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
+    return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",avi:"video/x-msvideo",mkv:"video/x-matroska", "3gp":"video/3gpp","3g2":"video/3gpp2",mpg:"video/mpeg",mpeg:"video/mpeg",mts:"video/mp2t",m2ts:"video/mp2t",wmv:"video/x-ms-wmv",flv:"video/x-flv",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
   }
   async function connectFolder() {
     if (!window.showDirectoryPicker) {
@@ -148,7 +148,7 @@
         status("Elegí en la lista el video que querés vincular a Vídeo análisis.", "info");
         renderFiles();
       } else {
-        input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv";
+        input.accept = "video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.3gp,.3g2,.mpg,.mpeg,.mts,.m2ts,.wmv,.flv";
         input.click();
       }
     });
