@@ -1716,7 +1716,7 @@ $("playerWrap").addEventListener("click",async e=>{
   if(!identidadExacta&&!confirm("El archivo seleccionado tiene un nombre o una fecha de modificación diferente al registrado. El tamaño coincide, pero TORITO no puede verificar que el contenido sea idéntico.\n\n¿Confirmás que seleccionaste el video correcto y querés actualizar su vínculo permanente?"))return;
   const guardado=await persistirVinculoUSB(item,elegido);
   liberarArchivoLocal(item.id);const url=URL.createObjectURL(elegido.file);archivosLocales.set(item.id,url);
-  const actualizado={...item,archivoNombre:elegido.file.name,contentType:elegido.file.type||"video/mp4",usbPath:elegido.reference.path,usbSource:elegido.reference.source||"usb",usbLastModified:Number(elegido.file.lastModified)||0,localURL:url,localUnavailable:false,usbNeedsReselect:false,syncPending:guardado==="cola"?true:false};
+  const actualizado={...item,archivoNombre:elegido.file.name,contentType:elegido.reference.type||elegido.file.type||"video/mp4",usbPath:elegido.reference.path,usbSource:elegido.reference.source||"usb",usbLastModified:Number(elegido.file.lastModified)||0,localURL:url,localUnavailable:false,usbNeedsReselect:false,syncPending:guardado==="cola"?true:false};
   videos=videos.map(v=>v.id===item.id?actualizado:v);videosLocales=videosLocales.map(v=>v.id===item.id?actualizado:v);reproducirVideo(actualizado);
   estado(guardado==="nube"?"Vínculo USB/SSD actualizado y guardado en la nube.":"Vínculo actualizado en la cola local; se sincronizará junto con la ficha pendiente.","ok");
  }catch(error){estado(error.message,"error");alert(error.message);}
