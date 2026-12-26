@@ -1226,13 +1226,13 @@
                 <!-- USUARIO -->
 
                 <div class="campo">
-                    <label for="usuario">Usuario</label>
+                    <label for="usuario">Usuario o correo electrónico</label>
 
                     <input
                         type="text"
                         id="usuario"
                         name="usuario"
-                        placeholder="Ingresá tu usuario"
+                        placeholder="Ingresá tu usuario o correo de Firebase"
                         autocomplete="username"
                         autocapitalize="none"
                         spellcheck="false"
@@ -1329,7 +1329,7 @@
     </script>
 
     <script type="module">
-import { iniciarSesionBANCO_NACION } from "./BANCO%20NACI%C3%93N-auth.js?v=20261204-estabilidad2";
+import { iniciarSesionBANCO_NACION } from "./BANCO%20NACI%C3%93N-auth.js?v=20261226-login-email1";
 
 const loginForm = document.getElementById("loginForm");
 const campoUsuario = document.getElementById("usuario");
@@ -1370,7 +1370,7 @@ if (loginForm && campoUsuario && campoContrasena && botonLogin) {
     ocultarErrorBANCO_NACION();
     const usuario = campoUsuario.value.trim();
     const contrasena = campoContrasena.value;
-    if (!usuario) return mostrarErrorBANCO_NACION("Ingresá tu nombre de usuario.", campoUsuario);
+    if (!usuario) return mostrarErrorBANCO_NACION("Ingresá tu nombre de usuario o correo electrónico.", campoUsuario);
     if (!contrasena) return mostrarErrorBANCO_NACION("Ingresá tu contraseña para continuar.", campoContrasena);
     if (botonLogin.disabled) return;
     botonLogin.disabled = true;
