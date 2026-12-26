@@ -1275,8 +1275,16 @@ async function guardarSeguimientoTemporal(){
   }
   if(!registros.length)throw new Error("No hay muestras de trayectoria para guardar.");
   if(registros.length>450)throw new Error("Hay más de 450 muestras. Reducí el análisis para guardar en una operación segura.");
+  const uid=auth.currentUser?.uid;
+  if(!uid)throw new Error("La sesión expiró. Iniciá sesión nuevamente antes de guardar trayectorias.");
+  const autorizado=permisos?.rol==="admin"||(permisos?.categorias||[]).some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaVideo));
+  if(!autorizado||!puedeEditar)throw new Error("Tu perfil no puede guardar trayectorias en esta categoría.");
   const referencias=registros.map(()=>doc(collection(db,COLECCION)));
-  await runTransaction(db,async tx=>{referencias.forEach((ref,i)=>tx.set(ref,registros[i]));});
+  await runTransaction(db,async tx=>{
+   const existentes=await Promise.all(referencias.map(ref=>tx.get(ref)));
+   if(existentes.some(s=>s.exists()))throw new Error("Se detectó un identificador repetido. No se guardó ninguna trayectoria.");
+   referencias.forEach((ref,i)=>tx.set(ref,{...registros[i],categoria:categoriaVideo,creadoPorUid:uid,_syncRevision:1}));
+  });
   $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
   estado("Seguimiento temporal guardado.","ok");
 }
@@ -1303,8 +1311,16 @@ async function guardarDetecciones(){
   if(lote.length>450)throw new Error("Hay demasiadas detecciones para guardar en una sola operación segura. Reducí la selección y volvé a intentar.");
   const categoriaVideo=videoActual.categoria||categoria();
   if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las detecciones.");
+  const uid=auth.currentUser?.uid;
+  if(!uid)throw new Error("La sesión expiró. Iniciá sesión nuevamente antes de guardar detecciones.");
+  const autorizado=permisos?.rol==="admin"||(permisos?.categorias||[]).some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaVideo));
+  if(!autorizado||!puedeEditar)throw new Error("Tu perfil no puede guardar detecciones en esta categoría.");
   const referencias=lote.map(()=>doc(collection(db,COLECCION)));
-  await runTransaction(db,async tx=>{referencias.forEach((ref,i)=>tx.set(ref,{...lote[i],categoria:categoriaVideo,_syncRevision:0}));});
+  await runTransaction(db,async tx=>{
+   const existentes=await Promise.all(referencias.map(ref=>tx.get(ref)));
+   if(existentes.some(s=>s.exists()))throw new Error("Se detectó un identificador repetido. No se guardó ninguna detección.");
+   referencias.forEach((ref,i)=>tx.set(ref,{...lote[i],categoria:categoriaVideo,creadoPorUid:uid,_syncRevision:1}));
+  });
   $("estadoDeteccion").textContent=lote.length+" detecciones guardadas en Firebase.";
   estado(lote.length+" detecciones asistidas guardadas.","ok");
 }
