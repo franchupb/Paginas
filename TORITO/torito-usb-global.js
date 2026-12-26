@@ -61,8 +61,20 @@
     if(el){el.textContent=msg;el.dataset.kind=kind;}
   }
   async function readManifest() {
-    try { const h=await state.root.getFileHandle("TORITO_USB_INDEX.json");const f=await h.getFile();const j=JSON.parse(await f.text());return j&&j.format==="TORITO_USB_GLOBAL"?{...j,records:Array.isArray(j.records)?j.records:[]}:{format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]}; }
-    catch(error){\n      if(error && error.name === "NotFoundError") return {format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]};\n      throw new Error("El índice TORITO_USB_INDEX.json existe pero no se pudo leer. No se sobrescribió para proteger el respaldo. Revisá el archivo en 07_RESPALDOS.");\n    }
+    try {
+      const h=await state.root.getFileHandle("TORITO_USB_INDEX.json");
+      const f=await h.getFile();
+      const j=JSON.parse(await f.text());
+      if(!j || j.format!=="TORITO_USB_GLOBAL" || !Array.isArray(j.records)) {
+        throw new Error("El índice tiene un formato desconocido.");
+      }
+      return j;
+    } catch(error) {
+      if(error && error.name==="NotFoundError") {
+        return {format:"TORITO_USB_GLOBAL",version:VERSION,createdAt:new Date().toISOString(),records:[]};
+      }
+      throw new Error("El índice TORITO_USB_INDEX.json existe pero no se pudo leer. No se sobrescribió para proteger el respaldo. Revisá el archivo en 07_RESPALDOS.");
+    }
   }
   async function writeManifest() {
     const h=await state.root.getFileHandle("TORITO_USB_INDEX.json",{create:true});
@@ -80,6 +92,17 @@
     const h=await loadHandle();if(!h)return;
     if(await permission(h,false)){state.root=h;state.manifest=await readManifest();}
     await render();
+  }
+  async function backupIndex() {
+    if(!state.root||!await permission(state.root))throw new Error("Conectá el USB y autorizá escritura.");
+    state.manifest=state.manifest||await readManifest();
+    const folder=await state.root.getDirectoryHandle("07_RESPALDOS",{create:true});
+    const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+    const handle=await folder.getFileHandle("TORITO_USB_INDEX_"+stamp+".json",{create:true});
+    const writable=await handle.createWritable();
+    await writable.write(JSON.stringify(state.manifest,null,2));
+    await writable.close();
+    notify("Respaldo del índice guardado en 07_RESPALDOS. Los archivos multimedia ya están en sus carpetas.","ok");
   }
   async function prepare() {
     if(!state.root||!await permission(state.root))throw new Error("Conectá el USB y autorizá escritura.");
@@ -139,7 +162,7 @@
     render();restore();
   }
   window.TORITO_USB_GLOBAL={
-    version:VERSION,types:Object.keys(TYPES),connect,prepare,backupIndex,
+    version:VERSION,types:Object.keys(TYPES),connect,prepare,backupIndex,backupIndex,
     addFiles:(files,type,recordName)=>addFiles(Array.from(files||[]),type,recordName),
     getManifest:()=>state.manifest?JSON.parse(JSON.stringify(state.manifest)):null,
     getStatus:()=>({connected:!!state.root,records:state.manifest?.records?.length||0,module:page()})
