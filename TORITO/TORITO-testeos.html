@@ -2570,6 +2570,12 @@ async function guardarPlanillaTesteosConRevision(clave,payload){
     const revisionNueva=await runTransaction(db,async(tx)=>{
       const snap=await tx.get(referencia);
       const datos=snap.exists()?snap.data():{};
+      const categoriaRemota=datos.division||datos.categoria||"";
+      if(snap.exists()&&normalizarCategoriaTesteos(categoriaRemota)!==normalizarCategoriaTesteos(payload.division)){
+        const error=new Error("La planilla remota pertenece a otra categoría. Se bloqueó el guardado para evitar mezclar datos.");
+        error.code="torito/category-mismatch";
+        throw error;
+      }
       const revisionNube=Number.isInteger(datos._syncRevision)?datos._syncRevision:0;
       if(revisionNube!==revisionActual){
         const error=new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
