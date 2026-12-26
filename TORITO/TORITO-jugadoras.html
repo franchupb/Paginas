@@ -2181,8 +2181,14 @@
             await runTransaction(db, async transaction => {
               const actual = await transaction.get(docRef);
               if (!actual.exists()) throw new Error("La jugadora ya no existe. Actualizá la página.");
-              const remoto = actual.data();
-              const cambioConcurrente = camposControlados.some(campo =>
+              const remoto = actual.data() || {};
+              const categoriaRemota = remoto.categoria || remoto.division || remoto.categoría || remoto.category || remoto.divisionNombre || "";
+              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(datosOriginalesEdicion?.categoria)) {
+                const conflicto = new Error("La categoría de la jugadora cambió desde otro dispositivo.");
+                conflicto.code = "torito/conflict";
+                throw conflicto;
+              }
+              const cambioConcurrente = camposControlados.filter(campo => campo !== "categoria").some(campo =>
                 String(remoto[campo] || "") !== String(datosOriginalesEdicion?.[campo] || "")
               );
               if (cambioConcurrente) {
@@ -2247,8 +2253,14 @@
               const ref = doc(db, "torito_jugadoras", id);
               const actual = await transaction.get(ref);
               if (!actual.exists()) return;
-              const remoto = actual.data();
-              const campos = ["nombre", "categoria", "nacimiento", "pierna", "posicion", "estado"];
+              const remoto = actual.data() || {};
+              const categoriaRemota = remoto.categoria || remoto.division || remoto.categoría || remoto.category || remoto.divisionNombre || "";
+              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(jugadora.categoria)) {
+                const conflicto = new Error("La categoría de la jugadora cambió desde otro dispositivo.");
+                conflicto.code = "torito/conflict";
+                throw conflicto;
+              }
+              const campos = ["nombre", "nacimiento", "pierna", "posicion", "estado"];
               if (campos.some(campo => String(remoto[campo] || "") !== String(jugadora[campo] || ""))) {
                 const conflicto = new Error("conflicto-concurrente");
                 conflicto.code = "torito/conflict";
