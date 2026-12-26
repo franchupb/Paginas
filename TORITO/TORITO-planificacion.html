@@ -2909,7 +2909,7 @@ window.firebasePlanificacionReady = (async () => {
     exigirAdminPlanificacion();
     const resultado = await runTransaction(db, async tx => {
       const [actual, legado] = await Promise.all([tx.get(referenciaConfiguracionTemporada), tx.get(referencia)]);
-      if (actual.exists()) return { estado: "existente", revision: Number.isSafeInteger(actual.data()?._syncRevision) ? actual.data()._syncRevision : 0 };
+      if (actual.exists()) return { estado: "existente", revision: Number.isSafeInteger(actual.data()?._syncRevision) && actual.data()._syncRevision >= 0 ? actual.data()._syncRevision : 0 };
       const configuracion = legado.exists() ? legado.data()?.configuracionTemporada : null;
       if (!configuracion || typeof configuracion !== "object" || Array.isArray(configuracion)) return { estado: "vacia", revision: 0 };
       tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: JSON.parse(JSON.stringify(configuracion)), versionEstructura: 2, _syncRevision: 1, actualizado: serverTimestamp() });
@@ -2947,7 +2947,7 @@ window.firebasePlanificacionReady = (async () => {
     return runTransaction(db, async tx => {
       const snapshot = await tx.get(referenciaConfiguracionTemporada);
       if (snapshot.exists() && snapshot.data()?.configuracionTemporada) return false;
-      const revisionRemota = snapshot.exists() && Number.isSafeInteger(snapshot.data()?._syncRevision) ? snapshot.data()._syncRevision : 0;
+      const revisionRemota = snapshot.exists() && Number.isSafeInteger(snapshot.data()?._syncRevision) && snapshot.data()._syncRevision >= 0 ? snapshot.data()._syncRevision : 0;
       const siguiente = revisionRemota + 1;
       tx.set(referenciaConfiguracionTemporada, { configuracionTemporada: copia, versionEstructura: 2, _syncRevision: siguiente, actualizado: serverTimestamp() });
       revisionConfiguracionTemporadaNube = siguiente;
@@ -3028,13 +3028,13 @@ window.firebasePlanificacionReady = (async () => {
         semanas = clave ? normalizarSemanasPlanificacion(datos[clave]) : {};
       }
       if (Object.prototype.hasOwnProperty.call(semanas, claveSemana)) return false;
-      const registroRestaurado = { ...copia, _syncRevision: Number.isSafeInteger(Number(copia?._syncRevision)) ? Number(copia._syncRevision) : 0 };
+      const registroRestaurado = { ...copia, _syncRevision: Number.isSafeInteger(Number(copia?._syncRevision)) && Number(copia._syncRevision) >= 0 ? Number(copia._syncRevision) : 0 };
       const documento = { categoria, datos: { ...semanas, [claveSemana]: registroRestaurado }, versionEstructura: 2, actualizado: serverTimestamp() };
       medirDocumentoPlanificacionSeguro(documento);
       transaccion.set(destino, documento);
       return true;
     })).then(insertado => {
-      if (insertado) revisionesMicrocicloLeidas.set(claveRevisionMicrociclo(categoria, claveSemana), Number.isSafeInteger(Number(copia?._syncRevision)) ? Number(copia._syncRevision) : 0);
+      if (insertado) revisionesMicrocicloLeidas.set(claveRevisionMicrociclo(categoria, claveSemana), Number.isSafeInteger(Number(copia?._syncRevision)) && Number(copia._syncRevision) >= 0 ? Number(copia._syncRevision) : 0);
       return insertado;
     });
     return colaGuardado;
