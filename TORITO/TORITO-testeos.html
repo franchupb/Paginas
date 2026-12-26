@@ -2577,7 +2577,7 @@ async function guardarPlanillaTesteosConRevision(clave,payload){
         error.code="torito/category-mismatch";
         throw error;
       }
-      const revisionNube=Number.isInteger(datos._syncRevision)?datos._syncRevision:0;
+      const revisionNube=Number.isInteger(datos._syncRevision)&&datos._syncRevision>=0?datos._syncRevision:0;
       if(revisionNube!==revisionActual){
         const error=new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
         error.code="torito/conflict";
