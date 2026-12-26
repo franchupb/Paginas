@@ -2401,6 +2401,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  runTransaction,
   writeBatch,
   collection,
   getDocs,
@@ -2553,6 +2554,38 @@ let datosJugadorasDivision=[];
 let posicionesPorJugadora={};
 
 let timeoutGuardado=null;
+const revisionesPlanillasTesteos=Object.create(null);
+const colasGuardadoPlanillasTesteos=Object.create(null);
+
+async function guardarPlanillaTesteosConRevision(clave,payload){
+  if(!Number.isInteger(revisionesPlanillasTesteos[clave])){
+    const error=new Error("No hay una versión de nube confirmada. Recargá la planilla antes de sincronizar.");
+    error.code="torito/baseline-missing";
+    throw error;
+  }
+  const anterior=colasGuardadoPlanillasTesteos[clave]||Promise.resolve();
+  const tarea=anterior.catch(()=>{}).then(async()=>{
+    const revisionActual=revisionesPlanillasTesteos[clave];
+    const referencia=doc(db,"torito_testeos_torito",clave);
+    const revisionNueva=await runTransaction(db,async(tx)=>{
+      const snap=await tx.get(referencia);
+      const datos=snap.exists()?snap.data():{};
+      const revisionNube=Number.isInteger(datos._syncRevision)?datos._syncRevision:0;
+      if(revisionNube!==revisionActual){
+        const error=new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
+        error.code="torito/conflict";
+        throw error;
+      }
+      const siguiente=revisionNube+1;
+      tx.set(referencia,{...payload,_syncRevision:siguiente});
+      return siguiente;
+    });
+    revisionesPlanillasTesteos[clave]=revisionNueva;
+    return revisionNueva;
+  });
+  colasGuardadoPlanillasTesteos[clave]=tarea;
+  return tarea;
+}
 let promesaCargaPlanilla=Promise.resolve();
 let versionCarga=0;
 
@@ -2965,11 +2998,13 @@ async function cargarDatosPlanilla(division,mes){
   }
 
   let dataNube={};
+  revisionesPlanillasTesteos[clave]=undefined;
   if(nubeActiva&&db){
     try{
       const snap=await getDoc(doc(db,"torito_testeos_torito",clave));
       if(version!==versionCarga)return;
-      if(snap.exists())dataNube=snap.data()||{};
+      dataNube=snap.exists()?snap.data()||{}:{};
+      revisionesPlanillasTesteos[clave]=Number.isInteger(dataNube._syncRevision)?dataNube._syncRevision:0;
     }catch(error){
       console.warn("Error leyendo Firestore:",error);
     }
@@ -3012,8 +3047,16 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
   if(puedeEditar&&puedeGestionarPruebas&&puedeVerCategoriaTesteos(division)&&nubeActiva&&db&&necesitaSubir){
-    try{await setDoc(doc(db,"torito_testeos_torito",clave),payloadCombinado);}
-    catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
+    try{
+      await guardarPlanillaTesteosConRevision(clave,payloadCombinado);
+    }catch(error){
+      console.error("No se pudieron recuperar los datos locales de testeos:",error);
+      if(error?.code==="torito/conflict"){
+        localStorage.setItem("torito_testeos_torito_conflicto_"+clave,JSON.stringify({
+          clave,datos:payloadCombinado,detectadoEn:new Date().toISOString(),motivo:error.message
+        }));
+      }
+    }
   }
 
   if(version!==versionCarga)return;
@@ -3076,11 +3119,18 @@ function programarGuardadoNube(){
         // Revalidar permisos justo antes de escribir: pueden cambiar durante
         // la espera del debounce o al cambiar de perfil en otro dispositivo.
         exigirEdicionTesteos(division);
-        await setDoc(doc(db,"torito_testeos_torito",clave),payload);
+        await guardarPlanillaTesteosConRevision(clave,payload);
         actualizarEstadoNube("","☁️ Guardado en la nube");
       }catch(error){
         console.error("Error guardando en Firestore:",error);
-        actualizarEstadoNube("error",error?.message||"⚠️ Guardado local");
+        if(error?.code==="torito/conflict"){
+          localStorage.setItem("torito_testeos_torito_conflicto_"+clave,JSON.stringify({
+            clave,datos:payload,detectadoEn:new Date().toISOString(),motivo:error.message
+          }));
+          actualizarEstadoNube("error","⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
+        }else{
+          actualizarEstadoNube("error",error?.message||"⚠️ Guardado local");
+        }
       }
     }else{
       actualizarEstadoNube("","💾 Guardado localmente");
