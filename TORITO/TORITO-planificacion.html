@@ -2602,7 +2602,7 @@ button:disabled {
 
     <section>
 
-      <div class="cabecera-planilla torito-barra-microciclo"><div class="torito-estado-config"><button type="button" id="botonConfiguracionTemporada" class="boton-configuracion-temporada" onclick="toritoAbrirConfiguracionTemporada()" title="Configurar temporada" aria-label="Configurar temporada" hidden>⚙</button><button type="button" id="botonAjustesMicrociclo" class="boton-configuracion-temporada" onclick="toritoAbrirAjustesMicrociclo()" title="Ajustes de microciclo" aria-label="Ajustes de microciclo" hidden>☷</button><div class="estado-guardado" aria-live="polite"><span class="punto-guardado" id="puntoGuardado"></span><span id="estadoGuardado">Cargando planificación…</span><button type="button" id="botonConflictosPlanificacion" onclick="exportarConflictosPlanificacion()" hidden style="margin-left:10px;border:1px solid #d97706;background:#fff7ed;color:#9a3412;border-radius:8px;padding:5px 9px;font-weight:600;cursor:pointer">Resguardar copias en conflicto</button></div></div><div class="selector-microciclo-centrado"><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloAnterior" onclick="cambiarSemana(-1)" aria-label="Microciclo anterior" title="Microciclo anterior">‹</button><div class="campo-control control-microciclo"><label for="selectMicrociclo">MICROCICLOS</label><select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select></div><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloSiguiente" onclick="cambiarSemana(1)" aria-label="Microciclo siguiente" title="Microciclo siguiente">›</button></div><div class="botones-microciclo-derecha"><button type="button" class="boton boton-agregar" id="botonAgregarSesion" onclick="agregarSesion()"><span class="mas">+</span> AGREGAR SESIÓN</button><button type="button" class="boton boton-principal" id="botonGuardarSemana" onclick="guardarSemana()">✓ Guardar microciclo</button><button type="button" class="boton boton-secundario" id="botonEditarSemana" onclick="editarSemana()" hidden>✎ Editar microciclo</button></div></div>
+      <div class="cabecera-planilla torito-barra-microciclo"><div class="torito-estado-config"><button type="button" id="botonConfiguracionTemporada" class="boton-configuracion-temporada" onclick="toritoAbrirConfiguracionTemporada()" title="Configurar temporada" aria-label="Configurar temporada" hidden>⚙</button><button type="button" id="botonAjustesMicrociclo" class="boton-configuracion-temporada" onclick="toritoAbrirAjustesMicrociclo()" title="Ajustes de microciclo" aria-label="Ajustes de microciclo" hidden>☷</button><div class="estado-guardado" aria-live="polite"><span class="punto-guardado" id="puntoGuardado"></span><span id="estadoGuardado">Cargando planificación…</span><button type="button" id="botonConflictosPlanificacion" onclick="abrirPanelConflictosPlanificacion()" hidden style="margin-left:10px;border:1px solid #d97706;background:#fff7ed;color:#9a3412;border-radius:8px;padding:5px 9px;font-weight:600;cursor:pointer">Resguardar copias en conflicto</button></div></div><div class="selector-microciclo-centrado"><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloAnterior" onclick="cambiarSemana(-1)" aria-label="Microciclo anterior" title="Microciclo anterior">‹</button><div class="campo-control control-microciclo"><label for="selectMicrociclo">MICROCICLOS</label><select id="selectMicrociclo" onchange="seleccionarSemana(this.value)"></select></div><button type="button" class="boton-flecha-microciclo" id="botonMicrocicloSiguiente" onclick="cambiarSemana(1)" aria-label="Microciclo siguiente" title="Microciclo siguiente">›</button></div><div class="botones-microciclo-derecha"><button type="button" class="boton boton-agregar" id="botonAgregarSesion" onclick="agregarSesion()"><span class="mas">+</span> AGREGAR SESIÓN</button><button type="button" class="boton boton-principal" id="botonGuardarSemana" onclick="guardarSemana()">✓ Guardar microciclo</button><button type="button" class="boton boton-secundario" id="botonEditarSemana" onclick="editarSemana()" hidden>✎ Editar microciclo</button></div></div>
       <div class="aviso-solo-lectura" id="avisoSoloLectura" hidden>
         <span class="icono-lectura">✓</span>
         <span>Este microciclo está guardado y se encuentra en modo de solo lectura. Para cambiar sus sesiones, elegí <strong>Editar microciclo</strong>.</span>
@@ -2665,6 +2665,18 @@ button:disabled {
       <p class="temporada-ayuda">Solo se eliminarán semanas de la categoría seleccionada. Si el inicio o el final del período cae a mitad de semana, se incluye la semana completa que se solapa. Las demás categorías y la Biblioteca permanecerán intactas.</p>
       <div class="temporada-modal-acciones"><button type="button" class="temporada-cancelar" onclick="toritoCerrarAjustesMicrociclo()">Cerrar</button><button type="button" class="temporada-guardar" id="botonConfirmarBorradoMicrociclo" onclick="toritoEliminarMicrociclos()" style="background:#a83232">Eliminar planificaciones</button></div>
     </section>
+  </div>
+</div>
+
+<div class="modal-temporada" id="modalConflictosPlanificacion" role="dialog" aria-modal="true" aria-labelledby="tituloConflictosPlanificacion" onclick="if(event.target===this)cerrarPanelConflictosPlanificacion()">
+  <div class="modal-temporada-contenido">
+    <h3 id="tituloConflictosPlanificacion">Copias locales pendientes de revisión</h3>
+    <p>Estas versiones no se sincronizaron. Podés revisar sus datos básicos y descargar cada copia. No se restauran ni reemplazan datos de la nube desde esta ventana.</p>
+    <div id="listaConflictosPlanificacion" aria-live="polite"></div>
+    <div class="temporada-modal-acciones">
+      <button type="button" class="temporada-cancelar" onclick="cerrarPanelConflictosPlanificacion()">Cerrar</button>
+      <button type="button" class="temporada-guardar" onclick="exportarConflictosPlanificacion()">Descargar todas las copias</button>
+    </div>
   </div>
 </div>
 
@@ -4588,6 +4600,74 @@ function registrarConflictoPlanificacion(categoria, claveSemana, registro, error
   }
 }
 
+function descargarArchivoConflictoPlanificacion(nombre, contenido) {
+  const blob = new Blob([JSON.stringify(contenido, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function abrirPanelConflictosPlanificacion() {
+  const modal = document.getElementById("modalConflictosPlanificacion");
+  const lista = document.getElementById("listaConflictosPlanificacion");
+  if (!modal || !lista) return;
+  const conflictos = leerConflictosPlanificacion();
+  lista.replaceChildren();
+  if (!conflictos.length) {
+    const vacio = document.createElement("p");
+    vacio.textContent = "No hay copias pendientes de revisión en este dispositivo.";
+    lista.appendChild(vacio);
+  } else {
+    conflictos.slice().reverse().forEach((item, indice) => {
+      const tarjeta = document.createElement("section");
+      tarjeta.className = "temporada-seccion";
+      const titulo = document.createElement("h4");
+      titulo.textContent = item.categoria + " · " + item.claveSemana;
+      const fecha = document.createElement("p");
+      fecha.className = "temporada-ayuda";
+      fecha.textContent = "Detectado: " + (item.fechaDeteccion ? new Date(item.fechaDeteccion).toLocaleString("es-AR") : "fecha no disponible");
+      const sesiones = document.createElement("p");
+      sesiones.className = "temporada-ayuda";
+      sesiones.textContent = "Sesiones guardadas en esta copia: " + (Array.isArray(item.registro?.sesiones) ? item.registro.sesiones.length : 0);
+      const motivo = document.createElement("p");
+      motivo.className = "temporada-ayuda";
+      motivo.textContent = "Motivo: " + String(item.motivo || "No informado");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "temporada-cancelar";
+      boton.textContent = "Descargar esta copia";
+      boton.addEventListener("click", () => {
+        const seguro = {
+          tipo: "TORITO_PLANIFICACION_CONFLICTO",
+          version: 1,
+          exportadoEn: new Date().toISOString(),
+          advertencia: "Copia local no sincronizada. No se debe importar sin comparar primero con la nube.",
+          conflicto: item
+        };
+        descargarArchivoConflictoPlanificacion(
+          "TORITO-conflicto-" + String(item.categoria).replace(/[^a-z0-9_-]/gi, "_") + "-" + String(item.claveSemana).replace(/[^a-z0-9_-]/gi, "_") + ".json",
+          seguro
+        );
+      });
+      tarjeta.append(titulo, fecha, sesiones, motivo, boton);
+      lista.appendChild(tarjeta);
+    });
+  }
+  modal.classList.add("abierto");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarPanelConflictosPlanificacion() {
+  const modal = document.getElementById("modalConflictosPlanificacion");
+  if (modal) modal.classList.remove("abierto");
+  document.body.style.overflow = "";
+}
+
 function exportarConflictosPlanificacion() {
   const conflictos = leerConflictosPlanificacion();
   if (!conflictos.length) {
@@ -4602,15 +4682,10 @@ function exportarConflictosPlanificacion() {
     advertencia: "Estas copias no se sincronizaron. El archivo sirve para conservarlas y revisarlas; no las importa ni sobrescribe la nube automáticamente.",
     conflictos
   };
-  const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = "TORITO-planificacion-conflictos-" + new Date().toISOString().slice(0, 10) + ".json";
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  descargarArchivoConflictoPlanificacion(
+    "TORITO-planificacion-conflictos-" + new Date().toISOString().slice(0, 10) + ".json",
+    respaldo
+  );
   alert("Se preparó un respaldo JSON con " + conflictos.length + " copia(s). Las copias siguen guardadas en este dispositivo y no se modificó la nube.");
 }
 
