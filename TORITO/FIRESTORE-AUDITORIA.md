@@ -43,6 +43,9 @@ Se preparó un primer conjunto de reglas cerradas por defecto y pruebas automati
 5. La biblioteca de ejercicios consulta por `categoria`; los registros nuevos deben seguir incluyendo ese campo. Los registros antiguos sin categoría verificable quedarán denegados hasta que se clasifiquen manualmente.
 6. Las reglas no hacen una migración automática ni borran documentos existentes. La migración de los documentos compartidos sigue siendo una acción administrativa explícita.
 
+
+7. Las escrituras nuevas validan ambos campos si coexisten y rechazan documentos cuya `categoria` y `division` se contradicen. Para mantener compatibilidad con consultas mixtas históricas, la lectura por perfil se autoriza si coincide uno de los dos campos. Antes de publicar en producción hay que exportar y revisar los documentos históricos que tengan ambos campos y valores distintos; esas filas deben normalizarse para evitar ambigüedad de clasificación.
+
 ## Verificación pendiente
 
 - Ejecutar `npm install` y `npm run test:rules` dentro de `TORITO`; el workflow de GitHub Actions también ejecuta estas pruebas.
