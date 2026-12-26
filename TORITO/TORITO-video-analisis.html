@@ -298,14 +298,14 @@ async function sincronizarVideosPendientes(){
   }catch(error){console.warn("Video pendiente de sincronización",item.id,error);restantes.push(item);}
  }
  try{guardarPendientesVideoLocal(restantes);}
- catch(error){console.error("No se pudo actualizar la cola local de videos",error);actualizarEstadoVideosPendientes();return;}
+ catch(error){console.error("No se pudo actualizar la cola local de videos",error);sincronizacionVideosEnCurso=false;actualizarEstadoVideosPendientes();return;}
  videos=videos.filter(v=>!v.syncPending);
  const ids=new Set(restantes.map(x=>x.id));
  videosLocales=videosLocales.filter(v=>ids.has(v.id));
  actualizarEstadoVideosPendientes();renderizarVideos();
  if(restantes.length)estado("Quedaron "+restantes.length+" video(s) pendientes o sin autorización para sincronizar. Se conservaron los archivos locales.","error");
  else estado("Los videos pendientes ya tienen sus fichas sincronizadas. Los archivos originales siguen en el dispositivo donde se guardaron.","ok");
- }finally{sincronizacionVideosEnCurso=false;}
+ sincronizacionVideosEnCurso=false;
 }
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, registroEditando=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
