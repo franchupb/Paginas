@@ -1243,7 +1243,7 @@ function programarGuardadoNube() {
       } catch (err) {
         console.error("Error guardando en Firestore:", err);
         if (err?.code === "torito/conflict") {
-          localStorage.setItem("torito_testeos_torito_conflicto_" + clave, JSON.stringify({
+          localStorage.setItem("torito_testeos_torito_conflicto_pruebas_" + clave, JSON.stringify({
             clave, datos: payload, detectadoEn: new Date().toISOString(), motivo: err.message
           }));
           actualizarEstadoNube("error", "⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
