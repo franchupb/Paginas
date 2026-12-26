@@ -169,7 +169,7 @@
       height: 42px !important;
       flex: 0 0 42px !important;
       border-radius: 50% !important;
-      background: #29358c !important;
+      background: #1269A8 !important;
       color: #ffffff !important;
       font-size: 14px !important;
       font-weight: 900 !important;
@@ -185,7 +185,7 @@
       display: block !important;
       max-width: 150px !important;
       overflow: hidden !important;
-      color: #29358c !important;
+      color: #1269A8 !important;
       font-size: 13px !important;
       font-weight: 800 !important;
       text-overflow: ellipsis !important;
@@ -276,8 +276,8 @@
     }
     #sidebar .menu-inicio:hover { background: #f8f8f8 !important; }
     #sidebar .menu-inicio.activo {
-      background: var(--naranja-claro, #e4f3fb) !important;
-      color: var(--naranja-oscuro, #1d276d) !important;
+      background: var(--naranja-claro, #E3F4FC) !important;
+      color: var(--naranja-oscuro, #123B68) !important;
     }
     #sidebar .icono-inicio {
       width: 15px !important;
@@ -337,8 +337,8 @@
     }
     #sidebar .submenu a:hover { background: #f6f6f6 !important; color: #181818 !important; }
     #sidebar .submenu a.activo {
-      background: var(--naranja-claro, #e4f3fb) !important;
-      color: var(--naranja-oscuro, #1d276d) !important;
+      background: var(--naranja-claro, #E3F4FC) !important;
+      color: var(--naranja-oscuro, #123B68) !important;
       font-weight: 800 !important;
     }
     #sidebar .nav-punto {
@@ -348,7 +348,7 @@
       border-radius: 50% !important;
       background: #d7d9de !important;
     }
-    #sidebar .submenu a.activo .nav-punto { background: var(--naranja, #29358c) !important; }
+    #sidebar .submenu a.activo .nav-punto { background: var(--naranja, #1269A8) !important; }
     #sidebar .separador-sesion {
       margin: auto 0 0 !important;
       padding-top: 12px !important;
