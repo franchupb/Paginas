@@ -2954,11 +2954,15 @@ window.firebasePlanificacionReady = (async () => {
         semanas = clave ? normalizarSemanasPlanificacion(datos[clave]) : {};
       }
       if (Object.prototype.hasOwnProperty.call(semanas, claveSemana)) return false;
-      const documento = { categoria, datos: { ...semanas, [claveSemana]: copia }, versionEstructura: 2, actualizado: serverTimestamp() };
+      const registroRestaurado = { ...copia, _syncRevision: Number.isSafeInteger(Number(copia?._syncRevision)) ? Number(copia._syncRevision) : 0 };
+      const documento = { categoria, datos: { ...semanas, [claveSemana]: registroRestaurado }, versionEstructura: 2, actualizado: serverTimestamp() };
       medirDocumentoPlanificacionSeguro(documento);
       transaccion.set(destino, documento);
       return true;
-    }));
+    })).then(insertado => {
+      if (insertado) revisionesMicrocicloLeidas.set(claveRevisionMicrociclo(categoria, claveSemana), Number.isSafeInteger(Number(copia?._syncRevision)) ? Number(copia._syncRevision) : 0);
+      return insertado;
+    });
     return colaGuardado;
   };
 
