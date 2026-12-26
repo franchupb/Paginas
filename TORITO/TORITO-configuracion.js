@@ -204,13 +204,13 @@ async function executeReset(){
   try{
     const total=resetSnapshot.count;let done=0;
     for(const item of resetSnapshot.collections){
-      const snap=await getDocs(collection(db,item.id));
-      for(let i=0;i<snap.docs.length;i+=400){
+      const backedUp=resetSnapshot.payload.collections[item.id]||[];
+      for(let i=0;i<backedUp.length;i+=400){
         const batch=writeBatch(db);
-        snap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));
-        await batch.commit();done+=Math.min(400,snap.docs.length-i);
+        backedUp.slice(i,i+400).forEach(entry=>batch.delete(doc(db,item.id,entry.id)));
+        await batch.commit();done+=Math.min(400,backedUp.length-i);
         $("resetProgress").style.width=(total?Math.min(100,done/total*100):100)+"%";
-        status("resetStatus","Reinicio en curso · "+fmt(done)+" / "+fmt(total)+" documentos.");
+        status("resetStatus","Reinicio en curso · "+fmt(done)+" / "+fmt(total)+" documentos del respaldo.");
       }
     }
     for(const item of LEGACY.filter(x=>resetSnapshot.ids.includes(x.reset))){
