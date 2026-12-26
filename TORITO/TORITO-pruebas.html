@@ -973,10 +973,12 @@ try {
 let usuarioGuardado = (localStorage.getItem("usuarioTORITO") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
 let rolTORITO = localStorage.getItem("rolTORITO") || "";
-let esFran = rolTORITO === "admin";
-let esToto = ["editor", "cuerpo_tecnico"].includes(rolTORITO);
-let esBianca = rolTORITO === "jugadora";
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
+// El rol guardado en localStorage no es una fuente de autorización.
+ // Hasta que el perfil central confirme los permisos, la planilla permanece en solo lectura.
+let esFran = false;
+let esToto = false;
+let esBianca = false;
+let puedeEditar = false;
 
 function normalizarCategoriaPruebas(valor) {
   const clave = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
