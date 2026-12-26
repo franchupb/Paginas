@@ -3478,7 +3478,9 @@ window.guardarCalculadoraNube = function() {
     const localPlans=JSON.parse(localStorage.getItem("calculadoraTORITOPlanAtemporalV1")||"{}");
     const localDays=JSON.parse(localStorage.getItem("calculadoraTORITODiasV1")||"{}");
     const plans=unirPlanes(localPlans,nube.plans||{});
-    const trainingDays=Object.keys(nube.trainingDays||{}).length?nube.trainingDays:localDays;
+    // Combinar por categoría: una categoría ausente en nube no debe
+    // borrar la configuración local de otra división.
+    const trainingDays={...(localDays||{}),...(nube.trainingDays||{})};
     const localVolume=localStorage.getItem("calculadoraTORITOVolumenDeseadoV1")||"";
     const volume=nube.volume!==undefined&&nube.volume!==""?String(nube.volume):localVolume;
 
