@@ -5550,7 +5550,9 @@ async function sincronizarGimnasioConNube() {
     console.error("No se pudo sincronizar el gimnasio con Firebase:", error);
 
     mostrarEstado(
-      "No se pudo conectar con la nube. La página sigue funcionando y guarda los cambios en este dispositivo."
+      error.code === "gimnasio/conflict"
+        ? "Conflicto pendiente: las dos versiones están protegidas. Resolvelo desde el panel superior."
+        : "No se pudo conectar con la nube. La página sigue funcionando y guarda los cambios en este dispositivo."
     );
   }
 }
