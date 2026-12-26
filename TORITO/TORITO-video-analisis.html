@@ -463,7 +463,7 @@ async function guardarArchivoUSB(file,referenciaUSB,metadata){
  const uid=auth.currentUser.uid,progreso=$("progresoSubida");
  progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando la ficha del video USB/SSD…";
  const referenciaVideo=doc(collection(db,COLECCION)),id=referenciaVideo.id,creadoEn=new Date().toISOString();
- const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:elegido.reference.type||file.type||"video/mp4",tamano:file.size,storageMode:"usb",usbPath:referenciaUSB.path,usbSource:referenciaUSB.source||"selection",usbLastModified:Number(file.lastModified)||Number(referenciaUSB.lastModified)||0,localOnly:true,storagePath:null,downloadURL:null,creadoEn,creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
+ const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:referenciaUSB.type||file.type||"video/mp4",tamano:file.size,storageMode:"usb",usbPath:referenciaUSB.path,usbSource:referenciaUSB.source||"selection",usbLastModified:Number(file.lastModified)||Number(referenciaUSB.lastModified)||0,localOnly:true,storagePath:null,downloadURL:null,creadoEn,creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
  const pendiente={...datos,id,syncPending:true};
  guardarPendientesVideoLocal([...leerPendientesVideoLocal().filter(x=>x.id!==id),pendiente]);
  let sincronizado=false;
@@ -497,11 +497,22 @@ async function guardarArchivo(file,metadata){
   progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando el video en esta computadora…";
   let registro=null,idGuardado=null;
   try{
-    const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:elegido.reference.type||file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
+    const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
     const referenciaVideo=doc(collection(db,COLECCION));idGuardado=referenciaVideo.id;
     await guardarBlobLocal(idGuardado,file);
     let sincronizado=true;
-    try{await setDoc(referenciaVideo,datos);}
+    try{
+      await runTransaction(db,async tx=>{
+        const remoto=await tx.get(referenciaVideo);
+        if(remoto.exists()){
+          const existente=remoto.data()||{};
+          if(existente.creadoPorUid!==uid||existente.categoria!==datos.categoria||existente.creadoEn!==datos.creadoEn||existente.tipoRegistro!=="video"||existente.archivoNombre!==datos.archivoNombre||Number(existente.tamano)!==Number(datos.tamano))
+            throw new Error("El identificador del video ya existe con otros datos; se conserva el archivo local para revisión.");
+          return;
+        }
+        tx.set(referenciaVideo,datos);
+      });
+    }
     catch(error){
       sincronizado=false;
       const pendientes=leerPendientesVideoLocal();
