@@ -3064,15 +3064,9 @@ function iniciarSincronizacionNube() {
                 respaldarEnLocalStorage();
 
                 for (const pLocal of partidosFinales) {
-                    try {
-                        await setDoc(doc(db, "torito_partidos", String(pLocal.id)), {
-                            ...pLocal,
-                            actualizadoPor: usuarioGuardado,
-                            actualizadoEl: new Date().toISOString()
-                        });
-                    } catch (error) {
-                        console.error("No se pudo migrar un partido local:", pLocal.id, error);
-                        actualizarIndicadorGuardado("offline", "⚠️ Hay partidos pendientes de sincronizar");
+                    const guardado = await guardarPartidoEnNube(pLocal);
+                    if (!guardado) {
+                        console.warn("Quedó pendiente la migración de un partido local:", pLocal.id);
                     }
                 }
                 return;
@@ -3096,15 +3090,9 @@ function iniciarSincronizacionNube() {
                 partidosFinales = [...mapa.values()];
 
                 for (const pendiente of pendientesDeSubir) {
-                    try {
-                        await setDoc(doc(db, "torito_partidos", String(pendiente.id)), {
-                            ...pendiente,
-                            actualizadoPor: usuarioGuardado,
-                            actualizadoEl: new Date().toISOString()
-                        });
-                    } catch (error) {
-                        console.error("No se pudo recuperar un partido local:", pendiente.id, error);
-                        actualizarIndicadorGuardado("offline", "⚠️ Hay partidos pendientes de sincronizar");
+                    const guardado = await guardarPartidoEnNube(pendiente);
+                    if (!guardado) {
+                        console.warn("Quedó pendiente la recuperación de un partido local:", pendiente.id);
                     }
                 }
             }
