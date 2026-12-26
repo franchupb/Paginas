@@ -218,3 +218,10 @@ test("los documentos globales históricos siguen disponibles para Fran", async (
     await assertSucceeds(getDoc(doc(db, collectionName, id)));
   }
 });
+
+test("Liana no puede crear registros con categoria y division contradictorias", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_jugadoras", "categoria-inconsistente"), {
+    nombre: "Registro inconsistente", categoria: "Primera", division: "Sub 14"
+  }));
+});
