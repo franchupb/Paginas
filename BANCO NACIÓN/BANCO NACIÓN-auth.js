@@ -26,8 +26,12 @@ export function normalizarUsuarioBANCO_NACION(usuario) {
 }
 
 export function correoTecnicoBANCO_NACION(usuario) {
-  const limpio = normalizarUsuarioBANCO_NACION(usuario);
-  if (!limpio) throw new Error("Ingresá un nombre de usuario válido.");
+  const entrada = String(usuario || "").trim();
+  // Permite ingresar con el correo real de Firebase Authentication o con el
+  // nombre de usuario histórico que utiliza el correo técnico del proyecto.
+  if (entrada.includes("@")) return entrada.toLowerCase();
+  const limpio = normalizarUsuarioBANCO_NACION(entrada);
+  if (!limpio) throw new Error("Ingresá un nombre de usuario o correo válido.");
 
   // Se conserva la distinción entre las dos cuentas llamadas Kevin.
   // Los alias pertenecen exclusivamente al proyecto de BANCO_NACION.
