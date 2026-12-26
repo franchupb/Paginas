@@ -144,7 +144,20 @@ function renderInventory(){
   const list=inventory.map(item=>({...item,usb:statsFor(item)}))
     .filter(x=>(x.name+" "+x.id+" "+x.area).toLowerCase().includes(q));
   list.sort((a,b)=>sort==="count"?(b.count??-1)-(a.count??-1):sort==="size"?b.usb.total-a.usb.total:a.name.localeCompare(b.name,"es"));
-  $("inventoryBody").innerHTML=list.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.id)+'</small></td><td>'+(x.count==null?"No disponible":fmt(x.count))+'</td><td><span class="cfg-tag">'+esc(x.area)+'</span></td><td>'+fmt(x.usb.files)+'<br><small>'+fmt(x.usb.images)+' img · '+fmt(x.usb.videos)+' video · '+fmt(x.usb.pdf)+' PDF</small></td><td>'+bytes(x.usb.total)+'</td><td>'+(x.error?'<span title="'+esc(x.error)+'">Sin acceso</span>':"Consultado")+'</td></tr>').join("")||'<tr><td colspan="6" class="cfg-empty">No hay resultados para ese filtro.</td></tr>';
+  $("inventoryBody").innerHTML=list.map(x=>{
+    let typeDetail="";
+    if(x.id==="torito_biblioteca_ejercicios"&&Array.isArray(x.docs)){
+      const counts={};
+      x.docs.forEach(d=>{
+        const data=d.data()||{};
+        const area=String(data.areaKey||data.area||data.tipo||"Sin clasificar");
+        const label=/fisica|f[ií]sica/i.test(area)?"Preparación física":/tact|táct/i.test(area)?"Técnico-táctico":area;
+        counts[label]=(counts[label]||0)+1;
+      });
+      typeDetail=Object.entries(counts).map(([k,v])=>k+": "+fmt(v)).join(" · ");
+    }
+    return '<tr><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.id)+'</small></td><td>'+(x.count==null?"No disponible":fmt(x.count))+'</td><td><span class="cfg-tag">'+esc(x.area)+'</span>'+(typeDetail?'<br><small>'+esc(typeDetail)+'</small>':"")+'</td><td>'+fmt(x.usb.files)+'<br><small>'+fmt(x.usb.images)+' img · '+fmt(x.usb.videos)+' video · '+fmt(x.usb.pdf)+' PDF</small></td><td>'+bytes(x.usb.total)+'</td><td>'+(x.error?'<span title="'+esc(x.error)+'">Sin acceso</span>':"Consultado")+'</td></tr>';
+  }).join("")||'<tr><td colspan="6" class="cfg-empty">No hay resultados para ese filtro.</td></tr>';
 }
 $("searchInventory").addEventListener("input",renderInventory);
 $("sortInventory").addEventListener("change",renderInventory);
