@@ -2913,7 +2913,7 @@ const firebaseConfig = {
     const datos=legado.data()?.datos||{},resumen={migradas:0,existentes:0,vacias:0};
     for(const categoria of categoriasGymPermitidas){
       const seccion=clavesGymDeCategoria(datos,categoria);
-      if(!Object.keys(seccion).length){resumen.vacias++;continue;}
+      if(!Object.keys(seccion).length)resumen.vacias++;
       const destino=referenciaCategoriaGym(categoria);
       const creada=await runTransaction(dbCloud,async tx=>{
         const actual=await tx.get(destino);
