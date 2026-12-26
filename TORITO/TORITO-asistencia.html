@@ -3112,6 +3112,9 @@ async function guardarSesionAsistenciaConRevision(id, sesion) {
     const actual = await transaccion.get(referencia);
     const datosActuales = actual.exists() ? (actual.data() || {}) : {};
     const categoriaRemota = datosActuales.categoria || datosActuales.division || "";
+    if (actual.exists() && normalizarCategoria(categoriaRemota) !== normalizarCategoria(sesion.categoria)) {
+      throw new Error("La sesión remota pertenece a otra categoría. Se bloqueó el guardado para evitar mezclar asistencias.");
+    }
     if (actual.exists() && !puedeGestionarAsistencia(categoriaRemota)) {
       throw new Error("La sesión remota pertenece a una categoría que tu perfil no puede gestionar.");
     }
