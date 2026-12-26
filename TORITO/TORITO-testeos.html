@@ -2556,6 +2556,7 @@ let posicionesPorJugadora={};
 let timeoutGuardado=null;
 const revisionesPlanillasTesteos=Object.create(null);
 const colasGuardadoPlanillasTesteos=Object.create(null);
+const revisionesBibliotecaTesteos=new Map();
 
 async function guardarPlanillaTesteosConRevision(clave,payload){
   if(!Number.isInteger(revisionesPlanillasTesteos[clave])){
@@ -3834,6 +3835,7 @@ function escribirBibliotecaLocal(datos){
 async function cargarBiblioteca(){
 
   const division=document.getElementById("selectDivision").value;
+  revisionesBibliotecaTesteos.clear();
   const mapa=new Map();
   const operativas=new Map();
 
@@ -3886,6 +3888,8 @@ async function cargarBiblioteca(){
           data.division===division&&
           data.clave
         ){
+          const revisionBiblioteca=Number.isInteger(data._syncRevision)&&data._syncRevision>=0?data._syncRevision:0;
+          revisionesBibliotecaTesteos.set(d.id,revisionBiblioteca);
           mapa.set(data.clave,{...data,idBiblioteca:d.id});
         }else if(data?.tipo!=="biblioteca_testeos"){
           agregarOperativa({...data,clave:data.clave||d.id});
@@ -4137,16 +4141,27 @@ window.guardarPlanillaEnBiblioteca=async function(){
       // Evita que un segundo dispositivo sobrescriba cambios más recientes.
       await guardarPlanillaTesteosConRevision(clave,payload);
 
-      const referenciaBiblioteca = doc(db,"torito_testeos_torito","__biblioteca__"+clave);
-      await runTransaction(db,async transaccion=>{
+      const idBiblioteca="__biblioteca__"+clave;
+      const referenciaBiblioteca = doc(db,"torito_testeos_torito",idBiblioteca);
+      const revisionEsperadaBiblioteca=revisionesBibliotecaTesteos.get(idBiblioteca)??0;
+      const revisionNuevaBiblioteca=await runTransaction(db,async transaccion=>{
         const actual=await transaccion.get(referenciaBiblioteca);
         const remoto=actual.exists()?actual.data()||{}:{};
-        if(actual.exists()&&normalizarCategoriaTesteos(remoto.division)!==normalizarCategoriaTesteos(division)){
+        const categoriaRemota=remoto.division||remoto.categoria||"";
+        if(actual.exists()&&normalizarCategoriaTesteos(categoriaRemota)!==normalizarCategoriaTesteos(division)){
           throw new Error("La entrada de Biblioteca Test ya pertenece a otra categoría. No se sobrescribió.");
         }
         const revision=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
-        transaccion.set(referenciaBiblioteca,{...snapshot,_syncRevision:revision+1});
+        if(revision!==revisionEsperadaBiblioteca){
+          const error=new Error("La entrada de Biblioteca Test cambió desde otro dispositivo. Se conservó la copia local y no se sobrescribió la nube.");
+          error.code="torito/biblioteca-conflict";
+          throw error;
+        }
+        const siguiente=revision+1;
+        transaccion.set(referenciaBiblioteca,{...snapshot,_syncRevision:siguiente});
+        return siguiente;
       });
+      revisionesBibliotecaTesteos.set(idBiblioteca,revisionNuevaBiblioteca);
 
       actualizarEstadoNube("","☁️ Guardado en la nube");
       estado.textContent="Planilla guardada en Biblioteca Test.";
