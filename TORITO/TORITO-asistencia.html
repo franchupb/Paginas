@@ -3123,7 +3123,7 @@ async function guardarSesionAsistenciaConRevision(id, sesion) {
       throw new Error("La asistencia cambió desde otro dispositivo. Actualizá la información antes de volver a guardar.");
     }
     const siguiente = revisionRemota + 1;
-    transaccion.set(referencia, { ...sesion, _syncRevision: siguiente });
+    transaccion.set(referencia, { ...sesion, categoria: sesion.categoria || sesion.division, _syncRevision: siguiente });
     return siguiente;
   });
   sesion._syncRevision = revisionNueva;
