@@ -2989,8 +2989,7 @@ async function guardarPartidoEnNube(partido) {
 }
 
 async function eliminarPartidoEnNube(id, revisionEsperada = 0, categoriaEsperada = "") {
-    const partidoLocal = partidos.find(p => String(p.id) === String(id));
-    if (!puedeEliminar || !puedeGestionarCategoriaPartido(partidoLocal?.division)) {
+    if (!puedeEliminar || !puedeGestionarCategoriaPartido(categoriaEsperada)) {
         throw new Error("No tenés permiso para eliminar partidos de esta categoría.");
     }
     respaldarEnLocalStorage();
