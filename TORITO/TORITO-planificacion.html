@@ -4394,10 +4394,12 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
 
     // No sobrescribir Firestore hasta haber confirmado la lectura inicial.
     if (planificacionNubeLista && typeof window.guardarPlanificacionEnNube === "function") {
+      const categoriaSincronizada = categoriaActual;
+      const registroSincronizado = JSON.parse(JSON.stringify(almacen[categoriaSincronizada][claveSemanaActual]));
       ultimaSincronizacionPlanificacion = window.guardarPlanificacionEnNube(
-        categoriaActual,
+        categoriaSincronizada,
         claveSemanaActual,
-        almacen[categoriaActual][claveSemanaActual]
+        registroSincronizado
       );
       ultimaSincronizacionPlanificacion.then(() => {
           actualizarEstadoGuardado(
@@ -4408,9 +4410,9 @@ function guardarDatosAutomaticamente(mostrarMensaje = false) {
         .catch(error => {
           console.error("Error al guardar planificación en Firebase:", error);
           const respaldoCreado = registrarConflictoPlanificacion(
-            categoriaActual,
+            categoriaSincronizada,
             claveSemanaActual,
-            almacen[categoriaActual][claveSemanaActual],
+            registroSincronizado,
             error
           );
           actualizarEstadoGuardado(
