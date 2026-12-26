@@ -8,7 +8,7 @@ service firebase.storage {
     function activeProfile() { return signedIn() && profile().activo == true; }
     function categoryAllowed(category) {
       return activeProfile() && (
-        profile().rol == 'admin' ||
+        profile().rol in ['admin', 'administrador', 'superadmin'] ||
         (profile().categorias is list && profile().categorias.hasAny([category])) ||
         profile().categoria == category
       );
