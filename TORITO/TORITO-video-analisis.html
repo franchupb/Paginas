@@ -1656,19 +1656,56 @@ $("btnGenerarInformeIA").addEventListener("click",()=>generarInformePitchReplayI
 $("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){if(seleccionUSBVideo)await guardarArchivoUSB(seleccionUSBVideo.file,seleccionUSBVideo.reference,metadata);else await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="También podés usar un archivo local.";}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
 $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{const editando=!!registroEditando;await guardarEvento(e);cerrarModal("modalEvento");$("eventoTipo").disabled=false;estado(editando?"Análisis actualizado correctamente.":"Análisis guardado.","ok");}catch(err){estado(err.message,"error");alert(err.message);}});
 $("listaVideos").addEventListener("click",e=>{const ver=e.target.closest("[data-ver]"),del=e.target.closest("[data-borrar-video]");if(ver){const v=videos.find(x=>x.id===ver.dataset.ver);if(v)reproducirVideo(v);}if(del)eliminarRegistro(del.dataset.borrarVideo).catch(err=>estado(err.message,"error"));});
+async function persistirVinculoUSB(item,elegido){
+ asegurarAcceso();
+ const uid=auth.currentUser.uid,cat=String(item.categoria||"");
+ if(normalizarCategoria(cat)!==normalizarCategoria(categoria()))throw new Error("El video ya no pertenece a la categoría seleccionada. Actualizá la biblioteca antes de revincularlo.");
+ const file=elegido?.file,ref=elegido?.reference;
+ if(!file||!ref?.path)throw new Error("No se recibió una referencia válida del archivo seleccionado.");
+ if(!(file.type||"").startsWith("video/")&&!/\.(mp4|m4v|mov|webm|ogv|avi|mkv)$/i.test(file.name))throw new Error("El archivo elegido no parece ser un video.");
+ const size=Number(item.tamano),modified=Number(file.lastModified)||0;
+ if(!(size>0)||Number(file.size)!==size)throw new Error("El tamaño del archivo no coincide con el original registrado. No se modificó el vínculo.");
+ const cambios={archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:size,storageMode:"usb",usbPath:ref.path,usbSource:ref.source||"usb",usbLastModified:modified,usbVinculoActualizadoEn:new Date().toISOString(),usbVinculoActualizadoPorUid:uid};
+ if(item.syncPending){
+  if(item.creadoPorUid!==uid)throw new Error("Solo la cuenta que creó esta ficha puede modificar su vínculo pendiente.");
+  const pendientes=leerPendientesVideoLocal(),indice=pendientes.findIndex(x=>x.id===item.id&&clavePendienteVideo(x)===clavePendienteVideo(item));
+  if(indice<0)throw new Error("La ficha pendiente cambió o ya no está en la cola local. Actualizá la biblioteca antes de continuar.");
+  const pendiente=pendientes[indice];
+  if(pendiente.usbPath!==item.usbPath||pendiente.archivoNombre!==item.archivoNombre||Number(pendiente.tamano)!==size||Number(pendiente.usbLastModified||0)!==Number(item.usbLastModified||0))
+   throw new Error("La ficha pendiente fue modificada en otra operación. No se sobrescribió.");
+  pendientes[indice]={...pendiente,...cambios};
+  guardarPendientesVideoLocal(pendientes);
+  videosLocales=videosLocales.map(x=>x.id===item.id?{...x,...cambios}:x);
+  return "cola";
+ }
+ if(item.creadoPorUid!==uid)throw new Error("Por seguridad, solo quien creó esta ficha puede guardar un nuevo vínculo USB/SSD.");
+ if(!navigator.onLine)throw new Error("Para guardar el nuevo vínculo en la nube necesitás conexión. No se modificó la ficha.");
+ const referencia=doc(db,COLECCION,item.id);
+ await runTransaction(db,async tx=>{
+  const snap=await tx.get(referencia);
+  if(!snap.exists())throw new Error("La ficha ya no existe en la nube. No se modificó el vínculo.");
+  const remoto=snap.data()||{};
+  if(remoto.tipoRegistro!=="video"||remoto.storageMode!=="usb"||remoto.creadoPorUid!==uid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
+   throw new Error("La ficha cambió de propietario, categoría o tipo. No se modificó el vínculo.");
+  if(remoto.usbPath!==item.usbPath||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano)!==size||Number(remoto.usbLastModified||0)!==Number(item.usbLastModified||0))
+   throw new Error("Otro dispositivo modificó el vínculo desde que abriste esta ficha. Actualizá la biblioteca y volvé a intentarlo.");
+  tx.update(referencia,cambios);
+ });
+ return "nube";
+}
 $("playerWrap").addEventListener("click",async e=>{
  const boton=e.target.closest("[data-relink-usb]");if(!boton)return;
  try{const item=videos.find(v=>v.id===boton.dataset.relinkUsb);if(!item||item.storageMode!=="usb")throw new Error("No se encontró el vínculo USB/SSD.");
   const detalles=$("usbMediaDetails");if(detalles)detalles.open=true;
   const elegido=await window.TORITO_USB_MEDIA?.pickVideoFile();if(!elegido)return;
   const esperado={name:item.archivoNombre,size:Number(item.tamano),lastModified:Number(item.usbLastModified)||0},actual={name:elegido.file.name,size:Number(elegido.file.size),lastModified:Number(elegido.file.lastModified)||0};
-  if(!(elegido.file.type||"").startsWith("video/")&&!/\.(mp4|m4v|mov|webm|ogv|avi|mkv)$/i.test(elegido.file.name))throw new Error("El archivo elegido no parece ser un video.");
-  if(!(esperado.size>0)||actual.size!==esperado.size)throw new Error("El tamaño del archivo no coincide con el original registrado. No se modificó el vínculo.");
-  const identidadExacta=esperado.name===actual.name&&(!esperado.lastModified||!actual.lastModified||esperado.lastModified===actual.lastModified);
-  if(!identidadExacta&&!confirm("El archivo seleccionado tiene un nombre o una fecha de modificación diferente al registrado. El tamaño coincide, pero TORITO no puede verificar que el contenido sea idéntico.\n\n¿Querés usarlo igualmente solo durante esta sesión? La ficha guardada en la nube no se modificará y tendrás que volver a vincularlo después de recargar."))return;
-  liberarArchivoLocal(item.id);const url=URL.createObjectURL(elegido.file);archivosLocales.set(item.id,url);const actualizado={...item,localURL:url,localUnavailable:false,usbNeedsReselect:false};
-  videos=videos.map(v=>v.id===item.id?actualizado:v);reproducirVideo(actualizado);
-  if(!identidadExacta)estado("Archivo renombrado/reemplazado vinculado solo en esta sesión. La ficha original permanece sin cambios.","warn");
+  const identidadExacta=esperado.name===actual.name&&esperado.size===actual.size&&(!esperado.lastModified||!actual.lastModified||esperado.lastModified===actual.lastModified);
+  if(!identidadExacta&&!confirm("El archivo seleccionado tiene un nombre o una fecha de modificación diferente al registrado. El tamaño coincide, pero TORITO no puede verificar que el contenido sea idéntico.\n\n¿Confirmás que seleccionaste el video correcto y querés actualizar su vínculo permanente?"))return;
+  const guardado=await persistirVinculoUSB(item,elegido);
+  liberarArchivoLocal(item.id);const url=URL.createObjectURL(elegido.file);archivosLocales.set(item.id,url);
+  const actualizado={...item,archivoNombre:elegido.file.name,contentType:elegido.file.type||"video/mp4",usbPath:elegido.reference.path,usbSource:elegido.reference.source||"usb",usbLastModified:Number(elegido.file.lastModified)||0,localURL:url,localUnavailable:false,usbNeedsReselect:false,syncPending:guardado==="cola"?true:false};
+  videos=videos.map(v=>v.id===item.id?actualizado:v);videosLocales=videosLocales.map(v=>v.id===item.id?actualizado:v);reproducirVideo(actualizado);
+  estado(guardado==="nube"?"Vínculo USB/SSD actualizado y guardado en la nube.":"Vínculo actualizado en la cola local; se sincronizará junto con la ficha pendiente.","ok");
  }catch(error){estado(error.message,"error");alert(error.message);}
 });
 $("listaClips").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-evento]"),borrar=e.target.closest("[data-borrar-evento]"),b=e.target.closest("[data-ir-clip]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarEvento);}catch(err){estado(err.message,"error");alert(err.message);}return;}if(borrar){eliminarRegistro(borrar.dataset.borrarEvento).catch(err=>estado(err.message,"error"));return;}if(!b)return;const clip=clips.find(x=>x.id===b.dataset.irClip),v=$("playerWrap").querySelector("video");if(v&&clip){clipActivo={fin:clip.fin};v.currentTime=clip.inicio;v.play();}});
