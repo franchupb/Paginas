@@ -6515,6 +6515,7 @@ window.addEventListener("storage",evento=>{
     setDoc,
     deleteDoc,
     getDoc,
+    runTransaction,
     query,
     where,
     or
@@ -6630,16 +6631,51 @@ window.addEventListener("storage",evento=>{
   const coleccionInformesLegacy = collection(dbInformes, "torito_informes_partidos");
   let idsInformesNube = new Set();
 
+  async function guardarInformeConRevision(partido) {
+    if (!partido || partido.id == null) return;
+    const categoria = partido.division || partido.categoria;
+    if (!categoriaPermitidaInforme(categoria) || !puedeEditarInformes()) {
+      throw new Error("Tu perfil no tiene permiso para editar informes de esta categoría.");
+    }
+    const referencia = doc(dbInformes, "informes_partidos", String(partido.id));
+    const revisionEsperada = Number.isInteger(partido._syncRevision) && partido._syncRevision >= 0
+      ? partido._syncRevision
+      : 0;
+    const revisionNueva = await runTransaction(dbInformes, async transaccion => {
+      const actual = await transaccion.get(referencia);
+      const remoto = actual.exists() ? (actual.data() || {}) : {};
+      if (actual.exists()) {
+        const categoriaRemota = remoto.division || remoto.categoria || "";
+        if (!categoriaPermitidaInforme(categoriaRemota)) {
+          throw new Error("El informe remoto pertenece a otra categoría. No se sobrescribieron sus datos.");
+        }
+        if (String(categoriaRemota).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"") !==
+            String(categoria).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")) {
+          throw new Error("El identificador ya pertenece a un informe de otra categoría.");
+        }
+      }
+      const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0
+        ? remoto._syncRevision
+        : 0;
+      if (revisionRemota !== revisionEsperada) {
+        throw new Error("El informe cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
+      }
+      const siguiente = revisionRemota + 1;
+      transaccion.set(referencia, {
+        ...partido,
+        actualizadoEn: new Date().toISOString(),
+        _syncRevision: siguiente
+      }, { merge: true });
+      return siguiente;
+    });
+    partido._syncRevision = revisionNueva;
+    return revisionNueva;
+  }
+
   window.guardarInformesFirebase = async function(lista) {
     if(!puedeEditarInformes())throw new Error("Tu perfil no tiene permiso para editar informes.");
     const actuales = (Array.isArray(lista) ? lista : []).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
-    for (const partido of actuales) {
-      await setDoc(
-        doc(dbInformes, "informes_partidos", String(partido.id)),
-        { ...partido, actualizadoEn: partido.actualizadoEn || new Date().toISOString() },
-        { merge: true }
-      );
-    }
+    for (const partido of actuales) await guardarInformeConRevision(partido);
   };
 
   // Solo se elimina de la nube cuando el usuario borra explícitamente ese informe.
@@ -6647,11 +6683,15 @@ window.addEventListener("storage",evento=>{
     if (!id) return;
     if(!puedeEliminarInformes())throw new Error("Tu perfil no tiene permiso para eliminar informes.");
     const referencia=doc(dbInformes,"informes_partidos",String(id));
-    const actual=await getDoc(referencia);
-    if(!actual.exists())return;
-    const registro={id:actual.id,...actual.data()};
-    if(!categoriaPermitidaInforme(registro.division||registro.categoria))throw new Error("No podés eliminar informes de otra categoría.");
-    await deleteDoc(referencia);
+    await runTransaction(dbInformes, async transaccion => {
+      const actual=await transaccion.get(referencia);
+      if(!actual.exists())return;
+      const registro=actual.data()||{};
+      if(!categoriaPermitidaInforme(registro.division||registro.categoria)) {
+        throw new Error("No podés eliminar informes de otra categoría.");
+      }
+      transaccion.delete(referencia);
+    });
   };
 
   async function procesarInformesRemotos(snapshot,recuperarLocales){
@@ -6662,7 +6702,7 @@ window.addEventListener("storage",evento=>{
     if (recuperarLocales && pendientes.length && puedeEditarInformes()) {
       try {
         for (const partido of pendientes.filter(p=>categoriaPermitidaInforme(p.division||p.categoria))) {
-          await setDoc(doc(dbInformes, "informes_partidos", String(partido.id)), partido);
+          await guardarInformeConRevision(partido);
           idsInformesNube.add(String(partido.id));
         }
         console.info("TORITO: informes locales recuperados en Firestore:", pendientes.length);
