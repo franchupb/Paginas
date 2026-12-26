@@ -2828,30 +2828,40 @@ window.firebasePlanificacionReady = (async () => {
 
   window.toritoMigrarPlanificacionPorCategoria = async () => {
     exigirAdminPlanificacion();
-    const legado = await getDoc(referencia);
-    if (!legado.exists()) return { migradas: 0, existentes: 0, vacias: 0 };
-    const datos = normalizarSemanasPlanificacion(legado.data()?.datos);
     const resumen = { migradas: 0, existentes: 0, vacias: 0 };
     for (const categoria of categoriasPlanificacionPermitidas) {
-      const claveLegada = Object.keys(datos).find(item => normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria));
-      const semanas = claveLegada ? normalizarSemanasPlanificacion(datos[claveLegada]) : {};
-      if (!Object.keys(semanas).length) resumen.vacias++;
       const destino = referenciaCategoriaPlanificacion(categoria);
-      const creada = await runTransaction(db, async transaccion => {
-        const actual = await transaccion.get(destino);
+      // La lectura del documento legado se hace DENTRO de la transacción.
+      // Así, una escritura simultánea del cliente anterior fuerza el reintento
+      // de Firestore y no deja una copia de categoría basada en datos obsoletos.
+      const resultado = await runTransaction(db, async transaccion => {
+        const [actual, legado] = await Promise.all([
+          transaccion.get(destino),
+          transaccion.get(referencia)
+        ]);
+        if (!legado.exists()) return "vacia";
+        const datos = normalizarSemanasPlanificacion(legado.data()?.datos);
+        const claveLegada = Object.keys(datos).find(item =>
+          normalizarCategoriaPermisoPlanificacion(item) === normalizarCategoriaPermisoPlanificacion(categoria)
+        );
+        const semanas = claveLegada ? normalizarSemanasPlanificacion(datos[claveLegada]) : {};
+        if (!Object.keys(semanas).length) return "vacia";
         if (actual.exists()) {
           const datosActuales = normalizarSemanasPlanificacion(actual.data()?.datos);
-          // Un destino vacío puede haber sido creado por una migración anterior
-          // antes de que aparecieran datos en el documento legado. Completarlo
-          // es seguro; nunca se reemplaza una categoría que ya tenga semanas.
-          if (Object.keys(datosActuales).length || !Object.keys(semanas).length) return false;
+          if (Object.keys(datosActuales).length) return "existente";
         }
-        const documento = { categoria, datos: semanas, migradoDesde: "torito_planificacionTORITO/principal", actualizado: serverTimestamp(), versionEstructura: 2 };
+        const documento = {
+          categoria, datos: semanas,
+          migradoDesde: "torito_planificacionTORITO/principal",
+          actualizado: serverTimestamp(), versionEstructura: 2
+        };
         medirDocumentoPlanificacionSeguro(documento);
         transaccion.set(destino, documento);
-        return true;
+        return "migrada";
       });
-      if (creada) resumen.migradas++; else resumen.existentes++;
+      if (resultado === "migrada") resumen.migradas++;
+      else if (resultado === "existente") resumen.existentes++;
+      else resumen.vacias++;
     }
     return resumen;
   };
