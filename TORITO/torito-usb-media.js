@@ -386,6 +386,9 @@
           if (!item || !isVideo(item.type)) throw new Error("El archivo seleccionado ya no está disponible como video.");
           const file = await getFile(item);
           if (!file) throw new Error("No se pudo leer el video. Reconectá el USB/SSD y volvé a intentar.");
+          if (!sameFileIdentity({ name:file.name, size:file.size, lastModified:file.lastModified }, item)) {
+            throw new Error("El archivo cambió desde la última actualización de la lista. Actualizá el USB/SSD y volvé a seleccionarlo.");
+          }
           state.pendingPickerResolve = null;
           resolve({ file, reference: { path:item.path, name:item.name, type:item.type, size:item.size, lastModified:item.lastModified, source:item.source || "usb" } });
           status("Video seleccionado para Vídeo análisis. El archivo sigue en el USB/SSD.", "ok");
