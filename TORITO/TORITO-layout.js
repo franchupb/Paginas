@@ -561,6 +561,136 @@
       .barra-superior .textos-club h1 { font-size: 14px !important; }
       .barra-superior .nombre-perfil { max-width: 60px !important; }
     }
+
+    /* CONTRASTE WCAG: estados interactivos coherentes con el tema oscuro. */
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio.activo,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a.activo {
+      background:#f47721!important;
+      color:#ffffff!important;
+      border:1px solid #ff9a52!important;
+      box-shadow:0 2px 8px rgba(244,119,33,.2)!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:hover,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio.activo:hover,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a.activo:hover {
+      background:#dc5e0b!important;
+      color:#ffffff!important;
+      border-color:#ffad70!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:focus-visible,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:focus-visible,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:focus-visible {
+      outline:3px solid #ffad70!important;
+      outline-offset:3px!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:not(.activo) {
+      background:transparent!important;
+      color:#d4dbe5!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:not(.activo):hover,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:hover {
+      background:#2a3544!important;
+      color:#ffffff!important;
+    }
+
+    /* Secundarios claros pasan a outline oscuro; texto siempre claro. */
+    html[data-torito-tema="oscuro"] main .boton-secundario,
+    html[data-torito-tema="oscuro"] main .btn-secondary,
+    html[data-torito-tema="oscuro"] main button.btn-secondary,
+    html[data-torito-tema="oscuro"] main a.btn-secondary,
+    html[data-torito-tema="oscuro"] main .boton-outline,
+    html[data-torito-tema="oscuro"] main .btn-outline {
+      background:#1e242d!important;
+      color:#f3f4f6!important;
+      border:1px solid #3a4352!important;
+      box-shadow:none!important;
+    }
+    html[data-torito-tema="oscuro"] main .boton-secundario:hover,
+    html[data-torito-tema="oscuro"] main .btn-secondary:hover,
+    html[data-torito-tema="oscuro"] main .boton-outline:hover,
+    html[data-torito-tema="oscuro"] main .btn-outline:hover {
+      background:#303a49!important;
+      color:#ffffff!important;
+      border-color:#f47721!important;
+    }
+
+    /* Controles, chips y botones comunes: sin combinaciones claro-sobre-claro. */
+    html[data-torito-tema="oscuro"] main button,
+    html[data-torito-tema="oscuro"] main [role="button"],
+    html[data-torito-tema="oscuro"] main a[class*="boton"],
+    html[data-torito-tema="oscuro"] main a[class*="btn"],
+    html[data-torito-tema="oscuro"] main .chip,
+    html[data-torito-tema="oscuro"] main .badge,
+    html[data-torito-tema="oscuro"] main .tag,
+    html[data-torito-tema="oscuro"] main .pill {
+      color:#f3f4f6;
+    }
+    html[data-torito-tema="oscuro"] main button:not(.btn-primary):not(.btn-danger):not(.btn-success):not(.btn-warning):not(.btn-naranja):not([class*="primario"]):not([class*="guardar"]):not([class*="eliminar"]),
+    html[data-torito-tema="oscuro"] main [role="button"]:not(.btn-primary):not(.btn-danger),
+    html[data-torito-tema="oscuro"] main .chip:not(.activo):not(.selected),
+    html[data-torito-tema="oscuro"] main .badge:not(.activo):not(.selected),
+    html[data-torito-tema="oscuro"] main .tag:not(.activo):not(.selected),
+    html[data-torito-tema="oscuro"] main .pill:not(.activo):not(.selected) {
+      background-color:#1e242d!important;
+      color:#f3f4f6!important;
+      border-color:#3a4352!important;
+    }
+    html[data-torito-tema="oscuro"] main button:hover:not(:disabled),
+    html[data-torito-tema="oscuro"] main [role="button"]:hover,
+    html[data-torito-tema="oscuro"] main .chip:hover,
+    html[data-torito-tema="oscuro"] main .badge:hover,
+    html[data-torito-tema="oscuro"] main .tag:hover,
+    html[data-torito-tema="oscuro"] main .pill:hover {
+      border-color:#f47721!important;
+    }
+    html[data-torito-tema="oscuro"] main button:focus-visible,
+    html[data-torito-tema="oscuro"] main a:focus-visible,
+    html[data-torito-tema="oscuro"] main [role="button"]:focus-visible,
+    html[data-torito-tema="oscuro"] main input:focus-visible,
+    html[data-torito-tema="oscuro"] main select:focus-visible,
+    html[data-torito-tema="oscuro"] main textarea:focus-visible {
+      outline:3px solid #ffad70!important;
+      outline-offset:2px!important;
+    }
+    html[data-torito-tema="oscuro"] main button:active:not(:disabled),
+    html[data-torito-tema="oscuro"] main [role="button"]:active {
+      background-color:#394657!important;
+      color:#ffffff!important;
+      border-color:#f47721!important;
+    }
+    html[data-torito-tema="oscuro"] main button:disabled,
+    html[data-torito-tema="oscuro"] main button[aria-disabled="true"],
+    html[data-torito-tema="oscuro"] main [role="button"][aria-disabled="true"] {
+      background:#252d38!important;
+      color:#aab6c6!important;
+      border-color:#3a4352!important;
+      opacity:1!important;
+      cursor:not-allowed!important;
+      box-shadow:none!important;
+    }
+    html[data-torito-tema="oscuro"] main .btn-primary,
+    html[data-torito-tema="oscuro"] main .btn-naranja,
+    html[data-torito-tema="oscuro"] main [class*="primario"],
+    html[data-torito-tema="oscuro"] main [class*="guardar"] {
+      background:#f47721!important;
+      color:#ffffff!important;
+      border-color:#f47721!important;
+    }
+    html[data-torito-tema="oscuro"] main .btn-primary:hover,
+    html[data-torito-tema="oscuro"] main .btn-naranja:hover,
+    html[data-torito-tema="oscuro"] main [class*="primario"]:hover,
+    html[data-torito-tema="oscuro"] main [class*="guardar"]:hover {
+      background:#dc5e0b!important;
+      color:#ffffff!important;
+      border-color:#ffad70!important;
+    }
+    html[data-torito-tema="oscuro"] main .btn-danger,
+    html[data-torito-tema="oscuro"] main [class*="eliminar"],
+    html[data-torito-tema="oscuro"] main [class*="danger"] {
+      color:#ffffff!important;
+    }
+
   `;
   document.head.appendChild(estilo);
 
