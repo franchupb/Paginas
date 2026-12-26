@@ -2860,11 +2860,14 @@ async function cargarJugadorasPorDivision(division){
         if(puedeVerCategoriaTesteos(registro.categoria||registro.division))listaTotal.push(registro);
       });
 
-      if(listaTotal.length===0){
+      // El documento legado contiene el plantel completo en una sola lectura.
+      // Solo administradores pueden usar ese fallback; para perfiles limitados,
+      // una consulta vacía no habilita descargar categorías ajenas.
+      if(listaTotal.length===0&&esAdminTesteos){
         const plantel=await getDoc(doc(db,"torito_plantel","jugadoras"));
 
         if(plantel.exists()&&Array.isArray(plantel.data().lista)){
-          listaTotal=plantel.data().lista.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division));
+          listaTotal=plantel.data().lista;
         }
       }
     }catch(error){
