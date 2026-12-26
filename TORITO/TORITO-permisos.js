@@ -56,6 +56,7 @@
   }
 
   function mostrarErrorInicializacion(error, tituloMensaje, detalleMensaje, enlaceAccion = null) {
+    resolverPermisosListos(null);
     console.error("TORITO: no se pudo completar la validación de permisos.", error);
     document.documentElement.classList.remove("torito-permisos-pendientes");
     const pantalla = document.createElement("main");
@@ -91,6 +92,15 @@
       }, { once: true });
     }
     document.getElementById("torito-espera-permisos")?.remove();
+  }
+
+  let resolverPermisosReady = null;
+  let permisosReadyResuelto = false;
+  window.TORITO_PERMISOS_READY = new Promise(resolve => { resolverPermisosReady = resolve; });
+  function resolverPermisosListos(valor) {
+    if (permisosReadyResuelto) return;
+    permisosReadyResuelto = true;
+    resolverPermisosReady?.(valor || null);
   }
 
   let perfilActivo = null;
@@ -561,6 +571,7 @@
           });
           if (!aplicarPermisos()) {
             window.TORITO_PERMISOS = null;
+            resolverPermisosListos(null);
             return;
           }
           // Si el layout ya existe, esta aplicación también cubre el menú.
@@ -569,6 +580,7 @@
           window.dispatchEvent(new CustomEvent("torito-permisos-listos", {
             detail: window.TORITO_PERMISOS
           }));
+          resolverPermisosListos(window.TORITO_PERMISOS);
           if (!refrescoInicialRealizado) {
             refrescoInicialRealizado = true;
             if (paginaActual() === "torito-asistencia.html") {
