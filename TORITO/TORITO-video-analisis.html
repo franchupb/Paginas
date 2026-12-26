@@ -292,40 +292,70 @@ async function hidratarVideosLocales(lista){
 }
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
 let sincronizacionVideosEnCurso=false;
+function clavePendienteVideo(item){return [item?.id||"",item?.creadoPorUid||"",item?.categoria||"",item?.creadoEn||""].join("|");}
+function sesionSyncVideosVigente(uid,perfil){ 
+ if(!uid||auth.currentUser?.uid!==uid||!permisos)return false;
+ const actual={uid:auth.currentUser.uid,rol:permisos.rol||"",puedeEditar:permisos.puedeEditar===true,categorias:[...(permisos.categorias||[])].map(normalizarCategoria).sort()};
+ return JSON.stringify(actual)===JSON.stringify(perfil);
+}
 async function sincronizarVideosPendientes(){
  const pendientes=leerPendientesVideoLocal();if(!pendientes.length)return;
  if(sincronizacionVideosEnCurso)return;
- if(!auth.currentUser||!navigator.onLine||!puedeEditar){actualizarEstadoVideosPendientes();return;}
+ const uid=auth.currentUser?.uid;
+ if(!uid||!navigator.onLine||!puedeEditar){actualizarEstadoVideosPendientes();return;}
+ const perfil={uid,rol:permisos?.rol||"",puedeEditar:permisos?.puedeEditar===true,categorias:[...(permisos?.categorias||[])].map(normalizarCategoria).sort()};
+ if(perfil.rol!=="admin"&&!perfil.categorias.length){actualizarEstadoVideosPendientes();return;}
  sincronizacionVideosEnCurso=true;
- const restantes=[];
- for(const item of pendientes){
-  const categoriaAutorizada=permisos?.rol==="admin"||permisos?.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(item.categoria));
-  if(!categoriaAutorizada||item.creadoPorUid!==auth.currentUser.uid){restantes.push(item);continue;}
-  try{
-   const referencia=doc(db,COLECCION,item.id);
-   await runTransaction(db,async tx=>{
-    const snapshot=await tx.get(referencia);
-    if(snapshot.exists()){
-     const remoto=snapshot.data()||{};
-     if(remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
-      throw new Error("El identificador del video ya existe con otros datos; se conserva la copia local para revisión.");
-     return;
-    }
-    const datos={...item};delete datos.id;delete datos.syncPending;
-    tx.set(referencia,datos);
-   });
-   const local=videosLocales.find(x=>x.id===item.id);if(local){local.syncPending=false;}
-  }catch(error){console.warn("Video pendiente de sincronización",item.id,error);restantes.push(item);}
+ const sincronizados=new Set();
+ let interrumpida=false;
+ try{
+  for(const item of pendientes){
+   if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
+   const categoriaAutorizada=perfil.rol==="admin"||perfil.categorias.includes(normalizarCategoria(item.categoria));
+   if(!categoriaAutorizada||item.creadoPorUid!==uid)continue;
+   try{
+    const referencia=doc(db,COLECCION,item.id);
+    await runTransaction(db,async tx=>{
+     const snapshot=await tx.get(referencia);
+     if(snapshot.exists()){
+      const remoto=snapshot.data()||{};
+      if(remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
+       throw new Error("El identificador del video ya existe con otros datos; se conserva la copia local para revisión.");
+      return;
+     }
+     const datos={...item};delete datos.id;delete datos.syncPending;
+     tx.set(referencia,datos);
+    });
+    if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
+    sincronizados.add(clavePendienteVideo(item));
+    const local=videosLocales.find(x=>x.id===item.id);if(local)local.syncPending=false;
+   }catch(error){
+    console.warn("Video pendiente de sincronización",item.id,error);
+    if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
+   }
+  }
+  if(interrumpida||!sesionSyncVideosVigente(uid,perfil)){
+   actualizarEstadoVideosPendientes();
+   return;
+  }
+  const colaActual=leerPendientesVideoLocal();
+  const restantes=colaActual.filter(item=>!sincronizados.has(clavePendienteVideo(item)));
+  guardarPendientesVideoLocal(restantes);
+  const idsRestantes=new Set(restantes.map(x=>x.id));
+  videos=videos.filter(v=>!v.syncPending||idsRestantes.has(v.id));
+  videosLocales=videosLocales.filter(v=>idsRestantes.has(v.id)||!sincronizados.has(clavePendienteVideo(v)));
+  actualizarEstadoVideosPendientes();renderizarVideos();
+  if(restantes.some(x=>x.creadoPorUid===uid)){
+   estado("Quedaron videos pendientes o sin autorización para sincronizar. Se conservaron sus fichas locales.","error");
+  }else{
+   estado("Las fichas de video pendientes de esta cuenta ya están sincronizadas. Los archivos originales siguen en el dispositivo donde se guardaron.","ok");
+  }
+ }catch(error){
+  console.error("No se pudo completar la sincronización de videos pendientes",error);
+  if(auth.currentUser?.uid===uid)estado("No se pudo completar la sincronización. La cola local se conserva para reintentar.","error");
+ }finally{
+  sincronizacionVideosEnCurso=false;
  }
- try{guardarPendientesVideoLocal(restantes);}
- catch(error){console.error("No se pudo actualizar la cola local de videos",error);sincronizacionVideosEnCurso=false;actualizarEstadoVideosPendientes();return;}
- const ids=new Set(restantes.map(x=>x.id));
- videos=videos.filter(v=>!v.syncPending||ids.has(v.id));
- videosLocales=videosLocales.filter(v=>ids.has(v.id));
- actualizarEstadoVideosPendientes();renderizarVideos();
- if(restantes.length)estado("Quedaron "+restantes.length+" video(s) pendientes o sin autorización para sincronizar. Se conservaron los archivos locales.","error");
- else estado("Los videos pendientes ya tienen sus fichas sincronizadas. Los archivos originales siguen en el dispositivo donde se guardaron.","ok");
- sincronizacionVideosEnCurso=false;
 }
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, registroEditando=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
