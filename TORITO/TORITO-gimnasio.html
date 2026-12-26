@@ -5523,7 +5523,9 @@ async function prepararConflictoPendiente(datosNube, revisionNube) {
 
 async function sincronizarGimnasioConNube() {
   try {
-    // La conexión a Firebase ocurre en segundo plano.
+    // Esperar la validación central del perfil antes de cualquier lectura protegida.
+    const permisos = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisos) throw new Error("No se pudo validar el perfil de TORITO.");
     await window.firebaseGimnasioReady;
 
     if (typeof window.cargarGimnasioNube !== "function") {
