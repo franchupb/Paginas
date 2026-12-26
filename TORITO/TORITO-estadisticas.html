@@ -2006,7 +2006,7 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
 
   if (nubeActiva && db) {
     try {
-      const consultaAsistencia = consultaEstadisticasPorCategoria(collection(db,"torito_asistenciaTORITO"));
+      const consultaAsistencia = consultaEstadisticasPorCategoria(collection(db,"torito_asistenciaTORITO"), true);
       const snap = consultaAsistencia ? await getDocs(consultaAsistencia) : null;
       snap.forEach(d => {
         const dato = d.data();
