@@ -2917,7 +2917,13 @@ const firebaseConfig = {
       const destino=referenciaCategoriaGym(categoria);
       const creada=await runTransaction(dbCloud,async tx=>{
         const actual=await tx.get(destino);
-        if(actual.exists())return false;
+        if(actual.exists()){
+          const datosActuales=actual.data()?.datos;
+          const tieneDatos=datosActuales&&typeof datosActuales==="object"&&!Array.isArray(datosActuales)&&Object.keys(datosActuales).length>0;
+          // Completa únicamente los documentos vacíos que pudo crear una
+          // ejecución anterior. Si ya hay rutinas, se conserva el destino.
+          if(tieneDatos||!Object.keys(seccion).length)return false;
+        }
         const documento={categoria,datos:seccion,revision:0,versionEstructura:2,migradoDesde:"torito_gimnasioTORITO/principal",actualizado:serverTimestamp()};
         const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
         if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB; se requiere dividirlos antes de migrar.");
