@@ -259,7 +259,7 @@ const archivosLocales=new Map();
 let seleccionUSBVideo=null;
 const DB_LOCAL_NAME="torito-video-analisis-local",DB_LOCAL_STORE="videos";
 const PENDING_VIDEO_KEY="torito_video_analisis_pendientes_local_v1";
-function leerPendientesVideoLocal(){try{const value=JSON.parse(localStorage.getItem(PENDING_VIDEO_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&x.id&&x.categoria):[];}catch(_){return[];}}
+function leerPendientesVideoLocal(){try{const value=JSON.parse(localStorage.getItem(PENDING_VIDEO_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&x.id&&(x.categoria||x.division)).map(x=>({...x,categoria:x.categoria||x.division})):[];}catch(_){return[];}}
 function guardarPendientesVideoLocal(lista){localStorage.setItem(PENDING_VIDEO_KEY,JSON.stringify(lista.slice(-100)));}
 function actualizarEstadoVideosPendientes(){
  const pendientes=leerPendientesVideoLocal().filter(x=>x.categoria===categoria());
@@ -340,7 +340,7 @@ async function sincronizarVideosPendientes(){
      const snapshot=await tx.get(referencia);
      if(snapshot.exists()){
        const remoto=snapshot.data()||{};
-       if(remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn||remoto.tipoRegistro!=="video")
+       if(remoto.creadoPorUid!==item.creadoPorUid||normalizarCategoria(remoto.categoria||remoto.division)!==normalizarCategoria(item.categoria)||remoto.creadoEn!==item.creadoEn||remoto.tipoRegistro!=="video")
         throw new Error("El identificador del video ya existe con otros datos; se conserva la copia local para revisión.");
        if(item.storageMode==="usb"){
         const coincideNuevo=remoto.usbPath===item.usbPath&&remoto.archivoNombre===item.archivoNombre&&Number(remoto.tamano)===Number(item.tamano)&&Number(remoto.usbLastModified||0)===Number(item.usbLastModified||0);
@@ -355,7 +355,7 @@ async function sincronizarVideosPendientes(){
         throw new Error("La ficha remota no coincide con el registro local pendiente. Se conserva la copia para revisión.");
        return;
       }
-      const datos={...item};delete datos.id;delete datos.syncPending;delete datos.usbVinculoAnterior;
+      const datos={...item,categoria:item.categoria||item.division,_syncRevision:Number.isSafeInteger(item._syncRevision)&&item._syncRevision>0?item._syncRevision:1};delete datos.id;delete datos.syncPending;delete datos.usbVinculoAnterior;
       tx.set(referencia,datos);
     });
     if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
