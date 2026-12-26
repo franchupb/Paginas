@@ -704,7 +704,7 @@ async function eliminarRegistro(id){
    }
    let relacionados=null;
    if(esVideo){
-    relacionados=await tx.get(query(collection(db,COLECCION),where("videoId","==",id)));
+    relacionados=await tx.get(query(collection(db,COLECCION),where("videoId","==",id),or(where("categoria","==",categoriaEsperada),where("division","==",categoriaEsperada))));
     if(relacionados.size>499)throw new Error("Este video tiene demasiados registros asociados para una eliminación segura en una sola operación. No se eliminó nada.");
     for(const asociado of relacionados.docs){
      const datos=asociado.data()||{};
