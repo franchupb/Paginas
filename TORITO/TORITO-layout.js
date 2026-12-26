@@ -70,42 +70,109 @@
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
 
-  // Tema global persistente: se aplica a todas las páginas TORITO.
-  try {
-    if (localStorage.getItem("toritoTema") === "oscuro") document.documentElement.dataset.toritoTema = "oscuro";
-  } catch (_) {}
+  // Tema global: la preferencia de Configuración se aplica en todas las páginas y pestañas.
+  const aplicarTemaGlobal = () => {
+    let tema = "claro";
+    try { tema = localStorage.getItem("toritoTema") === "oscuro" ? "oscuro" : "claro"; } catch (_) {}
+    document.documentElement.dataset.toritoTema = tema;
+    document.documentElement.style.colorScheme = tema;
+    return tema;
+  };
+  aplicarTemaGlobal();
+  window.addEventListener("storage", event => { if (event.key === "toritoTema") aplicarTemaGlobal(); });
+  window.addEventListener("torito-tema-cambio", aplicarTemaGlobal);
   const estilo = document.createElement("style");
   estilo.id = "torito-layout-compartido";
   estilo.textContent = `
-    html[data-torito-tema="oscuro"] body { background:#11151b !important; color:#e7eaf0 !important; color-scheme:dark; }
+
+    /* Paleta nocturna común: prevalece sobre los estilos claros particulares de cada módulo. */
+    html[data-torito-tema="oscuro"] {
+      color-scheme: dark; --torito-fondo:#10151d; --torito-superficie:#171f2a;
+      --torito-superficie-2:#202b39; --torito-borde:#344153; --torito-texto:#e8edf5;
+      --torito-texto-suave:#aab6c6; --torito-control:#111a25;
+    }
+    html[data-torito-tema="oscuro"] body { background:var(--torito-fondo)!important; color:var(--torito-texto)!important; color-scheme:dark; }
     html[data-torito-tema="oscuro"] .barra-superior,
     html[data-torito-tema="oscuro"] #sidebar.sidebar,
-    html[data-torito-tema="oscuro"] #sidebar.barra-lateral { background:#171d26 !important; color:#e7eaf0 !important; border-color:#303947 !important; }
+    html[data-torito-tema="oscuro"] #sidebar.barra-lateral {
+      background:var(--torito-superficie)!important; color:var(--torito-texto)!important; border-color:var(--torito-borde)!important;
+    }
     html[data-torito-tema="oscuro"] .barra-superior .boton-menu,
     html[data-torito-tema="oscuro"] .barra-superior .menu-boton,
+    html[data-torito-tema="oscuro"] .barra-superior .perfil,
     html[data-torito-tema="oscuro"] .barra-superior .menu-perfil,
-    html[data-torito-tema="oscuro"] .barra-superior .accion-cerrar-perfil { background:#202936 !important; color:#e7eaf0 !important; border-color:#394555 !important; }
+    html[data-torito-tema="oscuro"] .barra-superior .accion-cerrar-perfil {
+      background:var(--torito-superficie-2)!important; color:var(--torito-texto)!important; border-color:var(--torito-borde)!important;
+    }
     html[data-torito-tema="oscuro"] .barra-superior .titulo-superior h1,
     html[data-torito-tema="oscuro"] .barra-superior .textos-club h1,
     html[data-torito-tema="oscuro"] .barra-superior .nombre-perfil,
     html[data-torito-tema="oscuro"] #sidebar .titulo-grupo,
-    html[data-torito-tema="oscuro"] #sidebar .menu-inicio { color:#f2f4f8 !important; }
-    html[data-torito-tema="oscuro"] #sidebar .submenu a { color:#b7c0ce !important; }
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio { color:var(--torito-texto)!important; }
+    html[data-torito-tema="oscuro"] .barra-superior .titulo-superior p,
+    html[data-torito-tema="oscuro"] .barra-superior .textos-club p,
+    html[data-torito-tema="oscuro"] .barra-superior .rol-perfil,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a,
+    html[data-torito-tema="oscuro"] main p,
+    html[data-torito-tema="oscuro"] main small,
+    html[data-torito-tema="oscuro"] main label,
+    html[data-torito-tema="oscuro"] main .texto-secundario,
+    html[data-torito-tema="oscuro"] main .subtitulo { color:var(--torito-texto-suave)!important; }
     html[data-torito-tema="oscuro"] #sidebar .submenu a:hover,
     html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:hover,
-    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:hover { background:#263242 !important; color:#fff !important; }
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:hover { background:#2a394b!important; color:#fff!important; }
     html[data-torito-tema="oscuro"] main,
     html[data-torito-tema="oscuro"] .contenido,
+    html[data-torito-tema="oscuro"] .contenedor-principal,
     html[data-torito-tema="oscuro"] .panel,
     html[data-torito-tema="oscuro"] .card,
     html[data-torito-tema="oscuro"] .tarjeta,
-    html[data-torito-tema="oscuro"] .modal-content { background-color:#171d26 !important; color:#e7eaf0 !important; border-color:#303947 !important; }
-    html[data-torito-tema="oscuro"] input,
-    html[data-torito-tema="oscuro"] select,
-    html[data-torito-tema="oscuro"] textarea { background:#111822 !important; color:#e7eaf0 !important; border-color:#394555 !important; }
-    html[data-torito-tema="oscuro"] table th,
-    html[data-torito-tema="oscuro"] table td { border-color:#303947 !important; }
-    html[data-torito-tema="oscuro"] .capa-sidebar { background:rgba(0,0,0,.62) !important; }
+    html[data-torito-tema="oscuro"] .modal-content,
+    html[data-torito-tema="oscuro"] .modal,
+    html[data-torito-tema="oscuro"] .seccion,
+    html[data-torito-tema="oscuro"] .bloque,
+    html[data-torito-tema="oscuro"] .widget,
+    html[data-torito-tema="oscuro"] .contenedor-tabla,
+    html[data-torito-tema="oscuro"] .estadistica-card,
+    html[data-torito-tema="oscuro"] .stat-card,
+    html[data-torito-tema="oscuro"] .item-lista,
+    html[data-torito-tema="oscuro"] .fila-dato,
+    html[data-torito-tema="oscuro"] .ejercicio-card,
+    html[data-torito-tema="oscuro"] .actividad-card,
+    html[data-torito-tema="oscuro"] .detalle-dia,
+    html[data-torito-tema="oscuro"] .actividad-detalle {
+      background-color:var(--torito-superficie)!important; color:var(--torito-texto)!important; border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] main h1,
+    html[data-torito-tema="oscuro"] main h2,
+    html[data-torito-tema="oscuro"] main h3,
+    html[data-torito-tema="oscuro"] main h4,
+    html[data-torito-tema="oscuro"] main strong,
+    html[data-torito-tema="oscuro"] main b,
+    html[data-torito-tema="oscuro"] main td,
+    html[data-torito-tema="oscuro"] main th { color:var(--torito-texto); }
+    html[data-torito-tema="oscuro"] main button,
+    html[data-torito-tema="oscuro"] main input,
+    html[data-torito-tema="oscuro"] main select,
+    html[data-torito-tema="oscuro"] main textarea {
+      background-color:var(--torito-control); color:var(--torito-texto); border-color:var(--torito-borde);
+    }
+    html[data-torito-tema="oscuro"] main button:not([class*="primario"]):not([class*="principal"]):not([class*="guardar"]):not([class*="naranja"]) {
+      background-color:var(--torito-superficie-2); color:var(--torito-texto);
+    }
+    html[data-torito-tema="oscuro"] main input::placeholder,
+    html[data-torito-tema="oscuro"] main textarea::placeholder { color:#8290a3; }
+    html[data-torito-tema="oscuro"] main table,
+    html[data-torito-tema="oscuro"] main th,
+    html[data-torito-tema="oscuro"] main td { border-color:var(--torito-borde)!important; }
+    html[data-torito-tema="oscuro"] main tr:nth-child(even) { background-color:#1b2531; }
+    html[data-torito-tema="oscuro"] main a:not([class*="boton"]):not([class*="btn"]) { color:#9fc7ff; }
+    html[data-torito-tema="oscuro"] .capa-sidebar,
+    html[data-torito-tema="oscuro"] .fondo-sidebar { background:rgba(0,0,0,.72)!important; }
+    html[data-torito-tema="oscuro"] .sin-datos,
+    html[data-torito-tema="oscuro"] .mensaje-vacio,
+    html[data-torito-tema="oscuro"] .estado-vacio { background:#1b2531!important; color:var(--torito-texto-suave)!important; border-color:var(--torito-borde)!important; }
+
     /* Transiciones entre documentos: rápidas y respetan accesibilidad. */
     @view-transition { navigation: auto; }
     ::view-transition-old(root),
