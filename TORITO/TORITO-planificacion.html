@@ -4622,8 +4622,11 @@ function registrarConflictoPlanificacion(categoria, claveSemana, registro, error
     const lista = leerConflictosPlanificacion();
     const clave = String(categoria) + "::" + String(claveSemana);
     const copia = JSON.parse(JSON.stringify(registro));
-    const existente = lista.findIndex(item => item.clave === clave);
+    const id = (window.crypto && typeof window.crypto.randomUUID === "function")
+      ? window.crypto.randomUUID()
+      : "conflicto-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
     const entrada = {
+      id,
       clave,
       categoria: String(categoria),
       claveSemana: String(claveSemana),
@@ -4631,8 +4634,9 @@ function registrarConflictoPlanificacion(categoria, claveSemana, registro, error
       motivo: String(error?.message || "No se pudo sincronizar la planificación."),
       registro: copia
     };
-    if (existente >= 0) lista[existente] = entrada;
-    else lista.push(entrada);
+    // Cada detección conserva su propia versión: una nueva colisión no debe
+    // borrar silenciosamente la copia anterior de la misma semana.
+    lista.push(entrada);
     // Límite defensivo: conservar las 50 copias más recientes.
     localStorage.setItem(CLAVE_CONFLICTOS_PLANIFICACION, JSON.stringify(lista.slice(-50)));
     actualizarBotonConflictosPlanificacion();
@@ -4848,7 +4852,7 @@ async function compararConflictoPlanificacion(item, contenedor, boton) {
           "TORITO-respaldo-conflicto-" + String(item.categoria).replace(/[^a-z0-9_-]/gi, "_") + "-" + String(item.claveSemana).replace(/[^a-z0-9_-]/gi, "_") + ".json",
           { tipo: "TORITO_PLANIFICACION_CONFLICTO_DESCARTADO", version: 1, exportadoEn: new Date().toISOString(), conflicto: item, versionNubeConsultada: remoto }
         );
-        quitarConflictoPlanificacion(item.clave);
+        quitarConflictoPlanificacion(item.id || item.clave);
         const aviso = document.createElement("p");
         aviso.className = "temporada-ayuda";
         aviso.textContent = "Conflicto quitado de la lista local. La nube quedó intacta; el respaldo se descargó como archivo JSON.";
@@ -5162,8 +5166,12 @@ function mostrarBorradoresConflictoPlanificacion(lista) {
   lista.appendChild(seccion);
 }
 
-function quitarConflictoPlanificacion(clave) {
-  const restantes = leerConflictosPlanificacion().filter(item => item.clave !== clave);
+function quitarConflictoPlanificacion(idOClave) {
+  const restantes = leerConflictosPlanificacion().filter(item => {
+    if (item.id) return item.id !== idOClave;
+    // Compatibilidad con copias antiguas, que todavía no tenían identificador.
+    return item.clave !== idOClave;
+  });
   localStorage.setItem(CLAVE_CONFLICTOS_PLANIFICACION, JSON.stringify(restantes));
   actualizarBotonConflictosPlanificacion();
 }
