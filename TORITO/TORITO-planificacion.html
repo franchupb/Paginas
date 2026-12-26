@@ -2878,7 +2878,7 @@ window.firebasePlanificacionReady = (async () => {
         };
         // El documento compartido completo debe permanecer por debajo de 1 MiB.
         // Dejamos margen para metadatos y campos internos de Firestore.
-        const bytesDocumento = new TextEncoder().encode(JSON.stringify(documentoRestaurado)).length;
+        const bytesDocumento = new TextEncoder().encode(JSON.stringify({ ...documentoRestaurado, actualizado: new Date().toISOString() })).length;
         if (bytesDocumento > 850 * 1024) throw new Error("La configuración de temporada haría superar el tamaño seguro del documento de planificación (850 KB). No se modificó la nube.");
         transaccion.set(referencia, documentoRestaurado);
         return true;
@@ -2988,7 +2988,7 @@ window.firebasePlanificacionReady = (async () => {
         datos[categoria] = { ...semanas, [claveSemana]: copia };
         const documentoRestaurado = { ...documento, datos, actualizado: serverTimestamp() };
         // Se mide el documento completo, no solo el microciclo importado.
-        const bytesDocumento = new TextEncoder().encode(JSON.stringify(documentoRestaurado)).length;
+        const bytesDocumento = new TextEncoder().encode(JSON.stringify({ ...documentoRestaurado, actualizado: new Date().toISOString() })).length;
         if (bytesDocumento > 850 * 1024) throw new Error("Este microciclo haría superar el tamaño seguro del documento compartido de planificación (850 KB). No se modificó la nube.");
         transaccion.set(referencia, documentoRestaurado);
         return true;
