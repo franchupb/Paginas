@@ -5007,8 +5007,8 @@ async function cargarBorradorEnEditorPlanificacion(item) {
     await window.firebasePlanificacionReady;
     const remoto = await window.consultarMicrocicloConflictoNube(item.categoria, item.claveSemana);
     const claveSemana = String(item.claveSemana);
-    const nueva = claveSemana.match(/^(\\d{4})-S(\\d+)$/);
-    const anterior = claveSemana.match(/^(\\d+)$/);
+    const nueva = claveSemana.match(/^(\d{4})-S(\d+)$/);
+    const anterior = claveSemana.match(/^(\d+)$/);
     const ciclo = nueva ? nueva[1] : (anterior ? CICLO_ANTERIOR : "");
     const numero = Number(nueva ? nueva[2] : (anterior ? anterior[1] : NaN));
     if (!ciclo || !Number.isInteger(numero) || numero < 1) throw new Error("La clave de semana del borrador no es válida.");
