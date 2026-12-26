@@ -252,7 +252,7 @@
       return exact ? "Archivo modificado" : "No encontrado";
     };
     host.innerHTML = '<section class="usb-record-media"><div class="usb-record-media-head"><div><h4>Material multimedia asociado</h4><p>Los archivos permanecen en el USB/SSD. TORITO guarda solamente sus referencias.</p></div><span>' + linked.length + ' archivos</span></div>' +
-      (linked.length ? '<ul>' + linked.map((item,index) => '<li><span><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + '</small><em class="usb-media-link-state" data-state="' + (availability(item).startsWith("Disponible") ? "ok" : "warn") + '">' + availability(item) + '</em></span><button type="button" class="btn light small" data-usb-linked-open="' + index + '">Abrir</button><button type="button" class="btn danger small" data-usb-unlink="' + index + '">Desvincular</button></li>').join("") + '</ul>' : '<p class="usb-media-empty">Todavía no vinculaste archivos a este ejercicio.</p>') +
+      (linked.length ? '<ul>' + linked.map((item,index) => '<li><span><strong>' + esc(item.name) + '</strong><small>' + esc(item.path) + '</small><em class="usb-media-link-state" data-state="' + (availability(item).startsWith("Disponible") ? "ok" : "warn") + '">' + availability(item) + '</em></span><button type="button" class="btn light small" data-usb-linked-open="' + index + '">Abrir</button><button type="button" class="btn light small" data-usb-relink="' + index + '">Reemplazar vínculo</button><button type="button" class="btn danger small" data-usb-unlink="' + index + '">Desvincular</button></li>').join("") + '</ul>' : '<p class="usb-media-empty">Todavía no vinculaste archivos a este ejercicio.</p>') +
       '<p class="usb-record-media-help">1. Conectá el USB/SSD o seleccioná sus archivos arriba. 2. Elegí un archivo de la lista. 3. Vinculalo con este ejercicio.</p><button type="button" class="btn primary small" id="usbAttachSelected" ' + (state.selected && state.files.has(state.selected) ? "" : "disabled") + '>Vincular archivo seleccionado</button></section>';
     host.querySelector("#usbAttachSelected")?.addEventListener("click", async () => {
       const item = state.files.get(state.selected); if (!item || !state.onChange) return;
@@ -263,6 +263,23 @@
       const index = Number(button.dataset.usbUnlink);
       const next = { ...state.record, mediaFiles: linked.filter((_,i) => i !== index) };
       if (state.onChange) await state.onChange(next);
+    }));
+    host.querySelectorAll("[data-usb-relink]").forEach(button => button.addEventListener("click", async () => {
+      try {
+        const index = Number(button.dataset.usbRelink), previous = linked[index], selected = state.files.get(state.selected);
+        if (!previous) throw new Error("La referencia que querés reemplazar ya no existe.");
+        if (!selected) throw new Error("Primero seleccioná en la lista el archivo nuevo del USB/SSD.");
+        if (!(Number(previous.size) > 0) || Number(selected.size) !== Number(previous.size)) throw new Error("El tamaño no coincide con el archivo vinculado. No se modificó la referencia.");
+        const file = await getFile(selected);
+        if (!file || !sameFileIdentity({name:file.name,size:file.size,lastModified:file.lastModified},selected)) throw new Error("No se pudo verificar el archivo seleccionado. Actualizá el USB/SSD y volvé a intentarlo.");
+        const exacta = selected.name === previous.name && ((!Number(selected.lastModified) && !Number(previous.lastModified)) || Number(selected.lastModified) === Number(previous.lastModified));
+        if (!exacta && !confirm("El nombre o la fecha de modificación es diferente. El tamaño coincide, pero TORITO no puede comprobar que el contenido sea idéntico.\n\n¿Confirmás que seleccionaste el archivo correcto y querés reemplazar esta referencia?")) return;
+        if (linked.some((item,i) => i !== index && item.path === selected.path)) throw new Error("Ese archivo ya está vinculado a esta ficha.");
+        const next = {...state.record,mediaFiles:linked.map((item,i)=>i===index?{path:selected.path,name:selected.name,type:selected.type,size:selected.size,lastModified:selected.lastModified,source:selected.source||"usb"}:item)};
+        const saved = await state.onChange?.(next);
+        if (saved === false) throw new Error("No se pudo guardar el nuevo vínculo. La referencia anterior se conserva.");
+        status("Referencia multimedia actualizada. El archivo original permanece en el USB/SSD.", "ok");
+      } catch (error) { status(error.message || "No se pudo reemplazar el vínculo.", "error"); }
     }));
     host.querySelectorAll("[data-usb-linked-open]").forEach(button => button.addEventListener("click", () => {
       const item = linked[Number(button.dataset.usbLinkedOpen)];
