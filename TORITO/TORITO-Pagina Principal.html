@@ -1331,7 +1331,7 @@ a {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONEXIÓN A FIRESTORE (TORITO)
@@ -1348,9 +1348,12 @@ const firebaseConfig = {
 
 let db = null;
 let nubeActiva = false;
+let permisosDashboard = null;
 try {
   const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
+  permisosDashboard = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosDashboard) throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva = true;
 } catch (e) {
   console.warn("Modo local activo:", e);
@@ -1604,9 +1607,28 @@ function construirEscudo(url, nombre) {
 async function sincronizarPartidosDesdeNube() {
   if (!nubeActiva || !db) return;
   try {
-    const snap = await getDocs(collection(db,"torito_partidos"));
+    const referencia = collection(db, "torito_partidos");
+    const perfil = permisosDashboard || window.TORITO_PERMISOS;
+    let consulta = null;
+    if (perfil?.rol === "admin") {
+      consulta = referencia;
+    } else {
+      const categorias = (Array.isArray(perfil?.categorias) ? perfil.categorias : [])
+        .filter(categoria => ["sub10", "sub12", "sub14", "sub16", "primera"].includes(normalizarCategoriaDashboard(categoria)));
+      if (categorias.length) {
+        consulta = query(referencia, where("categoria", "in", categorias));
+      }
+    }
+    if (!consulta) {
+      cachePartidosNube = [];
+      return;
+    }
+    const snap = await getDocs(consulta);
     const lista = [];
-    snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+    snap.forEach(d => {
+      const partido = { id: d.id, ...d.data() };
+      if (puedeVerCategoriaDashboard(partido.categoria || partido.division)) lista.push(partido);
+    });
     cachePartidosNube = lista;
   } catch (e) {
     console.warn("No se pudieron cargar partidos desde Firestore:", e);
@@ -1730,6 +1752,10 @@ function leerTodosLosPartidos() {
   const vistos = new Set();
   return combinados.filter(p => {
     if (!p || typeof p !== "object") return false;
+    // La caché local también puede contener partidos de otras categorías o
+    // provenir de una sesión anterior del mismo navegador. Aplicar el perfil
+    // vigente antes de combinarla con los datos visibles del Inicio.
+    if (!puedeVerCategoriaDashboard(p.categoria || p.division)) return false;
     const firma = p.id
       ? String(p.id)
       : `${normalizarTexto(p.fecha)}_${normalizarTexto(p.categoria || p.division)}_${normalizarTexto(p.rival || p.equipoRival || p.visitante)}`;
@@ -2013,15 +2039,48 @@ window.renderizarFixture = function() {
    PRÓXIMOS CUMPLEAÑOS DE LAS JUGADORAS
 ===================================================== */
 
+function normalizarCategoriaDashboard(valor) {
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function puedeVerCategoriaDashboard(categoria) {
+  const p = permisosDashboard || window.TORITO_PERMISOS;
+  if (!p) return false;
+  const normalizada = normalizarCategoriaDashboard(categoria);
+  if (!["sub10","sub12","sub14","sub16","primera"].includes(normalizada)) return false;
+  return p.rol === "admin" || (Array.isArray(p.categorias) &&
+    p.categorias.some(item => normalizarCategoriaDashboard(item) === normalizada));
+}
+
 async function sincronizarJugadorasDesdeNube() {
   let lista = [];
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_jugadoras"));
-      snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+      const referenciaJugadoras = collection(db, "torito_jugadoras");
+      let consulta;
+      if (permisosDashboard?.rol === "admin") {
+        consulta = referenciaJugadoras;
+      } else {
+        const categorias = (Array.isArray(permisosDashboard?.categorias) ? permisosDashboard.categorias : [])
+          .filter(categoria => ["sub10","sub12","sub14","sub16","primera"].includes(normalizarCategoriaDashboard(categoria)));
+        if (categorias.length) {
+          consulta = query(referenciaJugadoras, where("categoria", "in", categorias));
+        }
+      }
 
-      if (lista.length === 0) {
-        const docPlantel = await getDoc(doc(db,"torito_plantel", "jugadoras"));
+      if (consulta) {
+        const snap = await getDocs(consulta);
+        snap.forEach(d => {
+          const registro = { id: d.id, ...d.data() };
+          if (puedeVerCategoriaDashboard(registro.categoria || registro.division)) lista.push(registro);
+        });
+      }
+
+      // El documento legado agrupa todas las categorías. Solo el administrador
+      // puede usarlo; una consulta vacía de un perfil limitado no habilita esa lectura.
+      if (lista.length === 0 && permisosDashboard?.rol === "admin") {
+        const docPlantel = await getDoc(doc(db, "torito_plantel", "jugadoras"));
         if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
           lista = docPlantel.data().lista;
         }
@@ -2034,18 +2093,30 @@ async function sincronizarJugadorasDesdeNube() {
   if (lista.length === 0) {
     const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
     if (raw) {
-      try { lista = JSON.parse(raw); } catch (e) {}
+      try {
+        const local = JSON.parse(raw);
+        lista = Array.isArray(local)
+          ? local.filter(j => puedeVerCategoriaDashboard(j?.categoria || j?.division))
+          : [];
+      } catch (e) {}
     }
   }
 
-  cacheJugadorasNube = lista;
+  cacheJugadorasNube = lista.filter(j =>
+    puedeVerCategoriaDashboard(j?.categoria || j?.division)
+  );
 }
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
   const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      const local = JSON.parse(raw);
+      return Array.isArray(local)
+        ? local.filter(j => puedeVerCategoriaDashboard(j?.categoria || j?.division))
+        : [];
+    } catch (e) {}
   }
   return [];
 }
@@ -2667,7 +2738,16 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
     const auth = getAuth(app);
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
     const dbNube = getFirestore(app);
-    const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
+    const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+    const referenciaLegada = doc(dbNube, "torito_planificacionTORITO", "principal");
+    const categoriasBase = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+    const esAdminPlanificacionInicio = permisosIniciales.rol === "admin";
+    const categoriasVisiblesInicio = esAdminPlanificacionInicio
+      ? categoriasBase
+      : categoriasBase.filter(categoria => puedeVerCategoriaDashboard(categoria));
+    const idCategoriaInicio = categoria => String(categoria || "").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaInicio || ""))) return "";
@@ -2689,6 +2769,10 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
     const construirActividades = datos => {
       const resultado = {};
       Object.entries(datos || {}).forEach(([categoria, semanas]) => {
+        // Mantener el calendario de Inicio limitado a las categorías habilitadas.
+        // La lectura sigue siendo del documento legado compartido; el aislamiento
+        // de Firestore requiere una migración por categoría y reglas verificadas.
+        if (!puedeVerCategoriaDashboard(categoria)) return;
         if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
         Object.values(semanas).forEach(registro => {
           if (!registro || typeof registro !== "object" || registro.guardada !== true ||
@@ -2736,17 +2820,48 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
       });
       return resultado;
     };
-    onSnapshot(referencia, snapshot => {
-      const datos = snapshot.exists() ? (snapshot.data()?.datos || {}) : {};
+    const datosPorCategoriaInicio = new Map();
+    let datosLegadosInicio = {};
+    const actualizarCalendarioInicio = () => {
+      const datos = {};
+      categoriasVisiblesInicio.forEach(categoria => {
+        const nuevos = datosPorCategoriaInicio.get(idCategoriaInicio(categoria));
+        if (nuevos && Object.keys(nuevos).length) {
+          datos[categoria] = nuevos;
+          return;
+        }
+        // El documento histórico compartido queda reservado al administrador.
+        if (esAdminPlanificacionInicio) {
+          const clave = Object.keys(datosLegadosInicio).find(item =>
+            idCategoriaInicio(item) === idCategoriaInicio(categoria));
+          if (clave) datos[categoria] = datosLegadosInicio[clave];
+        }
+      });
       window.actividadesPlanificacionNube = construirActividades(datos);
       if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
-    }, error => console.error("No se pudo sincronizar el calendario de Inicio:", error));
+    };
+    categoriasVisiblesInicio.forEach(categoria => {
+      const referenciaCategoria = doc(dbNube, "torito_planificacion_categoriasTORITO", idCategoriaInicio(categoria));
+      onSnapshot(referenciaCategoria, snapshot => {
+        const datos = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos : {};
+        datosPorCategoriaInicio.set(idCategoriaInicio(categoria), datos);
+        actualizarCalendarioInicio();
+      }, error => console.error("No se pudo sincronizar la categoría " + categoria + " en Inicio:", error));
+    });
+    if (esAdminPlanificacionInicio) {
+      onSnapshot(referenciaLegada, snapshot => {
+        datosLegadosInicio = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos : {};
+        actualizarCalendarioInicio();
+      }, error => console.error("No se pudo leer el respaldo histórico de Planificación en Inicio:", error));
+    }
   } catch (error) {
     console.error("No se pudo iniciar la sincronización del calendario de Inicio:", error);
   }
 })();
 </script>
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>

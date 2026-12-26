@@ -2474,7 +2474,39 @@ a:focus-visible,
     display: none !important;
   }
 }
-</style>
+
+/* RESOLUCIÓN SEGURA DE CONFLICTOS */
+.conflicto-gimnasio {
+  margin: 0 0 22px;
+  padding: 20px;
+  border: 1px solid #e7b56e;
+  border-left: 4px solid #d98a20;
+  border-radius: 13px;
+  background: #fffaf1;
+  box-shadow: var(--sombra);
+}
+.conflicto-gimnasio h3 { margin: 0 0 7px; color: #603b0c; font-size: 17px; }
+.conflicto-gimnasio p { margin: 0 0 13px; color: #755a34; font-size: 12px; line-height: 1.65; }
+.conflicto-resumen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.conflicto-version { padding:12px; border:1px solid #eadfce; border-radius:9px; background:#fff; min-width:0; }
+.conflicto-version strong { display:block; margin-bottom:5px; font-size:12px; color:#333; }
+.conflicto-version span { display:block; color:#777; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+.conflicto-acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.conflicto-comparacion { margin-top:16px; padding-top:14px; border-top:1px solid #eadfce; }
+.conflicto-comparacion h4 { margin:0 0 6px; color:#333; font-size:13px; }
+.conflicto-lista { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.conflicto-item { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,220px); align-items:center; gap:12px; padding:10px; border:1px solid #e9e9e9; border-radius:9px; background:#fff; }
+.conflicto-item strong { display:block; color:#333; font-size:11px; overflow-wrap:anywhere; }
+.conflicto-item small { display:block; margin-top:3px; color:#777; font-size:10px; }
+.conflicto-item select { width:100%; min-height:38px; padding:7px 9px; border:1px solid #d9dce1; border-radius:7px; background:#fff; color:#333; font-size:11px; }
+.conflicto-ayuda { margin-top:10px !important; font-size:10px !important; }
+@media(max-width:600px) {
+  .conflicto-resumen { grid-template-columns:1fr; }
+  .conflicto-item { grid-template-columns:1fr; }
+  .conflicto-acciones .boton { width:100%; white-space:normal; }
+}
+
+.torito-gym-backup{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:15px!important}.torito-gym-backup>div:first-child{flex:1;min-width:220px}.torito-gym-backup strong{font-size:13px;color:#263b59}.torito-gym-backup p,.torito-gym-backup small{display:block;margin:5px 0 0;color:#707782;font-size:11px;line-height:1.45}.torito-gym-backup-actions{display:flex;gap:8px;flex-wrap:wrap}.torito-gym-backup-status{width:100%}</style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
 
@@ -2578,9 +2610,16 @@ a:focus-visible,
 
   <main class="contenido">
 
+    <section class="conflicto-gimnasio oculto" id="panelConflictoGimnasio" role="alert" aria-live="polite"></section>
+
     <section class="cabecera-pagina">
       <h2>Gimnasio</h2>
       <p>Creá, organizá y consultá las rutinas de fuerza del plantel.</p>
+    </section>
+    <section class="tarjeta torito-gym-backup" id="toritoGymBackup">
+      <div><strong>Respaldo de rutinas · USB/SSD</strong><p>Exportá una copia JSON o recuperá un respaldo únicamente si la nube está vacía. No se reemplazan rutinas existentes.</p></div>
+      <div class="torito-gym-backup-actions"><button type="button" class="boton boton-secundario" id="toritoGymExport">Exportar respaldo</button><button type="button" class="boton boton-secundario" id="toritoGymImport">Importar respaldo</button><input type="file" id="toritoGymBackupFile" accept="application/json,.json" hidden></div>
+      <button type="button" class="boton boton-secundario" id="toritoGymMigrateCategories" hidden>Migrar datos por categoría</button><small id="toritoGymBackupStatus" aria-live="polite">Guardá el archivo JSON en TORITO_MULTIMEDIA/07_RESPALDOS dentro del USB/SSD.</small>
     </section>
 
     <section class="selector-categoria-superior" aria-label="Selección de categoría del plantel">
@@ -2768,18 +2807,18 @@ a:focus-visible,
 ===================================================== */
 
 window.firebaseGimnasioReady = (async () => {
-  const { initializeApp } = await import(
-    "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js"
+  const { initializeApp, getApps } = await import(
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"
   );
 
   const {
     getFirestore,
     doc,
     getDoc,
-    setDoc,
+    runTransaction,
     serverTimestamp
   } = await import(
-    "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js"
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
   );
 
 const firebaseConfig = {
@@ -2792,31 +2831,215 @@ const firebaseConfig = {
     measurementId: "G-32VFQHWP5Y"
   };
 
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   const dbCloud = getFirestore(app);
   const referenciaCloud = doc(dbCloud,"torito_gimnasioTORITO", "principal");
-
-  window.cargarGimnasioNube = async () => {
-    const resultado = await getDoc(referenciaCloud);
-    if (resultado.exists()) return resultado.data().datos || null;
+  const COLECCION_GIMNASIO_CATEGORIAS = "torito_gimnasio_categoriasTORITO";
+  const normalizarCategoriaGymPermiso=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const categoriasGymPermitidas=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+  const idCategoriaGym = categoria => normalizarCategoriaGymPermiso(categoria);
+  const referenciaCategoriaGym = categoria => doc(dbCloud, COLECCION_GIMNASIO_CATEGORIAS, idCategoriaGym(categoria));
+  function categoriaDeClaveGym(key){
+    const general=String(key).match(/^GENERAL::(.+)$/i);
+    if(general)return categoriasGymPermitidas.find(c=>normalizarCategoriaGymPermiso(c)===normalizarCategoriaGymPermiso(general[1]))||null;
+    const individual=String(key).match(/^INDIVIDUAL::([^:]+)::/i);
+    if(individual)return categoriasGymPermitidas.find(c=>normalizarCategoriaGymPermiso(c)===normalizarCategoriaGymPermiso(individual[1]))||null;
     return null;
+  }
+  function clavesGymDeCategoria(datos,categoria){
+    return Object.fromEntries(Object.entries(datos||{}).filter(([key])=>normalizarCategoriaGymPermiso(categoriaDeClaveGym(key))===normalizarCategoriaGymPermiso(categoria)));
+  }
+  function categoriasGymDelPerfil(){
+    const p=window.TORITO_PERMISOS;
+    if(!p)throw new Error("TORITO todavía está validando tu perfil.");
+    const permitidas=p.rol==="admin"?categoriasGymPermitidas:categoriasGymPermitidas.filter(c=>(p.categorias||[]).some(x=>normalizarCategoriaGymPermiso(x)===normalizarCategoriaGymPermiso(c)));
+    if(!permitidas.length)throw new Error("Tu perfil no tiene categorías habilitadas para consultar Gimnasio.");
+    return permitidas;
+  }
+  function revisionGymValida(valor){
+    return !!valor&&typeof valor==="object"&&!Array.isArray(valor)&&Object.values(valor).every(n=>Number.isSafeInteger(n)&&n>=0);
+  }
+  function normalizarRevisionGym(valor){
+    const salida={};
+    categoriasGymPermitidas.forEach(c=>{const k=idCategoriaGym(c);salida[k]=Number.isSafeInteger(valor?.[k])&&valor[k]>=0?valor[k]:0;});
+    return salida;
+  }
+  function fusionarDatosGymPorPermiso(actuales,entrantes){
+    const permisos=window.TORITO_PERMISOS;
+    if(!permisos)throw new Error("TORITO todavía está validando tu perfil.");
+    if(permisos.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para modificar el Gimnasio.");
+    if(!entrantes||typeof entrantes!=="object"||Array.isArray(entrantes))throw new Error("La base de rutinas no tiene un formato válido.");
+    if(permisos.rol==="admin")return JSON.parse(JSON.stringify(entrantes));
+    const permitidas=new Set(categoriasGymDelPerfil().map(normalizarCategoriaGymPermiso));
+    const resultado=actuales&&typeof actuales==="object"&&!Array.isArray(actuales)?JSON.parse(JSON.stringify(actuales)):{};
+    const claves=new Set([...Object.keys(resultado),...Object.keys(entrantes)]);
+    for(const key of claves){
+      const categoria=categoriaDeClaveGym(key);
+      if(!categoria||!permitidas.has(normalizarCategoriaGymPermiso(categoria)))continue;
+      if(Object.prototype.hasOwnProperty.call(entrantes,key))resultado[key]=JSON.parse(JSON.stringify(entrantes[key]));
+      else delete resultado[key];
+    }
+    return resultado;
+  }
+  let colaGuardado=Promise.resolve();
+  let revisionGimnasioNube={};
+
+  async function leerCategoriaGym(categoria){
+    const destino=await getDoc(referenciaCategoriaGym(categoria));
+    if(destino.exists()){
+      const categoriaRemota=destino.data()?.categoria||"";
+      if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+        throw new Error("El documento de Gimnasio no coincide con la categoría solicitada. Se bloqueó la lectura.");
+      }
+      return {datos:destino.data()?.datos||{},revision:Number.isSafeInteger(destino.data()?.revision)?destino.data().revision:0};
+    }
+    // Los perfiles limitados nunca leen el documento histórico compartido:
+    // podría contener rutinas de categorías ajenas. Solo administración conserva
+    // el respaldo temporal mientras se verifica la migración completa.
+    if(permisos.rol!=="admin")return {datos:{},revision:0};
+    const legado=await getDoc(referenciaCloud),contenido=legado.exists()?legado.data()||{}:{};
+    return {datos:clavesGymDeCategoria(contenido.datos||{},categoria),revision:0};
+  }
+
+  window.cargarGimnasioNube=async()=>{
+    const permitidas=categoriasGymDelPerfil(),datos={},revision={};
+    const resultados=await Promise.all(permitidas.map(async categoria=>[categoria,await leerCategoriaGym(categoria)]));
+    resultados.forEach(([categoria,resultado])=>{
+      Object.assign(datos,resultado.datos||{});
+      revision[idCategoriaGym(categoria)]=resultado.revision;
+    });
+    revisionGimnasioNube=normalizarRevisionGym(revision);
+    return {datos:Object.keys(datos).length?datos:null,revision:{...revisionGimnasioNube}};
   };
 
-  let colaGuardado = Promise.resolve();
+  // Migración idempotente: copia las secciones del documento original a
+  // documentos independientes. Nunca sobrescribe un destino ni borra el legado.
+  window.toritoMigrarGimnasioPorCategoria=async()=>{
+    if(window.TORITO_PERMISOS?.rol!=="admin"||window.TORITO_PERMISOS?.puedeEditar!==true)throw new Error("Solo el administrador puede migrar Gimnasio.");
+    const resumen={migradas:0,existentes:0,vacias:0};
+    for(const categoria of categoriasGymPermitidas){
+      const destino=referenciaCategoriaGym(categoria);
+      // Leer legado y destino en la misma transacción evita copiar una versión
+      // vieja si otro dispositivo guarda en el documento compartido durante
+      // la migración. Firestore reintentará si cualquiera de los dos cambia.
+      const resultado=await runTransaction(dbCloud,async tx=>{
+        const [actual,legado]=await Promise.all([tx.get(destino),tx.get(referenciaCloud)]);
+        const datosLegados=legado.exists()?legado.data()?.datos||{}:{};
+        const seccion=clavesGymDeCategoria(datosLegados,categoria);
+        if(actual.exists()){
+          const categoriaRemota=actual.data()?.categoria||"";
+          if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+            throw new Error("El documento de destino de Gimnasio pertenece a otra categoría. No se migró.");
+          }
+          const datosActuales=actual.data()?.datos;
+          const tieneDatos=datosActuales&&typeof datosActuales==="object"&&!Array.isArray(datosActuales)&&Object.keys(datosActuales).length>0;
+          if(tieneDatos)return "existente";
+        }
+        const documento={categoria,datos:seccion,revision:0,versionEstructura:2,migradoDesde:"torito_gimnasioTORITO/principal",actualizado:serverTimestamp()};
+        const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
+        if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB; se requiere dividirlos antes de migrar.");
+        tx.set(destino,documento);
+        return Object.keys(seccion).length?"migrada":"vacia";
+      });
+      if(resultado==="migrada")resumen.migradas++;
+      else if(resultado==="existente")resumen.existentes++;
+      else resumen.vacias++;
+    }
+    return resumen;
+  };
 
-  window.guardarGimnasioEnNube = (datos) => {
-    const copia = JSON.parse(JSON.stringify(datos));
-
-    colaGuardado = colaGuardado.catch(() => {}).then(() =>
-      setDoc(referenciaCloud, {
-        datos: copia,
-        actualizado: serverTimestamp()
-      })
-    );
-
+  window.guardarGimnasioEnNube=datos=>{
+    const copia=JSON.parse(JSON.stringify(datos||{}));
+    const permitidas=categoriasGymDelPerfil();
+    if(window.TORITO_PERMISOS?.puedeEditar!==true)return Promise.reject(new Error("Tu perfil no tiene permiso para modificar el Gimnasio."));
+    colaGuardado=colaGuardado.catch(()=>{}).then(()=>runTransaction(dbCloud,async tx=>{
+      const destinos=permitidas.map(c=>[c,referenciaCategoriaGym(c)]);
+      const actuales=new Map();
+      for(const [categoria,ref] of destinos){
+        const snap=await tx.get(ref);
+        let contenido=snap.exists()?snap.data()||{}:null;
+        if(snap.exists()){
+          const categoriaRemota=contenido?.categoria||"";
+          if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+            throw new Error("El documento de Gimnasio pertenece a otra categoría. Se bloqueó la operación.");
+          }
+        }
+        if(!contenido){
+          if(permisos.rol!=="admin")throw new Error("La categoría "+categoria+" todavía no fue migrada por administración. No se guardó para evitar omitir rutinas históricas.");
+          const legacy=await tx.get(referenciaCloud);
+          contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
+        }
+        actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
+      }
+      const fusionados=fusionarDatosGymPorPermiso(Object.assign({},...Array.from(actuales.values(),x=>x.datos)),copia);
+      const cambiadas=[];
+      for(const categoria of permitidas){
+        const clave=idCategoriaGym(categoria),actual=actuales.get(categoria),seccion=clavesGymDeCategoria(fusionados,categoria);
+        if(JSON.stringify(seccion)===JSON.stringify(actual.datos||{}))continue;
+        if(actual.revision!==revisionGimnasioNube[clave]){
+          const error=new Error("Los datos de "+categoria+" cambiaron desde otro dispositivo. Se conservaron tus cambios locales.");
+          error.code="gimnasio/conflict";throw error;
+        }
+        cambiadas.push({categoria,actual,seccion,clave});
+      }
+      const nuevas={...revisionGimnasioNube};
+      for(const {categoria,actual,seccion,clave} of cambiadas){
+        const revision=actual.revision+1,documento={categoria,datos:seccion,revision,versionEstructura:2,actualizado:serverTimestamp()};
+        const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
+        if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB. No se guardó ninguna categoría.");
+        tx.set(actual.ref,documento);nuevas[clave]=revision;
+      }
+      return nuevas;
+    })).then(revision=>{revisionGimnasioNube=normalizarRevisionGym(revision);});
     return colaGuardado;
   };
 
+  window.establecerRevisionGimnasioNube=revision=>{revisionGimnasioNube=normalizarRevisionGym(revision);};
+
+  window.resolverGimnasioConflicto=async(estrategia,datos,revisionEsperada)=>{
+    if(estrategia!=="local"&&estrategia!=="nube")throw new Error("La estrategia de resolución no es válida.");
+    const permitidas=categoriasGymDelPerfil();
+    const resultado=await runTransaction(dbCloud,async tx=>{
+      const actuales=new Map();
+      for(const categoria of permitidas){
+        const ref=referenciaCategoriaGym(categoria),snap=await tx.get(ref);
+        let contenido=snap.exists()?snap.data()||{}:null;
+        if(snap.exists()){
+          const categoriaRemota=contenido?.categoria||"";
+          if(normalizarCategoriaGymPermiso(categoriaRemota)!==normalizarCategoriaGymPermiso(categoria)){
+            throw new Error("El documento de Gimnasio pertenece a otra categoría. Se bloqueó la operación.");
+          }
+        }
+        if(!contenido){
+          if(permisos.rol!=="admin")throw new Error("La categoría "+categoria+" todavía no fue migrada por administración. No se guardó para evitar omitir rutinas históricas.");
+          const legacy=await tx.get(referenciaCloud);contenido={datos:clavesGymDeCategoria(legacy.exists()?legacy.data()?.datos||{}:{},categoria),revision:0};
+        }
+        actuales.set(categoria,{ref,datos:contenido.datos||{},revision:Number.isSafeInteger(contenido.revision)?contenido.revision:0});
+      }
+      for(const categoria of permitidas){
+        const clave=idCategoriaGym(categoria);
+        if(actuales.get(categoria).revision!==normalizarRevisionGym(revisionEsperada)[clave]){
+          const error=new Error("La nube volvió a cambiar en "+categoria+" mientras resolvías el conflicto. Actualizá la comparación.");
+          error.code="gimnasio/conflict";throw error;
+        }
+      }
+      const datosNube=Object.assign({},...Array.from(actuales.values(),x=>x.datos));
+      if(estrategia==="nube")return {datos:datosNube,revision:normalizarRevisionGym(Object.fromEntries(permitidas.map(c=>[idCategoriaGym(c),actuales.get(c).revision])))};
+      const copia=fusionarDatosGymPorPermiso(datosNube,datos||{}),nuevas={};
+      for(const categoria of permitidas){
+        const actual=actuales.get(categoria),revision=actual.revision+1,seccion=clavesGymDeCategoria(copia,categoria);
+        const documento={categoria,datos:seccion,revision,versionEstructura:2,actualizado:serverTimestamp()};
+        const bytes=new TextEncoder().encode(JSON.stringify({...documento,actualizado:new Date().toISOString()})).length;
+        if(bytes>850*1024)throw new Error("Los datos de "+categoria+" superan 850 KB. No se aplicó la resolución.");
+        tx.set(actual.ref,documento);nuevas[idCategoriaGym(categoria)]=revision;
+      }
+      return {datos:copia,revision:normalizarRevisionGym(nuevas)};
+    });
+    revisionGimnasioNube=normalizarRevisionGym(resultado.revision);
+    return resultado;
+  };
+
+  window.toritoRevisionGimnasioValida=revisionGymValida;
   return true;
 })();
 
@@ -2848,6 +3071,7 @@ const $ = id => document.getElementById(id);
 ===================================================== */
 
 const KEY = "gimnasioTORITORutinasV1";
+const CONFLICT_KEY = KEY + "_conflictoPendiente";
 const PLAYERS_KEY = "jugadorasTORITO";
 const SESSION_KEY = "usuarioTORITO";
 
@@ -3271,6 +3495,9 @@ function crearRutina() {
 function rutinaTieneDatos(rutina) {
   if (!rutina || typeof rutina !== "object") return false;
 
+  // Una eliminación es un registro lógico: debe prevalecer sobre copias viejas.
+  if (rutina.eliminada === true) return true;
+
   if (
     String(rutina.nombre || "").trim() &&
     !/^(rutina|espacio)\s+\d+$/i.test(String(rutina.nombre).trim())
@@ -3479,15 +3706,18 @@ function combinarBases(local, nube) {
         const rutinaNube = rutinasNube[indice];
         const rutinaLocal = rutinasLocales[indice];
 
-        // Si la nube tiene información, se prioriza.
-        if (rutinaNube && rutinaTieneDatos(rutinaNube)) {
-          return rutinaNube;
+        const nubeTieneDatos = rutinaNube && rutinaTieneDatos(rutinaNube);
+        const localTieneDatos = rutinaLocal && rutinaTieneDatos(rutinaLocal);
+
+        // Entre dos versiones existentes, prevalece la marca temporal más nueva.
+        if (nubeTieneDatos && localTieneDatos) {
+          const fechaNube = Date.parse(rutinaNube.actualizada || "") || 0;
+          const fechaLocal = Date.parse(rutinaLocal.actualizada || "") || 0;
+          return fechaLocal > fechaNube ? rutinaLocal : rutinaNube;
         }
 
-        // Si la nube está vacía, se conserva la rutina local.
-        if (rutinaLocal && rutinaTieneDatos(rutinaLocal)) {
-          return rutinaLocal;
-        }
+        if (nubeTieneDatos) return rutinaNube;
+        if (localTieneDatos) return rutinaLocal;
 
         return rutinaNube || rutinaLocal || crearRutina();
       }
@@ -3518,21 +3748,29 @@ function guardarDB() {
       return true;
     }
 
-    window.guardarGimnasioEnNube(db)
+    window.gimnasioUltimoGuardado = window.guardarGimnasioEnNube(db);
+    window.gimnasioUltimoGuardado
       .then(() => {
-        mostrarEstado("Rutina guardada correctamente en la nube.");
-
+        mostrarEstado("Rutinas guardadas y sincronizadas con la nube.");
         console.log("TORITO: Rutinas sincronizadas con Firestore.");
       })
-      .catch(error => {
+      .catch(async error => {
+        // Ante conflicto se preservan ambas versiones y se bloquea toda subida automática.
         nubeListaParaGuardar = false;
-
         console.error("ERROR AL GUARDAR EN FIREBASE:", error);
 
-        mostrarEstado(
-          "Error al guardar en la nube: " +
-          (error.code || error.message)
-        );
+        if (error.code === "gimnasio/conflict") {
+          try {
+            const actual = await window.cargarGimnasioNube();
+            const conflicto = guardarConflictoGimnasio(actual.datos, actual.revision);
+            renderizarConflictoGimnasio(conflicto);
+          } catch (lecturaError) {
+            console.error("No se pudo recuperar la versión de Firebase para comparar:", lecturaError);
+            mostrarEstado("Conflicto detectado. Tus datos locales están protegidos, pero no se pudo leer la copia de Firebase. Revisá la conexión para comparar.");
+          }
+        } else {
+          mostrarEstado("No se pudo sincronizar. Tus cambios siguen guardados en este equipo. Revisá la conexión antes de reintentar.");
+        }
       });
 
     return true;
@@ -3568,6 +3806,11 @@ function copiarObjeto(objeto) {
 
 function combinarRutinaGeneralEIndividual(general, individual) {
   const resultado = copiarObjeto(normalizarRutina(general));
+
+  if (resultado.eliminada === true) {
+    return resultado;
+  }
+
   const anterior = normalizarRutina(individual || crearRutina());
 
   resultado.rmPotencia1 = anterior.rmPotencia1 || general.rmPotencia1;
@@ -4295,7 +4538,7 @@ function guardarRutinaDefinitiva() {
   renderizarEditor();
   renderizarBiblioteca();
 
-  mostrarEstado("Rutina “" + titulo + "” guardada con éxito.");
+  mostrarEstado("Rutina “" + titulo + "” guardada localmente; sincronización en curso.");
 
   $("panelBiblioteca").scrollIntoView({
     behavior: "smooth",
@@ -4793,13 +5036,20 @@ function eliminarRutinaGuardada(indice) {
 
   if (!confirm("¿Querés eliminar la rutina “" + rutina.nombre + "”?")) return;
 
-  db[clave][indice] = crearRutina();
+  const marcaEliminacion = () => ({
+    ...crearRutina(),
+    eliminada: true,
+    guardada: false,
+    actualizada: new Date().toISOString()
+  });
+
+  db[clave][indice] = marcaEliminacion();
 
   obtenerTodasLasJugadoras()
     .filter(j => normalizar(divisionJugadora(j)) === normalizar(division))
     .forEach(j => {
       asegurarRutinasIndividuales(j);
-      db[claveIndividual(division, idJugadora(j))][indice] = crearRutina();
+      db[claveIndividual(division, idJugadora(j))][indice] = marcaEliminacion();
     });
 
   guardarDB();
@@ -5104,37 +5354,308 @@ document.addEventListener("keydown", e => {
    INICIALIZACIÓN
 ===================================================== */
 
+function clonarDatosGimnasio(datos) {
+  return JSON.parse(JSON.stringify(datos && typeof datos === "object" ? datos : {}));
+}
+
+function leerConflictoGimnasio() {
+  try {
+    const valor = localStorage.getItem(CONFLICT_KEY);
+    if (!valor) return null;
+    const conflicto = JSON.parse(valor);
+    return conflicto && typeof conflicto === "object" ? conflicto : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarConflictoGimnasio(datosNube, revisionNube) {
+  const conflicto = {
+    version: 1,
+    detectado: new Date().toISOString(),
+    local: clonarDatosGimnasio(db),
+    nube: clonarDatosGimnasio(datosNube || {}),
+    revisionNube: window.toritoRevisionGimnasioValida?.(revisionNube) ? { ...revisionNube } : (Number.isSafeInteger(revisionNube) ? revisionNube : {})
+  };
+  localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
+  return conflicto;
+}
+
+function nombreRutinaConflicto(rutina, indice) {
+  if (!rutina) return "Registro vacío";
+  return String(rutina.nombre || (rutina.eliminada ? "Rutina eliminada" : "Rutina " + (indice + 1)));
+}
+
+function construirDatosCombinadosDesdeSeleccion(conflicto) {
+  const local = conflicto.local || {};
+  const nube = conflicto.nube || {};
+  const combinado = { ...nube, ...local };
+  const claves = new Set([
+    ...Object.keys(local).filter(k => Array.isArray(local[k])),
+    ...Object.keys(nube).filter(k => Array.isArray(nube[k]))
+  ]);
+
+  claves.forEach(clave => {
+    const listaLocal = Array.isArray(local[clave]) ? local[clave] : [];
+    const listaNube = Array.isArray(nube[clave]) ? nube[clave] : [];
+    const cantidad = Math.max(listaLocal.length, listaNube.length);
+    const lista = [];
+
+    for (let i = 0; i < cantidad; i++) {
+      const selector = Array.from(document.querySelectorAll("[data-conflicto-choice]"))
+        .find(element =>
+          element.dataset.conflictoChoice === encodeURIComponent(clave) &&
+          Number(element.dataset.conflictoIndex) === i
+        );
+      const fechaLocal = Date.parse(listaLocal[i]?.actualizada || "") || 0;
+      const fechaNube = Date.parse(listaNube[i]?.actualizada || "") || 0;
+      const origen = selector
+        ? selector.value
+        : (listaLocal[i] === undefined ? "nube"
+          : listaNube[i] === undefined ? "local"
+          : fechaLocal > fechaNube ? "local" : "nube");
+      const elegido = origen === "local" ? listaLocal[i] : listaNube[i];
+      if (elegido !== undefined) lista[i] = clonarDatosGimnasio(elegido);
+    }
+    combinado[clave] = lista;
+  });
+
+  return combinado;
+}
+
+function renderizarConflictoGimnasio(conflicto) {
+  const panel = $("panelConflictoGimnasio");
+  if (!panel) return;
+
+  panel.classList.remove("oculto");
+  const fecha = conflicto.detectado
+    ? new Date(conflicto.detectado).toLocaleString("es-AR")
+    : "No disponible";
+  const revision = window.toritoRevisionGimnasioValida?.(conflicto.revisionNube)
+    ? Object.entries(conflicto.revisionNube).map(([categoria, valor]) => categoria + ": " + valor).join(" · ")
+    : (Number.isSafeInteger(conflicto.revisionNube) ? String(conflicto.revisionNube) : "No disponible");
+  const local = conflicto.local || {};
+  const nube = conflicto.nube || {};
+  const claves = new Set([
+    ...Object.keys(local).filter(k => Array.isArray(local[k])),
+    ...Object.keys(nube).filter(k => Array.isArray(nube[k]))
+  ]);
+  const items = [];
+
+  claves.forEach(clave => {
+    const a = Array.isArray(local[clave]) ? local[clave] : [];
+    const b = Array.isArray(nube[clave]) ? nube[clave] : [];
+    for (let i = 0; i < Math.max(a.length,b.length); i++) {
+      const x = a[i], y = b[i];
+      if (JSON.stringify(x) === JSON.stringify(y)) {
+        if (x !== undefined) items.push({clave,i,x,y,igual:true});
+        continue;
+      }
+      if (x === undefined && y === undefined) continue;
+      const fechaLocal = Date.parse(x?.actualizada || "") || 0;
+      const fechaNube = Date.parse(y?.actualizada || "") || 0;
+      items.push({clave,i,x,y,igual:false,preferido:fechaLocal > fechaNube ? "local" : "nube"});
+    }
+  });
+
+  const opciones = items.map(item => {
+    const titulo = escaparHTML(nombreRutinaConflicto(item.x || item.y,item.i));
+    const clave = escaparHTML(item.clave);
+    const descripcion = escaparHTML(item.clave + " · posición " + (item.i + 1));
+    if (item.igual) {
+      return '<div class="conflicto-item"><div><strong>' + titulo + '</strong><small>' + descripcion + ' · Sin diferencias</small></div><span>Coinciden</span></div>';
+    }
+    const valorLocal = item.x === undefined ? "No existe" : nombreRutinaConflicto(item.x,item.i);
+    const valorNube = item.y === undefined ? "No existe" : nombreRutinaConflicto(item.y,item.i);
+    const opcionesOrigen = [
+      item.y !== undefined
+        ? '<option value="nube"' + (item.preferido === "nube" ? " selected" : "") + '>Conservar nube</option>'
+        : "",
+      item.x !== undefined
+        ? '<option value="local"' + (item.preferido === "local" ? " selected" : "") + '>Conservar este dispositivo</option>'
+        : ""
+    ].join("");
+    return '<div class="conflicto-item"><div><strong>' + titulo + '</strong><small>' + descripcion + '<br>Local: ' + escaparHTML(valorLocal) + ' · Nube: ' + escaparHTML(valorNube) + '</small></div><select data-conflicto-choice="' + encodeURIComponent(item.clave) + '" data-conflicto-index="' + item.i + '" aria-label="Versión a conservar para ' + titulo + '">' + opcionesOrigen + '</select></div>';
+  }).join("");
+
+  panel.innerHTML = `
+    <h3>Conflicto de sincronización del Gimnasio</h3>
+    <p>Se detectaron cambios distintos entre este dispositivo y Firebase. La sincronización automática está pausada. Las dos copias se conservaron para que elijas cómo resolverlas.</p>
+    <div class="conflicto-resumen">
+      <div class="conflicto-version"><strong>Este dispositivo · copia local</strong><span>Se conserva en este navegador. Detectado: ${escaparHTML(fecha)}</span></div>
+      <div class="conflicto-version"><strong>Firebase · copia en la nube</strong><span>Revisión comparada: ${escaparHTML(revision)}. No se modificará hasta confirmar.</span></div>
+    </div>
+    <div class="conflicto-acciones">
+      <button type="button" class="boton boton-secundario" id="resolverUsarNube">Conservar versión de la nube</button>
+      <button type="button" class="boton boton-secundario" id="resolverUsarLocal">Conservar versión de este dispositivo</button>
+      <button type="button" class="boton boton-principal" id="resolverCombinar">Comparar y combinar</button>
+    </div>
+    <div class="conflicto-comparacion oculto" id="detalleComparacionConflicto">
+      <h4>Elegí qué versión conservar en cada rutina</h4>
+      <p class="conflicto-ayuda">La selección inicial favorece la fecha de modificación más reciente. Podés cambiar cada elección. Los registros iguales se conservan sin duplicarlos.</p>
+      <div class="conflicto-lista">${opciones || '<p>No se encontraron rutinas diferentes para combinar.</p>'}</div>
+      <div class="conflicto-acciones"><button type="button" class="boton boton-principal" id="confirmarCombinacion">Confirmar combinación</button></div>
+    </div>
+    <p class="conflicto-ayuda">Antes de aplicar una opción se vuelve a verificar la revisión de Firebase. Si la nube cambió desde esta comparación, no se sobrescribe nada y habrá que actualizarla.</p>
+  `;
+
+  $("resolverUsarNube").addEventListener("click", () => aplicarResolucionConflicto("nube", conflicto));
+  $("resolverUsarLocal").addEventListener("click", () => {
+    if (confirm("Vas a reemplazar la versión de Firebase por la copia local de este dispositivo. Se conservará una copia local previa. ¿Continuar?")) {
+      aplicarResolucionConflicto("local", conflicto);
+    }
+  });
+  $("resolverCombinar").addEventListener("click", () => {
+    $("detalleComparacionConflicto").classList.toggle("oculto");
+  });
+  $("confirmarCombinacion").addEventListener("click", () => {
+    if (confirm("Se guardará en Firebase la combinación que seleccionaste. ¿Confirmar?")) {
+      aplicarResolucionConflicto("combinar", conflicto);
+    }
+  });
+}
+
+async function aplicarResolucionConflicto(estrategia, conflicto) {
+  if (!esStaff) {
+    mostrarEstado("No tenés permisos para resolver conflictos del Gimnasio.");
+    return;
+  }
+  if (!conflicto || !(window.toritoRevisionGimnasioValida?.(conflicto.revisionNube) || Number.isSafeInteger(conflicto.revisionNube))) {
+    mostrarEstado("No se puede verificar la versión de la nube. Actualizá la comparación antes de resolver.");
+    return;
+  }
+
+  const panel = $("panelConflictoGimnasio");
+  panel.querySelectorAll("button").forEach(b => b.disabled = true);
+  mostrarEstado("Verificando la versión de Firebase y resolviendo el conflicto…");
+
+  try {
+    // Incluir también los cambios locales realizados mientras el panel estaba abierto.
+    conflicto.local = clonarDatosGimnasio(db);
+    localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
+
+    // Copia de seguridad adicional de ambas versiones antes de modificar Firebase.
+    const respaldo = {
+      fecha: new Date().toISOString(),
+      local: clonarDatosGimnasio(conflicto.local),
+      nube: clonarDatosGimnasio(conflicto.nube),
+      revisionNube: conflicto.revisionNube,
+      estrategia
+    };
+    localStorage.setItem(CONFLICT_KEY + "_respaldo_" + Date.now(), JSON.stringify(respaldo));
+
+    const datosElegidos = estrategia === "nube"
+      ? null
+      : estrategia === "local"
+        ? clonarDatosGimnasio(conflicto.local)
+        : construirDatosCombinadosDesdeSeleccion(conflicto);
+
+    const resultado = await window.resolverGimnasioConflicto(
+      estrategia, datosElegidos, conflicto.revisionNube
+    );
+
+    db = clonarDatosGimnasio(resultado.datos);
+    localStorage.setItem(KEY, JSON.stringify(db));
+    localStorage.removeItem(CONFLICT_KEY);
+    nubeListaParaGuardar = true;
+
+    rutinaActual = obtenerRutinaActual() || crearRutina();
+    tituloInput.value = rutinaActual.nombre || "";
+    semanasSelect.value = String(rutinaActual.semanas || 4);
+    actualizarModoVisual();
+    renderizarEditor();
+    renderizarBiblioteca();
+    panel.classList.add("oculto");
+    mostrarEstado(
+      estrategia === "nube"
+        ? "Conflicto resuelto. Se recuperó la versión confirmada en Firebase."
+        : "Conflicto resuelto. La versión elegida quedó guardada y sincronizada en Firebase."
+    );
+  } catch (error) {
+    console.error("No se pudo resolver el conflicto del Gimnasio:", error);
+    panel.querySelectorAll("button").forEach(b => b.disabled = false);
+    mostrarEstado(
+      error.code === "gimnasio/conflict"
+        ? "Firebase cambió mientras resolvías el conflicto. No se sobrescribió nada; actualizá la comparación."
+        : "No se pudo resolver el conflicto. Las dos versiones siguen conservadas."
+    );
+    if (error.code === "gimnasio/conflict") {
+      try {
+        const actual = await window.cargarGimnasioNube();
+        const actualizado = guardarConflictoGimnasio(actual.datos, actual.revision);
+        renderizarConflictoGimnasio(actualizado);
+      } catch (errorLectura) {
+        console.warn("No se pudo actualizar la comparación:", errorLectura);
+      }
+    }
+  }
+}
+
+async function prepararConflictoPendiente(datosNube, revisionNube) {
+  let conflicto = leerConflictoGimnasio();
+  if (!conflicto || !conflicto.local || !conflicto.nube) {
+    conflicto = guardarConflictoGimnasio(datosNube, revisionNube);
+  } else {
+    // Actualizar la nube de referencia, preservando la copia local original.
+    conflicto.nube = clonarDatosGimnasio(datosNube || {});
+    conflicto.revisionNube = window.toritoRevisionGimnasioValida?.(revisionNube) ? { ...revisionNube } : (Number.isSafeInteger(revisionNube) ? revisionNube : {});
+    localStorage.setItem(CONFLICT_KEY, JSON.stringify(conflicto));
+  }
+  nubeListaParaGuardar = false;
+  renderizarConflictoGimnasio(conflicto);
+}
+
 async function sincronizarGimnasioConNube() {
   try {
-    // La conexión a Firebase ocurre en segundo plano.
+    // Esperar la validación central del perfil antes de cualquier lectura protegida.
+    const permisos = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisos) throw new Error("No se pudo validar el perfil de TORITO.");
     await window.firebaseGimnasioReady;
 
     if (typeof window.cargarGimnasioNube !== "function") {
       throw new Error("No se inicializó la función de lectura de Firebase.");
     }
 
-    const datosNube = await window.cargarGimnasioNube();
+    const resultadoNube = await window.cargarGimnasioNube();
+    const datosNube = resultadoNube && resultadoNube.datos;
 
-    // Se combina con la base local actual, incluyendo cambios hechos
-    // mientras Firebase estaba conectándose.
+    if (typeof window.establecerRevisionGimnasioNube === "function") {
+      window.establecerRevisionGimnasioNube(resultadoNube?.revision ?? 0);
+    }
+
+    // Si existe un conflicto pendiente, conservar la copia local original y
+    // mostrar la comparación antes de combinar o escribir cualquier dato.
+    if (localStorage.getItem(CONFLICT_KEY)) {
+      await prepararConflictoPendiente(
+        datosNube && typeof datosNube === "object" ? datosNube : {},
+        resultadoNube?.revision ?? 0
+      );
+      rutinaActual = obtenerRutinaActual() || crearRutina();
+      tituloInput.value = rutinaActual.nombre || "";
+      semanasSelect.value = String(rutinaActual.semanas || 4);
+      renderizarEditor();
+      renderizarBiblioteca();
+      mostrarEstado("Conflicto pendiente: elegí cómo conservar las versiones. No se realizó ninguna sobrescritura.");
+      return;
+    }
+
+    // Sin conflicto pendiente, se conserva el comportamiento de sincronización
+    // inicial por fecha de actualización.
     db = combinarBases(
       db,
       datosNube && typeof datosNube === "object" ? datosNube : {}
     );
 
     DIVISIONES.forEach(division => asegurarRutinasGenerales(division));
-
-    obtenerTodasLasJugadoras().forEach(jugadora => {
-      asegurarRutinasIndividuales(jugadora);
-    });
-
+    obtenerTodasLasJugadoras().forEach(jugadora => asegurarRutinasIndividuales(jugadora));
     localStorage.setItem(KEY, JSON.stringify(db));
 
     // Habilitar la nube recién después de terminar la lectura y combinación.
     nubeListaParaGuardar = true;
 
-    // Subir la base combinada (también crea el documento si todavía no existe).
+    // Subir la base combinada con control de versión y esperar el resultado real.
     guardarDB();
+    if (window.gimnasioUltimoGuardado) await window.gimnasioUltimoGuardado;
 
     rutinaActual = obtenerRutinaActual() || crearRutina();
     tituloInput.value = rutinaActual.nombre || "";
@@ -5152,7 +5673,9 @@ async function sincronizarGimnasioConNube() {
     console.error("No se pudo sincronizar el gimnasio con Firebase:", error);
 
     mostrarEstado(
-      "No se pudo conectar con la nube. La página sigue funcionando y guarda los cambios en este dispositivo."
+      error.code === "gimnasio/conflict"
+        ? "Conflicto pendiente: las dos versiones están protegidas. Resolvelo desde el panel superior."
+        : "No se pudo conectar con la nube. La página sigue funcionando y guarda los cambios en este dispositivo."
     );
   }
 }
@@ -5247,6 +5770,7 @@ document.addEventListener("DOMContentLoaded", inicializar);
 
 
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
+<script src="torito-gimnasio-backup.js?v=20261226-backup5"></script>
 </body>
 </html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TORITO · Configuración</title>
+<link rel="icon" href="./torito-apple-touch-icon.png">
+<meta name="theme-color" content="#f47721">
+<script src="TORITO-permisos.js?v=20261226-config1"></script>
+<style>
+:root{--cfg-bg:#f4f6f9;--cfg-card:#fff;--cfg-text:#202733;--cfg-muted:#687386;--cfg-border:#e2e7ee;--cfg-accent:#f47721}
+*{box-sizing:border-box}body{margin:0;background:var(--cfg-bg);color:var(--cfg-text);font-family:Inter,system-ui,Arial,sans-serif}
+.cfg-main{width:min(1450px,100%);margin:0 auto;padding:28px clamp(14px,3vw,34px) 60px}
+.cfg-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.cfg-eyebrow{font-size:11px;font-weight:850;letter-spacing:1.3px;color:var(--cfg-accent)}
+.cfg-heading h2{font-size:clamp(25px,3vw,34px);margin:7px 0;font-weight:850}
+.cfg-heading p{color:var(--cfg-muted);margin:0;max-width:760px;line-height:1.5}
+.cfg-button{border:1px solid var(--cfg-border);border-radius:10px;padding:10px 14px;background:var(--cfg-card);color:inherit;font-weight:750;cursor:pointer}
+.cfg-button.primary{background:var(--cfg-accent);color:white;border-color:var(--cfg-accent)}
+.cfg-button.danger{background:#b83232;color:white;border-color:#b83232}
+.cfg-button:disabled{opacity:.45;cursor:not-allowed}
+.cfg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
+.cfg-card{background:var(--cfg-card);border:1px solid var(--cfg-border);border-radius:15px;padding:17px;min-width:0}
+.cfg-metric small{display:block;color:var(--cfg-muted);font-weight:700;font-size:12px}
+.cfg-metric strong{display:block;font-size:27px;margin-top:7px;overflow-wrap:anywhere}
+.cfg-metric span{color:var(--cfg-muted);font-size:12px}
+.cfg-section{margin-top:20px}.cfg-section h3{margin:0 0 6px;font-size:18px}.cfg-help{margin:0 0 15px;color:var(--cfg-muted);font-size:13px;line-height:1.5}
+.cfg-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}
+.cfg-toolbar input,.cfg-toolbar select,.cfg-field input{border:1px solid var(--cfg-border);border-radius:9px;padding:10px 12px;background:var(--cfg-card);color:inherit;min-width:0}
+.cfg-toolbar input{flex:1;min-width:190px}
+.cfg-table-wrap{overflow:auto;border:1px solid var(--cfg-border);border-radius:12px;background:var(--cfg-card)}
+.cfg-table{width:100%;border-collapse:collapse;min-width:600px}.cfg-table th,.cfg-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--cfg-border);font-size:13px}.cfg-table th{color:var(--cfg-muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.cfg-table tr:last-child td{border-bottom:0}
+.cfg-tag{display:inline-flex;padding:4px 8px;border-radius:99px;background:#fff1e6;color:#a64c0a;font-size:11px;font-weight:800}
+.cfg-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cfg-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;margin:10px 0}
+.cfg-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cfg-check{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--cfg-border);border-radius:10px;padding:11px;background:var(--cfg-card);font-size:13px}
+.cfg-check input{margin-top:2px;accent-color:var(--cfg-accent)}
+.cfg-check small{display:block;color:var(--cfg-muted);margin-top:3px;font-weight:400;line-height:1.4}
+.cfg-notice{border-radius:10px;padding:12px 14px;background:#fff7e8;color:#80530b;font-size:13px;line-height:1.5;margin:12px 0}
+.cfg-status{font-size:13px;color:var(--cfg-muted);min-height:22px;margin-top:10px;white-space:pre-wrap}
+.cfg-progress{height:8px;background:#e9edf2;border-radius:99px;overflow:hidden}.cfg-progress>i{display:block;height:100%;width:0;background:var(--cfg-accent);transition:width .2s}
+.cfg-empty{padding:24px;text-align:center;color:var(--cfg-muted)}
+@media(max-width:900px){.cfg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cfg-two{grid-template-columns:1fr}}
+@media(max-width:560px){.cfg-grid{grid-template-columns:1fr 1fr}.cfg-card{padding:13px}.cfg-checklist{grid-template-columns:1fr}.cfg-main{padding-top:19px}}
+html[data-torito-tema="oscuro"] body{--cfg-bg:#11151b;--cfg-card:#171d26;--cfg-text:#e7eaf0;--cfg-muted:#aab4c3;--cfg-border:#303947}
+html[data-torito-tema="oscuro"] .cfg-notice{background:#392e19;color:#f5d28a}
+html[data-torito-tema="oscuro"] .cfg-tag{background:#49301f;color:#ffc18e}
+</style>
+</head>
+<body>
+<header class="barra-superior">
+<button class="boton-menu" id="botonMenu" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
+<img class="logo-superior" src="TORITO - Logo.png" alt="TORITO">
+<div class="titulo-superior"><h1>TORITO</h1><p>Configuración y administración</p></div>
+<div class="perfil"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club TORITO</div></div></div>
+</header>
+<div class="capa-sidebar" id="capaSidebar"></div>
+<div class="contenedor"><aside class="sidebar" id="sidebar"></aside>
+<main class="main cfg-main">
+<div class="cfg-heading"><div><div class="cfg-eyebrow">ADMINISTRACIÓN DEL SISTEMA</div><h2>Configuración</h2><p>Revisá el almacenamiento, el contenido de TORITO, los archivos del USB/SSD y las herramientas de mantenimiento de temporada.</p></div><button class="cfg-button" id="themeToggle" type="button">◐ Cambiar tema</button></div>
+<div class="cfg-grid">
+<div class="cfg-card cfg-metric"><small>Documentos en la nube</small><strong id="metricDocs">—</strong><span>En colecciones auditadas</span></div>
+<div class="cfg-card cfg-metric"><small>Ejercicios de biblioteca</small><strong id="metricExercises">—</strong><span>Incluye todas las categorías</span></div>
+<div class="cfg-card cfg-metric"><small>Archivos registrados en USB</small><strong id="metricFiles">—</strong><span>Según índice del dispositivo</span></div>
+<div class="cfg-card cfg-metric"><small>Espacio registrado</small><strong id="metricSize">—</strong><span>Archivos indexados en USB</span></div>
+</div>
+<section class="cfg-card cfg-section">
+<h3>Almacenamiento y contenido</h3><p class="cfg-help">La nube contiene registros y metadatos. Los archivos multimedia se guardan en el USB/SSD cuando está conectado. El navegador no puede calcular el espacio libre total del dispositivo; el peso mostrado corresponde únicamente a archivos registrados por TORITO.</p>
+<div class="cfg-toolbar"><input id="searchInventory" type="search" placeholder="Filtrar por colección o tipo…"><select id="sortInventory"><option value="name">Ordenar: nombre</option><option value="count">Ordenar: cantidad</option><option value="size">Ordenar: peso USB</option></select><button class="cfg-button" id="refreshInventory">Actualizar</button></div>
+<div class="cfg-table-wrap"><table class="cfg-table"><thead><tr><th>Contenido</th><th>Registros</th><th>Tipo / sección</th><th>Archivos USB</th><th>Peso USB</th><th>Estado</th></tr></thead><tbody id="inventoryBody"><tr><td colspan="6" class="cfg-empty">Esperando conexión con Firebase…</td></tr></tbody></table></div>
+<div class="cfg-status" id="inventoryStatus" aria-live="polite"></div>
+</section>
+<section class="cfg-card cfg-section">
+<h3>USB / SSD</h3><p class="cfg-help">Consultá el dispositivo conectado, revisá su índice y abrí el gestor de adjuntos para transferir archivos. Conectar o actualizar el índice no mueve ni elimina originales.</p>
+<div class="cfg-toolbar"><button class="cfg-button primary" id="openUsb">Abrir gestor USB / Adjuntos</button><button class="cfg-button" id="refreshUsb">Actualizar estado USB</button></div><div class="cfg-status" id="usbStatus">Comprobando gestor multimedia…</div>
+</section>
+<section class="cfg-card cfg-section" id="seasonSection">
+<h3>Reinicio de temporada</h3><p class="cfg-help">Elegí qué módulos querés vaciar para iniciar una temporada nueva. Biblioteca de ejercicios y testeos quedan excluidos de forma predeterminada.</p>
+<div class="cfg-notice"><b>Protección de datos:</b> antes de borrar, se descarga un respaldo JSON de los documentos encontrados. La acción elimina documentos de las colecciones seleccionadas y no se puede deshacer desde TORITO. Los archivos físicos del USB no se eliminan. Los subdocumentos anidados de Firestore requieren un procedimiento adicional y no se borran con esta herramienta.</div>
+<div class="cfg-checklist" id="resetChoices"></div>
+<div class="cfg-toolbar"><button class="cfg-button" id="previewReset">Analizar selección y preparar respaldo</button><button class="cfg-button danger" id="runReset" disabled>Ejecutar reinicio seleccionado</button></div>
+<div class="cfg-progress"><i id="resetProgress"></i></div><div class="cfg-status" id="resetStatus" aria-live="polite">Disponible únicamente para administradores.</div>
+<label class="cfg-field">Para confirmar, escribí REINICIAR TEMPORADA<input id="resetPhrase" autocomplete="off" placeholder="REINICIAR TEMPORADA" disabled></label>
+</section>
+</main></div>
+<script type="module" src="TORITO-configuracion.js?v=20261226-config1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
+</body></html>

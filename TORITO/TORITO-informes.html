@@ -3726,6 +3726,19 @@ function leerJSON(clave, defecto) {
   }
 }
 
+function puedeGestionarInformeCategoria(categoria, accion="ver") {
+  const perfil=window.TORITO_PERMISOS;
+  if(!perfil||!categoria||!Array.isArray(perfil.categorias))return false;
+  const normalizar=c=>String(c||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const permitida=perfil.rol==="admin"||(perfil.categorias||[]).some(c=>normalizar(c)===normalizar(categoria));
+  if(!permitida)return false;
+  if(accion==="editar")return perfil.puedeEditar===true;
+  if(accion==="eliminar")return perfil.puedeEliminar===true;
+  return true;
+}
+function partidosVisiblesPorPermiso() {
+  return (Array.isArray(partidos)?partidos:[]).filter(p=>puedeGestionarInformeCategoria(p.division||p.categoria));
+}
 function guardarJSON(clave, valor) {
   try {
     localStorage.setItem(clave,JSON.stringify(valor));
@@ -5230,7 +5243,7 @@ function actualizarAvisoGoles() {
 ===================================================== */
 
 function normalizarPartidoGuardado(p) {
-  const division=normalizarDivision(p.division)||"Primera";
+  const division=normalizarDivision(p.division||p.categoria)||"Categoría pendiente";
   const duracion=numeroSeguro(p.duracionPartido)||90;
 
   const jugadoras=Array.isArray(p.jugadoras)?p.jugadoras.map(j=>{
@@ -5312,7 +5325,7 @@ function normalizarInformeDeRespaldo(registro, claveOrigen, indice) {
   const fecha = p.fecha || p.fechaReal || p.fechaPartido || "";
   const rival = p.rival || p.clubRival || p.nombre || "Rival sin nombre";
   const torneo = p.torneo || p.competicion || "Rosarina";
-  const division = p.division || p.categoria || p.categoría || "Primera";
+  const division = p.division || p.categoria || p.categoría || "Categoría pendiente";
   const identidad = [fecha, division, rival, torneo, p.jornada || "", p.golesFavor ?? p.golesAdiur ?? (resultado ? resultado[1] : ""), p.golesContra ?? p.golesRival ?? (resultado ? resultado[2] : "")]
     .map(v => normalizarTexto(v)).join("-").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").slice(0, 100);
   const origen = String(claveOrigen || "respaldo").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 35);
@@ -5460,6 +5473,7 @@ window.recibirInformesFirebase = function(listaNube) {
 ===================================================== */
 
 function nuevoPartido() {
+  if(!puedeGestionarInformeCategoria(p.division,"editar")){mostrarMensaje("No tenés permiso para editar informes de esta categoría.","error");return;}
   $("formularioPartido").reset();
   $("partidoId").value="";
   $("fixtureIdVinculado").value="";
@@ -5499,6 +5513,10 @@ function editarPartido(id) {
   const p=partidos.find(p=>String(p.id)===String(id));
   if (!p) {
     mostrarMensaje("No se encontró el informe seleccionado.","error");
+    return;
+  }
+  if(!puedeGestionarInformeCategoria(p.division,"editar")) {
+    mostrarMensaje("No tenés permiso para editar informes de esta categoría.","error");
     return;
   }
 
@@ -5580,6 +5598,7 @@ function guardarPartido(evento) {
   const gfTexto=$("golesAdiur").value;
   const gcTexto=$("golesRival").value;
 
+  if (!puedeGestionarInformeCategoria(division,"editar")) { mostrarMensaje("Tu perfil no tiene permiso para guardar informes de esta categoría.","error"); return; }
   if (!DIVISIONES.includes(division)) {
     mostrarMensaje("Seleccioná una categoría antes de guardar el informe.","error");
     $("division").focus();
@@ -5738,28 +5757,27 @@ function guardarPartido(evento) {
   mostrarMensaje(id?"Informe actualizado y estadísticas recalculadas.":"Informe guardado correctamente.","exito");
 }
 
-function borrarPartido(id) {
+async function borrarPartido(id) {
   const p=partidos.find(p=>String(p.id)===String(id));
   if (!p) return;
-
+  if(!puedeGestionarInformeCategoria(p.division||p.categoria,"eliminar")){mostrarMensaje("Tu perfil no tiene permiso para eliminar este informe.","error");return;}
   if (!confirm(`¿Eliminar el informe contra ${p.rival} del ${formatearFecha(p.fecha)}?\n\nSus datos dejarán de integrar los acumulados.`)) return;
-
   const anterior=partidos;
   partidos=partidos.filter(p=>String(p.id)!==String(id));
-
-  if (!guardarJSON(CLAVE_PARTIDOS,partidos)) {
+  if (!guardarJSON(CLAVE_PARTIDOS,partidos)) { partidos=anterior; return; }
+  try {
+    if (typeof window.eliminarInformeFirebase === "function") {
+      await window.eliminarInformeFirebase(id,p._syncRevision,p.division||p.categoria);
+    }
+    renderizarTodo();
+    mostrarMensaje("Informe eliminado y estadísticas recalculadas.","exito");
+  } catch(error) {
     partidos=anterior;
-    return;
+    guardarJSON(CLAVE_PARTIDOS,partidos);
+    renderizarTodo();
+    console.error("No se pudo eliminar el informe de Firestore:",error);
+    mostrarMensaje(error?.message||"No se pudo confirmar el borrado en la nube. Se restauró el informe local.","error");
   }
-
-  if (typeof window.eliminarInformeFirebase === "function") {
-    window.eliminarInformeFirebase(id).catch(error =>
-      console.error("No se pudo eliminar el informe de Firestore:", error)
-    );
-  }
-
-  renderizarTodo();
-  mostrarMensaje("Informe eliminado y estadísticas recalculadas.","exito");
 }
 
 /* =====================================================
@@ -5772,7 +5790,7 @@ function obtenerEstadisticasFiltradas() {
   const busqueda=normalizarTexto($("buscarEstadistica").value);
   const mapa=new Map();
 
-  partidos.forEach(p=>{
+  partidosVisiblesPorPermiso().forEach(p=>{
     if (division&&p.division!==division) return;
     if (torneo&&p.torneo!==torneo) return;
 
@@ -5815,8 +5833,9 @@ function obtenerEstadisticasFiltradas() {
 
 function actualizarResumen() {
   const divisionSeleccionada = $("division")?.value || "";
+  const visibles=partidosVisiblesPorPermiso();
   const partidosCategoria = divisionSeleccionada
-    ? partidos.filter(p=>normalizarDivision(p.division)===divisionSeleccionada)
+    ? visibles.filter(p=>normalizarDivision(p.division)===divisionSeleccionada)
     : [];
 
   $("totalPartidos").textContent=partidosCategoria.length;
@@ -5920,7 +5939,7 @@ function renderizarPartidos() {
   const torneo=$("filtroTorneoPartidos").value;
   const orden=$("ordenPartidos").value;
 
-  let lista=partidos.filter(p=>{
+  let lista=partidosVisiblesPorPermiso().filter(p=>{
     const texto=normalizarTexto([p.rival,p.lugar,p.division,p.torneo,p.localia].join(" "));
     return (!buscar||texto.includes(buscar))&&(!division||p.division===division)&&(!torneo||p.torneo===torneo);
   });
@@ -6067,7 +6086,7 @@ function exportarPartidosCSV() {
     "Amarillas","Rojas","Minutos totales","Observaciones"
   ]];
 
-  partidos.forEach(p=>{
+  partidosVisiblesPorPermiso().forEach(p=>{
     const js=p.jugadoras||[];
     filas.push([
       p.fecha,p.hora,p.division,p.torneo,p.jornada,p.localia,p.rival,p.lugar,
@@ -6492,7 +6511,12 @@ window.addEventListener("storage",evento=>{
     onSnapshot,
     doc,
     setDoc,
-    deleteDoc
+    deleteDoc,
+    getDoc,
+    runTransaction,
+    query,
+    where,
+    or
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 
@@ -6511,7 +6535,7 @@ window.addEventListener("storage",evento=>{
 
   // INICIALIZAR FIREBASE
 
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   const dbInformes = getFirestore(app);
 
 
@@ -6526,11 +6550,30 @@ window.addEventListener("storage",evento=>{
     });
   }
 
-  esperarPermisosTORITO().then(() => {
+  esperarPermisosTORITO().then(perfil => {
+  if(!perfil)throw new Error("No se pudo validar el perfil para Informes.");
+  const esAdminInformes=perfil.rol==="admin";
+  function claveCategoriaInforme(valor){
+    return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  }
+  const categoriasInformes=(perfil.categorias||[]).map(claveCategoriaInforme).filter(Boolean);
+  function categoriaPermitidaInforme(valor){
+    const categoria=claveCategoriaInforme(valor);
+    return Boolean(categoria)&&(esAdminInformes||categoriasInformes.includes(categoria));
+  }
+  function consultaInformesPorCategoria(ref,incluirDivision=false){
+    if(esAdminInformes)return ref;
+    const originales=perfil.categorias||[];
+    if(!originales.length)return null;
+    return query(ref,where("categoria","in",originales));
+  }
+  const puedeEditarInformes=()=>perfil.puedeEditar===true;
+  const puedeEliminarInformes=()=>perfil.puedeEliminar===true;
   // ESCUCHAR LA COLECCIÓN DE JUGADORAS
 
-  onSnapshot(
-    collection(dbInformes, "torito_jugadoras"),
+  const consultaPlantelInformes=consultaInformesPorCategoria(collection(dbInformes,"torito_jugadoras"),true);
+  if(consultaPlantelInformes)onSnapshot(
+    consultaPlantelInformes,
 
     (snapshot) => {
 
@@ -6538,10 +6581,8 @@ window.addEventListener("storage",evento=>{
 
       snapshot.forEach((documento) => {
 
-        listaNube.push({
-          id: documento.id,
-          ...documento.data()
-        });
+        const registro={id:documento.id,...documento.data()};
+        if(categoriaPermitidaInforme(registro.categoria||registro.division))listaNube.push(registro);
 
       });
 
@@ -6568,8 +6609,9 @@ window.addEventListener("storage",evento=>{
 
   // Fixture compartido: Informes debe leer la misma colección en la nube que
   // utiliza Partidos, no depender del localStorage de este dispositivo.
-  onSnapshot(collection(dbInformes, "torito_partidos"), snapshot => {
-    const fixtureNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  const consultaFixtureInformes=consultaInformesPorCategoria(collection(dbInformes,"torito_partidos"),true);
+  if(consultaFixtureInformes)onSnapshot(consultaFixtureInformes, snapshot => {
+    const fixtureNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
     try {
       localStorage.setItem("fixtureTORITO", JSON.stringify(fixtureNube));
     } catch (error) {
@@ -6584,35 +6626,87 @@ window.addEventListener("storage",evento=>{
   });
 
   // Sincronización de informes: comparte la colección que consume Estadísticas.
-  const coleccionInformes = collection(dbInformes, "torito_informes_partidos");
+  // La escritura histórica usa "informes_partidos". Se escucha esa colección
+  // y también la anterior sin migrar ni borrar documentos existentes.
+  const coleccionInformes = collection(dbInformes, "informes_partidos");
+  const coleccionInformesLegacy = collection(dbInformes, "torito_informes_partidos");
   let idsInformesNube = new Set();
 
-  window.guardarInformesFirebase = async function(lista) {
-    const actuales = Array.isArray(lista) ? lista : [];
-    for (const partido of actuales) {
-      await setDoc(
-        doc(dbInformes, "informes_partidos", String(partido.id)),
-        { ...partido, actualizadoEn: partido.actualizadoEn || new Date().toISOString() },
-        { merge: true }
-      );
+  async function guardarInformeConRevision(partido) {
+    if (!partido || partido.id == null) return;
+    const categoria = partido.division || partido.categoria;
+    if (!categoriaPermitidaInforme(categoria) || !puedeEditarInformes()) {
+      throw new Error("Tu perfil no tiene permiso para editar informes de esta categoría.");
     }
+    const referencia = doc(dbInformes, "informes_partidos", String(partido.id));
+    const revisionEsperada = Number.isInteger(partido._syncRevision) && partido._syncRevision >= 0
+      ? partido._syncRevision
+      : 0;
+    const revisionNueva = await runTransaction(dbInformes, async transaccion => {
+      const actual = await transaccion.get(referencia);
+      const remoto = actual.exists() ? (actual.data() || {}) : {};
+      if (actual.exists()) {
+        const categoriaRemota = remoto.division || remoto.categoria || "";
+        if (!categoriaPermitidaInforme(categoriaRemota)) {
+          throw new Error("El informe remoto pertenece a otra categoría. No se sobrescribieron sus datos.");
+        }
+        if (claveCategoriaInforme(categoriaRemota) !== claveCategoriaInforme(categoria)) {
+          throw new Error("El identificador ya pertenece a un informe de otra categoría.");
+        }
+      }
+      const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0
+        ? remoto._syncRevision
+        : 0;
+      if (revisionRemota !== revisionEsperada) {
+        throw new Error("El informe cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
+      }
+      const siguiente = revisionRemota + 1;
+      transaccion.set(referencia, {
+        ...partido,
+        categoria: partido.categoria || partido.division || categoria,
+        actualizadoEn: new Date().toISOString(),
+        _syncRevision: siguiente
+      }, { merge: true });
+      return siguiente;
+    });
+    partido._syncRevision = revisionNueva;
+    return revisionNueva;
+  }
+
+  window.guardarInformesFirebase = async function(lista) {
+    if(!puedeEditarInformes())throw new Error("Tu perfil no tiene permiso para editar informes.");
+    const actuales = (Array.isArray(lista) ? lista : []).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
+    for (const partido of actuales) await guardarInformeConRevision(partido);
   };
 
   // Solo se elimina de la nube cuando el usuario borra explícitamente ese informe.
-  window.eliminarInformeFirebase = async function(id) {
+  window.eliminarInformeFirebase = async function(id,revisionEsperada=0,categoriaEsperada="") {
     if (!id) return;
-    await deleteDoc(doc(dbInformes, "informes_partidos", String(id)));
+    if(!puedeEliminarInformes())throw new Error("Tu perfil no tiene permiso para eliminar informes.");
+    const referencia=doc(dbInformes,"informes_partidos",String(id));
+    await runTransaction(dbInformes, async transaccion => {
+      const actual=await transaccion.get(referencia);
+      if(!actual.exists())return;
+      const registro=actual.data()||{};
+      const categoriaRemota=registro.division||registro.categoria||"";
+      if(!categoriaPermitidaInforme(categoriaRemota))throw new Error("No podés eliminar informes de otra categoría.");
+      if(categoriaEsperada&&claveCategoriaInforme(categoriaRemota)!==claveCategoriaInforme(categoriaEsperada))throw new Error("El informe remoto cambió de categoría. Se canceló la eliminación.");
+      const revisionRemota=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
+      const revisionLocal=Number.isInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0;
+      if(revisionRemota!==revisionLocal)throw new Error("El informe cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
+      transaccion.delete(referencia);
+    });
   };
 
-  onSnapshot(coleccionInformes, async snapshot => {
-    const listaNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  async function procesarInformesRemotos(snapshot,recuperarLocales){
+    const listaNube = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(p=>categoriaPermitidaInforme(p.division||p.categoria));
     idsInformesNube = new Set(listaNube.map(p => String(p.id)));
     if (typeof window.recibirInformesFirebase !== "function") return;
     const pendientes = window.recibirInformesFirebase(listaNube);
-    if (pendientes.length) {
+    if (recuperarLocales && pendientes.length && puedeEditarInformes()) {
       try {
-        for (const partido of pendientes) {
-          await setDoc(doc(dbInformes, "informes_partidos", String(partido.id)), partido);
+        for (const partido of pendientes.filter(p=>categoriaPermitidaInforme(p.division||p.categoria))) {
+          await guardarInformeConRevision(partido);
           idsInformesNube.add(String(partido.id));
         }
         console.info("TORITO: informes locales recuperados en Firestore:", pendientes.length);
@@ -6620,9 +6714,11 @@ window.addEventListener("storage",evento=>{
         console.error("No se pudieron recuperar todos los informes locales:", error);
       }
     }
-  }, error => {
-    console.error("Error al sincronizar informes en Firestore:", error);
-  });
+  }
+  const consultaInformesActuales=consultaInformesPorCategoria(coleccionInformes,true);
+  const consultaInformesAnteriores=consultaInformesPorCategoria(coleccionInformesLegacy,true);
+  if(consultaInformesActuales)onSnapshot(consultaInformesActuales,snapshot=>procesarInformesRemotos(snapshot,true),error=>console.error("Error al sincronizar informes en Firestore:",error));
+  if(consultaInformesAnteriores)onSnapshot(consultaInformesAnteriores,snapshot=>procesarInformesRemotos(snapshot,false),error=>console.error("Error al leer informes históricos:",error));
   }).catch(error => {
     console.error("No se pudo iniciar la sincronización de Informes:", error);
   });
@@ -6631,6 +6727,6 @@ window.addEventListener("storage",evento=>{
   
 
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>

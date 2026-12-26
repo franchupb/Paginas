@@ -938,7 +938,7 @@ thead .col-fija-nombre {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, runTransaction, collection, getDocs, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONFIGURACIÓN DE FIREBASE CLOUD FIRESTORE (torito-56078)
@@ -955,10 +955,13 @@ const firebaseConfig = {
 
 let db = null;
 let nubeActiva = false;
+let permisosCentralPruebas = null;
 
 try {
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
+  permisosCentralPruebas = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosCentralPruebas) throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva = true;
 } catch (e) {
   console.warn("Modo offline/localStorage activado:", e);
@@ -970,10 +973,12 @@ try {
 let usuarioGuardado = (localStorage.getItem("usuarioTORITO") || "").trim();
 let usuarioNormalizado = usuarioGuardado.toLowerCase();
 let rolTORITO = localStorage.getItem("rolTORITO") || "";
-let esFran = rolTORITO === "admin";
-let esToto = ["editor", "cuerpo_tecnico"].includes(rolTORITO);
-let esBianca = rolTORITO === "jugadora";
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
+// El rol guardado en localStorage no es una fuente de autorización.
+ // Hasta que el perfil central confirme los permisos, la planilla permanece en solo lectura.
+let esFran = false;
+let esToto = false;
+let esBianca = false;
+let puedeEditar = false;
 
 function normalizarCategoriaPruebas(valor) {
   const clave = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -981,15 +986,24 @@ function normalizarCategoriaPruebas(valor) {
   return alias ? "sub" + alias[1] : clave;
 }
 
+function puedeGestionarCategoriaPruebas(division) {
+  const perfil = permisosCentralPruebas || window.TORITO_PERMISOS;
+  if (!perfil || !division) return false;
+  if (perfil.rol === "admin") return true;
+  const objetivo = normalizarCategoriaPruebas(division);
+  return Array.isArray(perfil.categorias) && perfil.categorias.some(c => normalizarCategoriaPruebas(c) === objetivo);
+}
+
 function aplicarPerfilCentralPruebas(perfil) {
   if (!perfil) return;
+  permisosCentralPruebas = perfil;
   usuarioGuardado = String(perfil.usuario || perfil.nombre || localStorage.getItem("usuarioTORITO") || "").trim();
   usuarioNormalizado = usuarioGuardado.toLowerCase();
   rolTORITO = String(perfil.rol || "").toLowerCase();
   esFran = rolTORITO === "admin";
   esToto = rolTORITO === "cuerpo_tecnico";
   esBianca = rolTORITO === "jugadora";
-  puedeEditar = ["admin", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
+  puedeEditar = rolTORITO === "admin" || perfil.puedeEditar === true;
   document.getElementById("nombreUsuario").textContent = perfil.nombre || usuarioGuardado || "Usuario";
   document.getElementById("avatarUsuario").textContent = (perfil.nombre || usuarioGuardado || "U").trim().charAt(0).toUpperCase();
   document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : rolTORITO === "coordinadora" ? "Coordinadora" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora" : "Club TORITO";
@@ -1060,27 +1074,58 @@ let valoresActuales = {}; // { [nombreJugadora]: { [colId]: valor } }
 let jugadorasDivision = [];
 let modoEliminar = false;
 let timeoutGuardado = null;
+const revisionesPlanillasPruebas = Object.create(null);
+const colasGuardadoPlanillasPruebas = Object.create(null);
+
+async function guardarPlanillaPruebasConRevision(clave, payload) {
+  if (!Number.isInteger(revisionesPlanillasPruebas[clave])) {
+    const error = new Error("No hay una versión de nube confirmada. Recargá la planilla antes de sincronizar.");
+    error.code = "torito/baseline-missing";
+    throw error;
+  }
+  const anterior = colasGuardadoPlanillasPruebas[clave] || Promise.resolve();
+  const tarea = anterior.catch(() => {}).then(async () => {
+    const revisionActual = revisionesPlanillasPruebas[clave];
+    const referencia = doc(db, "torito_testeos_torito", clave);
+    const revisionNueva = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(referencia);
+      const datos = snap.exists() ? snap.data() : {};
+      const revisionNube = Number.isInteger(datos._syncRevision) ? datos._syncRevision : 0;
+      if (revisionNube !== revisionActual) {
+        const error = new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
+        error.code = "torito/conflict";
+        throw error;
+      }
+      const siguiente = revisionNube + 1;
+      tx.set(referencia, { ...payload, _syncRevision: siguiente });
+      return siguiente;
+    });
+    revisionesPlanillasPruebas[clave] = revisionNueva;
+    return revisionNueva;
+  });
+  colasGuardadoPlanillasPruebas[clave] = tarea;
+  return tarea;
+}
 
 /* =====================================================
    OBTENER JUGADORAS DESDE LA NUBE O LOCALSTORAGE
 ===================================================== */
 async function cargarJugadorasPorDivision(division) {
+  if (!puedeGestionarCategoriaPruebas(division)) return [];
   let listaTotal = [];
 
   // 1. Intentar leer desde Firestore (colección "jugadoras" o documento "plantel/jugadoras")
   if (nubeActiva && db) {
     try {
-      const snapCol = await getDocs(collection(db, "torito_jugadoras"));
+      const permitidas = permisosCentralPruebas?.rol === "admin" ? [] : (permisosCentralPruebas?.categorias || []);
+      const referenciaJugadoras = collection(db, "torito_jugadoras");
+      const consultaJugadoras = permisosCentralPruebas?.rol === "admin" ? referenciaJugadoras : query(referenciaJugadoras, where("categoria", "in", permitidas));
+      const snapCol = await getDocs(consultaJugadoras);
       snapCol.forEach(docSnap => {
         listaTotal.push({ id: docSnap.id, ...docSnap.data() });
       });
 
-      if (listaTotal.length === 0) {
-        const docPlantel = await getDoc(doc(db, "torito_plantel", "jugadoras"));
-        if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
-          listaTotal = docPlantel.data().lista;
-        }
-      }
+
     } catch (err) {
       console.warn("Leyendo jugadoras desde respaldo local:", err);
     }
@@ -1116,6 +1161,7 @@ function obtenerClavePlanilla(division, mes) {
 }
 
 async function cargarDatosPlanilla(division, mes) {
+  if (!puedeGestionarCategoriaPruebas(division)) { jugadorasDivision = []; columnasActuales = JSON.parse(JSON.stringify(COLUMNAS_POR_DEFECTO)); valoresActuales = {}; actualizarEstadoNube("error", "Categoría no autorizada"); renderizarTablaPlanilla(); return; }
   actualizarEstadoNube("guardando", "☁️ Sincronizando...");
   const clave = obtenerClavePlanilla(division, mes);
 
@@ -1127,15 +1173,19 @@ async function cargarDatosPlanilla(division, mes) {
     try {
       const refDoc = doc(db, "torito_testeos_torito", clave);
       const snap = await getDoc(refDoc);
+      const data = snap.exists() ? snap.data() : {};
+      revisionesPlanillasPruebas[clave] = Number.isInteger(data._syncRevision) ? data._syncRevision : 0;
       if (snap.exists()) {
-        const data = snap.data();
         columnasActuales = Array.isArray(data.columnas) && data.columnas.length > 0 ? data.columnas : JSON.parse(JSON.stringify(COLUMNAS_POR_DEFECTO));
         valoresActuales = data.valores || {};
         cargadoDeNube = true;
       }
     } catch (e) {
+      revisionesPlanillasPruebas[clave] = undefined;
       console.warn("Error leyendo Firestore:", e);
     }
+  } else {
+    revisionesPlanillasPruebas[clave] = undefined;
   }
 
   if (!cargadoDeNube) {
@@ -1161,6 +1211,7 @@ async function cargarDatosPlanilla(division, mes) {
 
 function programarGuardadoNube() {
   const division = document.getElementById("selectDivision").value;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(division)) { actualizarEstadoNube("error", "Sin permiso para editar esta categoría"); return; }
   const mes = document.getElementById("selectMes").value;
   const clave = obtenerClavePlanilla(division, mes);
 
@@ -1179,13 +1230,26 @@ function programarGuardadoNube() {
 
   if (timeoutGuardado) clearTimeout(timeoutGuardado);
   timeoutGuardado = setTimeout(async () => {
+    // Revalidar al ejecutar el debounce: el perfil o la categoría pueden haber cambiado
+    // durante los 600 ms de espera, por lo que no alcanza con validar al programarlo.
+    if (!puedeEditar || !puedeGestionarCategoriaPruebas(division)) {
+      actualizarEstadoNube("error", "Permiso vencido; se conserva el respaldo local");
+      return;
+    }
     if (nubeActiva && db) {
       try {
-        await setDoc(doc(db, "torito_testeos_torito", clave), payload);
+        await guardarPlanillaPruebasConRevision(clave, payload);
         actualizarEstadoNube("", "☁️ Guardado en la nube");
       } catch (err) {
         console.error("Error guardando en Firestore:", err);
-        actualizarEstadoNube("error", "⚠️ Guardado local (sin conexión nube)");
+        if (err?.code === "torito/conflict") {
+          localStorage.setItem("torito_testeos_torito_conflicto_pruebas_" + clave, JSON.stringify({
+            clave, datos: payload, detectadoEn: new Date().toISOString(), motivo: err.message
+          }));
+          actualizarEstadoNube("error", "⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
+        } else {
+          actualizarEstadoNube("error", err?.message || "⚠️ Guardado local (sin conexión nube)");
+        }
       }
     } else {
       actualizarEstadoNube("", "💾 Guardado localmente");
@@ -1377,7 +1441,7 @@ function renderizarFilaPromedios() {
    INTERACCIONES DEL USUARIO (EDICIÓN, AGREGAR, QUITAR)
 ===================================================== */
 window.actualizarCelda = function(jugadora, colId, nuevoValor) {
-  if (!puedeEditar) return;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
   if (!valoresActuales[jugadora]) valoresActuales[jugadora] = {};
   valoresActuales[jugadora][colId] = nuevoValor.trim();
 
@@ -1392,6 +1456,7 @@ window.cambiarFiltroPlanilla = function() {
 };
 
 window.abrirModalAgregarTest = function() {
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
   document.getElementById("formAgregarTest").reset();
   document.getElementById("modalAgregarTest").classList.add("activo");
 };
@@ -1402,7 +1467,7 @@ window.cerrarModal = function(id) {
 
 window.agregarNuevaColumnaTest = function(event) {
   event.preventDefault();
-  if (!puedeEditar) return;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
 
   const grupo = document.getElementById("categoriaTest").value;
   const nombre = document.getElementById("nombreTest").value.trim();
@@ -1452,7 +1517,7 @@ window.alternarModoEliminar = function() {
 };
 
 window.eliminarColumna = function(indice) {
-  if (!puedeEditar) return;
+  if (!puedeEditar || !puedeGestionarCategoriaPruebas(document.getElementById("selectDivision").value)) return;
   const col = columnasActuales[indice];
   if (!confirm(`¿Quitar la columna "${col.label}" (${col.grupo}) de esta planilla?`)) return;
 
@@ -1474,6 +1539,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>

@@ -161,8 +161,10 @@
 <p class="subtexto" id="estadoCampo">Activá “Marcar en cancha” y tocá una posición. Los movimientos se dibujan arrastrando.</p>
   <div id="listaMapasGuardados" class="lista-eventos"></div>
 </section>
+<details class="panel panel-pad" id="usbMediaDetails" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Gestor de archivos USB/SSD · conectar, explorar y revisar vínculos</summary><div id="usbMediaManager" style="margin-top:12px"></div></details>
 <section class="panel panel-pad">
 <div class="seccion-titulo"><div><h3>Biblioteca de videos</h3><p class="subtexto">Partidos completos, grabaciones propias y enlaces a Veo.</p></div><button class="btn btn-primary" id="btnAgregarVideo">＋ Agregar video</button></div>
+<div id="estadoVideosPendientes" class="estado oculto" style="margin-bottom:12px" role="status"><span id="textoVideosPendientes"></span> <button type="button" class="btn btn-light" id="btnReintentarVideosPendientes">Reintentar sincronización</button></div>
 <div class="form-grid" style="margin-bottom:13px"><div class="campo"><label for="buscarVideo">BUSCAR</label><input id="buscarVideo" placeholder="Rival, partido o descripción…"></div><div class="campo"><label for="filtroTipo">TIPO DE MATERIAL</label><select id="filtroTipo"><option value="">Todos los materiales</option><option value="partido">Partidos</option><option value="entrenamiento">Entrenamientos</option><option value="veo">Enlaces Veo</option><option value="otro">Otros videos</option></select></div></div>
 <div id="listaVideos" class="lista-videos"><div class="vacio">Todavía no hay videos cargados para esta categoría.</div></div>
 </section>
@@ -206,7 +208,7 @@
 <div class="modal"><div class="modal-head"><h3 id="modalVideoTitulo">Agregar material audiovisual</h3><button class="icon-btn" data-cerrar="modalVideo" aria-label="Cerrar">✕</button></div>
 <div class="tabs"><button class="tab active" data-tipo="archivo">Abrir archivo local</button><button class="tab" data-tipo="veo">Enlace Veo / externo</button></div>
 <form id="formVideo"><div id="bloqueArchivo" class="form-grid">
-<div class="campo full"><label for="archivoVideo">ARCHIVO DE VIDEO</label><input id="archivoVideo" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" required><small>MP4, WebM o MOV. El archivo se guarda en este navegador y dispositivo; solo la ficha se sincroniza con el cuerpo técnico. Máximo 2 GB por archivo.</small></div>
+<div class="campo full"><label for="archivoVideo">ARCHIVO DE VIDEO EN ESTE DISPOSITIVO</label><input id="archivoVideo" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.ogv,.avi,.mkv,.3gp,.3g2,.mpg,.mpeg,.mts,.m2ts,.wmv,.flv"><small>El archivo se conserva en este navegador y dispositivo; solo la ficha se sincroniza. Máximo 2 GB.</small><div class="acciones" style="margin-top:9px"><button class="btn" type="button" id="btnElegirVideoUSB">Elegir desde USB/SSD</button><span class="subtexto" id="videoUsbSeleccionado" role="status">También podés usar un archivo local.</span></div></div>
 </div><div id="bloqueEnlace" class="form-grid oculto">
 <div class="campo full"><label for="urlVideo">ENLACE DE VEO O VIDEO EXTERNO</label><input id="urlVideo" type="url" placeholder="https://…"><small>Guardamos el enlace original. Los enlaces privados de Veo pueden requerir iniciar sesión en Veo y abrirse en una pestaña nueva.</small></div>
 </div>
@@ -232,32 +234,161 @@
 </div></div>
 
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
-<script src="TORITO-layout.js?v=20261226-perf1"></script>
+<script src="TORITO-layout.js?v=20261226-config1"></script>
 <script src="TORITO-pitch-replay-config.js?v=2"></script>
+<script src="torito-usb-media.js?v=20261226-usb12"></script>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, setDoc, onSnapshot, query, where, orderBy, serverTimestamp, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, query, where, or, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 const firebaseConfig={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(a=>a.name==="torito-auth")||initializeApp(firebaseConfig,"torito-auth");
-const db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
+const db=getFirestore(app),auth=getAuth(app);
+const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
+if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
 const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
 let pitchReplayObjectUrl=null,pitchReplayJobId=null;
 let pitchReplayCalibrationPoints=[],pitchReplayCalibrationTime=0,pitchReplayCalibrationBase=null;
 let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, jugadorasPlantel=[];
+let generacionCategoriaVideos=0;
 const archivosLocales=new Map();
+let seleccionUSBVideo=null;
 const DB_LOCAL_NAME="torito-video-analisis-local",DB_LOCAL_STORE="videos";
+const PENDING_VIDEO_KEY="torito_video_analisis_pendientes_local_v1";
+function leerPendientesVideoLocal(){try{const value=JSON.parse(localStorage.getItem(PENDING_VIDEO_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&x.id&&(x.categoria||x.division)).map(x=>({...x,categoria:x.categoria||x.division})):[];}catch(_){return[];}}
+function guardarPendientesVideoLocal(lista){localStorage.setItem(PENDING_VIDEO_KEY,JSON.stringify(lista.slice(-100)));}
+function actualizarEstadoVideosPendientes(){
+ const pendientes=leerPendientesVideoLocal().filter(x=>x.categoria===categoria());
+ const panel=$("estadoVideosPendientes"),texto=$("textoVideosPendientes"),boton=$("btnReintentarVideosPendientes");
+ if(!panel||!texto||!boton)return;
+ panel.classList.toggle("oculto",!pendientes.length);
+ texto.textContent=pendientes.length+" video(s) guardado(s) en este dispositivo todavía no sincronizado(s) con la nube. El archivo permanece local.";
+ boton.disabled=!navigator.onLine||!auth.currentUser;
+}
 function abrirDBLocal(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_LOCAL_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_LOCAL_STORE))req.result.createObjectStore(DB_LOCAL_STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function guardarBlobLocal(id,blob){const dbLocal=await abrirDBLocal();return new Promise((resolve,reject)=>{const tx=dbLocal.transaction(DB_LOCAL_STORE,"readwrite");tx.objectStore(DB_LOCAL_STORE).put(blob,id);tx.oncomplete=()=>{dbLocal.close();resolve();};tx.onerror=()=>{dbLocal.close();reject(tx.error);};});}
 async function leerBlobLocal(id){const dbLocal=await abrirDBLocal();return new Promise((resolve,reject)=>{const req=dbLocal.transaction(DB_LOCAL_STORE,"readonly").objectStore(DB_LOCAL_STORE).get(id);req.onsuccess=()=>{dbLocal.close();resolve(req.result||null);};req.onerror=()=>{dbLocal.close();reject(req.error);};});}
 async function borrarBlobLocal(id){const dbLocal=await abrirDBLocal();return new Promise((resolve,reject)=>{const tx=dbLocal.transaction(DB_LOCAL_STORE,"readwrite");tx.objectStore(DB_LOCAL_STORE).delete(id);tx.oncomplete=()=>{dbLocal.close();resolve();};tx.onerror=()=>{dbLocal.close();reject(tx.error);};});}
-async function hidratarVideosLocales(lista){return Promise.all(lista.map(async item=>{if(!item.localOnly)return item;try{const blob=await leerBlobLocal(item.id);if(!blob)return {...item,localUnavailable:true};let url=archivosLocales.get(item.id);if(!url){url=URL.createObjectURL(blob);archivosLocales.set(item.id,url);}return {...item,localURL:url};}catch(error){console.warn("No se pudo recuperar el video local",item.id,error);return {...item,localUnavailable:true};}}));}
+async function hidratarVideosLocales(lista){
+ const bridge=window.TORITO_USB_MEDIA,usbItems=lista.filter(item=>item.storageMode==="usb");
+ if(usbItems.length&&bridge?.refresh){try{await bridge.refresh();}catch(error){console.warn("No se pudo actualizar el índice USB/SSD",error);}}
+ return Promise.all(lista.map(async item=>{
+  if(item.storageMode==="usb"){
+   try{if(!bridge?.resolveLinkedFile)return {...item,localUnavailable:true,usbNeedsReselect:true};
+    const file=await bridge.resolveLinkedFile({path:item.usbPath,name:item.archivoNombre,size:item.tamano,lastModified:item.usbLastModified});
+    if(!file)return {...item,localUnavailable:true,usbNeedsReselect:true};
+    let url=archivosLocales.get(item.id);if(!url){url=URL.createObjectURL(file);archivosLocales.set(item.id,url);}
+    return {...item,localURL:url,localUnavailable:false,usbNeedsReselect:false};
+   }catch(error){console.warn("No se pudo recuperar el video USB/SSD",item.id,error);return {...item,localUnavailable:true,usbNeedsReselect:true};}
+  }
+  if(!item.localOnly)return item;
+  try{const blob=await leerBlobLocal(item.id);if(!blob)return {...item,localUnavailable:true};let url=archivosLocales.get(item.id);if(!url){url=URL.createObjectURL(blob);archivosLocales.set(item.id,url);}return {...item,localURL:url};}
+  catch(error){console.warn("No se pudo recuperar el video local",item.id,error);return {...item,localUnavailable:true};}
+ }));
+}
+function categoriaVideoActiva(video=videoActual){
+ const actual=categoria(),propia=video?.categoria||actual;
+ if(normalizarCategoria(actual)!==normalizarCategoria(propia))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar información.");
+ return propia;
+}
+async function crearRegistroAnalisis(datos){
+ asegurarAcceso();
+ const categoriaRegistro=String(datos?.categoria||datos?.division||categoria()).trim();
+ const claveCategoria=normalizarCategoria(categoriaRegistro);
+ if(!claveCategoria)throw new Error("El registro necesita una categoría válida.");
+ const autorizado=permisos?.rol==="admin"||(permisos?.categorias||[]).some(c=>normalizarCategoria(c)===claveCategoria);
+ if(!autorizado||!puedeEditar)throw new Error("Tu perfil no puede crear registros en esta categoría.");
+ const referencia=doc(collection(db,COLECCION));
+ const registro={...datos,categoria:categoriaRegistro,creadoPorUid:auth.currentUser.uid,_syncRevision:1};
+ await runTransaction(db,async tx=>{
+  const existente=await tx.get(referencia);
+  if(existente.exists())throw new Error("El identificador generado ya existe. Volvé a intentar.");
+  tx.set(referencia,registro);
+ });
+ return referencia;
+}
 function liberarArchivoLocal(id){const url=archivosLocales.get(id);if(url){URL.revokeObjectURL(url);archivosLocales.delete(id);}}
+let sincronizacionVideosEnCurso=false;
+function clavePendienteVideo(item){return [item?.id||"",item?.creadoPorUid||"",item?.categoria||"",item?.creadoEn||""].join("|");}
+function sesionSyncVideosVigente(uid,perfil){ 
+ if(!uid||auth.currentUser?.uid!==uid||!permisos)return false;
+ const actual={uid:auth.currentUser.uid,rol:permisos.rol||"",puedeEditar:permisos.puedeEditar===true,categorias:[...(permisos.categorias||[])].map(normalizarCategoria).sort()};
+ return JSON.stringify(actual)===JSON.stringify(perfil);
+}
+async function sincronizarVideosPendientes(){
+ const pendientes=leerPendientesVideoLocal();if(!pendientes.length)return;
+ if(sincronizacionVideosEnCurso)return;
+ const uid=auth.currentUser?.uid;
+ if(!uid||!navigator.onLine||!puedeEditar){actualizarEstadoVideosPendientes();return;}
+ const perfil={uid,rol:permisos?.rol||"",puedeEditar:permisos?.puedeEditar===true,categorias:[...(permisos?.categorias||[])].map(normalizarCategoria).sort()};
+ if(perfil.rol!=="admin"&&!perfil.categorias.length){actualizarEstadoVideosPendientes();return;}
+ sincronizacionVideosEnCurso=true;
+ const sincronizados=new Set();
+ let interrumpida=false;
+ try{
+  for(const item of pendientes){
+   if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
+   const categoriaAutorizada=perfil.rol==="admin"||perfil.categorias.includes(normalizarCategoria(item.categoria));
+   if(!categoriaAutorizada||item.creadoPorUid!==uid)continue;
+   try{
+    const referencia=doc(db,COLECCION,item.id);
+    await runTransaction(db,async tx=>{
+     const snapshot=await tx.get(referencia);
+     if(snapshot.exists()){
+       const remoto=snapshot.data()||{};
+       if(remoto.creadoPorUid!==item.creadoPorUid||normalizarCategoria(remoto.categoria||remoto.division)!==normalizarCategoria(item.categoria)||remoto.creadoEn!==item.creadoEn||remoto.tipoRegistro!=="video")
+        throw new Error("El identificador del video ya existe con otros datos; se conserva la copia local para revisión.");
+       if(item.storageMode==="usb"){
+        const coincideNuevo=remoto.usbPath===item.usbPath&&remoto.archivoNombre===item.archivoNombre&&Number(remoto.tamano)===Number(item.tamano)&&Number(remoto.usbLastModified||0)===Number(item.usbLastModified||0);
+        if(coincideNuevo)return;
+        const anterior=item.usbVinculoAnterior;
+        const coincideAnterior=anterior&&remoto.usbPath===anterior.usbPath&&remoto.archivoNombre===anterior.archivoNombre&&Number(remoto.tamano)===Number(anterior.tamano)&&Number(remoto.usbLastModified||0)===Number(anterior.usbLastModified||0);
+        if(!coincideAnterior)throw new Error("La ficha remota tiene otro vínculo USB/SSD. Se conserva la copia local para revisión.");
+        tx.update(referencia,{archivoNombre:item.archivoNombre,contentType:item.contentType||"video/mp4",tamano:item.tamano,storageMode:"usb",usbPath:item.usbPath,usbSource:item.usbSource||"usb",usbLastModified:Number(item.usbLastModified)||0,usbVinculoActualizadoEn:item.usbVinculoActualizadoEn||new Date().toISOString(),usbVinculoActualizadoPorUid:item.usbVinculoActualizadoPorUid||uid,_syncRevision:(Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0)+1});
+        return;
+       }
+       if(remoto.titulo!==item.titulo||remoto.localOnly!==item.localOnly||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano||0)!==Number(item.tamano||0))
+        throw new Error("La ficha remota no coincide con el registro local pendiente. Se conserva la copia para revisión.");
+       return;
+      }
+      const datos={...item,categoria:item.categoria||item.division,_syncRevision:Number.isSafeInteger(item._syncRevision)&&item._syncRevision>0?item._syncRevision:1};delete datos.id;delete datos.syncPending;delete datos.usbVinculoAnterior;
+      tx.set(referencia,datos);
+    });
+    if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
+    sincronizados.add(clavePendienteVideo(item));
+    const local=videosLocales.find(x=>x.id===item.id);if(local)local.syncPending=false;
+   }catch(error){
+    console.warn("Video pendiente de sincronización",item.id,error);
+    if(!sesionSyncVideosVigente(uid,perfil)){interrumpida=true;break;}
+   }
+  }
+  if(interrumpida||!sesionSyncVideosVigente(uid,perfil)){
+   actualizarEstadoVideosPendientes();
+   return;
+  }
+  const colaActual=leerPendientesVideoLocal();
+  const restantes=colaActual.filter(item=>!sincronizados.has(clavePendienteVideo(item)));
+  guardarPendientesVideoLocal(restantes);
+  const idsRestantes=new Set(restantes.map(x=>x.id));
+  videos=videos.filter(v=>!v.syncPending||idsRestantes.has(v.id));
+  videosLocales=videosLocales.filter(v=>idsRestantes.has(v.id)||!sincronizados.has(clavePendienteVideo(v)));
+  actualizarEstadoVideosPendientes();renderizarVideos();
+  if(restantes.some(x=>x.creadoPorUid===uid)){
+   estado("Quedaron videos pendientes o sin autorización para sincronizar. Se conservaron sus fichas locales.","error");
+  }else{
+   estado("Las fichas de video pendientes de esta cuenta ya están sincronizadas. Los archivos originales siguen en el dispositivo donde se guardaron.","ok");
+  }
+ }catch(error){
+  console.error("No se pudo completar la sincronización de videos pendientes",error);
+  if(auth.currentUser?.uid===uid)estado("No se pudo completar la sincronización. La cola local se conserva para reintentar.","error");
+ }finally{
+  sincronizacionVideosEnCurso=false;
+ }
+}
 window.addEventListener("beforeunload",()=>{for(const url of archivosLocales.values())URL.revokeObjectURL(url);archivosLocales.clear();});
 let puedeEditar=false, puedeEliminar=false, cargaEnCurso=false, clipActivo=null, registroEditando=null, modoDibujo=false, trazosDibujo=[], trazoActual=null;
 let marcasCampo=[], modoCampo=false, verHeatmap=false, arrastreCampo=null, mapasCampo=[], seguimientosCampo=[], puntosSeguimiento=[], verRecorrido=false, verRecorridosEquipo=false, ultimaPosicionCampo=null, comparacionEspacial=null;
@@ -269,21 +400,21 @@ const formatoTiempo=seg=>{const s=Math.max(0,Math.floor(Number(seg)||0));return 
 const escapar=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estado=(mensaje,tipo="")=>{const e=$("estadoConexion");e.className="estado "+tipo;e.innerHTML='<span class="punto"></span><span>'+escapar(mensaje)+'</span>'};
 const fechaLegible=v=>{if(!v)return "Sin fecha";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("es-AR")};
-function rolPuedeEditar(p){return !!p&&(p.rol==="admin"||p.puedeEditar===true||p.rol==="editor"||p.rol==="coordinadora"||p.rol==="cuerpo_tecnico"||p.rol==="coordinador");}
-function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(permisos.rol!=="admin"&&!permisos.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria())))throw new Error("Tu perfil no tiene acceso a esta categoría.");}
+function rolPuedeEditar(p){return !!p&&(p.rol==="admin"||p.puedeEditar===true);}
+function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(permisos.rol!=="admin"&&!permisos.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria())))throw new Error("Tu perfil no tiene acceso a esta categoría.");if(!puedeEditar)throw new Error("Tu perfil tiene acceso de solo lectura en vídeo análisis.");}
 function nombreJugadorAnalisis(j){return String(j.nombre||j.nombreCompleto||j.nombre_completo||[j.nombres,j.apellido||j.apellidos].filter(Boolean).join(" ")||"").trim();}
 function categoriaJugadorAnalisis(j){return j.categoria||j.division||j.categoría||j.category||j.divisionNombre||"";}
 function dorsalJugadorAnalisis(j){return String(j.dorsal??j.numeroCamiseta??j.numero??j.camiseta??"").trim();}
 function estaDisponibleAnalisis(j){const e=String(j.estado||j.status||j.estadoJugadora||"Activo").trim().toLocaleLowerCase("es");return !["inactivo","baja","retirada","eliminada"].includes(e);}
 function cargarOpcionesJugadorasEvento(){const sel=$("eventoJugadora");if(!sel)return;const anterior=sel.value;sel.innerHTML='<option value="">Registro colectivo / equipo</option>'+jugadorasPlantel.filter(estaDisponibleAnalisis).map(j=>'<option value="'+escapar(j.id)+'" data-nombre="'+escapar(nombreJugadorAnalisis(j))+'" data-dorsal="'+escapar(dorsalJugadorAnalisis(j))+'">'+(dorsalJugadorAnalisis(j)?"#"+escapar(dorsalJugadorAnalisis(j))+" · ":"")+escapar(nombreJugadorAnalisis(j))+'</option>').join("");if([...sel.options].some(o=>o.value===anterior))sel.value=anterior;}
-function suscribirPlantel(){if(unsubscribePlantel)unsubscribePlantel();unsubscribePlantel=onSnapshot(collection(db,"torito_jugadoras"),snap=>{jugadorasPlantel=snap.docs.map(d=>({id:d.id,...d.data()})).filter(j=>normalizarCategoria(categoriaJugadorAnalisis(j))===normalizarCategoria(categoria())&&nombreJugadorAnalisis(j)).sort((a,b)=>nombreJugadorAnalisis(a).localeCompare(nombreJugadorAnalisis(b),"es"));const dl=$("listaJugadorasAnalisis");if(dl)dl.innerHTML=jugadorasPlantel.map(j=>'<option value="'+escapar(nombreJugadorAnalisis(j))+'"></option>').join("");const seguimiento=$("jugadoraSeguimiento");if(seguimiento){const actual=seguimiento.value;seguimiento.innerHTML='<option value="">Elegí del plantel</option>'+jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+escapar((dorsalJugadorAnalisis(j)?"#"+dorsalJugadorAnalisis(j)+" · ":"")+nombreJugadorAnalisis(j))+'</option>').join("");if(jugadorasPlantel.some(j=>j.id===actual))seguimiento.value=actual;}cargarOpcionesJugadorasEvento();actualizarEstadisticasJugadora();},err=>console.warn("No se pudo cargar el plantel para vídeo análisis:",err));}
+function suscribirPlantel(){if(unsubscribePlantel)unsubscribePlantel();const categoriasConsulta=permisos?.rol==="admin"?null:[...(permisos?.categorias||[])];if(permisos?.rol!=="admin"&&!categoriasConsulta.length){jugadorasPlantel=[];cargarOpcionesJugadorasEvento();return;}const refPlantel=collection(db,"torito_jugadoras");const consultaPlantel=permisos?.rol==="admin"?refPlantel:query(refPlantel,where("categoria","in",categoriasConsulta));unsubscribePlantel=onSnapshot(consultaPlantel,snap=>{jugadorasPlantel=snap.docs.map(d=>({id:d.id,...d.data()})).filter(j=>normalizarCategoria(categoriaJugadorAnalisis(j))===normalizarCategoria(categoria())&&nombreJugadorAnalisis(j)).sort((a,b)=>nombreJugadorAnalisis(a).localeCompare(nombreJugadorAnalisis(b),"es"));const dl=$("listaJugadorasAnalisis");if(dl)dl.innerHTML=jugadorasPlantel.map(j=>'<option value="'+escapar(nombreJugadorAnalisis(j))+'"></option>').join("");const seguimiento=$("jugadoraSeguimiento");if(seguimiento){const actual=seguimiento.value;seguimiento.innerHTML='<option value="">Elegí del plantel</option>'+jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+escapar((dorsalJugadorAnalisis(j)?"#"+dorsalJugadorAnalisis(j)+" · ":"")+nombreJugadorAnalisis(j))+'</option>').join("");if(jugadorasPlantel.some(j=>j.id===actual))seguimiento.value=actual;}cargarOpcionesJugadorasEvento();actualizarEstadisticasJugadora();},err=>console.warn("No se pudo cargar el plantel para vídeo análisis:",err));}
 function mostrarModal(id){$(id).classList.add("visible")}
 function cerrarModal(id){$(id).classList.remove("visible")}
 function actualizarPermisosUI(){puedeEditar=rolPuedeEditar(permisos);puedeEliminar=!!permisos?.puedeEliminar;$("btnAgregarVideo").classList.toggle("oculto",!puedeEditar);$("accionesVideo").classList.toggle("oculto",!puedeEditar);$("btnRunPitchReplay")?.classList.toggle("oculto",!puedeEditar);}
 function actualizarResumen(){$("statVideos").textContent=videos.length;$("statClips").textContent=clips.length;$("statAnalisis").textContent=notas.length;$("statCategoria").textContent=categoria();$("kpiAtaque").textContent=[...clips,...notas].filter(x=>x.etiqueta==="Ataque").length;$("kpiDefensa").textContent=[...clips,...notas].filter(x=>x.etiqueta==="Defensa").length;}
-function limpiarReproductor(){clipActivo=null;modoDibujo=false;trazosDibujo=[];$("playerWrap").innerHTML='<div class="player-placeholder"><b>Seleccioná un video para comenzar</b>Los videos del club y los enlaces externos aparecerán aquí cuando estén disponibles.</div>';$("playerControls").classList.add("oculto");$("btnNuevoClip").disabled=true;$("btnNuevaNota").disabled=true;}
-function reproducirVideo(v){videoActual=v;pitchReplayJobId=null;$("pitchReplayResultados").classList.add("oculto");$("pitchReplayIAResultado").classList.add("oculto");$("pitchReplayIAEstado").textContent="La IA interpreta las estadísticas del motor; no vuelve a analizar el video.";calibracionCanchaActual=calibracionesCancha.filter(x=>x.videoId===v.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")))[0]||null;actualizarFiltrosEspacialesIA();actualizarSelectoresComparacionIA();renderizarPasesConfirmadosIA();candidatosPaseIA=[];analisisControlIA=null;$("resumenControlIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenFormaEquipoIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenLineasIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenEvolucionEquipoIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenPasesIA").innerHTML='<div class="vacio">Seleccioná otro partido y ejecutá el análisis.</div>';verHeatmapIA=false;verRecorridoPelotaIA=false;$("btnRecorridoPelotaIA").textContent="Mostrar recorrido de pelota";$("resumenPelotaIA").innerHTML='<div class="vacio">Seleccioná otro partido y analizá sus detecciones de pelota.</div>';$("btnHeatmapIA").classList.remove("btn-primary");$("btnHeatmapIA").textContent="Ver mapa IA";esquinasCalibracion=[];calibracionCanchaModo=false;actualizarUIcalibracion();poblarComparadorEquipo();$("resumenRendimientoEquipo").innerHTML="";puntosSeguimiento=[];verRecorrido=false;verRecorridosEquipo=false;comparacionEspacial=null;ultimaPosicionCampo=null;if($("resumenEspacial"))$("resumenEspacial").innerHTML="";if($("resumenDesplazamientosIA"))$("resumenDesplazamientosIA").innerHTML='<div class="vacio">Elegí “Calcular desplazamientos” para este partido.</div>';$("resumenPeriodosEquipoIA").textContent="";cambiosOrganizacionDetectados=[];renderizarLineaTiempoTactica();$("resumenCambiosOrganizacionIA").textContent="";limpiarReproductor();renderizarMapasCampo();dibujarCancha();$("abrirVideoExterno").classList.toggle("oculto",!v.url);$("abrirVideoExterno").href=v.url||"#";$("videoTitulo").textContent=v.titulo||"Video sin título";$("videoDetalle").textContent=[v.rival,v.fecha?fechaLegible(v.fecha):"",v.competicion,v.resultado?"Resultado "+v.resultado:"",v.descripcion].filter(Boolean).join(" · ")||"Material audiovisual";$("origenVideo").textContent=v.localFile?"ARCHIVO LOCAL":v.tipo==="veo"?"VEO":v.tipo.toUpperCase();if(v.url){const frame=document.createElement("iframe");frame.src=v.url;frame.title=v.titulo||"Video externo";frame.allow="autoplay; fullscreen; picture-in-picture";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.style.cssText="width:100%;height:100%;border:0;background:#101010";$("playerWrap").replaceChildren(frame);$("videoDetalle").textContent="Video externo. Si el proveedor no permite reproducción integrada, abrilo desde el enlace de la biblioteca."; }else if(v.localURL||v.downloadURL){const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";if(!v.localURL)video.crossOrigin="anonymous";video.src=v.localURL||v.downloadURL;const stage=document.createElement("div");stage.className="video-stage";stage.appendChild(video);const canvas=document.createElement("canvas");canvas.id="lienzoAnalisis";stage.appendChild(canvas);$("playerWrap").replaceChildren(stage);prepararLienzo(canvas);$("playerControls").classList.remove("oculto");video.addEventListener("loadedmetadata",()=>{$("tiempoTotal").textContent=formatoTiempo(video.duration);$("timeline").max=video.duration||100;});video.addEventListener("loadedmetadata",()=>{actualizarUIcalibracion();dibujarCancha();});video.addEventListener("loadedmetadata",()=>{if(calibracionCanchaActual?.videoId!==videoActual?.id){calibracionCanchaActual=null;actualizarUIcalibracion();}});video.addEventListener("timeupdate",()=>{$("tiempoActual").textContent=formatoTiempo(video.currentTime);$("timeline").value=video.currentTime;if(clipActivo&&video.currentTime>=clipActivo.fin){video.pause();video.currentTime=clipActivo.fin;clipActivo=null;}});}else if(v.localOnly){$("playerWrap").innerHTML='<div class="player-placeholder"><b>Archivo guardado en otro dispositivo</b>Este registro sincroniza sus datos, pero el video original permanece en el navegador y dispositivo donde se cargó. Volvé a seleccionar el archivo original en esta computadora para analizarlo.</div>';$("playerControls").classList.add("oculto");}else limpiarReproductor();$("btnNuevoClip").disabled=!puedeEditar||!(v.localURL||v.downloadURL);$("btnNuevaNota").disabled=!puedeEditar;$("btnDibujar").disabled=!puedeEditar;$("btnLimpiarDibujo").disabled=!puedeEditar;renderizarEventos();}
-function renderizarVideos(){const q=$("buscarVideo").value.trim().toLowerCase(),tipo=$("filtroTipo").value;const lista=videos.filter(v=>(!tipo||v.tipo===tipo)&&[v.titulo,v.rival,v.competicion,v.resultado,v.descripcion].join(" ").toLowerCase().includes(q));$("listaVideos").innerHTML=lista.length?lista.map(v=>'<article class="video-item"><div class="video-thumb">▶</div><div class="video-info"><strong>'+escapar(v.titulo)+'</strong><small>'+escapar([v.rival||v.tipo||"Video",fechaLegible(v.fecha),v.competicion,v.resultado?"Resultado "+v.resultado:""].filter(Boolean).join(" · "))+'</small>'+(v.localOnly?'<span class="tag-player">LOCAL · ESTE DISPOSITIVO</span>':(v.estadoAnalisis?'<span class="tag-player">'+escapar(v.estadoAnalisis.toUpperCase())+'</span>':''))+'</div><div class="video-actions"><button class="icon-btn" data-ver="'+escapar(v.id)+'" title="Abrir video">▶</button>'+(puedeEliminar?'<button class="icon-btn" data-borrar-video="'+escapar(v.id)+'" title="Eliminar">⌫</button>':'')+'</div></article>').join(""):'<div class="vacio">No hay videos que coincidan con la búsqueda.</div>';actualizarResumen();}
+function limpiarReproductor(){const reproductor=$("playerWrap")?.querySelector("video");if(reproductor){reproductor.pause();reproductor.removeAttribute("src");reproductor.querySelectorAll("source").forEach(x=>x.removeAttribute("src"));try{reproductor.load();}catch(_){}}const iframe=$("playerWrap")?.querySelector("iframe");if(iframe)iframe.src="about:blank";clipActivo=null;modoDibujo=false;trazosDibujo=[];$("playerWrap").innerHTML='<div class="player-placeholder"><b>Seleccioná un video para comenzar</b>Los videos del club y los enlaces externos aparecerán aquí cuando estén disponibles.</div>';$("playerControls").classList.add("oculto");$("btnNuevoClip").disabled=true;$("btnNuevaNota").disabled=true;}
+function reproducirVideo(v){videoActual=v;pitchReplayJobId=null;$("pitchReplayResultados").classList.add("oculto");$("pitchReplayIAResultado").classList.add("oculto");$("pitchReplayIAEstado").textContent="La IA interpreta las estadísticas del motor; no vuelve a analizar el video.";calibracionCanchaActual=calibracionesCancha.filter(x=>x.videoId===v.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")))[0]||null;actualizarFiltrosEspacialesIA();actualizarSelectoresComparacionIA();renderizarPasesConfirmadosIA();candidatosPaseIA=[];analisisControlIA=null;$("resumenControlIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenFormaEquipoIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenLineasIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenEvolucionEquipoIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenPasesIA").innerHTML='<div class="vacio">Seleccioná otro partido y ejecutá el análisis.</div>';verHeatmapIA=false;verRecorridoPelotaIA=false;$("btnRecorridoPelotaIA").textContent="Mostrar recorrido de pelota";$("resumenPelotaIA").innerHTML='<div class="vacio">Seleccioná otro partido y analizá sus detecciones de pelota.</div>';$("btnHeatmapIA").classList.remove("btn-primary");$("btnHeatmapIA").textContent="Ver mapa IA";esquinasCalibracion=[];calibracionCanchaModo=false;actualizarUIcalibracion();poblarComparadorEquipo();$("resumenRendimientoEquipo").innerHTML="";puntosSeguimiento=[];verRecorrido=false;verRecorridosEquipo=false;comparacionEspacial=null;ultimaPosicionCampo=null;if($("resumenEspacial"))$("resumenEspacial").innerHTML="";if($("resumenDesplazamientosIA"))$("resumenDesplazamientosIA").innerHTML='<div class="vacio">Elegí “Calcular desplazamientos” para este partido.</div>';$("resumenPeriodosEquipoIA").textContent="";cambiosOrganizacionDetectados=[];renderizarLineaTiempoTactica();$("resumenCambiosOrganizacionIA").textContent="";limpiarReproductor();renderizarMapasCampo();dibujarCancha();$("abrirVideoExterno").classList.toggle("oculto",!v.url);$("abrirVideoExterno").href=v.url||"#";$("videoTitulo").textContent=v.titulo||"Video sin título";$("videoDetalle").textContent=[v.rival,v.fecha?fechaLegible(v.fecha):"",v.competicion,v.resultado?"Resultado "+v.resultado:"",v.descripcion].filter(Boolean).join(" · ")||"Material audiovisual";$("origenVideo").textContent=v.localFile?"ARCHIVO LOCAL":v.tipo==="veo"?"VEO":v.tipo.toUpperCase();if(v.url){const frame=document.createElement("iframe");frame.src=v.url;frame.title=v.titulo||"Video externo";frame.allow="autoplay; fullscreen; picture-in-picture";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.style.cssText="width:100%;height:100%;border:0;background:#101010";$("playerWrap").replaceChildren(frame);$("videoDetalle").textContent="Video externo. Si el proveedor no permite reproducción integrada, abrilo desde el enlace de la biblioteca."; }else if(v.localURL||v.downloadURL){const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";if(!v.localURL)video.crossOrigin="anonymous";video.src=v.localURL||v.downloadURL;const stage=document.createElement("div");stage.className="video-stage";stage.appendChild(video);const canvas=document.createElement("canvas");canvas.id="lienzoAnalisis";stage.appendChild(canvas);$("playerWrap").replaceChildren(stage);prepararLienzo(canvas);$("playerControls").classList.remove("oculto");video.addEventListener("loadedmetadata",()=>{$("tiempoTotal").textContent=formatoTiempo(video.duration);$("timeline").max=video.duration||100;});video.addEventListener("loadedmetadata",()=>{actualizarUIcalibracion();dibujarCancha();});video.addEventListener("loadedmetadata",()=>{if(calibracionCanchaActual?.videoId!==videoActual?.id){calibracionCanchaActual=null;actualizarUIcalibracion();}});video.addEventListener("timeupdate",()=>{$("tiempoActual").textContent=formatoTiempo(video.currentTime);$("timeline").value=video.currentTime;if(clipActivo&&video.currentTime>=clipActivo.fin){video.pause();video.currentTime=clipActivo.fin;clipActivo=null;}});}else if(v.localOnly){const usb=v.storageMode==="usb";$("playerWrap").innerHTML='<div class="player-placeholder"><b>'+(usb?'Video vinculado al USB/SSD':'Archivo guardado en otro dispositivo')+'</b>'+(usb?'Conectá el USB/SSD o volvé a seleccionar el archivo original para reproducirlo.':'Este registro sincroniza sus datos, pero el video original permanece en el navegador y dispositivo donde se cargó. Volvé a seleccionar el archivo original en esta computadora para analizarlo.')+(usb?'<p><button class="btn btn-primary" type="button" data-relink-usb="'+escapar(v.id)+'">Volver a vincular desde USB/SSD</button></p>':'')+'</div>';$("playerControls").classList.add("oculto");}else limpiarReproductor();$("btnNuevoClip").disabled=!puedeEditar||!(v.localURL||v.downloadURL);$("btnNuevaNota").disabled=!puedeEditar;$("btnDibujar").disabled=!puedeEditar;$("btnLimpiarDibujo").disabled=!puedeEditar;renderizarEventos();}
+function renderizarVideos(){const q=$("buscarVideo").value.trim().toLowerCase(),tipo=$("filtroTipo").value;const lista=videos.filter(v=>(!tipo||v.tipo===tipo)&&[v.titulo,v.rival,v.competicion,v.resultado,v.descripcion].join(" ").toLowerCase().includes(q));$("listaVideos").innerHTML=lista.length?lista.map(v=>'<article class="video-item"><div class="video-thumb">▶</div><div class="video-info"><strong>'+escapar(v.titulo)+'</strong><small>'+escapar([v.rival||v.tipo||"Video",fechaLegible(v.fecha),v.competicion,v.resultado?"Resultado "+v.resultado:""].filter(Boolean).join(" · "))+'</small>'+(v.storageMode==="usb"?'<span class="tag-player">USB/SSD · ARCHIVO EXTERNO</span>':(v.localOnly?'<span class="tag-player">LOCAL · ESTE DISPOSITIVO</span>':''))+(v.syncPending?'<span class="tag-player">FICHA PENDIENTE DE SINCRONIZAR</span>':(v.estadoAnalisis?'<span class="tag-player">'+escapar(v.estadoAnalisis.toUpperCase())+'</span>':''))+(v.localUnavailable?'<span class="tag-player">ARCHIVO NO DISPONIBLE · REVISAR VÍNCULO</span>':'')+'</div><div class="video-actions"><button class="icon-btn" data-ver="'+escapar(v.id)+'" title="Abrir video">▶</button>'+(puedeEliminar?'<button class="icon-btn" data-borrar-video="'+escapar(v.id)+'" title="Eliminar">⌫</button>':'')+'</div></article>').join(""):'<div class="vacio">No hay videos que coincidan con la búsqueda.</div>';actualizarResumen();}
 function renderizarLineaTiempoTactica(){
  const cont=$('listaLineaTiempoTactica');if(!cont)return;const id=videoActual?.id,items=[];
  clips.filter(x=>x.videoId===id).forEach(x=>items.push({tipo:'clip',segundo:Number(x.inicio)||0,titulo:x.titulo||'Clip',detalle:[x.etiqueta,x.jugadora].filter(Boolean).join(' · ')}));
@@ -298,31 +429,133 @@ function renderizarLineaTiempoTactica(){
 }
 $("btnInformePartido")?.addEventListener("click",generarInforme);$("btnExportarRegistrosPartido")?.addEventListener("click",exportarRegistrosPartidoCSV);
 function actualizarFiltroJugadorasMomentos(){const sel=$("filtroJugadoraMomentos");if(!sel)return;const anterior=sel.value;const opciones=jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+escapar(nombreJugadorAnalisis(j))+'</option>').join("");sel.innerHTML='<option value="">Todas las jugadoras</option>'+opciones;if(Array.from(sel.options).some(o=>o.value===anterior))sel.value=anterior;}
-function renderizarEventos(){renderizarLineaTiempoTactica();const videoId=videoActual?.id,filtroEtiqueta=$("filtroEtiqueta")?.value||"",busqueda=$("buscarMomentosPartido")?.value.trim().toLocaleLowerCase("es")||"",tipo=$("filtroTipoMomento")?.value||"",jugadora=$("filtroJugadoraMomentos")?.value||"",desde=$("filtroMomentoDesde")?.value===""?null:Number($("filtroMomentoDesde")?.value),hasta=$("filtroMomentoHasta")?.value===""?null:Number($("filtroMomentoHasta")?.value);const coincide=x=>{const seg=Number(x.inicio)||0,persona=[x.jugadora||"",x.jugadoraDorsal||""].join(" ").toLocaleLowerCase("es"),texto=[x.titulo,x.descripcion,x.etiqueta,x.fase,x.jugadora,x.jugadoraDorsal].filter(Boolean).join(" ").toLocaleLowerCase("es");return (!busqueda||texto.includes(busqueda))&&(!tipo||x.tipoRegistro===tipo)&&(!jugadora||x.jugadoraId===jugadora)&&(!filtroEtiqueta||x.etiqueta===filtroEtiqueta)&&(desde===null||seg>=desde)&&(hasta===null||seg<=hasta);};const propios=clips.filter(x=>x.videoId===videoId&&coincide(x)).sort((a,b)=>a.inicio-b.inicio),obs=notas.filter(x=>x.videoId===videoId&&coincide(x)).sort((a,b)=>a.inicio-b.inicio);$("cantidadClips").textContent=propios.length+" / "+clips.filter(x=>x.videoId===videoId).length+" CLIPS";$("listaClips").innerHTML=propios.length?propios.map(x=>'<article class="evento"><time>'+formatoTiempo(x.inicio)+'</time><div><strong>'+escapar(x.titulo)+'</strong><p>'+escapar(x.etiqueta||"")+' · '+formatoTiempo(x.fin||x.inicio)+'</p>'+(x.jugadora?'<span class="tag-player">'+escapar(x.jugadora)+'</span>':'')+'</div><button class="icon-btn" data-ir-clip="'+escapar(x.id)+'" title="Reproducir clip">▶</button>'+(puedeEditar?'<button class="icon-btn" data-editar-evento="'+escapar(x.id)+'" title="Editar clip">✎</button>':'')+(puedeEliminar?'<button class="icon-btn" data-borrar-evento="'+escapar(x.id)+'" title="Eliminar clip">⌫</button>':'')+'</article>').join(""):'<div class="vacio">No hay clips que coincidan con los filtros.</div>';$("listaNotas").innerHTML=obs.length?obs.map(x=>'<article class="evento"><time>'+formatoTiempo(x.inicio)+'</time><div><strong>'+escapar(x.titulo)+'</strong><p>'+escapar(x.etiqueta||"Anotación")+' · '+escapar(x.descripcion||"")+'</p>'+(x.jugadora?'<span class="tag-player">'+escapar(x.jugadora)+'</span>':'')+'</div><button class="icon-btn" data-ir-nota="'+escapar(x.id)+'" title="Ir al momento">↗</button>'+(puedeEditar&&x.tipoRegistro==="nota"?'<button class="icon-btn" data-editar-evento="'+escapar(x.id)+'" title="Editar observación">✎</button>':'')+(puedeEliminar?'<button class="icon-btn" data-borrar-evento="'+escapar(x.id)+'" title="Eliminar">⌫</button>':'')+'</article>').join(""):'<div class="vacio">No hay observaciones que coincidan con los filtros.</div>';const dibujo=[...notas].reverse().find(x=>x.videoId===videoId&&x.tipoRegistro==="dibujo"&&Array.isArray(x.trazos));if(dibujo&&!modoDibujo&&!trazoActual){trazosDibujo=dibujo.trazos;redibujarLienzo();}actualizarResumen();}
-function suscribirCategoria(){actualizarFiltroJugadorasMomentos();if(unsubscribe)unsubscribe();suscribirPlantel();videoActual=null;limpiarReproductor();clips=[];notas=[];videos=[];const q=query(collection(db,COLECCION),where("categoria","==",categoria()));unsubscribe=onSnapshot(q,snap=>{const todos=snap.docs.map(d=>({id:d.id,...d.data()}));videos=[...videosLocales.filter(x=>x.categoria===categoria()),...todos.filter(x=>x.tipoRegistro==="video")].sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));clips=todos.filter(x=>x.tipoRegistro==="clip");notas=todos.filter(x=>x.tipoRegistro==="nota"||x.tipoRegistro==="dibujo"||x.tipoRegistro==="mapa_tactico");mapasCampo=todos.filter(x=>x.tipoRegistro==="mapa_tactico");seguimientosCampo=todos.filter(x=>x.tipoRegistro==="seguimiento_jugadora");deteccionesAsistidas=todos.filter(x=>x.tipoRegistro==="deteccion_asistida");pasesConfirmadosIA=todos.filter(x=>x.tipoRegistro==="pase_confirmado");calibracionesCancha=todos.filter(x=>x.tipoRegistro==="calibracion_cancha");if(videoActual)calibracionCanchaActual=calibracionesCancha.filter(x=>x.videoId===videoActual.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")))[0]||null;actualizarFiltrosEspacialesIA();actualizarSelectoresComparacionIA();renderizarPasesConfirmadosIA();renderizarMapasCampo();renderizarVideos();hidratarVideosLocales(videos).then(lista=>{videos=lista;renderizarVideos();if(videoActual?.localOnly){const actual=lista.find(v=>v.id===videoActual.id);if(actual?.localURL)reproducirVideo(actual);}});renderizarEventos();actualizarEstadisticasJugadora();actualizarSelectoresEvolucionJugadora();renderComparativaPlantel();actualizarOpcionesComparacion();poblarComparadorEquipo();estado("Biblioteca sincronizada con Firebase · "+categoria(),"ok");},err=>{console.error("Video análisis Firestore:",err);estado("No se pudo leer la biblioteca: "+(err.code||err.message),"error");});}
+function renderizarEventos(){renderizarLineaTiempoTactica();const videoId=videoActual?.id,filtroEtiqueta=$("filtroEtiqueta")?.value||"",busqueda=$("buscarMomentosPartido")?.value.trim().toLocaleLowerCase("es")||"",tipo=$("filtroTipoMomento")?.value||"",jugadora=$("filtroJugadoraMomentos")?.value||"",desde=$("filtroMomentoDesde")?.value===""?null:Number($("filtroMomentoDesde")?.value),hasta=$("filtroMomentoHasta")?.value===""?null:Number($("filtroMomentoHasta")?.value);const coincide=x=>{const seg=Number(x.inicio)||0,persona=[x.jugadora||"",x.jugadoraDorsal||""].join(" ").toLocaleLowerCase("es"),texto=[x.titulo,x.descripcion,x.etiqueta,x.fase,x.jugadora,x.jugadoraDorsal].filter(Boolean).join(" ").toLocaleLowerCase("es");return (!busqueda||texto.includes(busqueda))&&(!tipo||x.tipoRegistro===tipo)&&(!jugadora||x.jugadoraId===jugadora)&&(!filtroEtiqueta||x.etiqueta===filtroEtiqueta)&&(desde===null||seg>=desde)&&(hasta===null||seg<=hasta);};const propios=clips.filter(x=>x.videoId===videoId&&coincide(x)).sort((a,b)=>a.inicio-b.inicio),obs=notas.filter(x=>x.videoId===videoId&&coincide(x)).sort((a,b)=>a.inicio-b.inicio);$("cantidadClips").textContent=propios.length+" / "+clips.filter(x=>x.videoId===videoId).length+" CLIPS";$("listaClips").innerHTML=propios.length?propios.map(x=>'<article class="evento"><time>'+formatoTiempo(x.inicio)+'</time><div><strong>'+escapar(x.titulo)+'</strong><p>'+escapar(x.etiqueta||"")+' · '+formatoTiempo(x.fin||x.inicio)+'</p>'+(x.jugadora?'<span class="tag-player">'+escapar(x.jugadora)+'</span>':'')+'</div><button class="icon-btn" data-ir-clip="'+escapar(x.id)+'" title="Reproducir clip">▶</button>'+(puedeEditar?'<button class="icon-btn" data-editar-evento="'+escapar(x.id)+'" title="Editar clip">✎</button>':'')+(puedeEliminar?'<button class="icon-btn" data-borrar-evento="'+escapar(x.id)+'" title="Eliminar clip">⌫</button>':'')+'</article>').join(""):'<div class="vacio">No hay clips que coincidan con los filtros.</div>';$("listaNotas").innerHTML=obs.length?obs.map(x=>'<article class="evento"><time>'+formatoTiempo(x.inicio)+'</time><div><strong>'+escapar(x.titulo)+'</strong><p>'+escapar(x.etiqueta||"Anotación")+' · '+escapar(x.descripcion||"")+'</p>'+(x.jugadora?'<span class="tag-player">'+escapar(x.jugadora)+'</span>':'')+'</div><button class="icon-btn" data-ir-nota="'+escapar(x.id)+'" title="Ir al momento">↗</button>'+(puedeEditar&&x.tipoRegistro==="nota"?'<button class="icon-btn" data-editar-evento="'+escapar(x.id)+'" title="Editar observación">✎</button>':'')+(puedeEliminar?'<button class="icon-btn" data-borrar-evento="'+escapar(x.id)+'" title="Eliminar">⌫</button>':'')+'</article>').join(""):'<div class="vacio">No hay observaciones que coincidan con los filtros.</div>';const dibujo=[...notas].reverse().find(x=>x.videoId===videoId&&x.tipoRegistro==="dibujo"&&Array.isArray(x.trazos));if(dibujo&&!modoDibujo&&!trazoActual){trazosDibujo=dibujo.trazos;redibujar();}}
+function suscribirCategoria(){
+ const generacion=++generacionCategoriaVideos;
+ const categoriaSuscrita=categoria();
+ const categoriasPermitidas=permisos?.rol==="admin"?["sub10","sub12","sub14","sub16","primera"]:(permisos?.categorias||[]).map(normalizarCategoria);
+ if(!categoriasPermitidas.includes(normalizarCategoria(categoriaSuscrita))){
+  if(unsubscribe){unsubscribe();unsubscribe=null;}
+  videoActual=null;videos=[];clips=[];notas=[];mapasCampo=[];seguimientosCampo=[];deteccionesAsistidas=[];pasesConfirmadosIA=[];calibracionesCancha=[];
+  limpiarReproductor();renderizarVideos();
+  estado("Tu perfil no tiene acceso a la categoría seleccionada. No se consultó la biblioteca.","error");
+  return;
+ }
+ const categoriaAnterior=videoActual?.categoria||videos[0]?.categoria||videosLocales[0]?.categoria||"";
+ const elementosAnteriores=[...videos,...videosLocales];
+ actualizarFiltroJugadorasMomentos();
+ if(unsubscribe)unsubscribe();
+ suscribirPlantel();
+ videoActual=null;limpiarReproductor();
+ if(categoriaAnterior&&normalizarCategoria(categoriaAnterior)!==normalizarCategoria(categoriaSuscrita)){
+  const idsLiberados=new Set();
+  elementosAnteriores.filter(item=>normalizarCategoria(item.categoria)===normalizarCategoria(categoriaAnterior)).forEach(item=>{if(item.id&&!idsLiberados.has(item.id)){liberarArchivoLocal(item.id);idsLiberados.add(item.id);}});
+ }
+ clips=[];notas=[];videos=[];
+ const q=query(collection(db,COLECCION),where("categoria","==",categoriaSuscrita));
+ unsubscribe=onSnapshot(q,snap=>{
+  if(generacion!==generacionCategoriaVideos||categoria()!==categoriaSuscrita)return;
+  const todos=snap.docs.map(d=>{
+   const datos=d.data()||{};
+   return {id:d.id,...datos,categoria:datos.categoria||datos.division||""};
+  }).filter(item=>normalizarCategoria(item.categoria)===normalizarCategoria(categoriaSuscrita));
+  const pendientes=leerPendientesVideoLocal().filter(x=>x.categoria===categoriaSuscrita);
+  videos=[...videosLocales.filter(x=>x.categoria===categoriaSuscrita),...pendientes,...todos.filter(x=>x.tipoRegistro==="video")].filter((item,index,lista)=>lista.findIndex(x=>x.id===item.id)===index).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
+  clips=todos.filter(x=>x.tipoRegistro==="clip");notas=todos.filter(x=>x.tipoRegistro==="nota"||x.tipoRegistro==="dibujo"||x.tipoRegistro==="mapa_tactico");
+  mapasCampo=todos.filter(x=>x.tipoRegistro==="mapa_tactico");seguimientosCampo=todos.filter(x=>x.tipoRegistro==="seguimiento_jugadora");
+  deteccionesAsistidas=todos.filter(x=>x.tipoRegistro==="deteccion_asistida");pasesConfirmadosIA=todos.filter(x=>x.tipoRegistro==="pase_confirmado");calibracionesCancha=todos.filter(x=>x.tipoRegistro==="calibracion_cancha");
+  if(videoActual)calibracionCanchaActual=calibracionesCancha.filter(x=>x.videoId===videoActual.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")))[0]||null;
+  actualizarFiltrosEspacialesIA();actualizarSelectoresComparacionIA();renderizarPasesConfirmadosIA();renderizarMapasCampo();renderizarVideos();
+  hidratarVideosLocales(videos).then(lista=>{
+   if(generacion!==generacionCategoriaVideos||categoria()!==categoriaSuscrita)return;
+   videos=lista;renderizarVideos();
+   if(videoActual?.localOnly){const actual=lista.find(v=>v.id===videoActual.id);if(actual?.localURL)reproducirVideo(actual);}
+  }).catch(error=>console.warn("No se pudo hidratar la biblioteca multimedia",error));
+  actualizarEstadoVideosPendientes();renderizarEventos();actualizarEstadisticasJugadora();actualizarSelectoresEvolucionJugadora();renderComparativaPlantel();actualizarOpcionesComparacion();poblarComparadorEquipo();
+  estado("Biblioteca sincronizada con Firebase · "+categoriaSuscrita,"ok");
+ },err=>{
+  if(generacion!==generacionCategoriaVideos||categoria()!==categoriaSuscrita)return;
+  console.error("Video análisis Firestore:",err);estado("No se pudo leer la biblioteca: "+(err.code||err.message),"error");
+ });
+}
 function abrirModalEvento(tipo){if(!videoActual)return;registroEditando=null;$("eventoTipo").disabled=false;$("eventoTipo").value=tipo;$("modalEventoTitulo").textContent=tipo==="clip"?"Crear clip":"Agregar observación";const player=$("playerWrap").querySelector("video");const actual=player?.currentTime||0;$("eventoInicio").value=actual.toFixed(1);$("eventoFin").value=(actual+15).toFixed(1);$("campoFin").classList.toggle("oculto",tipo!=="clip");$("eventoTitulo").value=tipo==="clip"?"Nueva jugada":"";$("eventoDescripcion").value="";$("eventoJugadora").value="";$("eventoFase").selectedIndex=0;$("eventoCategoria").value=etiquetaActual;mostrarModal("modalEvento");}
 function editarRegistroAnalisis(id){asegurarAcceso();if(!puedeEditar)throw new Error("Tu perfil no tiene permiso para editar análisis.");const item=[...clips,...notas].find(x=>x.id===id&&["clip","nota"].includes(x.tipoRegistro));if(!item)throw new Error("No se encontró el registro para editar.");registroEditando=item;$("eventoTipo").value=item.tipoRegistro;$("eventoTipo").disabled=true;$("modalEventoTitulo").textContent=item.tipoRegistro==="clip"?"Editar clip":"Editar observación";$("eventoInicio").value=Number(item.inicio)||0;$("eventoFin").value=Number(item.fin??item.inicio)||0;$("campoFin").classList.toggle("oculto",item.tipoRegistro!=="clip");$("eventoTitulo").value=item.titulo||"";$("eventoDescripcion").value=item.descripcion||"";$("eventoCategoria").value=item.etiqueta||"Otro";$("eventoFase").value=item.fase||"Organización ofensiva";cargarOpcionesJugadorasEvento();$("eventoJugadora").value=item.jugadoraId||"";mostrarModal("modalEvento");}
-function seleccionarTipoCarga(tipo){tipoCarga=tipo;document.querySelectorAll("[data-tipo]").forEach(b=>b.classList.toggle("active",b.dataset.tipo===tipo));$("bloqueArchivo").classList.toggle("oculto",tipo!=="archivo");$("bloqueEnlace").classList.toggle("oculto",tipo!=="veo");$("archivoVideo").required=tipo==="archivo";$("urlVideo").required=tipo==="veo";$("tipoVideoInput").value=tipo==="veo"?"veo":"partido";}
+function seleccionarTipoCarga(tipo){tipoCarga=tipo;document.querySelectorAll("[data-tipo]").forEach(b=>b.classList.toggle("active",b.dataset.tipo===tipo));$("bloqueArchivo").classList.toggle("oculto",tipo!=="archivo");$("bloqueEnlace").classList.toggle("oculto",tipo!=="veo");$("archivoVideo").required=false;$("urlVideo").required=tipo==="veo";if(tipo!=="archivo")seleccionUSBVideo=null;$("tipoVideoInput").value=tipo==="veo"?"veo":"partido";}
+async function guardarArchivoUSB(file,referenciaUSB,metadata){
+ asegurarAcceso();
+ if(!file||!referenciaUSB?.path)throw new Error("No se recibió un archivo válido desde el USB/SSD.");
+ const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i.test(file.name);
+ if(!esVideo)throw new Error("El archivo seleccionado no parece ser un video.");
+ if(file.size>2*1024*1024*1024)throw new Error("El video supera el máximo permitido de 2 GB.");
+ const uid=auth.currentUser.uid,progreso=$("progresoSubida");
+ progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando la ficha del video USB/SSD…";
+ const referenciaVideo=doc(collection(db,COLECCION)),id=referenciaVideo.id,creadoEn=new Date().toISOString();
+ const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:referenciaUSB.type||file.type||"video/mp4",tamano:file.size,storageMode:"usb",usbPath:referenciaUSB.path,usbSource:referenciaUSB.source||"selection",usbLastModified:Number(file.lastModified)||Number(referenciaUSB.lastModified)||0,localOnly:true,storagePath:null,downloadURL:null,creadoEn,creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid,_syncRevision:1};
+ const pendiente={...datos,id,syncPending:true};
+ guardarPendientesVideoLocal([...leerPendientesVideoLocal().filter(x=>x.id!==id),pendiente]);
+ let sincronizado=false;
+ try{
+  await runTransaction(db,async tx=>{
+   const snapshot=await tx.get(referenciaVideo);
+   if(snapshot.exists()){
+    const remoto=snapshot.data()||{};
+    if(remoto.creadoPorUid!==uid||remoto.categoria!==datos.categoria||remoto.creadoEn!==creadoEn||remoto.tipoRegistro!=="video"||remoto.storageMode!=="usb"||remoto.usbPath!==datos.usbPath||remoto.archivoNombre!==datos.archivoNombre||Number(remoto.tamano)!==Number(datos.tamano)||Number(remoto.usbLastModified||0)!==Number(datos.usbLastModified||0))
+     throw new Error("El identificador del video ya existe con otros datos; se conserva la ficha local para revisión.");
+    return;
+   }
+   tx.set(referenciaVideo,datos);
+  });
+  sincronizado=true;guardarPendientesVideoLocal(leerPendientesVideoLocal().filter(x=>x.id!==id));
+ }catch(error){console.warn("La ficha USB/SSD quedó pendiente de sincronización; el archivo sigue en el almacenamiento externo.",error);}
+ const localURL=URL.createObjectURL(file);archivosLocales.set(id,localURL);
+ const registro={...datos,id,localURL,syncPending:!sincronizado};
+ videos=videos.filter(x=>x.id!==id);videos.unshift(registro);renderizarVideos();reproducirVideo(registro);
+ progreso.textContent=sincronizado?"Ficha sincronizada. El video permanece en el USB/SSD.":"Ficha pendiente de sincronización. El video permanece en el USB/SSD.";
+ if(sincronizado)estado("Ficha guardada en Firebase. El video original permanece en el USB/SSD; no se copió a IndexedDB ni a Firebase Storage.","ok");
+ else{estado("La ficha quedó pendiente. Conservá conectado el USB/SSD y reintentá la sincronización cuando vuelva la conexión.","error");actualizarEstadoVideosPendientes();}
+}
 async function guardarArchivo(file,metadata){
   asegurarAcceso();
   if(!file)throw new Error("Seleccioná un archivo de video.");
-  const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/i.test(file.name);
+  const esVideo=file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|ogv|avi|mkv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i.test(file.name);
   if(!esVideo)throw new Error("El archivo seleccionado no parece ser un video.");
   if(file.size>2*1024*1024*1024)throw new Error("El video supera el máximo permitido de 2 GB.");
   const uid=auth.currentUser.uid,progreso=$("progresoSubida");
   progreso.classList.remove("oculto");progreso.className="estado";progreso.textContent="Guardando el video en esta computadora…";
   let registro=null,idGuardado=null;
   try{
-    const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid};
-    const guardado=await addDoc(collection(db,COLECCION),datos);idGuardado=guardado.id;
-    await guardarBlobLocal(guardado.id,file);
-    const localURL=URL.createObjectURL(file);archivosLocales.set(guardado.id,localURL);
-    registro={...datos,id:guardado.id,localURL};
-    videos.unshift(registro);renderizarVideos();reproducirVideo(registro);
-    progreso.textContent="Video guardado localmente. No se subió a Firebase Storage.";
-    estado("Video guardado en esta computadora. La ficha se sincroniza con Firebase; el archivo no sale de este dispositivo.","ok");
+    const datos={...metadata,tipoRegistro:"video",categoria:categoria(),archivoNombre:file.name,contentType:file.type||"video/mp4",tamano:file.size,localOnly:true,storagePath:null,downloadURL:null,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||uid,creadoPorUid:uid,_syncRevision:1};
+    const referenciaVideo=doc(collection(db,COLECCION));idGuardado=referenciaVideo.id;
+    await guardarBlobLocal(idGuardado,file);
+    let sincronizado=true;
+    try{
+      await runTransaction(db,async tx=>{
+        const remoto=await tx.get(referenciaVideo);
+        if(remoto.exists()){
+          const existente=remoto.data()||{};
+          if(existente.creadoPorUid!==uid||existente.categoria!==datos.categoria||existente.creadoEn!==datos.creadoEn||existente.tipoRegistro!=="video"||existente.archivoNombre!==datos.archivoNombre||Number(existente.tamano)!==Number(datos.tamano))
+            throw new Error("El identificador del video ya existe con otros datos; se conserva el archivo local para revisión.");
+          return;
+        }
+        tx.set(referenciaVideo,datos);
+      });
+    }
+    catch(error){
+      sincronizado=false;
+      const pendientes=leerPendientesVideoLocal();
+      const item={...datos,id:idGuardado,syncPending:true};
+      guardarPendientesVideoLocal([...pendientes.filter(x=>x.id!==idGuardado),item]);
+      videosLocales=videosLocales.filter(x=>x.id!==idGuardado);videosLocales.push(item);
+      console.warn("La ficha quedó pendiente de sincronización; el archivo se conserva localmente.",error);
+    }
+    const localURL=URL.createObjectURL(file);archivosLocales.set(idGuardado,localURL);
+    registro={...datos,id:idGuardado,localURL,syncPending:!sincronizado};
+    videos=videos.filter(x=>x.id!==idGuardado);videos.unshift(registro);renderizarVideos();reproducirVideo(registro);
+    progreso.textContent=sincronizado?"Video guardado localmente. No se subió a Firebase Storage.":"Video conservado localmente; falta sincronizar su ficha.";
+    if(sincronizado)estado("Video guardado en esta computadora. La ficha se sincronizó con Firebase; el archivo no sale de este dispositivo.","ok");
+    else{estado("No se pudo sincronizar la ficha. El video quedó resguardado en este dispositivo y podés reintentar cuando vuelva la conexión.","error");actualizarEstadoVideosPendientes();}
   }catch(error){
-    if(idGuardado){try{await borrarBlobLocal(idGuardado);await deleteDoc(doc(db,COLECCION,idGuardado));}catch(limpieza){console.warn("No se pudo limpiar el registro local",limpieza);}}
+    if(idGuardado){try{await borrarBlobLocal(idGuardado);}catch(limpieza){console.warn("No se pudo limpiar el archivo local",limpieza);}}
     throw error;
   }
 }
@@ -390,7 +623,7 @@ async function ejecutarPitchReplay(){
   if(videoBlob.size>2*1024*1024*1024)throw new Error("El video supera el máximo local de 2 GB.");
   const fileName=(videoActual.archivoNombre||videoActual.titulo||"partido.mp4").replace(/[^a-zA-Z0-9._-]/g,"_");
   const form=new FormData();
-  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv)$/i)?fileName:fileName+".mp4");
+  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv|ogv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i)?fileName:fileName+".mp4");
   form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
   status.textContent="Enviando video al procesador local…";
   const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
@@ -447,9 +680,57 @@ async function generarInformePitchReplayIA(){
   status.textContent="Informe generado localmente. Revisá sus interpretaciones con el video.";
  }finally{btn.disabled=false;}
 }
-async function guardarEnlace(url,metadata){asegurarAcceso();const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("El enlace debe comenzar con http o https.");await addDoc(collection(db,COLECCION),{...metadata,tipoRegistro:"video",categoria:categoria(),url:parsed.href,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}
-async function guardarEvento(e){asegurarAcceso();const tipo=registroEditando?.tipoRegistro||$("eventoTipo").value,video=registroEditando?videos.find(v=>v.id===registroEditando.videoId):videoActual;if(!video)throw new Error("Seleccioná un video.");if(registroEditando&&!puedeEditar)throw new Error("Tu perfil no tiene permiso para editar análisis.");const inicio=Number($("eventoInicio").value),fin=tipo==="clip"?Number($("eventoFin").value):inicio;if(!Number.isFinite(inicio)||inicio<0||!Number.isFinite(fin)||fin<inicio)throw new Error("Revisá los tiempos: deben ser números válidos y el final no puede ser anterior al inicio.");if(tipo==="clip"&&!(video.localURL||video.downloadURL))throw new Error("Para crear clips con inicio y final necesitás un archivo de video abierto desde tu computadora o guardado en la biblioteca. En enlaces externos podés guardar observaciones con marca de tiempo.");const opcionJugadora=$("eventoJugadora").selectedOptions[0],jugadoraId=$("eventoJugadora").value||"",jugadoraNombre=opcionJugadora?.dataset.nombre||"",jugadoraDorsal=opcionJugadora?.dataset.dorsal||"",datos={tipoRegistro:tipo,categoria:categoria(),videoId:video.id,videoTitulo:video.titulo,inicio,fin,etiqueta:$("eventoCategoria").value,jugadora:jugadoraNombre,jugadoraId,jugadoraDorsal,fase:$("eventoFase").value,titulo:$("eventoTitulo").value.trim(),descripcion:$("eventoDescripcion").value.trim()};if(!datos.titulo)throw new Error("Escribí un título para el registro.");if(registroEditando){await setDoc(doc(db,COLECCION,registroEditando.id),{...datos,creadoEn:registroEditando.creadoEn||new Date().toISOString(),creadoPor:registroEditando.creadoPor||permisos.usuario||permisos.nombre||"usuario",modificadoEn:new Date().toISOString(),modificadoPor:permisos.usuario||permisos.nombre||"usuario"},{merge:true});registroEditando=null;}else{await addDoc(collection(db,COLECCION),{...datos,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}}
-async function eliminarRegistro(id){asegurarAcceso();if(!puedeEliminar)throw new Error('Tu perfil no tiene permiso para eliminar material.');const item=[...videos,...clips,...notas].find(x=>x.id===id);if(!item||!confirm("¿Eliminar este elemento de la biblioteca?"))return;if(item.tipoRegistro==="video"){const relacionados=[...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA].filter(x=>x.videoId===id);for(const relacionado of relacionados){await deleteDoc(doc(db,COLECCION,relacionado.id));}if(item.localFile||item.localOnly){liberarArchivoLocal(item.id);if(item.localOnly)await borrarBlobLocal(item.id);}}if(item.storagePath)await deleteObject(storageRef(storage,item.storagePath));if(!item.localFile)await deleteDoc(doc(db,COLECCION,id));videos=videos.filter(v=>v.id!==id);videosLocales=videosLocales.filter(v=>v.id!==id);if(videoActual?.id===id){videoActual=null;limpiarReproductor();}renderizarVideos();}
+async function guardarEnlace(url,metadata){asegurarAcceso();const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("El enlace debe comenzar con http o https.");await crearRegistroAnalisis({...metadata,tipoRegistro:"video",categoria:categoria(),url:parsed.href,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}
+async function guardarEvento(e){asegurarAcceso();const tipo=registroEditando?.tipoRegistro||$("eventoTipo").value,video=registroEditando?videos.find(v=>v.id===registroEditando.videoId):videoActual;if(!video)throw new Error("Seleccioná un video.");if(registroEditando&&!puedeEditar)throw new Error("Tu perfil no tiene permiso para editar análisis.");const inicio=Number($("eventoInicio").value),fin=tipo==="clip"?Number($("eventoFin").value):inicio;if(!Number.isFinite(inicio)||inicio<0||!Number.isFinite(fin)||fin<inicio)throw new Error("Revisá los tiempos: deben ser números válidos y el final no puede ser anterior al inicio.");if(tipo==="clip"&&!(video.localURL||video.downloadURL))throw new Error("Para crear clips con inicio y final necesitás un archivo de video abierto desde tu computadora o guardado en la biblioteca. En enlaces externos podés guardar observaciones con marca de tiempo.");const opcionJugadora=$("eventoJugadora").selectedOptions[0],jugadoraId=$("eventoJugadora").value||"",jugadoraNombre=opcionJugadora?.dataset.nombre||"",jugadoraDorsal=opcionJugadora?.dataset.dorsal||"",datos={tipoRegistro:tipo,categoria:categoriaVideoActiva(video),videoId:video.id,videoTitulo:video.titulo,inicio,fin,etiqueta:$("eventoCategoria").value,jugadora:jugadoraNombre,jugadoraId,jugadoraDorsal,fase:$("eventoFase").value,titulo:$("eventoTitulo").value.trim(),descripcion:$("eventoDescripcion").value.trim()};if(!datos.titulo)throw new Error("Escribí un título para el registro.");if(registroEditando){const editado=registroEditando,referencia=doc(db,COLECCION,editado.id),revisionLocal=Number(editado._syncRevision)||0,revisionNueva=revisionLocal+1;if(normalizarCategoria(editado.categoria)!==normalizarCategoria(datos.categoria))throw new Error("El registro pertenece a otra categoría. Cerrá el editor y volvé a abrirlo desde su categoría.");await runTransaction(db,async tx=>{const snap=await tx.get(referencia);if(!snap.exists())throw new Error("El registro ya no existe en la nube.");const remoto=snap.data()||{};if(normalizarCategoria(remoto.categoria||remoto.division)!==normalizarCategoria(editado.categoria)||remoto.tipoRegistro!==editado.tipoRegistro||remoto.videoId!==editado.videoId)throw new Error("El registro cambió de categoría, tipo o video. No se modificó.");const revisionRemota=Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;if(revisionRemota!==revisionLocal)throw new Error("Otro dispositivo modificó este análisis. Actualizá la página y volvé a intentarlo.");tx.set(referencia,{...datos,creadoEn:editado.creadoEn||remoto.creadoEn||new Date().toISOString(),creadoPor:editado.creadoPor||remoto.creadoPor||permisos.usuario||permisos.nombre||"usuario",modificadoEn:new Date().toISOString(),modificadoPor:permisos.usuario||permisos.nombre||"usuario",_syncRevision:revisionNueva},{merge:true});});registroEditando=null;}else{await crearRegistroAnalisis({...datos,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});}}
+async function eliminarRegistro(id){
+ asegurarAcceso();
+ if(!puedeEliminar)throw new Error('Tu perfil no tiene permiso para eliminar material.');
+ const item=[...videos,...clips,...notas,...seguimientosCampo,...deteccionesAsistidas,...pasesConfirmadosIA,...calibracionesCancha].find(x=>x.id===id);
+ if(!item||!confirm("¿Eliminar este elemento de la biblioteca?"))return;
+ if(item.syncPending&&!navigator.onLine)throw new Error("Este video todavía no se sincronizó. Conectate a internet antes de eliminarlo para comprobar que no exista una ficha remota.");
+ const esVideo=item.tipoRegistro==="video",referencia=doc(db,COLECCION,id),categoriaEsperada=item.categoria||categoria();
+ if(!item.localFile||esVideo){
+  await runTransaction(db,async tx=>{
+   const remoto=await tx.get(referencia);
+   if(remoto.exists()){
+    const datos=remoto.data()||{};
+    if(normalizarCategoria(datos.categoria||datos.division)!==normalizarCategoria(categoriaEsperada)||datos.tipoRegistro!==item.tipoRegistro)throw new Error("El registro remoto pertenece a otra categoría o tipo. No se eliminó.");
+    const revisionEsperada=Number.isSafeInteger(item._syncRevision)&&item._syncRevision>=0?item._syncRevision:0;
+    const revisionRemota=Number.isSafeInteger(datos._syncRevision)&&datos._syncRevision>=0?datos._syncRevision:0;
+    if(revisionRemota!==revisionEsperada)throw new Error("Otro dispositivo modificó este elemento desde que lo abriste. No se eliminó; actualizá la biblioteca y revisalo.");
+    if(esVideo&&datos.creadoPorUid&&item.creadoPorUid&&datos.creadoPorUid!==item.creadoPorUid)throw new Error("Cambió el propietario de la ficha. No se eliminó.");
+   }else if(!item.syncPending&&!item.localFile){
+    throw new Error("El registro ya no existe en la nube. Actualizá la biblioteca antes de continuar.");
+   }
+   let relacionados=null;
+   if(esVideo){
+    relacionados=await tx.get(query(collection(db,COLECCION),where("videoId","==",id),where("categoria","==",categoriaEsperada)));
+    if(relacionados.size>499)throw new Error("Este video tiene demasiados registros asociados para una eliminación segura en una sola operación. No se eliminó nada.");
+    for(const asociado of relacionados.docs){
+     const datos=asociado.data()||{};
+     if(normalizarCategoria(datos.categoria||datos.division)!==normalizarCategoria(categoriaEsperada)||datos.videoId!==id)throw new Error("Se encontró un registro asociado de otra categoría o video. No se eliminó nada.");
+    }
+   }
+   if(remoto.exists())tx.delete(referencia);
+   if(relacionados)relacionados.docs.forEach(asociado=>tx.delete(asociado.ref));
+  });
+ }
+ if(item.syncPending)guardarPendientesVideoLocal(leerPendientesVideoLocal().filter(x=>x.id!==id));
+ if(esVideo&&(item.localFile||item.localOnly)){
+  liberarArchivoLocal(item.id);
+  if(item.localOnly&&item.storageMode!=="usb")await borrarBlobLocal(item.id);
+ }
+ videos=videos.filter(v=>v.id!==id);
+ videosLocales=videosLocales.filter(v=>v.id!==id);
+ clips=clips.filter(v=>v.videoId!==id&&v.id!==id);
+ notas=notas.filter(v=>v.videoId!==id&&v.id!==id);
+ seguimientosCampo=seguimientosCampo.filter(v=>v.videoId!==id);
+ deteccionesAsistidas=deteccionesAsistidas.filter(v=>v.videoId!==id);
+ pasesConfirmadosIA=pasesConfirmadosIA.filter(v=>v.videoId!==id);
+ calibracionesCancha=calibracionesCancha.filter(v=>v.videoId!==id);
+ if(videoActual?.id===id){videoActual=null;limpiarReproductor();}
+ renderizarVideos();
+}
 
 function prepararLienzo(canvas){const ajustar=()=>{const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));canvas.getContext("2d").setTransform(d,0,0,d,0,0);redibujarLienzo();};requestAnimationFrame(ajustar);window.addEventListener("resize",ajustar);canvas.addEventListener("pointerdown",e=>{if(calibracionCanchaModo){registrarPuntoCalibracion(e);return;}if(!modoDibujo||!puedeEditar)return;const r=canvas.getBoundingClientRect();trazoActual={color:$("colorDibujo").value,grosor:Number($("grosorDibujo").value),puntos:[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}]};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener("pointermove",e=>{if(!trazoActual)return;const r=canvas.getBoundingClientRect();trazoActual.puntos.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});redibujarLienzo();});const fin=()=>{if(!trazoActual)return;trazosDibujo.push(trazoActual);trazoActual=null;redibujarLienzo();$("btnDeshacerDibujo").disabled=!trazosDibujo.length;$("btnGuardarDibujo").disabled=!trazosDibujo.length;};canvas.addEventListener("pointerup",fin);canvas.addEventListener("pointercancel",fin);}
 function redibujarLienzo(){const c=$("lienzoAnalisis");if(!c)return;const x=c.getContext("2d"),r=c.getBoundingClientRect();x.clearRect(0,0,r.width,r.height);[...trazosDibujo,...(trazoActual?[trazoActual]:[])].forEach(t=>{if(!t.puntos?.length)return;x.strokeStyle=t.color;x.lineWidth=t.grosor;x.lineCap="round";x.lineJoin="round";x.beginPath();t.puntos.forEach((p,i)=>{const px=p.x*r.width,py=p.y*r.height;if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});x.stroke();});
@@ -458,7 +739,7 @@ function redibujarLienzo(){const c=$("lienzoAnalisis");if(!c)return;const x=c.ge
   if(vr){esquinasCalibracion.forEach((p,i)=>{const px=vr.left-cr.left+p.x*vr.width,py=vr.top-cr.top+p.y*vr.height;x.fillStyle="#ffdf55";x.strokeStyle="#17221b";x.lineWidth=2;x.beginPath();x.arc(px,py,8,0,Math.PI*2);x.fill();x.stroke();x.fillStyle="#17221b";x.font="bold 11px Arial";x.textAlign="center";x.fillText(String(i+1),px,py+4);});}
  }
 }
-async function guardarDibujo(){asegurarAcceso();if(!videoActual||!trazosDibujo.length)throw new Error("Realizá un dibujo antes de guardarlo.");const v=$("playerWrap").querySelector("video");await addDoc(collection(db,COLECCION),{tipoRegistro:"dibujo",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:v?.currentTime||0,fin:v?.currentTime||0,etiqueta:etiquetaActual,titulo:"Anotación táctica",descripcion:"Dibujo sobre el fotograma",trazos:trazosDibujo,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});trazosDibujo=[];redibujarLienzo();$("btnGuardarDibujo").disabled=true;estado("Dibujo guardado en el análisis.","ok");}
+async function guardarDibujo(){asegurarAcceso();if(!videoActual||!trazosDibujo.length)throw new Error("Realizá un dibujo antes de guardarlo.");const categoriaVideo=categoriaVideoActiva(videoActual);const v=$("playerWrap").querySelector("video");await crearRegistroAnalisis({tipoRegistro:"dibujo",categoria:categoriaVideo,videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:v?.currentTime||0,fin:v?.currentTime||0,etiqueta:etiquetaActual,titulo:"Anotación táctica",descripcion:"Dibujo sobre el fotograma",trazos:trazosDibujo,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||"usuario"});trazosDibujo=[];redibujarLienzo();$("btnGuardarDibujo").disabled=true;estado("Dibujo guardado en el análisis.","ok");}
 
 
 function resolverSistemaLineal(A,b){
@@ -501,8 +782,8 @@ function iniciarCalibracionCancha(){
 async function guardarCalibracionCancha(){
  asegurarAcceso();if(!videoActual||esquinasCalibracion.length!==4)throw new Error("Marcá las cuatro esquinas antes de guardar.");
  const H=calcularHomografia(esquinasCalibracion);
- const registro={tipoRegistro:"calibracion_cancha",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,puntosImagen:esquinasCalibracion.map(p=>({...p})),homografia:H,metodo:"homografia-manual-4-puntos",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
- const ref=await addDoc(collection(db,COLECCION),registro);
+ const registro={tipoRegistro:"calibracion_cancha",categoria:categoriaVideoActiva(videoActual),videoId:videoActual.id,videoTitulo:videoActual.titulo,puntosImagen:esquinasCalibracion.map(p=>({...p})),homografia:H,metodo:"homografia-manual-4-puntos",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+ const ref=await crearRegistroAnalisis(registro);
  calibracionCanchaActual={...registro,id:ref.id};calibracionCanchaModo=false;actualizarUIcalibracion();actualizarFiltrosEspacialesIA();dibujarCancha();
  estado("Calibración de cancha guardada para este video.","ok");
 }
@@ -546,8 +827,8 @@ function buscarPosiblesPasesIA(){
 async function confirmarPaseIA(indice){
  asegurarAcceso();const c=candidatosPaseIA[indice];if(!c||!videoActual)throw new Error("La conexión seleccionada ya no está disponible.");
  if(!confirm("¿Confirmás que "+c.origen+" realizó un pase hacia "+c.destino+"?"))return;
- const registro={tipoRegistro:"pase_confirmado",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:c.segundo,segundoOrigen:c.segundoOrigen,jugadoraOrigen:c.origen,jugadoraOrigenId:c.origenId,jugadoraDestino:c.destino,jugadoraDestinoId:c.destinoId,distancia:Number(c.distancia.toFixed(2)),progresion:Number(c.avance.toFixed(2)),trackIdPelota:c.trackId,metodo:"confirmacion_cuerpo_tecnico",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
- const ref=await addDoc(collection(db,COLECCION),registro);pasesConfirmadosIA.push({...registro,id:ref.id});renderizarPasesConfirmadosIA();
+ const registro={tipoRegistro:"pase_confirmado",categoria:categoriaVideoActiva(videoActual),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:c.segundo,segundoOrigen:c.segundoOrigen,jugadoraOrigen:c.origen,jugadoraOrigenId:c.origenId,jugadoraDestino:c.destino,jugadoraDestinoId:c.destinoId,distancia:Number(c.distancia.toFixed(2)),progresion:Number(c.avance.toFixed(2)),trackIdPelota:c.trackId,metodo:"confirmacion_cuerpo_tecnico",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+ const ref=await crearRegistroAnalisis(registro);pasesConfirmadosIA.push({...registro,id:ref.id});renderizarPasesConfirmadosIA();
 }
 function renderizarPasesConfirmadosIA(){
  const cont=$("listaPasesConfirmadosIA");if(!cont)return;const lista=pasesConfirmadosIA.filter(p=>p.videoId===videoActual?.id).sort((a,b)=>(Number(a.segundo)||0)-(Number(b.segundo)||0));
@@ -859,7 +1140,7 @@ async function guardarMapaCampo(){
  asegurarAcceso();if(!videoActual)throw new Error("Seleccioná un video antes de guardar la pizarra.");
  if(!marcasCampo.length)throw new Error("Agregá al menos una marca en la cancha.");
  const v=$("playerWrap").querySelector("video");
- const segundoActual=Number(v?.currentTime)||0;await addDoc(collection(db,COLECCION),{tipoRegistro:"mapa_tactico",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:segundoActual,fin:segundoActual,etiqueta:etiquetaActual,titulo:"Pizarra táctica",descripcion:"Posiciones y movimientos cargados manualmente",marcas:marcasCampo.map(m=>({...m})),metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+ const segundoActual=Number(v?.currentTime)||0;await crearRegistroAnalisis({tipoRegistro:"mapa_tactico",categoria:categoriaVideoActiva(videoActual),videoId:videoActual.id,videoTitulo:videoActual.titulo,inicio:segundoActual,fin:segundoActual,etiqueta:etiquetaActual,titulo:"Pizarra táctica",descripcion:"Posiciones y movimientos cargados manualmente",marcas:marcasCampo.map(m=>({...m})),metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
  estado("Pizarra táctica guardada en Firebase.","ok");marcasCampo=[];dibujarCancha();$("btnGuardarCampo").disabled=true;
 }
 async function registrarPosicionSeguimiento(){
@@ -870,7 +1151,7 @@ async function registrarPosicionSeguimiento(){
  if(!j)throw new Error("Elegí una jugadora válida del plantel.");
  if(!ultimaPosicionCampo)throw new Error("Activá Marcar en cancha y tocá la posición.");
  const v=$("playerWrap").querySelector("video"),segundo=Number(v?.currentTime)||0;
- await addDoc(collection(db,COLECCION),{tipoRegistro:"seguimiento_jugadora",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,jugadoraId:j.id,jugadora:nombreJugadorAnalisis(j),jugadoraDorsal:dorsalJugadorAnalisis(j),segundo,x:ultimaPosicionCampo.x,y:ultimaPosicionCampo.y,metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+ await crearRegistroAnalisis({tipoRegistro:"seguimiento_jugadora",categoria:categoriaVideoActiva(videoActual),videoId:videoActual.id,videoTitulo:videoActual.titulo,jugadoraId:j.id,jugadora:nombreJugadorAnalisis(j),jugadoraDorsal:dorsalJugadorAnalisis(j),segundo,x:ultimaPosicionCampo.x,y:ultimaPosicionCampo.y,metodo:"manual",creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
  ultimaPosicionCampo=null;estado("Posición registrada en "+formatoTiempo(segundo)+".","ok");
 }
 
@@ -995,17 +1276,32 @@ function renderizarSeguimientoTemporal(){
  $("btnGuardarSeguimientoTemporal").addEventListener("click",()=>guardarSeguimientoTemporal().catch(e=>estado(e.message,"error")));
 }
 async function guardarSeguimientoTemporal(){
- asegurarAcceso();if(!videoActual||!secuenciaDetecciones.length)throw new Error("No hay trayectorias para guardar.");
- const selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")];
- for(const tr of secuenciaDetecciones){
-  const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
-  for(const d of tr.muestras){
-   await addDoc(collection(db,COLECCION),{tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,puntuacionEnlace:Number(d.puntuacionEnlace)||0,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid});
+  asegurarAcceso();if(!videoActual||!secuenciaDetecciones.length)throw new Error("No hay trayectorias para guardar.");
+  const categoriaVideo=categoriaVideoActiva(videoActual);
+  if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las trayectorias.");
+  const selects=[...$("resultadosSeguimiento").querySelectorAll("[data-track-jugadora]")],registros=[];
+  for(const tr of secuenciaDetecciones){
+   const sel=selects.find(x=>x.dataset.trackJugadora===tr.id),j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
+   for(const d of tr.muestras){
+    registros.push({tipoRegistro:"deteccion_asistida",categoria:categoriaVideo,videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,trackId:tr.id,puntuacionEnlace:Number(d.puntuacionEnlace)||0,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-iou-temporal",revisadoManualmente:!!j,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid,_syncRevision:0});
+   }
   }
- }
- $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
- estado("Seguimiento temporal guardado.","ok");
+  if(!registros.length)throw new Error("No hay muestras de trayectoria para guardar.");
+  if(registros.length>450)throw new Error("Hay más de 450 muestras. Reducí el análisis para guardar en una operación segura.");
+  const uid=auth.currentUser?.uid;
+  if(!uid)throw new Error("La sesión expiró. Iniciá sesión nuevamente antes de guardar trayectorias.");
+  const autorizado=permisos?.rol==="admin"||(permisos?.categorias||[]).some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaVideo));
+  if(!autorizado||!puedeEditar)throw new Error("Tu perfil no puede guardar trayectorias en esta categoría.");
+  const referencias=registros.map(()=>doc(collection(db,COLECCION)));
+  await runTransaction(db,async tx=>{
+   const existentes=await Promise.all(referencias.map(ref=>tx.get(ref)));
+   if(existentes.some(s=>s.exists()))throw new Error("Se detectó un identificador repetido. No se guardó ninguna trayectoria.");
+   referencias.forEach((ref,i)=>tx.set(ref,{...registros[i],categoria:categoriaVideo,creadoPorUid:uid,_syncRevision:1}));
+  });
+  $("progresoSeguimiento").textContent="Trayectorias guardadas en Firebase. Identidades asignadas manualmente.";
+  estado("Seguimiento temporal guardado.","ok");
 }
+
 function renderizarDetecciones(){
  const cont=$("resultadosDeteccion");
  if(!deteccionesFotograma.length){cont.innerHTML='<div class="vacio">No se detectaron personas ni pelota en este fotograma.</div>';return;}
@@ -1017,18 +1313,31 @@ function renderizarDetecciones(){
  $("btnGuardarDetecciones").addEventListener("click",()=>guardarDetecciones().catch(e=>estado(e.message,"error")));
 }
 async function guardarDetecciones(){
- asegurarAcceso();
- if(!videoActual||!deteccionesFotograma.length)throw new Error("No hay detecciones para guardar.");
- const selects=[...$("resultadosDeteccion").querySelectorAll("[data-deteccion-jugadora]")];
- const lote=deteccionesFotograma.map(d=>{
-  const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
-  const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
-  return {tipoRegistro:"deteccion_asistida",categoria:categoria(),videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
- });
- for(const item of lote)await addDoc(collection(db,COLECCION),item);
- $("estadoDeteccion").textContent=lote.length+" detecciones guardadas en Firebase.";
- estado(lote.length+" detecciones asistidas guardadas.","ok");
+  asegurarAcceso();
+  if(!videoActual||!deteccionesFotograma.length)throw new Error("No hay detecciones para guardar.");
+  const categoriaVideo=categoriaVideoActiva(videoActual);
+  if(normalizarCategoria(categoriaVideo)!==normalizarCategoria(categoria()))throw new Error("El video pertenece a otra categoría. Cambiá a esa categoría antes de guardar las detecciones.");
+  const selects=[...$("resultadosDeteccion").querySelectorAll("[data-deteccion-jugadora]")];
+  const lote=deteccionesFotograma.map(d=>{
+   const sel=selects.find(x=>x.dataset.deteccionJugadora===d.id);
+   const j=sel?.value?jugadorasPlantel.find(x=>x.id===sel.value):null;
+   return {tipoRegistro:"deteccion_asistida",categoria:categoriaVideo,videoId:videoActual.id,videoTitulo:videoActual.titulo,segundo:d.segundo,clase:d.clase,confianza:d.confianza,caja:{x:d.caja[0]/d.ancho,y:d.caja[1]/d.alto,ancho:d.caja[2]/d.ancho,alto:d.caja[3]/d.alto},anchoFotograma:d.ancho,altoFotograma:d.alto,jugadoraId:j?.id||null,jugadora:j?nombreJugadorAnalisis(j):null,jugadoraDorsal:j?dorsalJugadorAnalisis(j):"",metodo:"coco-ssd-asistido",revisadoManualmente:true,creadoEn:new Date().toISOString(),creadoPor:permisos.usuario||permisos.nombre||auth.currentUser.uid};
+  });
+  if(lote.length>450)throw new Error("Hay demasiadas detecciones para guardar en una sola operación segura. Reducí la selección y volvé a intentar.");
+  const uid=auth.currentUser?.uid;
+  if(!uid)throw new Error("La sesión expiró. Iniciá sesión nuevamente antes de guardar detecciones.");
+  const autorizado=permisos?.rol==="admin"||(permisos?.categorias||[]).some(c=>normalizarCategoria(c)===normalizarCategoria(categoriaVideo));
+  if(!autorizado||!puedeEditar)throw new Error("Tu perfil no puede guardar detecciones en esta categoría.");
+  const referencias=lote.map(()=>doc(collection(db,COLECCION)));
+  await runTransaction(db,async tx=>{
+   const existentes=await Promise.all(referencias.map(ref=>tx.get(ref)));
+   if(existentes.some(s=>s.exists()))throw new Error("Se detectó un identificador repetido. No se guardó ninguna detección.");
+   referencias.forEach((ref,i)=>tx.set(ref,{...lote[i],categoria:categoriaVideo,creadoPorUid:uid,_syncRevision:1}));
+  });
+  $("estadoDeteccion").textContent=lote.length+" detecciones guardadas en Firebase.";
+  estado(lote.length+" detecciones asistidas guardadas.","ok");
 }
+
 function metricasColectivas(videoId){
  const cs=clips.filter(x=>x.videoId===videoId),ms=mapasCampo.filter(x=>x.videoId===videoId),ts=seguimientosCampo.filter(x=>x.videoId===videoId);
  const marcas=ms.flatMap(m=>Array.isArray(m.marcas)?m.marcas:[]);
@@ -1431,8 +1740,16 @@ function actualizarComparacion(){
 }
 function enlazarUI(){
 document.querySelectorAll("[data-vista]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-vista]").forEach(x=>x.classList.toggle("active",x===b));const destino={resumen:".grid-resumen",videos:"#listaVideos",clips:"#listaClips",informe:"#btnImprimirInforme"}[b.dataset.vista];if(destino)document.querySelector(destino)?.scrollIntoView({behavior:"smooth",block:"center"});}));
-$("selectorCategoria").addEventListener("change",()=>{suscribirCategoria();$("statCategoria").textContent=categoria();});$("filtroJugadoraAnalisis").addEventListener("change",actualizarEstadisticasJugadora);$("btnAnalizarTendenciasEquipo").addEventListener("click",construirTendenciasEquipoTemporada);$("btnExportarTendenciasEquipo").addEventListener("click",exportarTendenciasEquipoCSV);$("btnInformeComparativoTemporada").addEventListener("click",generarInformeComparativoTemporada);$("jugadoraEvolucionTemporada").addEventListener("change",renderHistorialEvolucionJugadora);["historialDesde","historialHasta","historialTipo"].forEach(id=>$(id).addEventListener("change",renderHistorialEvolucionJugadora));$("btnLimpiarFiltrosHistorial").addEventListener("click",()=>{["historialDesde","historialHasta"].forEach(id=>$(id).value="");$("historialTipo").value="todos";renderHistorialEvolucionJugadora();});$("btnCompararVariasJugadoras").addEventListener("click",compararVariasJugadorasTemporada);$("buscarComparativaPlantel").addEventListener("input",renderComparativaPlantel);$("filtroPosicionPlantel").addEventListener("change",renderComparativaPlantel);["fechaDesdeCategoria","fechaHastaCategoria"].forEach(id=>$(id).addEventListener("change",renderComparativaPlantel));$("btnLimpiarFechasCategoria").addEventListener("click",()=>{$("fechaDesdeCategoria").value="";$("fechaHastaCategoria").value="";renderComparativaPlantel();});$("btnCompararPeriodosCategoria").addEventListener("click",compararPeriodosCategoria);$("btnExportarComparacionPeriodos").addEventListener("click",exportarComparacionPeriodosCSV);$("btnInformeComparacionPeriodos").addEventListener("click",informeComparacionPeriodos);$("btnLimpiarComparacionPeriodos").addEventListener("click",()=>{["periodoADesde","periodoAHasta","periodoBDesde","periodoBHasta"].forEach(id=>$(id).value="");$("resultadoComparacionPeriodos").innerHTML='<div class="vacio">Elegí las fechas de ambos períodos y comparalos.</div>';});$("btnCompararEvolucionJugadora").addEventListener("click",compararEvolucionJugadoraTemporada);$("btnInformeIndividualJugadora").addEventListener("click",generarInformeIndividualJugadora);$("btnExportarHistorialIndividual").addEventListener("click",exportarHistorialIndividualCSV);$("historialEvolucionJugadora").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-historial]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarHistorial);}catch(err){estado(err.message,"error");alert(err.message);}return;}const b=e.target.closest("[data-ir-historial-video]");if(b)abrirMomentoDesdeHistorial(b);});$("btnInformeColectivoCategoria").addEventListener("click",generarInformeColectivoCategoria);$("btnExportarCSVPlantel").addEventListener("click",exportarDatosCategoriaCSV);$("partidoCompararA").addEventListener("change",actualizarComparacion);$("partidoCompararB").addEventListener("change",actualizarComparacion);$("buscarVideo").addEventListener("input",renderizarVideos);$("filtroTipo").addEventListener("change",renderizarVideos);
-$("btnAgregarVideo").addEventListener("click",()=>{if(!puedeEditar)return;seleccionarTipoCarga("archivo");$("formVideo").reset();$("fechaVideoInput").value=new Date().toISOString().slice(0,10);mostrarModal("modalVideo");});
+$("selectorCategoria").addEventListener("change",()=>{suscribirCategoria();$("statCategoria").textContent=categoria();});$("btnReintentarVideosPendientes").addEventListener("click",()=>sincronizarVideosPendientes());window.addEventListener("online",()=>{actualizarEstadoVideosPendientes();sincronizarVideosPendientes();});$("filtroJugadoraAnalisis").addEventListener("change",actualizarEstadisticasJugadora);$("btnAnalizarTendenciasEquipo").addEventListener("click",construirTendenciasEquipoTemporada);$("btnExportarTendenciasEquipo").addEventListener("click",exportarTendenciasEquipoCSV);$("btnInformeComparativoTemporada").addEventListener("click",generarInformeComparativoTemporada);$("jugadoraEvolucionTemporada").addEventListener("change",renderHistorialEvolucionJugadora);["historialDesde","historialHasta","historialTipo"].forEach(id=>$(id).addEventListener("change",renderHistorialEvolucionJugadora));$("btnLimpiarFiltrosHistorial").addEventListener("click",()=>{["historialDesde","historialHasta"].forEach(id=>$(id).value="");$("historialTipo").value="todos";renderHistorialEvolucionJugadora();});$("btnCompararVariasJugadoras").addEventListener("click",compararVariasJugadorasTemporada);$("buscarComparativaPlantel").addEventListener("input",renderComparativaPlantel);$("filtroPosicionPlantel").addEventListener("change",renderComparativaPlantel);["fechaDesdeCategoria","fechaHastaCategoria"].forEach(id=>$(id).addEventListener("change",renderComparativaPlantel));$("btnLimpiarFechasCategoria").addEventListener("click",()=>{$("fechaDesdeCategoria").value="";$("fechaHastaCategoria").value="";renderComparativaPlantel();});$("btnCompararPeriodosCategoria").addEventListener("click",compararPeriodosCategoria);$("btnExportarComparacionPeriodos").addEventListener("click",exportarComparacionPeriodosCSV);$("btnInformeComparacionPeriodos").addEventListener("click",informeComparacionPeriodos);$("btnLimpiarComparacionPeriodos").addEventListener("click",()=>{["periodoADesde","periodoAHasta","periodoBDesde","periodoBHasta"].forEach(id=>$(id).value="");$("resultadoComparacionPeriodos").innerHTML='<div class="vacio">Elegí las fechas de ambos períodos y comparalos.</div>';});$("btnCompararEvolucionJugadora").addEventListener("click",compararEvolucionJugadoraTemporada);$("btnInformeIndividualJugadora").addEventListener("click",generarInformeIndividualJugadora);$("btnExportarHistorialIndividual").addEventListener("click",exportarHistorialIndividualCSV);$("historialEvolucionJugadora").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-historial]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarHistorial);}catch(err){estado(err.message,"error");alert(err.message);}return;}const b=e.target.closest("[data-ir-historial-video]");if(b)abrirMomentoDesdeHistorial(b);});$("btnInformeColectivoCategoria").addEventListener("click",generarInformeColectivoCategoria);$("btnExportarCSVPlantel").addEventListener("click",exportarDatosCategoriaCSV);$("partidoCompararA").addEventListener("change",actualizarComparacion);$("partidoCompararB").addEventListener("change",actualizarComparacion);$("buscarVideo").addEventListener("input",renderizarVideos);$("filtroTipo").addEventListener("change",renderizarVideos);
+$("btnAgregarVideo").addEventListener("click",()=>{if(!puedeEditar)return;seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="También podés usar un archivo local.";$("archivoVideo").value="";seleccionarTipoCarga("archivo");$("formVideo").reset();$("fechaVideoInput").value=new Date().toISOString().slice(0,10);mostrarModal("modalVideo");});
+$("archivoVideo").addEventListener("change",()=>{if($("archivoVideo").files?.[0]){seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="Archivo local seleccionado: "+$("archivoVideo").files[0].name;}});
+$("btnElegirVideoUSB").addEventListener("click",async()=>{
+ try{asegurarAcceso();const detalles=$("usbMediaDetails");if(detalles)detalles.open=true;
+  if(!window.TORITO_USB_MEDIA?.pickVideoFile)throw new Error("El gestor USB/SSD no está disponible. Recargá TORITO y volvé a intentar.");
+  const elegido=await window.TORITO_USB_MEDIA.pickVideoFile();if(!elegido){$("videoUsbSeleccionado").textContent="No se seleccionó ningún archivo.";return;}
+  seleccionUSBVideo=elegido;$("archivoVideo").value="";$("videoUsbSeleccionado").textContent="USB/SSD: "+elegido.file.name+" · "+(elegido.file.size/1024/1024).toFixed(1)+" MB";
+ }catch(error){estado(error.message,"error");alert(error.message);}
+});
 document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",()=>seleccionarTipoCarga(b.dataset.tipo)));
 document.querySelectorAll("[data-cerrar]").forEach(b=>b.addEventListener("click",()=>cerrarModal(b.dataset.cerrar)));
 $("btnCapturarCalibracionPitchReplay").addEventListener("click",()=>{try{capturarFotogramaCalibracionPitchReplay();}catch(e){$("pitchReplayCalibrationStatus").textContent=e.message;}});
@@ -1440,9 +1757,63 @@ $("btnReiniciarCalibracionPitchReplay").addEventListener("click",()=>{pitchRepla
 $("pitchReplayCalibrationCanvas").addEventListener("click",registrarPuntoCalibracionPitchReplay);
 $("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));
 $("btnGenerarInformeIA").addEventListener("click",()=>generarInformePitchReplayIA().catch(err=>{$("pitchReplayIAEstado").textContent=err.message;estado(err.message,"error");}));
-$("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
+$("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){if(seleccionUSBVideo)await guardarArchivoUSB(seleccionUSBVideo.file,seleccionUSBVideo.reference,metadata);else await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="También podés usar un archivo local.";}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
 $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{const editando=!!registroEditando;await guardarEvento(e);cerrarModal("modalEvento");$("eventoTipo").disabled=false;estado(editando?"Análisis actualizado correctamente.":"Análisis guardado.","ok");}catch(err){estado(err.message,"error");alert(err.message);}});
 $("listaVideos").addEventListener("click",e=>{const ver=e.target.closest("[data-ver]"),del=e.target.closest("[data-borrar-video]");if(ver){const v=videos.find(x=>x.id===ver.dataset.ver);if(v)reproducirVideo(v);}if(del)eliminarRegistro(del.dataset.borrarVideo).catch(err=>estado(err.message,"error"));});
+async function persistirVinculoUSB(item,elegido){
+ asegurarAcceso();
+ const uid=auth.currentUser.uid,cat=String(item.categoria||"");
+ if(normalizarCategoria(cat)!==normalizarCategoria(categoria()))throw new Error("El video ya no pertenece a la categoría seleccionada. Actualizá la biblioteca antes de revincularlo.");
+ const file=elegido?.file,ref=elegido?.reference;
+ if(!file||!ref?.path)throw new Error("No se recibió una referencia válida del archivo seleccionado.");
+ if(!(file.type||"").startsWith("video/")&&!/\.(mp4|m4v|mov|webm|ogv|avi|mkv)$/i.test(file.name))throw new Error("El archivo elegido no parece ser un video.");
+ const size=Number(item.tamano),modified=Number(file.lastModified)||0;
+ if(!(size>0)||Number(file.size)!==size)throw new Error("El tamaño del archivo no coincide con el original registrado. No se modificó el vínculo.");
+ const cambios={archivoNombre:file.name,contentType:elegido.reference.type||file.type||"video/mp4",tamano:size,storageMode:"usb",usbPath:ref.path,usbSource:ref.source||"usb",usbLastModified:modified,usbVinculoActualizadoEn:new Date().toISOString(),usbVinculoActualizadoPorUid:uid};
+ if(item.syncPending){
+  if(sincronizacionVideosEnCurso)throw new Error("La ficha se está sincronizando. Esperá a que termine y volvé a vincular el archivo.");
+  if(item.creadoPorUid!==uid)throw new Error("Solo la cuenta que creó esta ficha puede modificar su vínculo pendiente.");
+  const pendientes=leerPendientesVideoLocal(),indice=pendientes.findIndex(x=>x.id===item.id&&clavePendienteVideo(x)===clavePendienteVideo(item));
+  if(indice<0)throw new Error("La ficha pendiente cambió o ya no está en la cola local. Actualizá la biblioteca antes de continuar.");
+  const pendiente=pendientes[indice];
+  if(pendiente.usbPath!==item.usbPath||pendiente.archivoNombre!==item.archivoNombre||Number(pendiente.tamano)!==size||Number(pendiente.usbLastModified||0)!==Number(item.usbLastModified||0))
+   throw new Error("La ficha pendiente fue modificada en otra operación. No se sobrescribió.");
+  const vinculoAnterior=pendiente.usbVinculoAnterior||{usbPath:item.usbPath,archivoNombre:item.archivoNombre,tamano:Number(item.tamano),usbLastModified:Number(item.usbLastModified)||0};
+  pendientes[indice]={...pendiente,...cambios,usbVinculoAnterior:vinculoAnterior};
+  guardarPendientesVideoLocal(pendientes);
+  videosLocales=videosLocales.map(x=>x.id===item.id?{...x,...cambios}:x);
+  return "cola";
+ }
+ if(item.creadoPorUid!==uid&&permisos.rol!=="admin")throw new Error("Por seguridad, solo quien creó esta ficha o un administrador puede guardar un nuevo vínculo USB/SSD.");
+ if(!navigator.onLine)throw new Error("Para guardar el nuevo vínculo en la nube necesitás conexión. No se modificó la ficha.");
+ const referencia=doc(db,COLECCION,item.id);
+ await runTransaction(db,async tx=>{
+  const snap=await tx.get(referencia);
+  if(!snap.exists())throw new Error("La ficha ya no existe en la nube. No se modificó el vínculo.");
+  const remoto=snap.data()||{};
+  if(remoto.tipoRegistro!=="video"||remoto.storageMode!=="usb"||remoto.creadoPorUid!==item.creadoPorUid||remoto.categoria!==item.categoria||remoto.creadoEn!==item.creadoEn)
+   throw new Error("La ficha cambió de propietario, categoría o tipo. No se modificó el vínculo.");
+  if(remoto.usbPath!==item.usbPath||remoto.archivoNombre!==item.archivoNombre||Number(remoto.tamano)!==size||Number(remoto.usbLastModified||0)!==Number(item.usbLastModified||0))
+   throw new Error("Otro dispositivo modificó el vínculo desde que abriste esta ficha. Actualizá la biblioteca y volvé a intentarlo.");
+  tx.update(referencia,{...cambios,_syncRevision:(Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0)+1});
+ });
+ return "nube";
+}
+$("playerWrap").addEventListener("click",async e=>{
+ const boton=e.target.closest("[data-relink-usb]");if(!boton)return;
+ try{const item=videos.find(v=>v.id===boton.dataset.relinkUsb);if(!item||item.storageMode!=="usb")throw new Error("No se encontró el vínculo USB/SSD.");
+  const detalles=$("usbMediaDetails");if(detalles)detalles.open=true;
+  const elegido=await window.TORITO_USB_MEDIA?.pickVideoFile();if(!elegido)return;
+  const esperado={name:item.archivoNombre,size:Number(item.tamano),lastModified:Number(item.usbLastModified)||0},actual={name:elegido.file.name,size:Number(elegido.file.size),lastModified:Number(elegido.file.lastModified)||0};
+  const identidadExacta=esperado.name===actual.name&&esperado.size===actual.size&&((!esperado.lastModified&&!actual.lastModified)||esperado.lastModified===actual.lastModified);
+  if(!identidadExacta&&!confirm("El archivo seleccionado tiene un nombre o una fecha de modificación diferente al registrado. El tamaño coincide, pero TORITO no puede verificar que el contenido sea idéntico.\n\n¿Confirmás que seleccionaste el video correcto y querés actualizar su vínculo permanente?"))return;
+  const guardado=await persistirVinculoUSB(item,elegido);
+  liberarArchivoLocal(item.id);const url=URL.createObjectURL(elegido.file);archivosLocales.set(item.id,url);
+  const actualizado={...item,archivoNombre:elegido.file.name,contentType:elegido.reference.type||elegido.file.type||"video/mp4",usbPath:elegido.reference.path,usbSource:elegido.reference.source||"usb",usbLastModified:Number(elegido.file.lastModified)||0,localURL:url,localUnavailable:false,usbNeedsReselect:false,syncPending:guardado==="cola"?true:false};
+  videos=videos.map(v=>v.id===item.id?actualizado:v);videosLocales=videosLocales.map(v=>v.id===item.id?actualizado:v);reproducirVideo(actualizado);
+  estado(guardado==="nube"?"Vínculo USB/SSD actualizado y guardado en la nube.":"Vínculo actualizado en la cola local; se sincronizará junto con la ficha pendiente.","ok");
+ }catch(error){estado(error.message,"error");alert(error.message);}
+});
 $("listaClips").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-evento]"),borrar=e.target.closest("[data-borrar-evento]"),b=e.target.closest("[data-ir-clip]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarEvento);}catch(err){estado(err.message,"error");alert(err.message);}return;}if(borrar){eliminarRegistro(borrar.dataset.borrarEvento).catch(err=>estado(err.message,"error"));return;}if(!b)return;const clip=clips.find(x=>x.id===b.dataset.irClip),v=$("playerWrap").querySelector("video");if(v&&clip){clipActivo={fin:clip.fin};v.currentTime=clip.inicio;v.play();}});
 $("listaNotas").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-evento]"),b=e.target.closest("[data-borrar-evento]"),ir=e.target.closest("[data-ir-nota]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarEvento);}catch(err){estado(err.message,"error");alert(err.message);}return;}if(ir){const item=notas.find(x=>x.id===ir.dataset.irNota),v=$("playerWrap").querySelector("video");if(item&&v){v.currentTime=item.inicio||0;if(item.tipoRegistro==="dibujo"&&item.trazos){trazosDibujo=item.trazos;redibujarLienzo();}}}if(b)eliminarRegistro(b.dataset.borrarEvento).catch(err=>estado(err.message,"error"));});
 $("btnDibujar").addEventListener("click",()=>{modoDibujo=!modoDibujo;const c=$("lienzoAnalisis");c?.classList.toggle("dibujando",modoDibujo);$("btnDibujar").classList.toggle("btn-primary",modoDibujo);});$("btnDeshacerDibujo").addEventListener("click",()=>{trazosDibujo.pop();redibujarLienzo();$("btnDeshacerDibujo").disabled=!trazosDibujo.length;$("btnGuardarDibujo").disabled=!trazosDibujo.length;});$("btnLimpiarDibujo").addEventListener("click",()=>{trazosDibujo=[];redibujarLienzo();$("btnDeshacerDibujo").disabled=true;$("btnGuardarDibujo").disabled=true;});$("btnGuardarDibujo").addEventListener("click",()=>guardarDibujo().catch(e=>estado(e.message,"error")));$("btnImprimirInforme").addEventListener("click",generarInforme);$("btnCargarModelo").addEventListener("click",()=>cargarModeloDeteccion().catch(e=>estado(e.message,"error")));
@@ -1470,7 +1841,7 @@ $("btnSeguirSecuencia").addEventListener("click",()=>analizarSecuenciaTemporal()
 $("btnPlay").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){if(v.paused)v.play();else v.pause();}});$("btnBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.max(0,v.currentTime-5);});$("btnFrameBack").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.max(0,v.currentTime-(1/30));}});$("btnFrameForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v){v.pause();v.currentTime=Math.min(v.duration||Infinity,v.currentTime+(1/30));}});$("btnForward").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Math.min(v.duration||Infinity,v.currentTime+5);});$("btnSlow").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=.5;});$("btnNormal").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v)v.playbackRate=1;});$("btnFullscreen").addEventListener("click",()=>{const v=$("playerWrap").querySelector("video");if(v?.requestFullscreen)v.requestFullscreen();else $("playerWrap").requestFullscreen?.();});$("timeline").addEventListener("input",e=>{const v=$("playerWrap").querySelector("video");if(v)v.currentTime=Number(e.target.value);});
 [["Ataque","Atacar"],["Defensa","Defender"],["Transición","Transicion"],["Pelota parada","ABP"],["Presión","Presion"],["Salida","Salida"]].forEach(([t,id])=>$("btn"+id).addEventListener("click",()=>{etiquetaActual=t;if(videoActual)abrirModalEvento("clip");else estado("Seleccioná un video antes de marcar una jugada.");}));
 }
-function iniciar(){if(!auth.currentUser){estado("Esperando confirmación de sesión…");return;}if(!permisos){estado("Esperando validación de permisos…");return;}if(!permisos.categorias?.length&&permisos.rol!=="admin"){estado("Tu perfil no tiene categorías asignadas.","error");return;}const opts=permisos.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:permisos.categorias;$("selectorCategoria").replaceChildren(...opts.map(c=>new Option(c,c)));const guardada=localStorage.getItem("toritoCategoriaGlobal");if(opts.includes(guardada))$("selectorCategoria").value=guardada;actualizarPermisosUI();enlazarUI();suscribirCategoria();}
+function iniciar(){if(!auth.currentUser){estado("Esperando confirmación de sesión…");return;}if(!permisos){estado("Esperando validación de permisos…");return;}if(!permisos.categorias?.length&&permisos.rol!=="admin"){estado("Tu perfil no tiene categorías asignadas.","error");return;}const opts=permisos.rol==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:permisos.categorias;$("selectorCategoria").replaceChildren(...opts.map(c=>new Option(c,c)));const guardada=localStorage.getItem("toritoCategoriaGlobal");if(opts.includes(guardada))$("selectorCategoria").value=guardada;actualizarPermisosUI();enlazarUI();suscribirCategoria();if(leerPendientesVideoLocal().length)sincronizarVideosPendientes();}
 window.addEventListener("torito-permisos-listos",e=>{permisos=e.detail||window.TORITO_PERMISOS;iniciar();},{once:true});
 if(window.TORITO_PERMISOS){permisos=window.TORITO_PERMISOS;iniciar();}
 </script>

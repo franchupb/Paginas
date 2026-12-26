@@ -444,7 +444,8 @@ function normalizarRegistro(r,i=0){
         fc10Pasadas:pares.map(p=>Number.isInteger(p.fc10)&&p.fc10>=0?p.fc10:null),
         observaciones:String(r.observaciones||""),
         creadoEn:r.creadoEn||"",
-        actualizadoEn:r.actualizadoEn||""
+        actualizadoEn:r.actualizadoEn||"",
+        _syncRevision:Number.isInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0
     };
 }
 function cargarRegistros(){
@@ -508,9 +509,13 @@ window.aplicarRegistrosTiemposNube = async function(lista){
     // o que tenían una versión local más reciente.
     for (const registro of pendientesDeSubir) {
         try {
-            await setDoc(doc(db, "torito_tiemposRendimiento", String(registro.id)), registro);
+            // La copia local puede contener registros de varias categorías.
+            // Nunca se recupera en Firestore un registro fuera del alcance del perfil.
+            exigirEdicionTiempos(registro);
+            await guardarTiempoConRevision(registro);
         } catch (error) {
-            console.error("No se pudo recuperar un registro local de tiempos:", registro.id, error);
+            // Se conserva el registro local; un perfil sin alcance no lo sube a la nube.
+            console.warn("No se recuperó un registro local de tiempos (sin permiso o sin conexión):", registro.id, error);
         }
     }
 
@@ -928,9 +933,12 @@ function eliminarRegistro(id){
     mostrarToast("Registro eliminado.");
 
     if(typeof window.eliminarRegistroTiemposNube==="function"){
-        Promise.resolve(window.eliminarRegistroTiemposNube(id)).catch(error=>{
+        Promise.resolve(window.eliminarRegistroTiemposNube(id,r._syncRevision)).catch(error=>{
             console.error("Error al eliminar el registro en Firestore:",error);
-            mostrarToast("El registro se eliminó localmente, pero no se pudo eliminar de la nube.",true);
+            datasetRendimiento=anterior;
+            guardarRegistros();
+            actualizarTodo();
+            mostrarToast("No se pudo confirmar la eliminación en la nube. Se restauró el registro local.",true);
         });
     }
 }
@@ -1115,7 +1123,12 @@ import {
     onSnapshot,
     doc,
     setDoc,
-    deleteDoc
+    deleteDoc,
+    getDoc,
+    runTransaction,
+    query,
+    where,
+    or
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1128,15 +1141,39 @@ const firebaseConfig = {
     measurementId: "G-32VFQHWP5Y"
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
 const db = getFirestore(app);
+const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+const esAdminTiempos = permisosIniciales.rol === "admin";
+const categoriasPermitidasTiempos = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoriaTiemposPermiso).filter(Boolean))];
+function normalizarCategoriaTiemposPermiso(valor) {
+    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function puedeVerRegistroTiempos(registro) {
+    const categoria = registro?.categoria || registro?.division || "";
+    if (!normalizarCategoriaTiemposPermiso(categoria)) return false;
+    return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(categoria));
+}
+function exigirEdicionTiempos(registro) {
+    if (permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
+        throw new Error("No tenés permiso para modificar registros de esta categoría.");
+    }
+}
+function consultaTiemposPorCategoria(ref, incluirDivision = false) {
+    if (esAdminTiempos) return ref;
+    const originales = (permisosIniciales.categorias || []).filter(c => categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(c)));
+    if (!originales.length) return null;
+    return query(ref, where("categoria", "in", originales));
+}
 
 // ======================================
 // JUGADORAS: ESCUCHAR CAMBIOS EN FIREBASE
 // ======================================
 
-onSnapshot(
-    collection(db, "torito_jugadoras"),
+const consultaJugadorasTiempos = consultaTiemposPorCategoria(collection(db, "torito_jugadoras"), true);
+if (consultaJugadorasTiempos) onSnapshot(
+    consultaJugadorasTiempos,
     (snapshot) => {
         const lista = snapshot.docs.map(documento => ({
             id: documento.id,
@@ -1157,16 +1194,27 @@ onSnapshot(
 // TIEMPOS: ESCUCHAR REGISTROS EN FIREBASE
 // ======================================
 
-onSnapshot(
-    collection(db, "torito_tiemposRendimiento"),
+const consultaRegistrosTiempos = consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"), true);
+// Firestore puede emitir snapshots consecutivos mientras la recuperación local
+// todavía está subiendo registros. Serializamos el trabajo para evitar dos
+// transacciones simultáneas con la misma revisión esperada.
+let colaSincronizacionTiempos = Promise.resolve();
+if (consultaRegistrosTiempos) onSnapshot(
+    consultaRegistrosTiempos,
     (snapshot) => {
-        const lista = snapshot.docs.map(documento => ({
-            ...documento.data(),
-            id: documento.id
-        }));
+        const lista = snapshot.docs.map(documento => {
+            const datos = documento.data() || {};
+            return {
+                ...datos,
+                id: documento.id,
+                categoria: datos.categoria || datos.division || ""
+            };
+        }).filter(puedeVerRegistroTiempos);
 
         if (typeof window.aplicarRegistrosTiemposNube === "function") {
-            window.aplicarRegistrosTiemposNube(lista);
+            colaSincronizacionTiempos = colaSincronizacionTiempos
+                .then(() => window.aplicarRegistrosTiemposNube(lista))
+                .catch(error => console.error("Error al recuperar registros de tiempos:", error));
         }
     },
     (error) => {
@@ -1185,21 +1233,55 @@ onSnapshot(
 // GUARDAR O ACTUALIZAR UNA EVALUACIÓN
 // ======================================
 
+async function guardarTiempoConRevision(registro) {
+    if (registro && !registro.categoria && registro.division) registro.categoria = registro.division;
+    exigirEdicionTiempos(registro);
+    const referencia=doc(db,"torito_tiemposRendimiento",String(registro.id));
+    const revisionEsperada=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
+    const revisionNueva=await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referencia);
+        const remoto=actual.exists()?(actual.data()||{}):{};
+        if(actual.exists()){
+            if(!puedeVerRegistroTiempos(remoto))throw new Error("El registro remoto pertenece a otra categoría o no tiene categoría verificable.");
+            const categoriaRemota = remoto.categoria || remoto.division || "";
+            if(normalizarCategoriaTiemposPermiso(categoriaRemota)!==normalizarCategoriaTiemposPermiso(registro.categoria)){
+                throw new Error("El identificador ya pertenece a un registro de otra categoría.");
+            }
+        }
+        const revisionRemota=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+        if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
+        const siguiente=revisionRemota+1;
+        transaccion.set(referencia,{...registro,categoria:registro.categoria||registro.division,actualizadoEn:new Date().toISOString(),_syncRevision:siguiente},{merge:true});
+        return siguiente;
+    });
+    registro._syncRevision=revisionNueva;
+    registro.actualizadoEn=new Date().toISOString();
+    guardarRegistros();
+    return revisionNueva;
+}
+
 window.guardarRegistroTiemposNube = async function(registro) {
-    await setDoc(
-        doc(db, "torito_tiemposRendimiento", String(registro.id)),
-        registro
-    );
+    return guardarTiempoConRevision(registro);
 };
 
 // ======================================
 // ELIMINAR UNA EVALUACIÓN
 // ======================================
 
-window.eliminarRegistroTiemposNube = async function(id) {
-    await deleteDoc(
-        doc(db, "torito_tiemposRendimiento", String(id))
-    );
+window.eliminarRegistroTiemposNube = async function(id, revisionEsperada = 0) {
+    if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
+        throw new Error("Tu perfil no tiene permiso para eliminar registros.");
+    }
+    const referencia=doc(db,"torito_tiemposRendimiento",String(id));
+    await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referencia);
+        if(!actual.exists())return;
+        const registro=actual.data()||{};
+        if(!puedeVerRegistroTiempos(registro))throw new Error("No podés eliminar un registro de otra categoría.");
+        const revisionRemota=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
+        if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
+        transaccion.delete(referencia);
+    });
 };
 
 console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
@@ -1208,6 +1290,6 @@ console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
 
 
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>

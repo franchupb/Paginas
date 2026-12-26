@@ -2401,9 +2401,13 @@ import {
   doc,
   getDoc,
   setDoc,
+  runTransaction,
   writeBatch,
   collection,
-  getDocs
+  getDocs,
+  query,
+  where,
+  or
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
@@ -2422,10 +2426,13 @@ const firebaseConfig = {
 
 let db=null;
 let nubeActiva=false;
+let permisosTesteos=null;
 
 try{
-  const app=getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app=getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db=getFirestore(app);
+  permisosTesteos=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
+  if(!permisosTesteos)throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva=true;
 }catch(error){
   console.warn("Modo local:",error);
@@ -2443,6 +2450,26 @@ let esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
 let esBianca=rolTORITO==="jugadora";
 let puedeEditar=localStorage.getItem("puedeEditarTORITO")==="true";
 let puedeGestionarPruebas=false;
+const esAdminTesteos=permisosTesteos?.rol==="admin";
+const categoriasPermitidasTesteos=[...new Set((permisosTesteos?.categorias||[]).map(normalizarCategoriaTesteos).filter(Boolean))];
+function normalizarCategoriaTesteos(valor){
+  return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function puedeVerCategoriaTesteos(division){
+  const categoria=normalizarCategoriaTesteos(division);
+  return Boolean(categoria)&&(esAdminTesteos||categoriasPermitidasTesteos.includes(categoria));
+}
+function exigirEdicionTesteos(division){
+  if(permisosTesteos?.activo===false||permisosTesteos?.puedeEditar!==true||!puedeGestionarPruebas||!puedeVerCategoriaTesteos(division)){
+    throw new Error("No tenés permiso para modificar testeos de esta categoría.");
+  }
+}
+function consultaTesteosPorCategoria(referencia,incluirDivision=false){
+  if(esAdminTesteos)return referencia;
+  const originales=(permisosTesteos?.categorias||[]).filter(c=>categoriasPermitidasTesteos.includes(normalizarCategoriaTesteos(c)));
+  if(!originales.length)return null;
+  return query(referencia,where("categoria","in",originales));
+}
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
 ["accionesTecnico","accionesGestion"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
@@ -2456,6 +2483,7 @@ function aplicarPerfilCentralTesteos(perfil){
   esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
   esBianca=rolTORITO==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
+  permisosTesteos=perfil;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
@@ -2524,6 +2552,45 @@ let datosJugadorasDivision=[];
 let posicionesPorJugadora={};
 
 let timeoutGuardado=null;
+const revisionesPlanillasTesteos=Object.create(null);
+const colasGuardadoPlanillasTesteos=Object.create(null);
+const revisionesBibliotecaTesteos=new Map();
+
+async function guardarPlanillaTesteosConRevision(clave,payload){
+  if(!Number.isInteger(revisionesPlanillasTesteos[clave])){
+    const error=new Error("No hay una versión de nube confirmada. Recargá la planilla antes de sincronizar.");
+    error.code="torito/baseline-missing";
+    throw error;
+  }
+  const anterior=colasGuardadoPlanillasTesteos[clave]||Promise.resolve();
+  const tarea=anterior.catch(()=>{}).then(async()=>{
+    const revisionActual=revisionesPlanillasTesteos[clave];
+    const referencia=doc(db,"torito_testeos_torito",clave);
+    const revisionNueva=await runTransaction(db,async(tx)=>{
+      const snap=await tx.get(referencia);
+      const datos=snap.exists()?snap.data():{};
+      const categoriaRemota=datos.division||datos.categoria||"";
+      if(snap.exists()&&normalizarCategoriaTesteos(categoriaRemota)!==normalizarCategoriaTesteos(payload.division)){
+        const error=new Error("La planilla remota pertenece a otra categoría. Se bloqueó el guardado para evitar mezclar datos.");
+        error.code="torito/category-mismatch";
+        throw error;
+      }
+      const revisionNube=Number.isInteger(datos._syncRevision)&&datos._syncRevision>=0?datos._syncRevision:0;
+      if(revisionNube!==revisionActual){
+        const error=new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
+        error.code="torito/conflict";
+        throw error;
+      }
+      const siguiente=revisionNube+1;
+      tx.set(referencia,{...payload,categoria:payload.categoria||payload.division,_syncRevision:siguiente});
+      return siguiente;
+    });
+    revisionesPlanillasTesteos[clave]=revisionNueva;
+    return revisionNueva;
+  });
+  colasGuardadoPlanillasTesteos[clave]=tarea;
+  return tarea;
+}
 let promesaCargaPlanilla=Promise.resolve();
 let versionCarga=0;
 
@@ -2823,13 +2890,18 @@ async function cargarJugadorasPorDivision(division){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"torito_jugadoras"));
+      const consultaPlantel=consultaTesteosPorCategoria(collection(db,"torito_jugadoras"),true);
+      const snap=consultaPlantel?await getDocs(consultaPlantel):null;
 
-      snap.forEach(d=>{
-        listaTotal.push({id:d.id,...d.data()});
+      snap?.forEach(d=>{
+        const registro={id:d.id,...d.data()};
+        if(puedeVerCategoriaTesteos(registro.categoria||registro.division))listaTotal.push(registro);
       });
 
-      if(listaTotal.length===0){
+      // El documento legado contiene el plantel completo en una sola lectura.
+      // Solo administradores pueden usar ese fallback; para perfiles limitados,
+      // una consulta vacía no habilita descargar categorías ajenas.
+      if(listaTotal.length===0&&esAdminTesteos){
         const plantel=await getDoc(doc(db,"torito_plantel","jugadoras"));
 
         if(plantel.exists()&&Array.isArray(plantel.data().lista)){
@@ -2845,13 +2917,14 @@ async function cargarJugadorasPorDivision(division){
     const raw=localStorage.getItem("jugadorasTORITO")||localStorage.getItem("plantelTORITO");
 
     if(raw){
-      try{listaTotal=JSON.parse(raw)}catch(e){}
+      try{const local=JSON.parse(raw);listaTotal=Array.isArray(local)?local.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division)):[]}catch(e){}
     }
   }
 
+  if(!puedeVerCategoriaTesteos(division))return [];
   const categoria=normalizar(division).replace(/\s+/g,"");
 
-  datosJugadorasDivision=listaTotal.filter(j=>{
+  datosJugadorasDivision=listaTotal.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division)).filter(j=>{
     const cat=normalizar(j.categoria||j.division||j.category||"").replace(/\s+/g,"");
     return cat===categoria&&jugadoraEstaActiva(j);
   });
@@ -2909,6 +2982,7 @@ function combinarObjetosSinPerderLocales(local,nube){
 
 async function cargarDatosPlanilla(division,mes){
 
+  if(!puedeVerCategoriaTesteos(division)){throw new Error("No tenés acceso a los testeos de esta categoría.");}
   const version=++versionCarga;
 
   actualizarEstadoNube("guardando","☁️ Sincronizando...");
@@ -2929,11 +3003,13 @@ async function cargarDatosPlanilla(division,mes){
   }
 
   let dataNube={};
+  revisionesPlanillasTesteos[clave]=undefined;
   if(nubeActiva&&db){
     try{
       const snap=await getDoc(doc(db,"torito_testeos_torito",clave));
       if(version!==versionCarga)return;
-      if(snap.exists())dataNube=snap.data()||{};
+      dataNube=snap.exists()?snap.data()||{}:{};
+      revisionesPlanillasTesteos[clave]=Number.isSafeInteger(dataNube._syncRevision)&&dataNube._syncRevision>=0?dataNube._syncRevision:0;
     }catch(error){
       console.warn("Error leyendo Firestore:",error);
     }
@@ -2975,9 +3051,17 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(columnasCombinadas)!==JSON.stringify(dataNube.columnas)||
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
-  if(window.TORITO_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
-    try{await setDoc(doc(db,"torito_testeos_torito",clave),payloadCombinado);}
-    catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
+  if(puedeEditar&&puedeGestionarPruebas&&puedeVerCategoriaTesteos(division)&&nubeActiva&&db&&necesitaSubir){
+    try{
+      await guardarPlanillaTesteosConRevision(clave,payloadCombinado);
+    }catch(error){
+      console.error("No se pudieron recuperar los datos locales de testeos:",error);
+      if(error?.code==="torito/conflict"){
+        localStorage.setItem("torito_testeos_torito_conflicto_testeos_"+clave,JSON.stringify({
+          clave,datos:payloadCombinado,detectadoEn:new Date().toISOString(),motivo:error.message
+        }));
+      }
+    }
   }
 
   if(version!==versionCarga)return;
@@ -3007,6 +3091,7 @@ async function cargarDatosPlanilla(division,mes){
 function programarGuardadoNube(){
 
   const division=document.getElementById("selectDivision").value;
+  try{exigirEdicionTesteos(division);}catch(error){actualizarEstadoNube("error","⛔ Sin permiso para esta categoría");console.warn(error);return;}
   const mes=document.getElementById("selectMes").value;
   const clave=obtenerClavePlanilla(division,mes);
 
@@ -3036,11 +3121,21 @@ function programarGuardadoNube(){
   timeoutGuardado=setTimeout(async()=>{
     if(nubeActiva&&db){
       try{
-        await setDoc(doc(db,"torito_testeos_torito",clave),payload);
+        // Revalidar permisos justo antes de escribir: pueden cambiar durante
+        // la espera del debounce o al cambiar de perfil en otro dispositivo.
+        exigirEdicionTesteos(division);
+        await guardarPlanillaTesteosConRevision(clave,payload);
         actualizarEstadoNube("","☁️ Guardado en la nube");
       }catch(error){
         console.error("Error guardando en Firestore:",error);
-        actualizarEstadoNube("error","⚠️ Guardado local");
+        if(error?.code==="torito/conflict"){
+          localStorage.setItem("torito_testeos_torito_conflicto_testeos_"+clave,JSON.stringify({
+            clave,datos:payload,detectadoEn:new Date().toISOString(),motivo:error.message
+          }));
+          actualizarEstadoNube("error","⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
+        }else{
+          actualizarEstadoNube("error",error?.message||"⚠️ Guardado local");
+        }
       }
     }else{
       actualizarEstadoNube("","💾 Guardado localmente");
@@ -3738,6 +3833,7 @@ function escribirBibliotecaLocal(datos){
 async function cargarBiblioteca(){
 
   const division=document.getElementById("selectDivision").value;
+  revisionesBibliotecaTesteos.clear();
   const mapa=new Map();
   const operativas=new Map();
 
@@ -3778,16 +3874,20 @@ async function cargarBiblioteca(){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"torito_testeos_torito"));
+      const consultaBiblioteca=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+      const snap=consultaBiblioteca?await getDocs(consultaBiblioteca):null;
 
-      snap.forEach(d=>{
+      snap?.forEach(d=>{
         const data=d.data();
+        if(!puedeVerCategoriaTesteos(data?.division))return;
 
         if(
           data?.tipo==="biblioteca_testeos"&&
           data.division===division&&
           data.clave
         ){
+          const revisionBiblioteca=Number.isInteger(data._syncRevision)&&data._syncRevision>=0?data._syncRevision:0;
+          revisionesBibliotecaTesteos.set(d.id,revisionBiblioteca);
           mapa.set(data.clave,{...data,idBiblioteca:d.id});
         }else if(data?.tipo!=="biblioteca_testeos"){
           agregarOperativa({...data,clave:data.clave||d.id});
@@ -3898,13 +3998,12 @@ function renderizarBiblioteca(){
 
 window.eliminarPlanillaBiblioteca=async function(indice){
 
-  if(!puedeEditar){
+  const item=planillasBiblioteca[indice];
+  if(!item||!item.clave)return;
+  if(!puedeEditar||!puedeGestionarPruebas||!puedeVerCategoriaTesteos(item.division)){
     alert("No tenés permisos para eliminar evaluaciones.");
     return;
   }
-
-  const item=planillasBiblioteca[indice];
-  if(!item||!item.clave)return;
 
   const clave=item.clave;
   const nombre=item.mes||"este período";
@@ -3967,12 +4066,13 @@ window.eliminarPlanillaBiblioteca=async function(indice){
 
 window.guardarPlanillaEnBiblioteca=async function(){
 
-  if(!puedeEditar)return;
+  if(!puedeEditar||!puedeGestionarPruebas)return;
 
   await promesaCargaPlanilla;
 
   const division=document.getElementById("selectDivision").value;
   const periodo=document.getElementById("selectMes").value.trim();
+  try{exigirEdicionTesteos(division);}catch(error){alert(error.message);return;}
 
   const estado=document.getElementById("estadoGuardarPlanilla");
   const boton=document.getElementById("btnGuardarPlanilla");
@@ -4035,15 +4135,31 @@ window.guardarPlanillaEnBiblioteca=async function(){
 
     if(nubeActiva&&db){
 
-      await setDoc(
-        doc(db,"torito_testeos_torito",clave),
-        payload
-      );
+      // Guardar la planilla operativa con control de revisión transaccional.
+      // Evita que un segundo dispositivo sobrescriba cambios más recientes.
+      await guardarPlanillaTesteosConRevision(clave,payload);
 
-      await setDoc(
-        doc(db,"torito_testeos_torito","__biblioteca__"+clave),
-        snapshot
-      );
+      const idBiblioteca="__biblioteca__"+clave;
+      const referenciaBiblioteca = doc(db,"torito_testeos_torito",idBiblioteca);
+      const revisionEsperadaBiblioteca=revisionesBibliotecaTesteos.get(idBiblioteca)??0;
+      const revisionNuevaBiblioteca=await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referenciaBiblioteca);
+        const remoto=actual.exists()?actual.data()||{}:{};
+        const categoriaRemota=remoto.division||remoto.categoria||"";
+        if(actual.exists()&&normalizarCategoriaTesteos(categoriaRemota)!==normalizarCategoriaTesteos(division)){
+          throw new Error("La entrada de Biblioteca Test ya pertenece a otra categoría. No se sobrescribió.");
+        }
+        const revision=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+        if(revision!==revisionEsperadaBiblioteca){
+          const error=new Error("La entrada de Biblioteca Test cambió desde otro dispositivo. Se conservó la copia local y no se sobrescribió la nube.");
+          error.code="torito/biblioteca-conflict";
+          throw error;
+        }
+        const siguiente=revision+1;
+        transaccion.set(referenciaBiblioteca,{...snapshot,categoria:snapshot.categoria||snapshot.division||division,_syncRevision:siguiente});
+        return siguiente;
+      });
+      revisionesBibliotecaTesteos.set(idBiblioteca,revisionNuevaBiblioteca);
 
       actualizarEstadoNube("","☁️ Guardado en la nube");
       estado.textContent="Planilla guardada en Biblioteca Test.";
@@ -4845,6 +4961,6 @@ window.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>
