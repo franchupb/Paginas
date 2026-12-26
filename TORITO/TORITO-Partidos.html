@@ -3050,14 +3050,10 @@ function iniciarSincronizacionNube() {
         actualizarIndicadorGuardado("offline", "No hay categorías habilitadas para consultar.");
         return;
     }
-    // Los perfiles no administradores consultan únicamente sus categorías.
-    // Se contemplan ambos campos históricos sin descargar la colección completa.
+    // Las consultas por perfil usan el campo canónico categoria.
     const consultaPartidos = (window.TORITO_PERMISOS?.rol === "admin" || rolTORITO === "admin")
         ? referenciaPartidos
-        : query(referenciaPartidos, or(
-            where("division", "in", categoriasConsulta),
-            where("categoria", "in", categoriasConsulta)
-        ));
+        : query(referenciaPartidos, where("categoria", "in", categoriasConsulta));
 
     onSnapshot(
         consultaPartidos,
