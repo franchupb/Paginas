@@ -237,7 +237,7 @@ function updatePermissions(){
  render();
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(records))}catch(e){console.warn("No se pudo actualizar la copia local",e)}}
-function persist(record){if(!puedeGestionarRegistroPsicologia(record)){notify("No tenés permiso para modificar registros de esta categoría.");return false}saveLocal();render();if(window.__clubModuleCloud){window.__clubModuleCloud.save(record).then(()=>notify("Registro sincronizado correctamente.")).catch(error=>{console.error(error);notify("Se guardó en este dispositivo, pero no se pudo sincronizar con la nube.")})}else notify("Registro guardado en este dispositivo.");return true}
+function persist(record){if(!puedeGestionarRegistroPsicologia(record)){notify("No tenés permiso para modificar registros de esta categoría.");return false}saveLocal();render();if(window.__clubModuleCloud){window.__clubModuleCloud.save(record).then(()=>{saveLocal();notify("Registro sincronizado correctamente.")}).catch(error=>{console.error(error);saveLocal();notify("Se guardó en este dispositivo, pero no se pudo sincronizar con la nube.")})}else notify("Registro guardado en este dispositivo.");return true}
 function render(){
  const term=$("busqueda").value.toLocaleLowerCase("es"),type=$("filtroTipo").value,cat=$("categoriaFiltro").value;
  const rows=records.filter(r=>(!type||r.tipo===type)&&(!cat||r.categoria==="Todas"||r.categoria===cat)&&(!term||[r.jugadora,r.tema,r.descripcion,r.responsable].join(" ").toLocaleLowerCase("es").includes(term))).sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""))||String(b.actualizadoEn||"").localeCompare(String(a.actualizadoEn||"")));
