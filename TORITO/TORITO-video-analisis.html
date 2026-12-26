@@ -452,7 +452,7 @@ function suscribirCategoria(){
   elementosAnteriores.filter(item=>normalizarCategoria(item.categoria)===normalizarCategoria(categoriaAnterior)).forEach(item=>{if(item.id&&!idsLiberados.has(item.id)){liberarArchivoLocal(item.id);idsLiberados.add(item.id);}});
  }
  clips=[];notas=[];videos=[];
- const q=query(collection(db,COLECCION),or(where("categoria","==",categoriaSuscrita),where("division","==",categoriaSuscrita)));
+ const q=query(collection(db,COLECCION),where("categoria","==",categoriaSuscrita));
  unsubscribe=onSnapshot(q,snap=>{
   if(generacion!==generacionCategoriaVideos||categoria()!==categoriaSuscrita)return;
   const todos=snap.docs.map(d=>{
