@@ -2662,6 +2662,8 @@ const firebaseConfig = {
 
 const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
 const db = getFirestore(app);
+const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
 const coleccion = collection(db, "torito_lesiones");
 const coleccionJugadoras = collection(db, "torito_jugadoras");
 
