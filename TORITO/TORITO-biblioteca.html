@@ -311,7 +311,16 @@ async function removeRecord(id,revisionEsperada=0){
  try{
   marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");
   await window.__clubModuleCloud.remove(id,Number.isSafeInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0,registro.categoria);
-  limpiarPendienteBiblioteca(id);setSyncState("ok");return true
+  // Confirmado el borrado remoto: quitar tambien la copia local antes de
+  // liberar la marca pendiente. Asi el siguiente snapshot no recupera
+  // el registro huerfano como si fuera un ejercicio local pendiente.
+  registros=registros.filter(x=>String(x.id)!==String(id));
+  if(!persistLocal()){
+   setSyncState("error");
+   aviso("El borrado se confirmo en la nube, pero no se pudo actualizar la copia local. Se conserva la marca pendiente para evitar recuperar el ejercicio.");
+   return false;
+  }
+  limpiarPendienteBiblioteca(id);render();setSyncState("ok");return true
  }catch(e){
   console.error("No se pudo eliminar el ejercicio:",e);if(e?.code==="torito/conflict"){const remoto=latestCloudRecords.get(String(id)),local=registros.find(x=>String(x.id)===String(id));if(remoto&&local)registrarConflictoBiblioteca(id,local,remoto)}limpiarPendienteBiblioteca(id);setSyncState("error");
   aviso(e?.code==="torito/conflict"?"El ejercicio cambió desde otro dispositivo. No se eliminó ninguna versión; actualizá la ficha y volvé a revisar.":"No se confirmó el borrado en la nube. El ejercicio se conserva.");
