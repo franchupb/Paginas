@@ -1456,6 +1456,174 @@
       .cabecera-plantel .boton-principal { justify-self: start; }
     }
 
+  
+    /* Adaptación del encabezado de MORNING a la identidad de BANCO NACIÓN */
+    .cabecera-plantel {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 24px;
+      padding: 30px 34px;
+      border: 1px solid rgba(112, 177, 220, .72);
+      border-radius: 18px;
+      background: linear-gradient(112deg, #0b2342 0%, #123d69 48%, #287fb5 100%);
+      box-shadow: 0 10px 30px rgba(11, 35, 66, .22);
+    }
+    .cabecera-plantel::before,
+    .cabecera-plantel::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .cabecera-plantel::before {
+      top: -125px;
+      right: 115px;
+      width: 310px;
+      height: 310px;
+      box-shadow: 0 0 0 22px rgba(255,255,255,.055), 0 0 0 48px rgba(255,255,255,.04), 0 0 0 76px rgba(255,255,255,.025);
+    }
+    .cabecera-plantel::after {
+      right: -85px;
+      bottom: -205px;
+      width: 350px;
+      height: 350px;
+      box-shadow: 0 0 0 25px rgba(255,255,255,.055), 0 0 0 54px rgba(255,255,255,.04), 0 0 0 84px rgba(255,255,255,.025);
+    }
+    .cabecera-plantel .encabezado-pagina {
+      display: block;
+      min-width: 0;
+      margin: 0;
+    }
+    .cabecera-plantel .eyebrow-pagina {
+      display: block;
+      position: relative;
+      margin: 0 0 11px;
+      padding-left: 36px;
+      color: #eaf5ff;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.35px;
+    }
+    .cabecera-plantel .eyebrow-pagina::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 26px;
+      height: 3px;
+      border-radius: 3px;
+      background: #d8b85e;
+      transform: translateY(-50%);
+    }
+    .cabecera-plantel .encabezado-pagina h2 {
+      margin: 0 0 9px;
+      color: #fff;
+      font-size: clamp(26px, 2.4vw, 34px);
+      line-height: 1.13;
+      font-weight: 850;
+      letter-spacing: -.7px;
+    }
+    .cabecera-plantel .encabezado-pagina p {
+      max-width: 600px;
+      color: rgba(255,255,255,.86);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .cabecera-plantel .selector-categoria-principal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 12px;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .cabecera-plantel .selector-categoria-texto { display: none; }
+    .cabecera-plantel .selector-categoria-campo { gap: 7px; }
+    .cabecera-plantel .selector-categoria-campo label {
+      color: rgba(255,255,255,.94);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .75px;
+      text-transform: uppercase;
+    }
+    .cabecera-plantel .selector-categoria-campo select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 10px;
+      background: #fff;
+      color: #173e70;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .cabecera-plantel .selector-categoria-campo select:focus,
+    .cabecera-plantel .boton-principal:focus-visible {
+      outline: 3px solid rgba(220,239,255,.7);
+      outline-offset: 3px;
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(220,239,255,.18);
+    }
+    .cabecera-plantel .boton-principal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: end;
+      justify-self: end;
+      min-height: 46px;
+      padding: 10px 15px;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 10px;
+      background: rgba(255,255,255,.16);
+      color: #fff;
+      box-shadow: none;
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .cabecera-plantel .boton-principal:hover {
+      border-color: rgba(255,255,255,.85);
+      background: rgba(255,255,255,.27);
+      box-shadow: 0 5px 14px rgba(5,20,40,.16);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 760px) {
+      .cabecera-plantel {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 23px 19px;
+        border-radius: 15px;
+      }
+      .cabecera-plantel .selector-categoria-principal {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+      .cabecera-plantel .boton-principal {
+        justify-self: end;
+        min-height: 46px;
+        padding-inline: 12px;
+      }
+    }
+    @media (max-width: 420px) {
+      .cabecera-plantel .selector-categoria-principal {
+        grid-template-columns: 1fr;
+      }
+      .cabecera-plantel .boton-principal {
+        justify-self: stretch;
+        width: 100%;
+      }
+    }
+
   </style>
 <script src="BANCO NACIÓN-permisos.js?v=20261204-revision3"></script>
 </head>
