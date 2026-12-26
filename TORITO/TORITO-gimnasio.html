@@ -2923,6 +2923,7 @@ const firebaseConfig = {
   // Resolución explícita: la transacción comprueba que la versión comparada
   // siga siendo la actual antes de aceptar una elección local o combinada.
   window.resolverGimnasioConflicto = async (estrategia, datos, revisionEsperada) => {
+    if (estrategia !== "local" && estrategia !== "nube") throw new Error("La estrategia de resolución no es válida.");
     return runTransaction(dbCloud, async transaccion => {
       const actual = await transaccion.get(referenciaCloud);
       const contenidoActual = actual.exists() ? (actual.data() || {}) : {};
