@@ -76,8 +76,8 @@
  function init(){
   const panel=$("toritoPlanBackup");if(!panel)return;
   const importButton=$("toritoPlanImport"),fileInput=$("toritoPlanBackupFile");
-  const p=window.TORITO_PERMISOS||{};
-  if(!p.puedeEditar&&importButton)importButton.hidden=true;
+  if(importButton)importButton.hidden=false;
+  window.addEventListener("torito-permisos-listos",event=>{if(importButton)importButton.hidden=!event.detail?.puedeEditar;});
   $("toritoPlanExport")?.addEventListener("click",()=>exportBackup().catch(e=>status(e.message||"No se pudo exportar el respaldo.","error")));
   importButton?.addEventListener("click",()=>fileInput?.click());
   fileInput?.addEventListener("change",async e=>{
