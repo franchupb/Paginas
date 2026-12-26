@@ -245,6 +245,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="torito_biblioteca_ejercicios_v1";
 const PENDING_KEY=KEY+"_pendientes";
+const CONFLICT_KEY=KEY+"_conflictos";
+let latestCloudRecords=new Map();
+function leerConflictosBiblioteca(){try{const v=JSON.parse(localStorage.getItem(CONFLICT_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+function guardarConflictosBiblioteca(v){try{localStorage.setItem(CONFLICT_KEY,JSON.stringify(v));return true}catch(e){console.error("No se pudieron guardar los conflictos:",e);return false}}
+function registrarConflictoBiblioteca(id,local,remoto){if(!remoto||!local)return;const v=leerConflictosBiblioteca();v[String(id)]={local:JSON.parse(JSON.stringify(local)),nube:JSON.parse(JSON.stringify(remoto)),detectadoEn:new Date().toISOString()};guardarConflictosBiblioteca(v)}
 const CLUB="TORITO";
 function leerPendientesBiblioteca(){try{const v=JSON.parse(localStorage.getItem(PENDING_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
 function guardarPendientesBiblioteca(v){try{localStorage.setItem(PENDING_KEY,JSON.stringify(v));return true}catch(e){console.error("No se pudo guardar la cola local de Biblioteca:",e);return false}}
@@ -284,7 +289,7 @@ async function saveRecord(r){
   }
   limpiarPendienteBiblioteca(id);cloudError=false;setSyncState("ok");return true
  }catch(e){
-  console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("local");
+  console.error("Error guardando en Firestore:",e);if(e?.code==="torito/conflict"){const remoto=latestCloudRecords.get(id);if(remoto)registrarConflictoBiblioteca(id,r,remoto)}cloudError=true;setSyncState("local");
   const detail=e?.code==="torito/conflict"
    ?"Este ejercicio cambió desde otro dispositivo. Conservé tu versión local y no sobrescribí la versión de la nube. Compará ambas antes de volver a guardar."
    :e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
@@ -298,7 +303,7 @@ async function removeRecord(id,revisionEsperada=0){
   await window.__clubModuleCloud.remove(id,Number(revisionEsperada)||0);
   limpiarPendienteBiblioteca(id);setSyncState("ok");return true
  }catch(e){
-  console.error("No se pudo eliminar el ejercicio:",e);limpiarPendienteBiblioteca(id);setSyncState("error");
+  console.error("No se pudo eliminar el ejercicio:",e);if(e?.code==="torito/conflict"){const remoto=latestCloudRecords.get(String(id)),local=registros.find(x=>String(x.id)===String(id));if(remoto&&local)registrarConflictoBiblioteca(id,local,remoto)}limpiarPendienteBiblioteca(id);setSyncState("error");
   aviso(e?.code==="torito/conflict"?"El ejercicio cambió desde otro dispositivo. No se eliminó ninguna versión; actualizá la ficha y volvé a revisar.":"No se confirmó el borrado en la nube. El ejercicio se conserva.");
   return false
  }
@@ -558,8 +563,14 @@ window.__setClubRecords=list=>{
 };
 try{registros=JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}))}catch(e){registros=[]}$("selectorCategoria")?.addEventListener("change",render);
 render();boardDraw("tactico");boardDraw("fisica");
+window.TORITO_BIBLIOTECA_CONFLICTOS={
+ listar:()=>JSON.parse(JSON.stringify(leerConflictosBiblioteca())),
+ usarNube:id=>{const v=leerConflictosBiblioteca(),x=v[String(id)];if(!x)return false;const p=leerPendientesBiblioteca();delete p[String(id)];if(!guardarPendientesBiblioteca(p))return false;const i=registros.findIndex(r=>String(r.id)===String(id));if(i>=0)registros[i]={...x.nube};else registros.unshift({...x.nube});if(!persistLocal())return false;delete v[String(id)];guardarConflictosBiblioteca(v);render();return true},
+ conservarLocal:async id=>{const v=leerConflictosBiblioteca(),x=v[String(id)],remoto=latestCloudRecords.get(String(id));if(!x||!remoto||Number(remoto._syncRevision||0)!==Number(x.nube?._syncRevision||0))throw new Error("La versión de nube cambió; esperá la actualización y compará nuevamente.");const local={...x.local,_syncRevision:Number(remoto._syncRevision)||0};const ok=await saveRecord(local);if(!ok)return false;delete v[String(id)];guardarConflictosBiblioteca(v);return true}
+};
 window.TORITO_BIBLIOTECA_BACKUP={
  exportRecords:()=>JSON.parse(JSON.stringify(registros)),
+ exportConflicts:()=>JSON.parse(JSON.stringify(leerConflictosBiblioteca())),
  importRecords:async incoming=>{
   if(!canEdit())throw new Error("Tu perfil no tiene permiso para importar ejercicios.");
   if(!Array.isArray(incoming))throw new Error("El respaldo no contiene una lista válida de ejercicios.");
@@ -647,11 +658,13 @@ function iniciarBibliotecaNube(){
  unsubscribeCloud=onSnapshot(consulta,snap=>{
   const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));let local=[];
   try{const permitidasNormalizadas=new Set(permitidas.map(norm));local=JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1")||"[]").filter(r=>permitidasNormalizadas.has(norm(r.categoria))||norm(r.categoria)==="todas")}catch(e){}
+  latestCloudRecords=new Map(cloud.map(r=>[String(r.id),r]));
   const idsNube=new Set(cloud.map(r=>String(r.id)));
   const mapa=new Map(cloud.map(r=>[String(r.id),r]));
   // Copias locales sin una operación pendiente nunca se restauran automáticamente:
   // podrían corresponder a ejercicios eliminados o versiones antiguas.
   const pendientes=leerPendientesBiblioteca();
+  Object.entries(pendientes).forEach(([id,p])=>{const remoto=latestCloudRecords.get(String(id));if(p?.operacion==="upsert"&&remoto&&Number(remoto._syncRevision||0)!==Number(p.registro?._syncRevision||0))registrarConflictoBiblioteca(id,p.registro,remoto)});
   const localesPendientes=local.filter(r=>!idsNube.has(String(r.id))&&!pendientes[String(r.id)]);
   localesPendientes.forEach(r=>mapa.set(String(r.id),r));
   const combinados=[...mapa.values()].map(r=>({...r,categoria:categoriaCanonicaBiblioteca(r.categoria),areaKey:r.areaKey||(normalizarCategoriaBiblioteca(r.area).includes("preparacion")?"fisica":"tactico")}));
