@@ -6565,7 +6565,7 @@ window.addEventListener("storage",evento=>{
     if(esAdminInformes)return ref;
     const originales=perfil.categorias||[];
     if(!originales.length)return null;
-    return query(ref,incluirDivision?or(where("categoria","in",originales),where("division","in",originales)):where("division","in",originales));
+    return query(ref,where("categoria","in",originales));
   }
   const puedeEditarInformes=()=>perfil.puedeEditar===true;
   const puedeEliminarInformes=()=>perfil.puedeEliminar===true;
