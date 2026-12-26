@@ -1241,6 +1241,8 @@ async function guardarTiempoConRevision(registro) {
         return siguiente;
     });
     registro._syncRevision=revisionNueva;
+    registro.actualizadoEn=new Date().toISOString();
+    guardarRegistros();
     return revisionNueva;
 }
 
