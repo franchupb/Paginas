@@ -3058,7 +3058,7 @@ function inicializarPerfil() {
       "Cuerpo técnico";
   }
 
-  const clavePerfil = String(nombre).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[\\s._-]+/g, "");
+  const clavePerfil = String(nombre).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s._-]+/g, "");
   if (clavePerfil === "fran" || clavePerfil.includes("francisco") || clavePerfil === "franciscoperezbasla") {
     nombre = "Fran";
   }
