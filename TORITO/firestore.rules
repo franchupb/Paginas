@@ -45,9 +45,15 @@ service cloud.firestore {
            (cats is string && cats in ['Primera', 'primera'])))
       ));
     }
+    function defaultCanEditRole() {
+      return role() in ['editor', 'editora', 'coordinador', 'coordinadora',
+        'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador', 'entrenadora',
+        'preparadorfisico', 'preparador'];
+    }
     function canEdit() {
       return isAdmin() || (activeUser() &&
-        profile().get('puedeEditar', profile().get('permisos', {}).get('puedeEditar', false)) == true);
+        profile().get('puedeEditar',
+          profile().get('permisos', {}).get('puedeEditar', defaultCanEditRole())) == true);
     }
     function canDelete() {
       return isAdmin() || (activeUser() &&
