@@ -47,8 +47,11 @@
   if(!p)throw new Error("TORITO todavía está validando tu perfil.");
   if(!p.puedeEditar)throw new Error("Tu perfil no tiene permiso para importar planificación.");
   if(typeof window.cargarPlanificacionNube!=="function"||typeof window.importarMicrocicloSiAusenteNube!=="function")throw new Error("La conexión con la planificación todavía no está disponible.");
+  if(!file||file.size>25*1024*1024)throw new Error("El respaldo supera el límite de 25 MB.");
   const backup=JSON.parse(await file.text());
   if(!backup||backup.format!=="TORITO_PLANNING_BACKUP"||backup.version!==1||!backup.datos||typeof backup.datos!=="object"||Array.isArray(backup.datos))throw new Error("El archivo no es un respaldo compatible de TORITO.");
+  const totalWeeks=Object.values(backup.datos).reduce((total,weeks)=>total+(weeks&&typeof weeks==="object"&&!Array.isArray(weeks)?Object.keys(weeks).length:0),0);
+  if(totalWeeks>5000)throw new Error("El respaldo supera el límite de 5.000 microciclos.");
   const allowed=allowedCategories(),remote=await window.cargarPlanificacionNube();
   const result={imported:0,existing:0,forbidden:0,failed:0};
   const tasks=[];
