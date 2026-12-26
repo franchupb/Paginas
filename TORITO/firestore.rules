@@ -56,16 +56,14 @@ service cloud.firestore {
     }
     function hasCategoryField(data) {
       return data is map && (
-        (data.get('categoria', '') is string && data.get('categoria', '') != '') ||
-        (data.get('division', '') is string && data.get('division', '') != '')
+        (data.categoria is string && data.categoria != '') ||
+        (data.division is string && data.division != '')
       );
     }
     function categoryFieldsReadable(p, data) {
-      let categoria = data is map ? data.get('categoria', null) : null;
-      let division = data is map ? data.get('division', null) : null;
       return data is map && (
-        (categoria is string && profileHasCategory(p, categoria)) ||
-        (division is string && profileHasCategory(p, division))
+        (data.categoria is string && profileHasCategory(p, data.categoria)) ||
+        (data.division is string && profileHasCategory(p, data.division))
       );
     }
     function categoryFieldsWritable(p, data) {
