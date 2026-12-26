@@ -695,6 +695,16 @@ window.__clubModuleCloud={
    const ref=doc(db,nombreColeccion,String(r.id));
    const snap=await tx.get(ref);
    const remoto=snap.exists()?snap.data():null;
+   const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase();
+   if(remoto){
+    const categoriaRemota=normalizarCategoria(remoto.categoria);
+    const categoriaSolicitada=normalizarCategoria(r.categoria);
+    if(!categoriaRemota||categoriaRemota!==categoriaSolicitada){
+     const error=new Error("El identificador del ejercicio ya existe en otra categoría o no tiene categoría verificable. No se sobrescribieron sus datos.");
+     error.code="torito/category-conflict";
+     throw error;
+    }
+   }
    const revisionRemota=Number(remoto?._syncRevision)||0;
    const revisionEsperada=Number(r._syncRevision)||0;
    if(revisionRemota!==revisionEsperada){
