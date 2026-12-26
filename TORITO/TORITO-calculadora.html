@@ -3472,15 +3472,13 @@ async function leerCategoria(categoria){
   revisiones.set(categoria,Number.isSafeInteger(datos._syncRevision)&&datos._syncRevision>=0?datos._syncRevision:0);
   return datos;
 }
-async function guardarCategoria(categoria){
+async function guardarCategoria(categoria,captura){
   exigirCategoria(categoria,true);
   if(!inicializada)return false;
-  const planes=window.obtenerPlanesCalculadora?window.obtenerPlanesCalculadora():{};
-  const dias=window.obtenerDiasCalculadora?window.obtenerDiasCalculadora():{};
-  const volumen=localStorage.getItem(volumenKey)||"";
+  const volumen=String(captura?.volume??"");
   guardarVolumenLocal(categoria,volumen);
-  const plan=planes?.[categoria]&&typeof planes[categoria]==="object"?JSON.parse(JSON.stringify(planes[categoria])):null;
-  const trainingDays=Array.isArray(dias?.[categoria])?[...dias[categoria]]:[];
+  const plan=captura?.plan&&typeof captura.plan==="object"?JSON.parse(JSON.stringify(captura.plan)):null;
+  const trainingDays=Array.isArray(captura?.trainingDays)?[...captura.trainingDays]:[];
   const esperado=revisiones.get(categoria)??0;
   const destino=referenciaCategoria(categoria);
   const siguiente=await runTransaction(db,async tx=>{
@@ -3503,10 +3501,11 @@ window.guardarCalculadoraNube=function(){
   if(!inicializada)return Promise.resolve(false);
   const categoria=document.getElementById("division")?.value||"";
   try{exigirCategoria(categoria,true);}catch(error){console.error("No se guardó la calculadora:",error);return Promise.resolve(false);}
-  cola=cola.catch(()=>{}).then(()=>guardarCategoria(categoria)).catch(error=>{
-    const planes=window.obtenerPlanesCalculadora?window.obtenerPlanesCalculadora():{};
-    const dias=window.obtenerDiasCalculadora?window.obtenerDiasCalculadora():{};
-    try{localStorage.setItem("calculadoraTORITO_conflicto_nube_v1",JSON.stringify({categoria,detectadoEn:new Date().toISOString(),motivo:error?.message||"Conflicto de sincronización",plan:planes?.[categoria]||null,trainingDays:dias?.[categoria]||[],volume:localStorage.getItem(volumenKey)||""}));}catch(_){}
+  const planes=window.obtenerPlanesCalculadora?window.obtenerPlanesCalculadora():{};
+  const dias=window.obtenerDiasCalculadora?window.obtenerDiasCalculadora():{};
+  const captura={plan:planes?.[categoria]||null,trainingDays:Array.isArray(dias?.[categoria])?[...dias[categoria]]:[],volume:localStorage.getItem(volumenKey)||""};
+  cola=cola.catch(()=>{}).then(()=>guardarCategoria(categoria,captura)).catch(error=>{
+    try{localStorage.setItem("calculadoraTORITO_conflicto_nube_v1",JSON.stringify({categoria,detectadoEn:new Date().toISOString(),motivo:error?.message||"Conflicto de sincronización",...captura}));}catch(_){}
     console.error("No se pudo guardar la calculadora en Firestore:",error);
     return false;
   });
