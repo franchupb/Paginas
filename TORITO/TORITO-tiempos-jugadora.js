@@ -74,7 +74,7 @@ function render(){
  renderRoute(own.gpsRelativo);
  if(state==="closed")showSummary(blocks);
  else $("summaryCard").classList.add("hidden");
- if(state==="running"){if(!frame)paintClock();}
+ if(state==="running"&&!own.bloqueFinalizado){if(!frame)paintClock();}
  else{cancelAnimationFrame(frame);frame=0;$("liveClock").textContent=fmt(currentElapsed());}
 }
 function showSummary(blocks){
