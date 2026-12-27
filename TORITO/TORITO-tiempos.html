@@ -350,8 +350,8 @@ main{padding:20px 10px 28px}
         <label class="campo-gps-opcion"><input type="checkbox" id="campoGpsIndividual"> Registrar ubicación GPS de este dispositivo durante la medición (opcional)</label>
         <p class="campo-privacidad">El GPS solo se activa si lo autorizás y mientras la sesión está abierta. No se realiza seguimiento en segundo plano. La jugadora debe llevar este dispositivo para que el recorrido represente su actividad.</p>
         <div class="campo-reloj"><div class="campo-reloj-numero" id="campoRelojIndividual">00:00.000</div><div class="campo-estado" id="campoEstadoIndividual" aria-live="polite">Listo para iniciar</div></div>
-        <div class="campo-acciones"><button class="btn btn-primary" id="campoIniciarIndividual" type="button">▶ Iniciar sesión</button><button class="btn btn-secondary" id="campoFinalizarBloqueIndividual" type="button" disabled>Finalizar bloque</button><button class="btn btn-secondary" id="campoFinalizarSesionIndividual" type="button" disabled>Finalizar sesión</button></div>
-        <div id="campoProgresoIndividual" class="campo-progreso">Configurá la prueba y comenzá cuando esté todo listo.</div>
+        <div class="campo-acciones"><button class="btn btn-primary" id="campoIniciarIndividual" type="button">▶ Iniciar sesión</button><button class="btn btn-secondary" id="campoPausarIndividual" type="button" disabled>Pausar</button><button class="btn btn-secondary" id="campoFinalizarBloqueIndividual" type="button" disabled>Finalizar bloque</button><button class="btn btn-secondary" id="campoFinalizarSesionIndividual" type="button" disabled>Finalizar sesión</button></div>
+        <div id="campoEnlaceJugadorasIndividual" class="campo-privacidad" hidden><strong>Vista individual para compartir:</strong> <a id="campoUrlJugadorasIndividual" href="#" target="_blank" rel="noopener">Abrir Modo Jugadora</a> · Código: <b id="campoCodigoJugadorasIndividual"></b></div><div id="campoProgresoIndividual" class="campo-progreso">Configurá la prueba y comenzá cuando esté todo listo.</div>
         <div id="campoResultadosIndividual" class="campo-resultados" aria-live="polite"></div>
       </div>
       <div id="campoGrupal" class="campo-panel oculto" role="tabpanel" aria-labelledby="tabCampoGrupal" hidden>
@@ -365,8 +365,8 @@ main{padding:20px 10px 28px}
         </div>
         <p class="campo-privacidad">Todas comienzan cada bloque con la misma señal. El cronómetro de cada jugadora se detiene individualmente con su botón. El modo grupal toma los tiempos desde el dispositivo del entrenador. Para guardar un recorrido GPS individual, la medición debe hacerse en modo Individual desde el teléfono que lleva la jugadora.</p>
         <div class="campo-reloj"><div class="campo-reloj-numero" id="campoRelojGrupal">00:00.000</div><div class="campo-estado" id="campoEstadoGrupal" aria-live="polite">Listo para iniciar el grupo</div></div>
-        <div class="campo-acciones"><button class="btn btn-primary" id="campoIniciarGrupal" type="button">▶ Iniciar grupo</button><button class="btn btn-secondary" id="campoSiguienteGrupal" type="button" disabled>Iniciar siguiente bloque</button><button class="btn btn-secondary" id="campoFinalizarGrupal" type="button" disabled>Finalizar sesión</button></div>
-        <div id="campoProgresoGrupal" class="campo-progreso">Seleccioná las jugadoras y configurá los bloques.</div>
+        <div class="campo-acciones"><button class="btn btn-primary" id="campoIniciarGrupal" type="button">▶ Iniciar grupo</button><button class="btn btn-secondary" id="campoPausarGrupal" type="button" disabled>Pausar</button><button class="btn btn-secondary" id="campoSiguienteGrupal" type="button" disabled>Iniciar siguiente bloque</button><button class="btn btn-secondary" id="campoFinalizarGrupal" type="button" disabled>Finalizar sesión</button></div>
+        <div id="campoEnlaceJugadorasGrupal" class="campo-privacidad" hidden><strong>Vista individual para compartir:</strong> <a id="campoUrlJugadorasGrupal" href="#" target="_blank" rel="noopener">Abrir Modo Jugadora</a> · Código: <b id="campoCodigoJugadorasGrupal"></b></div><div id="campoProgresoGrupal" class="campo-progreso">Seleccioná las jugadoras y configurá los bloques.</div>
         <div id="campoJugadorasActivas" class="campo-jugadoras-activas"></div>
         <div id="campoResultadosGrupal" class="campo-resultados" aria-live="polite"></div>
       </div>
@@ -1341,6 +1341,76 @@ async function guardarTiempoConRevision(registro) {
 
 window.guardarRegistroTiemposNube = async function(registro) {
     return guardarTiempoConRevision(registro);
+};
+
+// ======================================
+// TIEMPOS EN VIVO · DOCUMENTOS INDIVIDUALES
+// El padre no almacena nombres, IDs ni resultados de otras jugadoras.
+// Cada subdocumento contiene exclusivamente los datos de una jugadora.
+// ======================================
+function gpsRelativo(track) {
+    if (!Array.isArray(track) || track.length < 2) return [];
+    const lats=track.map(p=>Number(p.lat)).filter(Number.isFinite);
+    const lons=track.map(p=>Number(p.lon)).filter(Number.isFinite);
+    if (!lats.length || !lons.length) return [];
+    const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+    const dy=maxLat-minLat||1,dx=maxLon-minLon||1;
+    return track.slice(0,120).map(p=>({x:(Number(p.lon)-minLon)/dx,y:(Number(p.lat)-minLat)/dy,t:Number(p.t)||null,accuracy:Number(p.accuracy)||null})).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+}
+window.TORITO_LIVE_TIMING_API = {
+    async start(payload) {
+        if (permisosIniciales.puedeEditar !== true) throw new Error("Solo el PF puede iniciar una sesión en vivo.");
+        const sessionId=String(payload.sessionId||"");
+        if (!sessionId || !payload.categoria || !Array.isArray(payload.players) || !payload.players.length) throw new Error("Faltan datos para abrir la sesión en vivo.");
+        const parent={
+            categoria:payload.categoria,estado:"running",modo:payload.mode||"grupal",
+            bloqueActual:1,totalBloques:Number(payload.totalBlocks)||1,
+            distanciaMetros:Number(payload.distance)||0,descansoSegundos:Number(payload.rest)||0,
+            inicioSesion:payload.startedAt||new Date().toISOString(),
+            actualizadoEn:new Date().toISOString(),version:1
+        };
+        await setDoc(doc(db,"torito_tiempos_live",sessionId),parent);
+        await Promise.all(payload.players.map(player=>setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
+            jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
+            categoria:payload.categoria,estado:"running",bloqueActual:1,totalBloques:Number(payload.totalBlocks)||1,
+            bloques:[],tiemposPorBloque:[],elapsedMs:0,blockStartedAt:payload.blockStartedAt||new Date().toISOString(),
+            bloqueFinalizado:false,gpsRelativo:[],inicioSesion:payload.startedAt||new Date().toISOString(),
+            actualizadoEn:new Date().toISOString()
+        })));
+        return sessionId;
+    },
+    async update(payload) {
+        if (permisosIniciales.puedeEditar !== true) throw new Error("Solo el PF puede actualizar la sesión en vivo.");
+        const sessionId=String(payload.sessionId||"");
+        if (!sessionId || !Array.isArray(payload.players)) throw new Error("Sesión en vivo incompleta.");
+        const updated=new Date().toISOString();
+        await setDoc(doc(db,"torito_tiempos_live",sessionId),{
+            estado:String(payload.state||"running"),bloqueActual:Number(payload.blockIndex)||1,
+            totalBloques:Number(payload.totalBlocks)||1,blockStartedAt:payload.blockStartedAt||null,
+            elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),actualizadoEn:updated,
+            ...(payload.closedAt?{finSesion:payload.closedAt}:{})
+        },{merge:true});
+        await Promise.all(payload.players.map(player=>{
+            const blocks=(payload.blocks||[]).map((block,index)=>({
+                numero:index+1,tiempoSegundos:Number.isFinite(block.times?.[player.id])?block.times[player.id]:null,
+                inicio:block.start||null,fin:block.fin?.[player.id]||null
+            }));
+            const current=blocks[Math.max(0,(Number(payload.blockIndex)||1)-1)];
+            return setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
+                jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
+                estado:String(payload.state||"running"),bloqueActual:Number(payload.blockIndex)||1,
+                totalBloques:Number(payload.totalBlocks)||1,bloques,
+                tiemposPorBloque:blocks.map(b=>b.tiempoSegundos),
+                elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),
+                blockStartedAt:payload.blockStartedAt||null,
+                bloqueFinalizado:Number.isFinite(current?.tiempoSegundos),
+                gpsRelativo:gpsRelativo(payload.gpsTrack||[]),
+                inicioSesion:payload.startedAt||null,finSesion:payload.closedAt||null,
+                actualizadoEn:updated
+            },{merge:true});
+        }));
+        return true;
+    }
 };
 
 // ======================================
