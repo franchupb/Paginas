@@ -342,6 +342,13 @@ service cloud.firestore {
     match /torito_calculadoraTORITO/{id} {
       allow read, write: if isAdmin();
     }
+    match /torito_multimedia_archivos/{id} {
+      allow get: if canGetCategoryDocument(id, resource.data);
+      allow list: if canListCategoryDocument(resource.data);
+      allow create: if canCreateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id);
+      allow delete: if canDeleteCategoryDocument(resource.data);
+    }
     match /{document=**} {
       allow read, write: if false;
     }
