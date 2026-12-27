@@ -22,7 +22,7 @@ export function analyzeRecord(record, criterion = "average", options = {}) {
   const valid = raw.filter(finitePositive).map(Number);
   const center = median(valid);
   const threshold = Math.max(0, Number(options.outlierDeviation ?? DEFAULT_OUTLIER_DEVIATION));
-  const outliers = center === null ? [] : valid.filter(value => Math.abs(value - center) / center > threshold);
+  const outliers = center === null || valid.length < 3 ? [] : valid.filter(value => Math.abs(value - center) / center > threshold);
   const validated = record?.outliersValidados === true || options.validatedOutliers?.has?.(String(record?.id));
   const included = validated ? valid : valid.filter(value => !outliers.includes(value));
   let value = null;
@@ -91,10 +91,16 @@ function chooseCuts(scored, margin, windowSize) {
 
   // No safe gap exists: preserve compact clusters and disclose the forced boundary.
   const fallback = choosePair(all);
-  return {
-    cuts: fallback?.cuts || [Math.max(1, Math.floor(n / 3)), Math.max(2, Math.floor((2 * n) / 3))],
-    alerts: [{ code: "cluster_compacto", message: "No existen dos brechas mayores al margen configurado; se aplicó una división aproximada y se marcó el corte para revisión." }]
-  };
+  const cuts = fallback?.cuts || [Math.max(1, Math.floor(n / 3)), Math.max(2, Math.floor((2 * n) / 3))];
+  const close = cuts.filter(index => index > 0 && index < n)
+    .filter(index => Math.abs(scored[index - 1].value - scored[index].value) <= margin)
+    .map(index => {
+      const gap = Math.abs(scored[index - 1].value - scored[index].value);
+      return scored[index - 1].record.jugadora + " / " + scored[index].record.jugadora + ": " + gap.toFixed(3) + " s";
+    });
+  const alerts = [{ code: "cluster_compacto", message: "No existen dos brechas mayores a " + margin.toFixed(2) + " s dentro de los cortes posibles; se aplicó una división aproximada para conservar tres grupos." }];
+  if (close.length) alerts.push({ code: "borde_de_grupo", message: "Corte(s) con empate o diferencia menor o igual al margen: " + close.join("; ") + "." });
+  return { cuts, alerts };
 }
 
 export function classifyThreeGroups(records, criterion = "average", options = {}) {
