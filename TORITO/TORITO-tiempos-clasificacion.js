@@ -136,6 +136,12 @@ export function classifyThreeGroups(records, criterion = "average", options = {}
   });
 
   const alerts = [...boundary.alerts];
+  const actualCounts = ["1", "2", "3"].map(group => [...groups.values()].filter(value => value === group).length);
+  if (Math.max(...actualCounts) - Math.min(...actualCounts) > Math.max(2, Math.ceil(eligible.length * 0.35))) {
+    alerts.push({ code: "desbalance_grupos", message: "La distribución final quedó desbalanceada (" + actualCounts.map((count, index) => "Grupo " + (index + 1) + ": " + count).join(", ") + "). Se conservó para respetar overrides manuales y/o brechas de rendimiento." });
+  }
+  const manualCount = scored.filter(item => item.manual).length;
+  if (manualCount) alerts.push({ code: "asignaciones_manuales", message: manualCount + " asignación(es) manual(es) fueron respetadas y no se reemplazaron." });
   const outlierItems = scored.filter(item => item.outliers.length);
   if (outlierItems.length) {
     alerts.push({
@@ -153,6 +159,6 @@ export function classifyThreeGroups(records, criterion = "average", options = {}
     cuts: boundary.cuts,
     marginSeconds: margin,
     outlierDeviation,
-    counts: ["1", "2", "3"].map(group => [...groups.values()].filter(value => value === group).length)
+    counts: actualCounts
   };
 }
