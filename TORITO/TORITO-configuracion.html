@@ -90,4 +90,7 @@ html[data-torito-tema="oscuro"] .cfg-tag{background:#49301f;color:#ffc18e}
 </main></div>
 <script type="module" src="TORITO-configuracion.js?v=20261226-config1"></script>
 <script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("TORITO: no se pudo registrar el service worker.",error)));}
+</script>
 </body></html>
