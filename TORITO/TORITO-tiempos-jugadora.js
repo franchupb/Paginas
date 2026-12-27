@@ -16,6 +16,7 @@ const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(config,"torit
 const db=getFirestore(app);
 const fmt=ms=>{ms=Math.max(0,Number(ms)||0);return String(Math.floor(ms/60000)).padStart(2,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")+"."+String(Math.floor(ms%1000)).padStart(3,"0");};
 const sec=v=>Number.isFinite(Number(v))&&Number(v)>=0?fmt(Number(v)*1000):"—";
+const dateText=v=>{if(!v)return"—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});};
 const cleanCode=v=>String(v||"").trim().replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80);
 let profile=null,parent=null,own=null,unsubscribeParent=null,unsubscribeOwn=null,frame=0,sessionId="",clockBase=0,clockStartedAt=0;
 function message(text,error=false){$("accessMessage").textContent=text;$("accessMessage").style.color=error?"#b42318":"#5d6672";}
@@ -60,6 +61,8 @@ function render(){
  const done=blocks.filter(b=>Number.isFinite(Number(b.tiempoSegundos??b.tiempo))).length;
  $("currentBlock").textContent=(parent.bloqueActual||own.bloqueActual||"—")+(parent.totalBloques?"/"+parent.totalBloques:"");
  $("completedCount").textContent=done;
+ $("liveStart").textContent=dateText(own.inicioSesion||parent.inicioSesion);
+ $("liveRest").textContent=(Number(parent.descansoSegundos)||0)+" s";
  renderBlocks($("blockList"),blocks);
  const state=String(parent.estado||own.estado||"waiting");
  const phase={
@@ -85,6 +88,7 @@ function showSummary(blocks){
  const times=blocks.map(b=>Number(b.tiempoSegundos??b.tiempo)).filter(v=>Number.isFinite(v)&&v>=0);
  $("summaryCompleted").textContent=String(times.length);
  $("summaryBest").textContent=times.length?sec(Math.min(...times)):"—";
+ $("summaryEnd").textContent=dateText(own.finSesion||parent.finSesion);
 }
 function disconnect(){unsubscribeParent?.();unsubscribeOwn?.();unsubscribeParent=unsubscribeOwn=null;cancelAnimationFrame(frame);frame=0;}
 async function connect(code){
