@@ -311,9 +311,19 @@ test("la jugadora no puede escribir su estado ni el de otra jugadora", async () 
   }, { merge: true }));
 });
 
+test("el documento padre en vivo rechaza listas o datos de otras jugadoras", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_tiempos_live", "unsafe-session"), {
+    categoria: "Primera", estado: "running", jugadoras: ["jugadora-primera", "jugadora-otra"]
+  }));
+});
+
 test("el cuerpo técnico puede actualizar documentos individuales de su categoría", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertSucceeds(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
     estado: "paused", tiemposPorBloque: [12.4, 12.8]
+  }, { merge: true }));
+  await assertFails(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+    jugadoraId: "jugadora-otra", categoria: "Primera", nombre: "Otra"
   }, { merge: true }));
 });
