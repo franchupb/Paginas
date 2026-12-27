@@ -66,9 +66,11 @@ function chooseCuts(scored, margin, windowSize) {
       if (first.index >= second.index) continue;
       const distance = Math.abs(first.index - targets[0]) + Math.abs(second.index - targets[1]);
       const gap = first.gap + second.gap;
-      const candidate = { cuts: [first.index, second.index], distance, gap };
-      if (!best || candidate.distance < best.distance ||
-        (candidate.distance === best.distance && candidate.gap > best.gap)) best = candidate;
+      const safeCount = Number(first.gap > margin) + Number(second.gap > margin);
+      const candidate = { cuts: [first.index, second.index], distance, gap, safeCount };
+      if (!best || candidate.safeCount > best.safeCount ||
+        (candidate.safeCount === best.safeCount && candidate.distance < best.distance) ||
+        (candidate.safeCount === best.safeCount && candidate.distance === best.distance && candidate.gap > best.gap)) best = candidate;
     }
     return best;
   };
