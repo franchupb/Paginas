@@ -981,7 +981,7 @@
   // Capa adaptativa de pintura oscura para superficies claras heredadas.
   // Detecta colores neutros luminosos por estilo calculado (incluye gradientes blancos),
   // por lo que no depende de nombres de clases ni de cómo cada página construya su CSS.
-  const TORITO_PINTURA_EXCLUIR = /(?:hero|banner|portada|accent|primary|primario|guardar|success|exito|warning|alerta|error|danger|presente|ausente|tarde|justific|sin-entreno|avatar|logo|cancha|pitch|board|field|court|heatmap|chart|grafico|mapa|gps|toast)/i;
+  const TORITO_PINTURA_EXCLUIR = /(?:accent|primary|primario|guardar|success|exito|warning|alerta|error|danger|presente|ausente|tarde|justific|sin-entreno|avatar|logo|cancha|pitch|board|field|court|heatmap|chart|grafico|mapa|gps|toast)/i;
   const TORITO_PINTURA_TAGS = new Set(["IMG","VIDEO","CANVAS","SVG","IFRAME","PICTURE","SOURCE","SCRIPT","STYLE","PATH","USE"]);
   const TORITO_PINTURA_CLASE = "torito-pintura-oscura";
   const TORITO_PINTURA_TEXTO = "torito-pintura-texto";
@@ -1058,7 +1058,7 @@
   }
   toritoPintarSuperficies();
   const toritoPinturaObserver = new MutationObserver(toritoProgramarPintura);
-  if (document.body) toritoPinturaObserver.observe(document.body,{childList:true,subtree:true});
+  if (document.body) toritoPinturaObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
   window.addEventListener("torito-tema-cambio",toritoProgramarPintura);
   window.addEventListener("pageshow",toritoProgramarPintura);
 
