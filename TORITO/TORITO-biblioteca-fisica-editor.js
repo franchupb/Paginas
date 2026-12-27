@@ -74,11 +74,11 @@ function renderPhysicalBoard(target,backgroundOverride,objectsOverride) {
   const canvas=target||cv,ctx=canvas.getContext("2d");
   if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  if(typeof drawBoardBackground==="function"&&drawBoardBackground(ctx,"fisica",backgroundOverride)){/* fondo cargado */}else{ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}
+  if(typeof drawBoardBackground==="function"&&drawBoardBackground(ctx,"fisica",backgroundOverride)){/* Se conserva íntegramente la imagen de fondo del usuario. */}else{ctx.fillStyle=canvas===cv?"#111a25":"#ffffff";ctx.fillRect(0,0,W,H)}
   if(canvas===cv){
     // Cuadrícula fina de 100 × 100 unidades y líneas principales cada 10.
     ctx.save();ctx.lineWidth=1;
-    for(let i=0;i<=100;i++){const x=i*W/100,y=i*H/100;ctx.strokeStyle=i%10===0?"#d8dee8":"#edf0f4";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    for(let i=0;i<=100;i++){const x=i*W/100,y=i*H/100;ctx.strokeStyle=i%10===0?"#40536a":"#26364a";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
     ctx.restore();
   }
   (objectsOverride||boards.fisica||[]).forEach(o=>drawObject(ctx,o));
