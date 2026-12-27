@@ -836,6 +836,44 @@
       background:rgba(0,0,0,.76)!important;
     }
 
+
+    /* Ajustes explícitos de las dos vistas detectadas en la auditoría visual. */
+    html[data-torito-tema="oscuro"] body :is(
+      .selector-categoria-panel,.panel-asistencia,.cabecera-mes,.configuracion-dias,
+      .leyenda-asistencia,.planilla-cabecera,.tabla-contenedor,.pie-planilla,
+      .estado-guardado,.selector-orden,.planilla-mensaje-vacio,.mensaje-sin-jugadoras,
+      .tactical-toolbox,.tool-group,.tool-group-buttons,.tactical-tools-heading,
+      .tactical-board-heading,.workspace,.tabview,.exercise-form,.form-save-status
+    ) {
+      background-color:var(--torito-superficie)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.dia-semana,.tool,.btn.light,.btn-secondary,.boton-mes) {
+      background-color:var(--torito-superficie-2)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.dia-semana.activo,.tool.active,.tab.active) {
+      background:#49301f!important;color:#ffd0ad!important;border-color:#a85a28!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.tool-group-label,.tactical-tools-heading,.leyenda-titulo) {
+      color:#c0cad8!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-presente,.estado-presente) {
+      background:#123d2c!important;color:#8ff0bd!important;border-color:#287a55!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-ausente,.estado-ausente) {
+      background:#482323!important;color:#ffaaaa!important;border-color:#8e4141!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-tarde,.estado-tarde) {
+      background:#493719!important;color:#ffe09a!important;border-color:#92702c!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-justificada,.estado-justificada) {
+      background:#30284c!important;color:#d2c5ff!important;border-color:#6655a1!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-sin-entreno,.estado-sin-entreno) {
+      background:#303a47!important;color:#d0d8e3!important;border-color:#536174!important;
+    }
+
     /* No intervenir en el lienzo táctico, imágenes, video ni el relleno de la cancha. */
     html[data-torito-tema="oscuro"] canvas,
     html[data-torito-tema="oscuro"] video,
