@@ -30,6 +30,17 @@ function renderBlocks(target,blocks){
   row.append(label,value);target.appendChild(row);
  });
 }
+function renderEvolution(blocks){
+ const host=$("playerEvolution");host.replaceChildren();
+ const values=(Array.isArray(blocks)?blocks:[]).map((b,i)=>({block:Number(b.numero)||i+1,time:Number(b.tiempoSegundos??b.tiempo)})).filter(x=>Number.isFinite(x.time)&&x.time>=0);
+ if(!values.length){host.textContent="Todavía no hay bloques finalizados.";return;}
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 320 130");svg.setAttribute("role","img");svg.setAttribute("aria-label","Evolución de tus propios tiempos por bloque");
+ const min=Math.min(...values.map(x=>x.time)),max=Math.max(...values.map(x=>x.time)),range=max-min||1;
+ const pts=values.map((x,i)=>({x:values.length===1?160:25+i*270/(values.length-1),y:95-(x.time-min)/range*65,label:"B"+x.block,value:x.time}));
+ const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");line.setAttribute("points",pts.map(p=>p.x+","+p.y).join(" "));line.setAttribute("fill","none");line.setAttribute("stroke","#f47721");line.setAttribute("stroke-width","4");line.setAttribute("stroke-linecap","round");line.setAttribute("stroke-linejoin","round");svg.appendChild(line);
+ pts.forEach(p=>{const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);dot.setAttribute("r","5");dot.setAttribute("fill","#f47721");svg.appendChild(dot);const label=document.createElementNS("http://www.w3.org/2000/svg","text");label.setAttribute("x",p.x);label.setAttribute("y","119");label.setAttribute("text-anchor","middle");label.setAttribute("font-size","10");label.setAttribute("fill","#5d6672");label.textContent=p.label;svg.appendChild(label);});
+ host.appendChild(svg);
+}
 function renderRoute(points){
  const host=$("liveNotice");host.querySelector(".relative-route")?.remove();
  if(!Array.isArray(points)||points.length<2)return;
@@ -64,6 +75,7 @@ function render(){
  $("liveStart").textContent=dateText(own.inicioSesion||parent.inicioSesion);
  $("liveRest").textContent=(Number(parent.descansoSegundos)||0)+" s";
  renderBlocks($("blockList"),blocks);
+ renderEvolution(blocks);
  const state=String(parent.estado||own.estado||"waiting");
  const phase={
   running:own.bloqueFinalizado?"Tu bloque terminó · esperando al grupo":"Bloque "+(parent.bloqueActual||own.bloqueActual||"")+" en curso",
