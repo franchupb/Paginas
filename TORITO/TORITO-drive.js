@@ -41,9 +41,11 @@
           callback:response=>{
             if(response?.error||!response?.access_token){reject(new Error(response?.error_description||response?.error||"Google no autorizó el acceso a Drive."));return;}
             accessToken=response.access_token;tokenExpiresAt=Date.now()+Math.max(60,Number(response.expires_in||3600)-90)*1000;
-            ensureRootFolder().then(folder=>{
+            ensureStructure().then(structure=>{
+              const folder=structure.root;
               rootFolderId=folder.id;try{localStorage.setItem(ROOT_KEY,rootFolderId);}catch(_){}
-              statusText("Google Drive conectado. Carpeta TORITO disponible.");resolve({connected:true,rootFolderId,name:folder.name});
+              statusText("Google Drive conectado. Estructura de carpetas TORITO verificada.");
+              resolve({connected:true,rootFolderId,name:folder.name});
             }).catch(reject);
           },
           error_callback:error=>reject(new Error(error?.message||"No se pudo completar la autorización de Google.")),
@@ -85,8 +87,17 @@
     return folder;
   }
   async function ensureStructure(){
-    const root=await ensureRootFolder(),names=["TEMPORADA 2027","BIBLIOTECA DE EJERCICIOS","PLANIFICACIÓN","RENDIMIENTOS","MULTIMEDIA","RESPALDOS"],folders=[];
-    for(const name of names)folders.push(await ensureFolder(name,root.id));
+    const root=await ensureRootFolder(),folders=[];
+    const season=await ensureFolder("TEMPORADA 2027",root.id);
+    for(const division of ["SUB 10","SUB 12","SUB 14","SUB 16","PRIMERA"])folders.push(await ensureFolder(division,season.id));
+    const library=await ensureFolder("BIBLIOTECA DE EJERCICIOS",root.id);
+    for(const area of ["Físicos","Tácticos","Gimnasio"])folders.push(await ensureFolder(area,library.id));
+    await ensureFolder("PLANIFICACIÓN",root.id);
+    const performance=await ensureFolder("RENDIMIENTOS",root.id);
+    for(const area of ["Evaluaciones","Tiempos","Informes PDF"])folders.push(await ensureFolder(area,performance.id));
+    const multimedia=await ensureFolder("MULTIMEDIA",root.id);
+    for(const area of ["Imágenes","Videos","Documentos"])folders.push(await ensureFolder(area,multimedia.id));
+    folders.push(await ensureFolder("RESPALDOS",root.id));
     return {root,folders};
   }
   async function listFiles(parentId,pageToken){
