@@ -707,10 +707,24 @@
       --torito-muted:#aebaca; --torito-control:#101923; --torito-acento:#ff8a3d;
       --torito-exito:#55d69a; --torito-alerta:#ffd166; --torito-error:#ff7777;
     }
+    html[data-torito-tema="oscuro"],
     html[data-torito-tema="oscuro"] body,
     html[data-torito-tema="oscuro"] body > div,
     html[data-torito-tema="oscuro"] main {
-      background-color:var(--torito-fondo)!important;color:var(--torito-texto)!important;
+      background:var(--torito-fondo)!important;
+      background-image:none!important;
+      color:var(--torito-texto)!important;
+    }
+    /* Pintura automática: tapa superficies casi blancas detectadas en cualquier módulo,
+       sin tocar fotografías, videos, canvas, SVG, canchas ni acentos semánticos. */
+    html[data-torito-tema="oscuro"] .torito-pintura-oscura {
+      background-color:#151d28!important;
+      background-image:none!important;
+      border-color:#3a485b!important;
+      box-shadow:0 2px 10px rgba(0,0,0,.16)!important;
+    }
+    html[data-torito-tema="oscuro"] .torito-pintura-texto {
+      color:#f1f5fb!important;
     }
 
     /* Superficies claras heredadas o declaradas inline en módulos antiguos. */
@@ -961,7 +975,93 @@
     html[data-torito-tema="oscuro"] body :is(.estado-justificada,.justificada,.asistencia-justificada) {color:#c5b7ff!important;}
 
   `;
+
   document.head.appendChild(estilo);
+
+  // Capa adaptativa de pintura oscura para superficies claras heredadas.
+  // Detecta colores neutros luminosos por estilo calculado (incluye gradientes blancos),
+  // por lo que no depende de nombres de clases ni de cómo cada página construya su CSS.
+  const TORITO_PINTURA_EXCLUIR = /(?:hero|banner|portada|accent|primary|primario|guardar|success|exito|warning|alerta|error|danger|presente|ausente|tarde|justific|sin-entreno|estado|badge|chip|tag|pill|avatar|logo|cancha|pitch|board|field|court|heatmap|chart|grafico|mapa|gps|toast)/i;
+  const TORITO_PINTURA_TAGS = new Set(["IMG","VIDEO","CANVAS","SVG","IFRAME","PICTURE","SOURCE","SCRIPT","STYLE","PATH","USE"]);
+  const TORITO_PINTURA_CLASE = "torito-pintura-oscura";
+  const TORITO_PINTURA_TEXTO = "torito-pintura-texto";
+  const toritoLeerColores = valor => {
+    const encontrados = [];
+    const regex = /rgba?\\(([^)]+)\\)/gi;
+    let match;
+    while ((match = regex.exec(String(valor || "")))) {
+      const partes = match[1].replace(/\\s*\\/\\s*/g, " ").split(/[ ,]+/).filter(Boolean);
+      const r = Number(partes[0]), g = Number(partes[1]), b = Number(partes[2]);
+      const a = partes[3] === undefined ? 1 : Number(partes[3]);
+      if ([r,g,b,a].every(Number.isFinite) && a > .08) encontrados.push({r,g,b,a});
+    }
+    return encontrados;
+  };
+  const toritoEsNeutroClaro = color => {
+    const max = Math.max(color.r,color.g,color.b), min = Math.min(color.r,color.g,color.b);
+    const luminancia = (.2126*color.r + .7152*color.g + .0722*color.b) / 255;
+    return max-min <= 25 && luminancia >= .82;
+  };
+  const toritoEsNeutroOscuro = color => {
+    const max = Math.max(color.r,color.g,color.b), min = Math.min(color.r,color.g,color.b);
+    const luminancia = (.2126*color.r + .7152*color.g + .0722*color.b) / 255;
+    return max-min <= 42 && luminancia <= .34;
+  };
+  function toritoElementoProtegido(elemento) {
+    if (!elemento || TORITO_PINTURA_TAGS.has(elemento.tagName)) return true;
+    const clases = typeof elemento.className === "string" ? elemento.className : "";
+    return TORITO_PINTURA_EXCLUIR.test(clases) ||
+      elemento.hasAttribute("data-torito-preservar-fondo") ||
+      elemento.closest("svg,canvas,video,img,picture,[data-torito-preservar-fondo]");
+  }
+  function toritoFondoEsClaro(elemento) {
+    if (toritoElementoProtegido(elemento)) return false;
+    const estiloCalculado = getComputedStyle(elemento);
+    const imagen = estiloCalculado.backgroundImage;
+    if (imagen && imagen !== "none") {
+      if (/url\\(/i.test(imagen)) return false;
+      const colores = toritoLeerColores(imagen);
+      return colores.length > 0 && colores.every(toritoEsNeutroClaro);
+    }
+    const colores = toritoLeerColores(estiloCalculado.backgroundColor);
+    return colores.length > 0 && toritoEsNeutroClaro(colores[0]);
+  }
+  function toritoPintarSuperficies() {
+    const oscuro = document.documentElement.dataset.toritoTema === "oscuro";
+    const elementos = document.body ? Array.from(document.body.querySelectorAll("*")) : [];
+    if (!oscuro) {
+      elementos.forEach(elemento => {
+        elemento.classList.remove(TORITO_PINTURA_CLASE,TORITO_PINTURA_TEXTO);
+      });
+      return;
+    }
+    elementos.forEach(elemento => {
+      if (toritoFondoEsClaro(elemento)) elemento.classList.add(TORITO_PINTURA_CLASE);
+      if (elemento.classList.contains(TORITO_PINTURA_CLASE) && toritoEsNeutroOscuro(toritoLeerColores(getComputedStyle(elemento).color)[0] || {r:0,g:0,b:0})) {
+        elemento.classList.add(TORITO_PINTURA_TEXTO);
+      }
+    });
+    elementos.forEach(elemento => {
+      if (!elemento.closest("." + TORITO_PINTURA_CLASE) || toritoElementoProtegido(elemento)) return;
+      const color = toritoLeerColores(getComputedStyle(elemento).color)[0];
+      if (color && toritoEsNeutroOscuro(color)) elemento.classList.add(TORITO_PINTURA_TEXTO);
+    });
+  }
+  let toritoPinturaPendiente = false;
+  function toritoProgramarPintura() {
+    if (toritoPinturaPendiente) return;
+    toritoPinturaPendiente = true;
+    requestAnimationFrame(() => {
+      toritoPinturaPendiente = false;
+      toritoPintarSuperficies();
+    });
+  }
+  toritoPintarSuperficies();
+  const toritoPinturaObserver = new MutationObserver(toritoProgramarPintura);
+  if (document.body) toritoPinturaObserver.observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("torito-tema-cambio",toritoProgramarPintura);
+  window.addEventListener("pageshow",toritoProgramarPintura);
+
 
   // Cabecera compartida por página: reemplaza el título original y unifica
   // la selección de categoría. La página principal queda expresamente excluida.
