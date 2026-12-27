@@ -30,7 +30,8 @@
     "torito-testeos.html",
     "torito-pruebas.html",
     "torito-encuestas.html",
-    "torito-estadisticas.html"
+    "torito-estadisticas.html",
+    "torito-tiempos-jugadora.html"
   ]);
 
   const DIVISIONES = {
@@ -513,6 +514,7 @@
               rol,
               categorias: rol === "admin" ? todasLasCategorias : categorias,
               jugadora: String(perfil.jugadora || (rol === "jugadora" ? nombre : "")).trim() || null,
+              jugadoraId: String(perfil.jugadoraId || perfil.idJugadora || "").trim() || null,
               puedeGestionarUsuarios: permiso("puedeGestionarUsuarios", rol === "admin"),
               puedeEditar: permiso("puedeEditar", ["admin", "editor", "cuerpo_tecnico"].includes(rol)),
               puedeEliminar: permiso("puedeEliminar", rol === "admin"),
@@ -563,6 +565,7 @@
             rol: base.rol,
             categorias: [...base.categorias],
             jugadora: base.jugadora || null,
+            jugadoraId: base.jugadoraId || null,
             puedeEditar: base.puedeEditar,
             puedeEliminar: base.puedeEliminar,
             puedeGestionarUsuarios: base.puedeGestionarUsuarios,
