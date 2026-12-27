@@ -594,7 +594,8 @@ window.aplicarJugadorasNube = function(lista){
         ? lista.map(j => ({
             id: String(j.id),
             nombre: String(j.nombre || "").trim(),
-            categoria: String(j.categoria || "").trim()
+            categoria: String(j.categoria || "").trim(),
+            posicion: String(j.posicion || j.puesto || "").trim()
         })).filter(j => j.nombre && j.categoria)
         : [];
 
@@ -610,7 +611,8 @@ window.aplicarJugadorasTiemposNube = function(lista){
             .map(j => ({
                 id: String(j.id),
                 nombre: String(j.nombre).trim(),
-                categoria: String(j.categoria).trim()
+                categoria: String(j.categoria).trim(),
+                posicion: String(j.posicion || j.puesto || "").trim()
             }))
         : [];
 
@@ -1252,8 +1254,9 @@ if (consultaJugadorasTiempos) onSnapshot(
     (snapshot) => {
         const lista = snapshot.docs.map(documento => ({
             id: documento.id,
-            nombre: documento.data().nombre || "",
-            categoria: documento.data().categoria || ""
+            nombre: documento.data().nombre || documento.data().nombreCompleto || documento.data().nombre_completo || [documento.data().nombres,documento.data().apellido||documento.data().apellidos].filter(Boolean).join(" "),
+            categoria: documento.data().categoria || documento.data().division || "",
+            posicion: documento.data().posicion || documento.data().puesto || ""
         }));
 
         if (typeof window.aplicarJugadorasNube === "function") {
