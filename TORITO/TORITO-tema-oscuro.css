@@ -108,3 +108,23 @@ html[data-torito-tema="oscuro"] body :is(img,video,svg,canvas){forced-color-adju
   }
   html[data-torito-tema="oscuro"] body .physical-board-wrap .board{background:#fff!important}
 }
+
+/* Estados semánticos: oscuros pero distinguibles y legibles. */
+html[data-torito-tema="oscuro"] body :is(.sync-status,.status-neutral,.badge-secondary){
+  background:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.sync-status[data-state="ok"],.status-success,.badge-success,.btn-success){
+  background:var(--state-success-bg)!important;color:var(--state-success-text)!important;border-color:#287a55!important;
+}
+html[data-torito-tema="oscuro"] body :is(.sync-status[data-state="error"],.status-error,.badge-danger,.btn-danger,.danger){
+  background:var(--state-danger-bg)!important;color:var(--state-danger-text)!important;border-color:#8e4141!important;
+}
+html[data-torito-tema="oscuro"] body :is(.status-warning,.badge-warning){
+  background:var(--state-warning-bg)!important;color:var(--state-warning-text)!important;border-color:#92702c!important;
+}
+html[data-torito-tema="oscuro"] body :is(.status-info,.badge-info){
+  background:var(--state-info-bg)!important;color:var(--state-info-text)!important;border-color:#6655a1!important;
+}
+html[data-torito-tema="oscuro"] body :is(.logo-superior,.logo-club,.identidad-club){
+  background-color:var(--bg-surface)!important;border-color:var(--border-subtle)!important;
+}
