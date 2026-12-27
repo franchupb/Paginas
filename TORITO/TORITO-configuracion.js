@@ -102,20 +102,6 @@ function readUsb(){
 $("openUsb").addEventListener("click",()=>window.TORITO_USB_GLOBAL?.open?.());
 $("refreshUsb").addEventListener("click",readUsb);
 window.addEventListener("load",()=>setTimeout(readUsb,700));
-function readDrive(){
-  const state=window.TORITO_DRIVE?.getStatus?.()||{};
-  status("driveStatus",!state.configured?"Google Drive todavía no está configurado.":state.connected?"Google Drive conectado en esta pestaña.":"Client ID configurado; falta autorizar la cuenta.");
-}
-$("openDrive").addEventListener("click",()=>{
-  const launcher=document.getElementById("toritoDriveLauncher");
-  if(launcher)launcher.click();
-  else status("driveStatus","La integración Drive todavía se está cargando. Esperá unos segundos y volvé a intentar.");
-});
-$("refreshDrive").addEventListener("click",readDrive);
-window.addEventListener("torito-drive-ready",readDrive);
-window.addEventListener("load",()=>setTimeout(readDrive,900));
-readDrive();
-
 
 async function loadInventory(){
   if(!db){status("inventoryStatus","Firebase no está disponible.");return;}
