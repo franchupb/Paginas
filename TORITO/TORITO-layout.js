@@ -454,6 +454,90 @@
       .barra-superior .textos-club h1 { font-size: 14px !important; }
       .barra-superior .nombre-perfil { max-width: 60px !important; }
     }
+
+    /* TORITO FEM · tema oscuro global y capas interactivas */
+    :root[data-torito-theme="dark"], body[data-torito-theme="dark"] {
+      color-scheme: dark;
+      --negro:#f2f3f5; --blanco:#17191d; --gris:#22252b;
+      --gris-texto:#aeb4bf; --borde:#353a43; --borde-suave:#30353d;
+      --fondo-pagina:#15171b; --naranja-claro:#3a281d;
+      --naranja-oscuro:#ff9a55; --bg:#15171b; --ink:#f2f3f5;
+      --line:#353a43; --muted:#aeb4bf; --soft:#3a281d;
+    }
+    body[data-torito-theme="dark"] { background:#15171b !important;color:#eef0f3 !important; }
+    body[data-torito-theme="dark"] .barra-superior,
+    body[data-torito-theme="dark"] #sidebar.sidebar,
+    body[data-torito-theme="dark"] #sidebar.barra-lateral,
+    body[data-torito-theme="dark"] .menu-perfil,
+    body[data-torito-theme="dark"] .panel,
+    body[data-torito-theme="dark"] .card,
+    body[data-torito-theme="dark"] .tarjeta,
+    body[data-torito-theme="dark"] .modal-contenido,
+    body[data-torito-theme="dark"] .modal-content,
+    body[data-torito-theme="dark"] .drawer,
+    body[data-torito-theme="dark"] .panel-lateral,
+    body[data-torito-theme="dark"] .tabs,
+    body[data-torito-theme="dark"] .tab,
+    body[data-torito-theme="dark"] .workspace,
+    body[data-torito-theme="dark"] .calendario,
+    body[data-torito-theme="dark"] .calendario-grid,
+    body[data-torito-theme="dark"] .grilla-calendario,
+    body[data-torito-theme="dark"] .dia-calendario,
+    body[data-torito-theme="dark"] .celda-dia,
+    body[data-torito-theme="dark"] .bloque,
+    body[data-torito-theme="dark"] .seccion,
+    body[data-torito-theme="dark"] .contenido-card {
+      background-color:#1d2026 !important;color:#edf0f4 !important;border-color:#353a43 !important;
+    }
+    body[data-torito-theme="dark"] main,
+    body[data-torito-theme="dark"] .main,
+    body[data-torito-theme="dark"] .contenido,
+    body[data-torito-theme="dark"] .contenido-principal,
+    body[data-torito-theme="dark"] section,
+    body[data-torito-theme="dark"] .page-heading { color:#edf0f4; }
+    body[data-torito-theme="dark"] input,
+    body[data-torito-theme="dark"] select,
+    body[data-torito-theme="dark"] textarea {
+      color:#f2f3f5 !important;background:#252a32 !important;border-color:#454c57 !important;
+      color-scheme:dark;
+    }
+    body[data-torito-theme="dark"] button:not(.tab.active):not(.boton-menu):not(.titulo-grupo),
+    body[data-torito-theme="dark"] .tab:not(.active) {
+      border-color:#454c57;
+    }
+    body[data-torito-theme="dark"] p,
+    body[data-torito-theme="dark"] label,
+    body[data-torito-theme="dark"] small,
+    body[data-torito-theme="dark"] .muted { color:#b9c0ca; }
+    body[data-torito-theme="dark"] .menu-inicio,
+    body[data-torito-theme="dark"] #sidebar .titulo-grupo,
+    body[data-torito-theme="dark"] #sidebar .submenu a { color:#e8ebef !important;background:transparent !important; }
+    body[data-torito-theme="dark"] #sidebar .menu-inicio.activo,
+    body[data-torito-theme="dark"] #sidebar .submenu a.activo { background:#3a281d !important;color:#ffad75 !important; }
+    body[data-torito-theme="dark"] .barra-superior { background:#191c21 !important;border-color:#353a43 !important; }
+    body[data-torito-theme="dark"] .barra-superior .boton-menu,
+    body[data-torito-theme="dark"] .accion-cerrar-perfil { background:#252a32 !important;color:#f2f3f5 !important; }
+    body[data-torito-theme="dark"] .logo-superior,
+    body[data-torito-theme="dark"] .logo-club,
+    body[data-torito-theme="dark"] .identidad-club img { background:transparent !important; }
+    .barra-superior .logo-superior,.barra-superior .logo-club,.barra-superior .identidad-club img {
+      border-radius:0 !important;padding:0 !important;background:transparent !important;
+      mix-blend-mode:normal !important;filter:none !important;
+    }
+    .torito-escudo-menu { display:block;width:58px;height:58px;object-fit:contain;margin:0 auto 12px;
+      padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;
+      mix-blend-mode:normal!important;filter:none!important; }
+    .torito-tema-toggle { flex:0 0 auto;display:grid;place-items:center;min-width:40px;height:40px;
+      padding:0 10px;border:1px solid var(--borde,#444);border-radius:10px;
+      background:transparent;color:inherit;font-size:18px;cursor:pointer; }
+    .capa-sidebar,.fondo-sidebar { pointer-events:none; }
+    .capa-sidebar.visible,.fondo-sidebar.visible { pointer-events:auto; }
+    .capa-sidebar:not(.visible),.fondo-sidebar:not(.visible) { visibility:hidden!important; }
+    [hidden] { display:none!important; }
+    @media(max-width:760px) {
+      .torito-escudo-menu { width:52px;height:52px; }
+      .torito-tema-toggle { min-width:36px;height:36px;padding:0 8px; }
+    }
   `;
   document.head.appendChild(estilo);
 
@@ -743,12 +827,41 @@
     logo.src = "TORITO - Logo.png";
     logo.alt = "Escudo TORITO";
     logo.classList.add("logo-superior");
+    logo.style.cssText += ";background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;mix-blend-mode:normal!important;filter:none!important";
+    logo.addEventListener("error", () => console.error("TORITO: no se pudo cargar TORITO - Logo.png"), {once:true});
+  }
+  const perfilCabecera = barra.querySelector(".perfil, .perfil-superior");
+  if (!barra.querySelector(".torito-tema-toggle")) {
+    const temaBtn = document.createElement("button");
+    temaBtn.type = "button";
+    temaBtn.className = "torito-tema-toggle";
+    temaBtn.setAttribute("aria-label","Cambiar tema claro u oscuro");
+    temaBtn.title = "Cambiar tema";
+    const aplicarTema = tema => {
+      document.body.dataset.toritoTheme = tema;
+      document.documentElement.dataset.toritoTheme = tema;
+      temaBtn.textContent = tema === "dark" ? "☀" : "☾";
+      temaBtn.setAttribute("aria-pressed", String(tema === "dark"));
+      try { localStorage.setItem("toritoTema", tema); } catch (_) {}
+    };
+    let temaGuardado = "dark";
+    try { temaGuardado = localStorage.getItem("toritoTema") || "dark"; } catch (_) {}
+    aplicarTema(temaGuardado === "light" ? "light" : "dark");
+    temaBtn.addEventListener("click", () => aplicarTema(document.body.dataset.toritoTheme === "dark" ? "light" : "dark"));
+    if (perfilCabecera) barra.insertBefore(temaBtn, perfilCabecera);
+    else barra.appendChild(temaBtn);
   }
 
   // Unifica las clases visuales conservando el nodo y los listeners existentes.
   sidebar.classList.add("sidebar");
   sidebar.classList.remove("barra-lateral");
   sidebar.innerHTML = "";
+  const escudoMenu = document.createElement("img");
+  escudoMenu.className = "torito-escudo-menu";
+  escudoMenu.src = "TORITO - Logo.png";
+  escudoMenu.alt = "Escudo TORITO";
+  escudoMenu.decoding = "async";
+  sidebar.appendChild(escudoMenu);
 
   const actual = normalizarArchivo(ARCHIVO_ACTUAL);
   const inicio = document.createElement("a");
