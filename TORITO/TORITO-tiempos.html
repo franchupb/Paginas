@@ -481,7 +481,8 @@ function normalizarRegistro(r,i=0){
     const pares=tiempos.map((tiempo,j)=>({tiempo,fc10:fc[j]??null})).filter(p=>Number.isFinite(p.tiempo)&&p.tiempo>0);
     return{
         id:String(r.id||`registro-${i}-${crearId()}`),
-        jugadoraId:String(r.jugadoraId||""),\n        jugadora:String(r.jugadora||"").trim(),
+        jugadoraId:String(r.jugadoraId||""),
+        jugadora:String(r.jugadora||"").trim(),
         categoria:String(r.categoria||"").trim(),
         fecha:String(r.fecha||"").trim(),
         areaFuncional:AREAS.find(a=>normalizarTexto(a)===normalizarTexto(r.areaFuncional))||String(r.areaFuncional||AREAS[0]),
