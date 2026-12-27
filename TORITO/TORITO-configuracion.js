@@ -36,7 +36,8 @@ const CATALOG = [
   {id:"torito_tiemposRendimiento",name:"Tiempos de rendimiento",area:"Rendimientos",reset:"tiempos"},
   {id:"torito_psicologia",name:"Psicología deportiva",area:"Rendimientos",reset:"psicologia"},
   {id:"torito_testeos_torito",name:"Testeos",area:"Rendimientos",reset:"testeos",protected:true},
-  {id:"torito_biblioteca_ejercicios",name:"Biblioteca de ejercicios",area:"Entrenamiento",reset:"biblioteca",protected:true}
+  {id:"torito_biblioteca_ejercicios",name:"Biblioteca de ejercicios",area:"Entrenamiento",reset:"biblioteca",protected:true},
+  {id:"torito_multimedia_archivos",name:"Índice multimedia",area:"Gestión",protected:true}
 ];
 const LEGACY = [
   {path:["torito_plantel","jugadoras"],name:"Plantel histórico",reset:"jugadoras"},
@@ -101,6 +102,20 @@ function readUsb(){
 $("openUsb").addEventListener("click",()=>window.TORITO_USB_GLOBAL?.open?.());
 $("refreshUsb").addEventListener("click",readUsb);
 window.addEventListener("load",()=>setTimeout(readUsb,700));
+function readDrive(){
+  const state=window.TORITO_DRIVE?.getStatus?.()||{};
+  status("driveStatus",!state.configured?"Google Drive todavía no está configurado.":state.connected?"Google Drive conectado en esta pestaña.":"Client ID configurado; falta autorizar la cuenta.");
+}
+$("openDrive").addEventListener("click",()=>{
+  const launcher=document.getElementById("toritoDriveLauncher");
+  if(launcher)launcher.click();
+  else status("driveStatus","La integración Drive todavía se está cargando. Esperá unos segundos y volvé a intentar.");
+});
+$("refreshDrive").addEventListener("click",readDrive);
+window.addEventListener("torito-drive-ready",readDrive);
+window.addEventListener("load",()=>setTimeout(readDrive,900));
+readDrive();
+
 
 async function loadInventory(){
   if(!db){status("inventoryStatus","Firebase no está disponible.");return;}
@@ -141,7 +156,7 @@ function renderInventory(){
     torito_jugadoras:["plantel"],torito_asistenciaTORITO:["plantel"],
     torito_configuracionAsistenciaTORITO:["plantel"],torito_lesiones:["plantel"],
     torito_testeos_torito:["rendimientos"],torito_tiemposRendimiento:["rendimientos"],
-    torito_psicologia:["rendimientos"]
+    torito_psicologia:["rendimientos"],torito_multimedia_archivos:["general"]
   };
   const statsFor=item=>{
     const modules=moduleMap[item.id]||[];
