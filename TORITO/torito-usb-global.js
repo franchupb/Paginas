@@ -154,6 +154,37 @@
     await ensureRoots();state.manifest=state.manifest||await readManifest();await writeManifest();
     notify("Estructura USB/SSD verificada. No se movió ni borró ningún archivo.","ok");
   }
+  async function listFiles(options={}){
+    if(!state.root)throw new Error("Primero conectá el USB/SSD.");
+    if(!await permission(state.root,options.askPermission!==false))throw new Error("El permiso del USB/SSD no está disponible. Volvé a conectarlo.");
+    const maxDepth=Math.min(12,Math.max(1,Number(options.maxDepth)||8));
+    const maxFiles=Math.min(5000,Math.max(50,Number(options.maxFiles)||2000));
+    const files=[];
+    async function walk(dir,prefix,depth){
+      if(depth>maxDepth||files.length>=maxFiles)return;
+      for await(const [name,handle] of dir.entries()){
+        if(files.length>=maxFiles)break;
+        const path=prefix?prefix+"/"+name:name;
+        if(handle.kind==="directory"){await walk(handle,path,depth+1);continue;}
+        if(name==="TORITO_USB_INDEX.json")continue;
+        try{
+          const file=await handle.getFile();
+          files.push({path,name,type:file.type||"application/octet-stream",size:file.size,lastModified:file.lastModified||0,source:"usb"});
+        }catch(error){console.warn("TORITO USB: no se pudo leer "+path,error);}
+      }
+    }
+    await walk(state.root,"",0);
+    return {files,truncated:files.length>=maxFiles,count:files.length};
+  }
+  async function getFile(path){
+    if(!state.root)throw new Error("Primero conectá el USB/SSD.");
+    if(!await permission(state.root,true))throw new Error("No se concedió permiso para leer el USB/SSD.");
+    const parts=String(path||"").split("/").filter(Boolean);
+    if(!parts.length||parts.some(part=>part==="."||part===".."))throw new Error("La ruta del archivo no es válida.");
+    let dir=state.root;
+    for(const part of parts.slice(0,-1))dir=await dir.getDirectoryHandle(part);
+    return (await dir.getFileHandle(parts[parts.length-1])).getFile();
+  }
   function render(){
     const panel=$("toritoUsbGlobalPanel"),status=$("toritoUsbGlobalStatus");
     if(!panel||!status)return;
@@ -195,6 +226,7 @@
   window.TORITO_USB_GLOBAL={
     version:VERSION,connect,prepare,backupIndex,
     addFiles:(files,name,reference)=>addFiles(files,name,reference),
+    listFiles, getFile,
     getManifest:()=>state.manifest?JSON.parse(JSON.stringify(state.manifest)):null,
     getStatus:()=>({connected:!!state.root,busy:state.busy,records:state.manifest?.records?.length||0,module:page()}),
     open:()=>{const panel=$("toritoUsbGlobalPanel"),button=$("toritoUsbGlobalLauncher");if(panel){panel.hidden=false;button?.setAttribute("aria-expanded","true");}},
