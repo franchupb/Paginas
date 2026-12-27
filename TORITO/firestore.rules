@@ -267,6 +267,42 @@ service cloud.firestore {
       allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
+    // Estado en vivo: el documento padre solo contiene metadatos de la sesión.
+    // Los datos personales se separan en un documento por jugadora.
+    function liveSessionPath(sessionId) {
+      return /databases/$(database)/documents/torito_tiempos_live/$(sessionId);
+    }
+    function liveSessionData(sessionId) {
+      return get(liveSessionPath(sessionId)).data;
+    }
+    function liveSessionCategoryAllowed(sessionId) {
+      let p = profileData();
+      let session = liveSessionData(sessionId);
+      return activeProfile(p) && session is map &&
+        profileHasCategory(p, session.get('categoria', ''));
+    }
+    match /torito_tiempos_live/{sessionId} {
+      allow get: if canGetCategoryDocument(sessionId, resource.data);
+      allow list: if false;
+      allow create: if canCreateCategoryDocument(sessionId);
+      allow update: if canUpdateCategoryDocument(sessionId);
+      allow delete: if canDeleteCategoryDocument(resource.data);
+
+      match /jugadoras/{jugadoraId} {
+        // La jugadora solo puede leer su propio documento. PF/admin pueden
+        // leer un documento individual de su categoría; nunca listar la subcolección.
+        allow get: if activeUser() && liveSessionCategoryAllowed(sessionId) && (
+          profileData().get('jugadoraId', '') == jugadoraId ||
+          canEditProfile(profileData()) ||
+          adminProfile(profileData())
+        );
+        allow list: if false;
+        allow create, update: if activeUser() && canEditProfile(profileData()) &&
+          liveSessionCategoryAllowed(sessionId);
+        allow delete: if isAdmin();
+      }
+    }
+
     match /torito_biblioteca_ejercicios/{id} {
       allow get: if signedIn() && exists(profilePath(request.auth.uid)) &&
         canReadLibrary(resource.data);
