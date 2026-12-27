@@ -1,4 +1,4 @@
-const CACHE_NAME = "torito-static-v12";
+const CACHE_NAME = "torito-static-v13";
 const APP_SHELL = [
   "./torito-apple-touch-icon.png",
   "./torito-pwa-icon-512.png",
