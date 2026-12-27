@@ -1175,7 +1175,8 @@ actualizarTodo();
 window.TORITO_TIEMPOS_REPORT_API = {
  getRecords:()=>datasetRendimiento.map(r=>({...r,pasadas:[...(r.pasadas||[])],bloques:(r.bloques||[]).map(b=>({...b})),gpsTrack:(r.gpsTrack||[]).map(p=>({...p}))})),
  getCategory:()=>categoriaSeleccionada(),
- getCoach:()=>obtenerUsuario(),\n getPlayerMeta:(id,name)=>baseJugadoras.find(j=>String(j.id)===String(id))||baseJugadoras.find(j=>j.nombre===name)||{},
+ getCoach:()=>obtenerUsuario(),
+ getPlayerMeta:(id,name)=>baseJugadoras.find(j=>String(j.id)===String(id))||baseJugadoras.find(j=>j.nombre===name)||{},
  canEdit:()=>window.TORITO_PERMISOS?.puedeEditar===true,
  saveGroup:async(id,group,criterion,name)=>{
   if(window.TORITO_PERMISOS?.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para asignar grupos.");
