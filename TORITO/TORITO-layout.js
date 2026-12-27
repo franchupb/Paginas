@@ -988,16 +988,16 @@
   const toritoLeerColores = valor => {
     const texto = String(valor || "");
     const encontrados = [];
-    const rgb = /rgba?\\(([^)]+)\\)/gi;
+    const rgb = /rgba?\(([^)]+)\)/gi;
     let match;
     while ((match = rgb.exec(texto))) {
-      const partes = match[1].replace(/\\s*\\/\\s*/g, " ").split(/[ ,]+/).filter(Boolean);
+      const partes = match[1].replace(/\s*\/\s*/g, " ").split(/[ ,]+/).filter(Boolean);
       const r = Number(partes[0]), g = Number(partes[1]), b = Number(partes[2]);
       const a = partes[3] === undefined ? 1 : Number(partes[3]);
       if ([r,g,b,a].every(Number.isFinite) && a > .08) encontrados.push({r,g,b,a});
     }
     // Los gradientes antiguos usan hex y el parser anterior solo reconocía rgb().
-    const hex = /#([0-9a-f]{3,8})\\b/gi;
+    const hex = /#([0-9a-f]{3,8})\b/gi;
     while ((match = hex.exec(texto))) {
       let h = match[1];
       if (h.length === 3 || h.length === 4) h = h.split("").map(ch => ch + ch).join("");
@@ -1006,7 +1006,7 @@
       const a = h.length === 8 ? parseInt(h.slice(6,8),16) / 255 : 1;
       if (a > .08) encontrados.push({r,g,b,a});
     }
-    if (/\\bwhite\\b/i.test(texto)) encontrados.push({r:255,g:255,b:255,a:1});
+    if (/\bwhite\b/i.test(texto)) encontrados.push({r:255,g:255,b:255,a:1});
     return encontrados;
   };
   const toritoEsNeutroClaro = color => {
