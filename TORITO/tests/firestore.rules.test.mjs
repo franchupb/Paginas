@@ -327,3 +327,36 @@ test("el cuerpo tÃ©cnico puede actualizar documentos individuales de su categorÃ
     jugadoraId: "jugadora-otra", categoria: "Primera", nombre: "Otra"
   }, { merge: true }));
 });
+
+
+test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio", async () => {
+  const coach = env.authenticatedContext("liana-uid").firestore();
+  const player = env.authenticatedContext("player-uid").firestore();
+  const parent = doc(coach, "torito_tiempos_live", "live-session-1");
+  const ownCoach = doc(coach, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera");
+  const ownPlayer = doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera");
+
+  await assertSucceeds(updateDoc(parent, { estado: "running", bloqueActual: 1, blockStartedAt: "2026-12-27T12:00:00.000Z" }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "running", bloqueActual: 1, elapsedMs: 0, blockStartedAt: "2026-12-27T12:00:00.000Z" }, { merge: true }));
+  assert.equal((await assertSucceeds(getDoc(ownPlayer))).data().estado, "running");
+
+  await assertSucceeds(updateDoc(parent, { estado: "paused", blockStartedAt: null, elapsedMs: 4500 }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "paused", blockStartedAt: null, elapsedMs: 4500 }, { merge: true }));
+  assert.equal((await assertSucceeds(getDoc(ownPlayer))).data().elapsedMs, 4500);
+
+  await assertSucceeds(updateDoc(parent, { estado: "rest", bloqueActual: 2, blockStartedAt: null }));
+  await assertSucceeds(setDoc(ownCoach, {
+    estado: "rest", bloqueActual: 2, elapsedMs: 0, bloqueFinalizado: false,
+    bloques: [{ numero: 1, tiempoSegundos: 4.5, inicio: "2026-12-27T12:00:00.000Z", fin: "2026-12-27T12:00:04.500Z" }],
+    tiemposPorBloque: [4.5]
+  }, { merge: true }));
+  const afterBlock = (await assertSucceeds(getDoc(ownPlayer))).data();
+  assert.equal(afterBlock.tiemposPorBloque[0], 4.5);
+
+  await assertSucceeds(updateDoc(parent, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z" }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z" }, { merge: true }));
+  const summary = (await assertSucceeds(getDoc(ownPlayer))).data();
+  assert.equal(summary.estado, "closed");
+  assert.equal(summary.nombre, "Jugadora Primera");
+  await assertFails(getDoc(doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
+});
