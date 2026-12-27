@@ -874,6 +874,79 @@
       background:#303a47!important;color:#d0d8e3!important;border-color:#536174!important;
     }
 
+
+    /* Barrido ampliado: superficies reales que los módulos antiguos declaran en blanco. */
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-editor,.phys-editor-toolbar,.phys-tool-group,.phys-properties,
+      .phys-editor-actions,.physical-background-actions,.tactical-actions,
+      .pitch-choices,.pitch-choice,.board-color,.player-color-control,
+      .saved-summary-card,.saved-summary-icon,.saved-filters,.saved-card,
+      .saved-card-tags span,.saved-card-actions,.saved-empty,.saved-panel,
+      .saved-results-line,.saved-results-hint,.saved-card-area,
+      .tactico-tools,.tactico-tools .tool,.favorite-filter,
+      .form,.filters,.filter-panel,.filter-bar,.filter-row,
+      .stats-card,.stat-card,.metric-card,.summary-card,.info-card,
+      .content-card,.data-card,.section-card,.list-card,.item-card,
+      .table-card,.table-wrapper,.table-container,.grid-container,
+      .empty,.empty-state,.empty-placeholder,.no-data,.sin-registros,
+      .toolbar-actions,.action-toolbar,.action-bar,.actions-bar,
+      .button-group,.button-toolbar,.control-group,.control-panel,
+      .field-group,.form-section,.form-actions,.form-footer,
+      .calendar-toolbar,.calendar-header,.calendar-cell,.day-cell,
+      .attendance-toolbar,.attendance-legend,.attendance-grid,
+      .month-header,.month-navigation,.days-selector,.weekday-selector,
+      .exercise-card,.exercise-panel,.exercise-toolbar,.exercise-actions,
+      .media-card,.media-toolbar,.media-filters,.media-empty,
+      .report-card,.report-toolbar,.report-filters,
+      .modal-card,.dialog-card,.drawer-panel,.side-panel,
+      .accordion,.accordion-header,.accordion-content
+    ) {
+      background-color:var(--torito-superficie)!important;
+      background-image:none!important;
+      color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+      box-shadow:0 2px 8px rgba(0,0,0,.18);
+    }
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-tool-group>strong,.phys-editor-head small,.phys-properties label,
+      .phys-editor-status,.phys-editor-status b,.saved-filters label,
+      .saved-summary-card small,.saved-card p,.saved-card-area,
+      .saved-results-hint,.saved-empty,.saved-empty strong,.saved-empty span,
+      .tactical-actions .board-help,.pitch-choices>span,.favorite-filter,
+      .form-save-status,.muted,.text-muted
+    ) {color:var(--torito-texto-suave)!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-tool-group,.phys-properties,.phys-editor-actions,
+      .physical-background-actions,.tactical-actions,.saved-filters,
+      .saved-card,.saved-summary-card,.saved-empty,.pitch-choices,
+      .board-color,.player-color-control,.favorite-filter
+    ) {background-color:#151d28!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-editor .tool,.phys-editor-actions button,.pitch-choice,
+      .tactical-actions .btn.light,.tactico-tools .tool,
+      .saved-card .btn,.saved-filters input,.saved-filters select
+    ) {
+      background-color:#202b39!important;color:#f1f5fb!important;
+      border-color:#46566b!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-editor .tool.active,.pitch-choice.active,
+      .tactico-tools .tool.active
+    ) {background:#49301f!important;color:#ffd0ad!important;border-color:#ff8a3d!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .saved-card-tags span,.saved-summary-icon
+    ) {background:#29384a!important;color:#dbe7f6!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .saved-card-actions,.saved-card-actions button
+    ) {border-color:#3a485b!important}
+    /* El lienzo táctico conserva el verde; el wrapper físico deja de ser una franja blanca. */
+    html[data-torito-tema="oscuro"] body .physical-board-wrap {
+      background-color:#151d28!important;border-color:#3a485b!important;
+    }
+    html[data-torito-tema="oscuro"] body .tactical-board-panel .board-wrap {
+      background-color:#397b4b!important;
+    }
+
     /* No intervenir en el lienzo táctico, imágenes, video ni el relleno de la cancha. */
     html[data-torito-tema="oscuro"] canvas,
     html[data-torito-tema="oscuro"] video,
