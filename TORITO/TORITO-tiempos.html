@@ -481,7 +481,7 @@ function normalizarRegistro(r,i=0){
     const pares=tiempos.map((tiempo,j)=>({tiempo,fc10:fc[j]??null})).filter(p=>Number.isFinite(p.tiempo)&&p.tiempo>0);
     return{
         id:String(r.id||`registro-${i}-${crearId()}`),
-        jugadora:String(r.jugadora||"").trim(),
+        jugadoraId:String(r.jugadoraId||""),\n        jugadora:String(r.jugadora||"").trim(),
         categoria:String(r.categoria||"").trim(),
         fecha:String(r.fecha||"").trim(),
         areaFuncional:AREAS.find(a=>normalizarTexto(a)===normalizarTexto(r.areaFuncional))||String(r.areaFuncional||AREAS[0]),
@@ -495,7 +495,7 @@ function normalizarRegistro(r,i=0){
         descansoSegundos:Number(r.descansoSegundos)||0,
         inicioSesion:String(r.inicioSesion||""),
         finSesion:String(r.finSesion||""),
-        bloques:Array.isArray(r.bloques)?r.bloques.slice(0,30).map(b=>({numero:Number(b.numero)||0,tiempo:b.tiempo==null||b.tiempo===""?null:Number(b.tiempo),inicio:b.inicio||null,fin:b.fin||null})):[],
+        bloques:Array.isArray(r.bloques)?r.bloques.slice(0,30).map(b=>({numero:Number(b.numero)||0,tiempo:b.tiempo==null||b.tiempo===""?null:Number(b.tiempo),inicio:b.inicio||null,fin:typeof b.fin==="string"?b.fin:null})):[],
         gpsTrack:Array.isArray(r.gpsTrack)?r.gpsTrack.slice(0,120).filter(p=>Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon))).map(p=>({lat:Number(p.lat),lon:Number(p.lon),t:Number(p.t)||0,accuracy:Number(p.accuracy)||0})):[],
         grupoRendimiento:["1","2","3"].includes(String(r.grupoRendimiento))?String(r.grupoRendimiento):"",
         criterioGrupo:String(r.criterioGrupo||""),
@@ -1367,7 +1367,7 @@ console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
 
 
 
-<script type="module" src="TORITO-tiempos-campo.js?v=20261227-campo3"></script>
+<script type="module" src="TORITO-tiempos-campo.js?v=20261227-campo4"></script>
 <script type="module" src="TORITO-tiempos-informes.js?v=20261227-informes5"></script>
 <script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
