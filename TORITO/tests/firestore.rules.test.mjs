@@ -1,0 +1,362 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds
+} from "@firebase/rules-unit-testing";
+import {
+  collection, deleteDoc, doc, getDoc, getDocs, or, query, setDoc, updateDoc, where
+} from "firebase/firestore";
+
+const projectId = "torito-56078";
+let env;
+
+before(async () => {
+  const rules = await readFile(new URL("../firestore.rules", import.meta.url), "utf8");
+  env = await initializeTestEnvironment({ projectId, firestore: { rules } });
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "usuarios", "admin-uid"), {
+      activo: true, usuario: "fran", rol: "admin",
+      categorias: ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"],
+      puedeEditar: true, puedeEliminar: true, puedeGestionarUsuarios: true
+    });
+    await setDoc(doc(db, "usuarios", "liana-uid"), {
+      activo: true, usuario: "liana", rol: "coordinadora",
+      categorias: ["Primera"], puedeEditar: true,
+      puedeEliminar: false, puedeGestionarUsuarios: false
+    });
+    await setDoc(doc(db, "usuarios", "coordinator-default-uid"), {
+      activo: true, usuario: "coordinador", rol: "coordinadora",
+      categorias: ["Primera"], puedeEliminar: false
+    });
+    await setDoc(doc(db, "usuarios", "player-uid"), {
+      activo: true, usuario: "jugadora", nombre: "Jugadora Primera", rol: "jugadora",
+      jugadora: "Jugadora Primera", jugadoraId: "jugadora-primera",
+      categorias: ["Primera"], puedeEditar: false, puedeEliminar: false
+    });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-1"), {
+      categoria: "Primera", estado: "running", bloqueActual: 1, totalBloques: 3
+    });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+      jugadoraId: "jugadora-primera", nombre: "Jugadora Primera", categoria: "Primera", tiemposPorBloque: [12.4]
+    });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra"), {
+      jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", categoria: "Primera", tiemposPorBloque: [13.2]
+    });
+    await setDoc(doc(db, "usuarios", "inactivo-uid"), {
+      activo: false, usuario: "inactivo", rol: "editor",
+      categorias: ["Primera"], puedeEditar: true
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-primera"), {
+      nombre: "Primera", categoria: "Primera"
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-sub14"), {
+      nombre: "Sub 14", categoria: "Sub 14", division: "Sub 14"
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-legacy-division"), {
+      nombre: "Legacy division only", division: "Primera"
+    });
+    await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "primera"), {
+      categoria: "Primera", datos: {}
+    });
+    await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14"), {
+      categoria: "Sub 14", datos: {}
+    });
+    await setDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera"), {
+      id: "ejercicio-primera", categoria: "Primera", nombre: "Ejercicio"
+    });
+    const categoriaDocs = [
+      ["torito_partidos", "partido-primera", { categoria: "Primera" }],
+      ["torito_asistenciaTORITO", "asistencia-primera", { categoria: "Primera" }],
+      ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera", { categoria: "Primera", dias: [] }],
+      ["torito_lesiones", "lesion-primera", { categoria: "Primera", division: "Primera" }],
+      ["torito_testeos_torito", "Primera_2026-12", { categoria: "Primera", division: "Primera" }],
+      ["torito_tiemposRendimiento", "tiempo-primera", { categoria: "Primera" }],
+      ["torito_video_analisis", "video-primera", { categoria: "Primera" }],
+      ["torito_psicologia", "psico-primera", { categoria: "Primera" }],
+      ["informes_partidos", "informe-primera", { categoria: "Primera", division: "Primera" }],
+      ["torito_informes_partidos", "informe-legacy-primera", { categoria: "Primera" }],
+      ["torito_gimnasio_categoriasTORITO", "primera", { categoria: "Primera", datos: {} }],
+      ["torito_calculadora_categoriasTORITO", "primera", { categoria: "Primera", plan: {} }]
+    ];
+    for (const [collectionName, id, data] of categoriaDocs) {
+      await setDoc(doc(db, collectionName, id), data);
+    }
+    await setDoc(doc(db, "torito_multimedia_archivos", "multimedia-primera"), {
+      nombre: "Informe Primera.pdf", mimeType: "application/pdf", categoria: "Primera",
+      destinos: ["cloud"], createdAt: "2026-12-27T12:00:00.000Z", estado: "guardado"
+    });
+    await setDoc(doc(db, "torito_multimedia_archivos", "multimedia-sub14"), {
+      nombre: "Video Sub 14.mp4", mimeType: "video/mp4", categoria: "Sub 14",
+      destinos: ["cloud"], createdAt: "2026-12-27T12:00:00.000Z", estado: "guardado"
+    });
+    await setDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: {} });
+    await setDoc(doc(db, "torito_plantel", "jugadoras"), { lista: [] });
+    await setDoc(doc(db, "torito_planificacionTORITO", "principal"), { datos: {} });
+    await setDoc(doc(db, "torito_gimnasioTORITO", "principal"), { datos: {} });
+    await setDoc(doc(db, "torito_calculadoraTORITO", "principal"), { plans: {} });
+  });
+});
+
+after(async () => {
+  if (env) await env.cleanup();
+});
+
+test("Fran administrador puede consultar jugadoras de todas las categorías", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  const snap = await assertSucceeds(getDocs(collection(db, "torito_jugadoras")));
+  assert.equal(snap.size, 3);
+});
+
+test("Liana puede consultar Primera por el campo canónico categoria", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const q = query(
+    collection(db, "torito_jugadoras"),
+    where("categoria", "in", ["Primera"])
+  );
+  const snap = await assertSucceeds(getDocs(q));
+  assert.equal(snap.size, 1);
+  assert.equal(snap.docs[0].id, "jugadora-primera");
+});
+
+test("Liana no puede consultar ni leer documentos de Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const q = query(collection(db, "torito_jugadoras"), where("categoria", "in", ["Sub 14"]));
+  await assertFails(getDocs(q));
+  await assertFails(getDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14")));
+});
+
+test("Liana puede leer y actualizar la planificación de Primera", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const ref = doc(db, "torito_planificacion_categoriasTORITO", "primera");
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(updateDoc(ref, { datos: { semana1: { sesiones: [] } } }));
+});
+
+test("Liana no puede mover un documento de Primera a Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const ref = doc(db, "torito_planificacion_categoriasTORITO", "primera");
+  await assertFails(updateDoc(ref, { categoria: "Sub 14" }));
+});
+
+test("Liana no puede borrar registros porque puedeEliminar es false", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(deleteDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+});
+
+test("un usuario no puede elevar su propio perfil a administrador", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(updateDoc(doc(db, "usuarios", "liana-uid"), {
+    rol: "admin", puedeEliminar: true, puedeGestionarUsuarios: true
+  }));
+});
+
+test("una cuenta inactiva y una sesión anónima no pueden leer datos", async () => {
+  const inactiveDb = env.authenticatedContext("inactivo-uid").firestore();
+  const anonymousDb = env.unauthenticatedContext().firestore();
+  await assertFails(getDocs(collection(inactiveDb, "torito_jugadoras")));
+  await assertFails(getDocs(collection(anonymousDb, "torito_jugadoras")));
+});
+
+test("Liana no puede leer el perfil privado de otro usuario", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(getDoc(doc(db, "usuarios", "admin-uid")));
+});
+
+test("los usuarios activos pueden leer y consultar la biblioteca de su categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera")));
+  await assertSucceeds(getDocs(query(
+    collection(db, "torito_biblioteca_ejercicios"), where("categoria", "in", ["Primera"])
+  )));
+});
+
+test("Liana no puede crear una categoría autorizada bajo el ID de otra categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14"), {
+    categoria: "Primera", datos: {}
+  }));
+});
+
+test("coordinadora conserva el permiso de edición predeterminado del sistema", async () => {
+  const db = env.authenticatedContext("coordinator-default-uid").firestore();
+  await assertSucceeds(updateDoc(
+    doc(db, "torito_planificacion_categoriasTORITO", "primera"),
+    { datos: { semana2: { sesiones: [] } } }
+  ));
+});
+
+test("Liana puede consultar una planilla de testeos vacía solo de Primera", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const propia = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Primera_2027-01")));
+  assert.equal(propia.exists(), false);
+  const ajenaInexistente = await assertSucceeds(getDoc(doc(db, "torito_testeos_torito", "Sub_14_2027-01")));
+  assert.equal(ajenaInexistente.exists(), false);
+});
+
+test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const propias = [
+    ["torito_partidos", "partido-primera"],
+    ["torito_asistenciaTORITO", "asistencia-primera"],
+    ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera"],
+    ["torito_lesiones", "lesion-primera"],
+    ["torito_testeos_torito", "Primera_2026-12"],
+    ["torito_tiemposRendimiento", "tiempo-primera"],
+    ["torito_video_analisis", "video-primera"],
+    ["torito_psicologia", "psico-primera"],
+    ["informes_partidos", "informe-primera"],
+    ["torito_informes_partidos", "informe-legacy-primera"],
+    ["torito_gimnasio_categoriasTORITO", "primera"],
+    ["torito_calculadora_categoriasTORITO", "primera"]
+  ];
+  for (const [collectionName, id] of propias) {
+    await assertSucceeds(getDoc(doc(db, collectionName, id)));
+  }
+  await assertSucceeds(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
+  for (const [collectionName, id] of [
+    ["torito_plantel", "jugadoras"],
+    ["torito_planificacionTORITO", "principal"],
+    ["torito_gimnasioTORITO", "principal"],
+    ["torito_calculadoraTORITO", "principal"]
+  ]) {
+    await assertFails(getDoc(doc(db, collectionName, id)));
+  }
+});
+
+test("los documentos globales históricos siguen disponibles para Fran", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  for (const [collectionName, id] of [
+    ["torito_plantel", "jugadoras"],
+    ["torito_planificacionTORITO", "principal"],
+    ["torito_gimnasioTORITO", "principal"],
+    ["torito_calculadoraTORITO", "principal"]
+  ]) {
+    await assertSucceeds(getDoc(doc(db, collectionName, id)));
+  }
+});
+
+test("Liana no puede crear registros con categoria y division contradictorias", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_jugadoras", "categoria-inconsistente"), {
+    nombre: "Registro inconsistente", categoria: "Primera", division: "Sub 14"
+  }));
+});
+
+test("Liana consulta listas usando exclusivamente categoria canónica", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertSucceeds(getDocs(query(
+    collection(db, "torito_jugadoras"), where("categoria", "in", ["Primera"])
+  )));
+  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-legacy-division")));
+});
+
+
+test("Liana puede consultar y crear metadatos multimedia de Primera", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const q = query(
+    collection(db, "torito_multimedia_archivos"),
+    where("categoria", "in", ["Primera"])
+  );
+  const snap = await assertSucceeds(getDocs(q));
+  assert.equal(snap.size, 1);
+  await assertSucceeds(setDoc(doc(db, "torito_multimedia_archivos", "nuevo-multimedia-primera"), {
+    nombre: "Nuevo informe.pdf", mimeType: "application/pdf", categoria: "Primera",
+    destinos: ["cloud"], createdAt: "2026-12-27T13:00:00.000Z", estado: "guardado"
+  }));
+});
+
+test("Liana no puede leer, listar ni crear metadatos multimedia de Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(getDoc(doc(db, "torito_multimedia_archivos", "multimedia-sub14")));
+  await assertFails(getDocs(query(
+    collection(db, "torito_multimedia_archivos"),
+    where("categoria", "in", ["Sub 14"])
+  )));
+  await assertFails(setDoc(doc(db, "torito_multimedia_archivos", "nuevo-multimedia-sub14"), {
+    nombre: "Archivo ajeno.mp4", mimeType: "video/mp4", categoria: "Sub 14",
+    destinos: ["cloud"], createdAt: "2026-12-27T13:00:00.000Z", estado: "guardado"
+  }));
+});
+
+test("Liana no puede eliminar archivos del índice multimedia", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(deleteDoc(doc(db, "torito_multimedia_archivos", "multimedia-primera")));
+});
+
+test("Fran administrador puede consultar todas las divisiones del índice multimedia", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  const snap = await assertSucceeds(getDocs(collection(db, "torito_multimedia_archivos")));
+  assert.equal(snap.size, 3);
+});
+
+
+test("la jugadora solo puede leer su propio documento de tiempos en vivo", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_tiempos_live", "live-session-1")));
+  const own = await assertSucceeds(getDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera")));
+  assert.equal(own.data().nombre, "Jugadora Primera");
+  await assertFails(getDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
+  await assertFails(getDocs(collection(db, "torito_tiempos_live", "live-session-1", "jugadoras")));
+});
+
+test("la jugadora no puede escribir su estado ni el de otra jugadora", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+    tiemposPorBloque: [1]
+  }, { merge: true }));
+});
+
+test("el documento padre en vivo rechaza listas o datos de otras jugadoras", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_tiempos_live", "unsafe-session"), {
+    categoria: "Primera", estado: "running", jugadoras: ["jugadora-primera", "jugadora-otra"]
+  }));
+});
+
+test("el cuerpo técnico puede actualizar documentos individuales de su categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+    estado: "paused", tiemposPorBloque: [12.4, 12.8]
+  }, { merge: true }));
+  await assertFails(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+    jugadoraId: "jugadora-otra", categoria: "Primera", nombre: "Otra"
+  }, { merge: true }));
+});
+
+
+test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio", async () => {
+  const coach = env.authenticatedContext("liana-uid").firestore();
+  const player = env.authenticatedContext("player-uid").firestore();
+  const parent = doc(coach, "torito_tiempos_live", "live-session-1");
+  const ownCoach = doc(coach, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera");
+  const ownPlayer = doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera");
+
+  await assertSucceeds(updateDoc(parent, { estado: "running", bloqueActual: 1, blockStartedAt: "2026-12-27T12:00:00.000Z" }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "running", bloqueActual: 1, elapsedMs: 0, blockStartedAt: "2026-12-27T12:00:00.000Z" }, { merge: true }));
+  assert.equal((await assertSucceeds(getDoc(ownPlayer))).data().estado, "running");
+
+  await assertSucceeds(updateDoc(parent, { estado: "paused", blockStartedAt: null, elapsedMs: 4500 }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "paused", blockStartedAt: null, elapsedMs: 4500 }, { merge: true }));
+  assert.equal((await assertSucceeds(getDoc(ownPlayer))).data().elapsedMs, 4500);
+
+  await assertSucceeds(updateDoc(parent, { estado: "rest", bloqueActual: 2, blockStartedAt: null }));
+  await assertSucceeds(setDoc(ownCoach, {
+    estado: "rest", bloqueActual: 2, elapsedMs: 0, bloqueFinalizado: false,
+    bloques: [{ numero: 1, tiempoSegundos: 4.5, inicio: "2026-12-27T12:00:00.000Z", fin: "2026-12-27T12:00:04.500Z" }],
+    tiemposPorBloque: [4.5]
+  }, { merge: true }));
+  const afterBlock = (await assertSucceeds(getDoc(ownPlayer))).data();
+  assert.equal(afterBlock.tiemposPorBloque[0], 4.5);
+
+  await assertSucceeds(updateDoc(parent, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z" }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z" }, { merge: true }));
+  const summary = (await assertSucceeds(getDoc(ownPlayer))).data();
+  assert.equal(summary.estado, "closed");
+  assert.equal(summary.nombre, "Jugadora Primera");
+  await assertFails(getDoc(doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
+});

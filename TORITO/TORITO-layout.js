@@ -49,9 +49,18 @@
       paginas: [
         ["TORITO-encuestas.html", "Encuestas", false],
         ["TORITO-tiempos.html", "Tiempos", false],
+        ["TORITO-tiempos-jugadora.html", "Mis tiempos en vivo", false],
         ["TORITO-testeos.html", "Planilla de testeos", false],
         ["TORITO-lesiones.html", "Lesiones", false],
         ["TORITO-psicologia.html", "Psicología", true]
+      ]
+    },
+    {
+      id: "grupoConfiguracion",
+      nombre: "GESTIÓN",
+      paginas: [
+        ["TORITO-multimedia.html", "Multimedia", false],
+        ["TORITO-configuracion.html", "Configuración", true]
       ]
     }
   ];
@@ -63,9 +72,110 @@
   const normalizarArchivo = nombre =>
     (equivalencias[nombre] || nombre).toLowerCase();
 
+  // Tema global: la preferencia de Configuración se aplica en todas las páginas y pestañas.
+  const aplicarTemaGlobal = () => {
+    let tema = "claro";
+    try { tema = localStorage.getItem("toritoTema") === "oscuro" ? "oscuro" : "claro"; } catch (_) {}
+    document.documentElement.dataset.toritoTema = tema;
+    document.documentElement.style.colorScheme = tema;
+    return tema;
+  };
+  aplicarTemaGlobal();
+  window.addEventListener("storage", event => { if (event.key === "toritoTema") aplicarTemaGlobal(); });
+  window.addEventListener("torito-tema-cambio", aplicarTemaGlobal);
   const estilo = document.createElement("style");
   estilo.id = "torito-layout-compartido";
   estilo.textContent = `
+
+    /* Paleta nocturna común: prevalece sobre los estilos claros particulares de cada módulo. */
+    html[data-torito-tema="oscuro"] {
+      color-scheme:dark;--torito-fondo:var(--bg-app);--torito-superficie:var(--bg-surface);
+      --torito-superficie-2:var(--bg-surface-elevated);--torito-borde:var(--border-subtle);
+      --torito-texto:var(--text-primary);--torito-texto-suave:var(--text-secondary);
+      --torito-control:var(--bg-canvas);--torito-acento:var(--accent);
+    }
+    html[data-torito-tema="oscuro"] body { background:var(--torito-fondo)!important; color:var(--torito-texto)!important; color-scheme:dark; }
+    html[data-torito-tema="oscuro"] .barra-superior,
+    html[data-torito-tema="oscuro"] #sidebar.sidebar,
+    html[data-torito-tema="oscuro"] #sidebar.barra-lateral {
+      background:var(--torito-superficie)!important; color:var(--torito-texto)!important; border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] .barra-superior .boton-menu,
+    html[data-torito-tema="oscuro"] .barra-superior .menu-boton,
+    html[data-torito-tema="oscuro"] .barra-superior .perfil,
+    html[data-torito-tema="oscuro"] .barra-superior .menu-perfil,
+    html[data-torito-tema="oscuro"] .barra-superior .accion-cerrar-perfil {
+      background:var(--torito-superficie-2)!important; color:var(--torito-texto)!important; border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] .barra-superior .titulo-superior h1,
+    html[data-torito-tema="oscuro"] .barra-superior .textos-club h1,
+    html[data-torito-tema="oscuro"] .barra-superior .nombre-perfil,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio { color:var(--torito-texto)!important; }
+    html[data-torito-tema="oscuro"] .barra-superior .titulo-superior p,
+    html[data-torito-tema="oscuro"] .barra-superior .textos-club p,
+    html[data-torito-tema="oscuro"] .barra-superior .rol-perfil,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a,
+    html[data-torito-tema="oscuro"] main p,
+    html[data-torito-tema="oscuro"] main small,
+    html[data-torito-tema="oscuro"] main label,
+    html[data-torito-tema="oscuro"] main .texto-secundario,
+    html[data-torito-tema="oscuro"] main .subtitulo { color:var(--torito-texto-suave)!important; }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:hover,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:hover,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:hover { background:#2a394b!important; color:#fff!important; }
+    html[data-torito-tema="oscuro"] main,
+    html[data-torito-tema="oscuro"] .contenido,
+    html[data-torito-tema="oscuro"] .contenedor-principal,
+    html[data-torito-tema="oscuro"] .panel,
+    html[data-torito-tema="oscuro"] .card,
+    html[data-torito-tema="oscuro"] .tarjeta,
+    html[data-torito-tema="oscuro"] .modal-content,
+    html[data-torito-tema="oscuro"] .modal,
+    html[data-torito-tema="oscuro"] .seccion,
+    html[data-torito-tema="oscuro"] .bloque,
+    html[data-torito-tema="oscuro"] .widget,
+    html[data-torito-tema="oscuro"] .contenedor-tabla,
+    html[data-torito-tema="oscuro"] .estadistica-card,
+    html[data-torito-tema="oscuro"] .stat-card,
+    html[data-torito-tema="oscuro"] .item-lista,
+    html[data-torito-tema="oscuro"] .fila-dato,
+    html[data-torito-tema="oscuro"] .ejercicio-card,
+    html[data-torito-tema="oscuro"] .actividad-card,
+    html[data-torito-tema="oscuro"] .detalle-dia,
+    html[data-torito-tema="oscuro"] .actividad-detalle {
+      background-color:var(--torito-superficie)!important; color:var(--torito-texto)!important; border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] main h1,
+    html[data-torito-tema="oscuro"] main h2,
+    html[data-torito-tema="oscuro"] main h3,
+    html[data-torito-tema="oscuro"] main h4,
+    html[data-torito-tema="oscuro"] main strong,
+    html[data-torito-tema="oscuro"] main b,
+    html[data-torito-tema="oscuro"] main td,
+    html[data-torito-tema="oscuro"] main th { color:var(--torito-texto); }
+    html[data-torito-tema="oscuro"] main button,
+    html[data-torito-tema="oscuro"] main input,
+    html[data-torito-tema="oscuro"] main select,
+    html[data-torito-tema="oscuro"] main textarea {
+      background-color:var(--torito-control); color:var(--torito-texto); border-color:var(--torito-borde);
+    }
+    html[data-torito-tema="oscuro"] main button:not([class*="primario"]):not([class*="principal"]):not([class*="guardar"]):not([class*="naranja"]) {
+      background-color:var(--torito-superficie-2); color:var(--torito-texto);
+    }
+    html[data-torito-tema="oscuro"] main input::placeholder,
+    html[data-torito-tema="oscuro"] main textarea::placeholder { color:#8290a3; }
+    html[data-torito-tema="oscuro"] main table,
+    html[data-torito-tema="oscuro"] main th,
+    html[data-torito-tema="oscuro"] main td { border-color:var(--torito-borde)!important; }
+    html[data-torito-tema="oscuro"] main tr:nth-child(even) { background-color:#1b2531; }
+    html[data-torito-tema="oscuro"] main a:not([class*="boton"]):not([class*="btn"]) { color:#9fc7ff; }
+    html[data-torito-tema="oscuro"] .capa-sidebar,
+    html[data-torito-tema="oscuro"] .fondo-sidebar { background:rgba(0,0,0,.72)!important; }
+    html[data-torito-tema="oscuro"] .sin-datos,
+    html[data-torito-tema="oscuro"] .mensaje-vacio,
+    html[data-torito-tema="oscuro"] .estado-vacio { background:#1b2531!important; color:var(--torito-texto-suave)!important; border-color:var(--torito-borde)!important; }
+
     /* Transiciones entre documentos: rápidas y respetan accesibilidad. */
     @view-transition { navigation: auto; }
     ::view-transition-old(root),
@@ -454,8 +564,517 @@
       .barra-superior .textos-club h1 { font-size: 14px !important; }
       .barra-superior .nombre-perfil { max-width: 60px !important; }
     }
+
+    /* CONTRASTE WCAG: estados interactivos coherentes con el tema oscuro. */
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio.activo,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a.activo {
+      background:#f47721!important;
+      color:#ffffff!important;
+      border:1px solid #ff9a52!important;
+      box-shadow:0 2px 8px rgba(244,119,33,.2)!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:hover,
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio.activo:hover,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a.activo:hover {
+      background:#dc5e0b!important;
+      color:#ffffff!important;
+      border-color:#ffad70!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .menu-inicio:focus-visible,
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:focus-visible,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:focus-visible {
+      outline:3px solid #ffad70!important;
+      outline-offset:3px!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:not(.activo) {
+      background:transparent!important;
+      color:#d4dbe5!important;
+    }
+    html[data-torito-tema="oscuro"] #sidebar .submenu a:not(.activo):hover,
+    html[data-torito-tema="oscuro"] #sidebar .titulo-grupo:hover {
+      background:#2a3544!important;
+      color:#ffffff!important;
+    }
+
+    /* Secundarios claros pasan a outline oscuro; texto siempre claro. */
+    html[data-torito-tema="oscuro"] main .boton-secundario,
+    html[data-torito-tema="oscuro"] main .btn-secondary,
+    html[data-torito-tema="oscuro"] main button.btn-secondary,
+    html[data-torito-tema="oscuro"] main a.btn-secondary,
+    html[data-torito-tema="oscuro"] main .boton-outline,
+    html[data-torito-tema="oscuro"] main .btn-outline {
+      background:#1e242d!important;
+      color:#f3f4f6!important;
+      border:1px solid #3a4352!important;
+      box-shadow:none!important;
+    }
+    html[data-torito-tema="oscuro"] main .boton-secundario:hover,
+    html[data-torito-tema="oscuro"] main .btn-secondary:hover,
+    html[data-torito-tema="oscuro"] main .boton-outline:hover,
+    html[data-torito-tema="oscuro"] main .btn-outline:hover {
+      background:#303a49!important;
+      color:#ffffff!important;
+      border-color:#f47721!important;
+    }
+
+    /* Controles, chips y botones comunes: sin combinaciones claro-sobre-claro. */
+    html[data-torito-tema="oscuro"] main button,
+    html[data-torito-tema="oscuro"] main [role="button"],
+    html[data-torito-tema="oscuro"] main a[class*="boton"],
+    html[data-torito-tema="oscuro"] main a[class*="btn"],
+    html[data-torito-tema="oscuro"] main .chip,
+    html[data-torito-tema="oscuro"] main .badge,
+    html[data-torito-tema="oscuro"] main .tag,
+    html[data-torito-tema="oscuro"] main .pill {
+      color:#f3f4f6;
+    }
+    html[data-torito-tema="oscuro"] main button:not(.btn-primary):not(.btn-danger):not(.btn-success):not(.btn-warning):not(.btn-naranja):not([class*="primario"]):not([class*="guardar"]):not([class*="eliminar"]),
+    html[data-torito-tema="oscuro"] main [role="button"]:not(.btn-primary):not(.btn-danger),
+    html[data-torito-tema="oscuro"] main .chip:not(.activo):not(.selected),
+    html[data-torito-tema="oscuro"] main .badge:not(.activo):not(.selected),
+    html[data-torito-tema="oscuro"] main .tag:not(.activo):not(.selected),
+    html[data-torito-tema="oscuro"] main .pill:not(.activo):not(.selected) {
+      background-color:#1e242d!important;
+      color:#f3f4f6!important;
+      border-color:#3a4352!important;
+    }
+    html[data-torito-tema="oscuro"] main button:hover:not(:disabled),
+    html[data-torito-tema="oscuro"] main [role="button"]:hover,
+    html[data-torito-tema="oscuro"] main .chip:hover,
+    html[data-torito-tema="oscuro"] main .badge:hover,
+    html[data-torito-tema="oscuro"] main .tag:hover,
+    html[data-torito-tema="oscuro"] main .pill:hover {
+      border-color:#f47721!important;
+    }
+    html[data-torito-tema="oscuro"] main button:focus-visible,
+    html[data-torito-tema="oscuro"] main a:focus-visible,
+    html[data-torito-tema="oscuro"] main [role="button"]:focus-visible,
+    html[data-torito-tema="oscuro"] main input:focus-visible,
+    html[data-torito-tema="oscuro"] main select:focus-visible,
+    html[data-torito-tema="oscuro"] main textarea:focus-visible {
+      outline:3px solid #ffad70!important;
+      outline-offset:2px!important;
+    }
+    html[data-torito-tema="oscuro"] main button:active:not(:disabled),
+    html[data-torito-tema="oscuro"] main [role="button"]:active {
+      background-color:#394657!important;
+      color:#ffffff!important;
+      border-color:#f47721!important;
+    }
+    html[data-torito-tema="oscuro"] main button:disabled,
+    html[data-torito-tema="oscuro"] main button[aria-disabled="true"],
+    html[data-torito-tema="oscuro"] main [role="button"][aria-disabled="true"] {
+      background:#252d38!important;
+      color:#aab6c6!important;
+      border-color:#3a4352!important;
+      opacity:1!important;
+      cursor:not-allowed!important;
+      box-shadow:none!important;
+    }
+    html[data-torito-tema="oscuro"] main .btn-primary,
+    html[data-torito-tema="oscuro"] main .btn-naranja,
+    html[data-torito-tema="oscuro"] main [class*="primario"],
+    html[data-torito-tema="oscuro"] main [class*="guardar"] {
+      background:#f47721!important;
+      color:#ffffff!important;
+      border-color:#f47721!important;
+    }
+    html[data-torito-tema="oscuro"] main .btn-primary:hover,
+    html[data-torito-tema="oscuro"] main .btn-naranja:hover,
+    html[data-torito-tema="oscuro"] main [class*="primario"]:hover,
+    html[data-torito-tema="oscuro"] main [class*="guardar"]:hover {
+      background:#dc5e0b!important;
+      color:#ffffff!important;
+      border-color:#ffad70!important;
+    }
+    html[data-torito-tema="oscuro"] main .btn-danger,
+    html[data-torito-tema="oscuro"] main [class*="eliminar"],
+    html[data-torito-tema="oscuro"] main [class*="danger"] {
+      color:#ffffff!important;
+    }
+
+
+    /* Tokens centralizados de tema: todos los módulos consumen la misma paleta. */
+    :root {
+      --torito-fondo:#f4f6f9; --torito-superficie:#ffffff; --torito-superficie-2:#eef2f6;
+      --torito-borde:#d8dee8; --torito-texto:#17202c; --torito-texto-suave:#566273;
+      --torito-muted:#596779; --torito-control:#ffffff; --torito-acento:#f47721;
+      --torito-exito:#168451; --torito-alerta:#a96500; --torito-error:#c63838;
+    }
+    html[data-torito-tema="oscuro"] {
+      --torito-fondo:var(--bg-app);--torito-superficie:var(--bg-surface);--torito-superficie-2:var(--bg-surface-elevated);
+      --torito-borde:var(--border-subtle);--torito-texto:var(--text-primary);--torito-texto-suave:var(--text-secondary);
+      --torito-muted:var(--text-muted);--torito-control:var(--bg-canvas);--torito-acento:var(--accent);
+      --torito-exito:var(--state-success-text);--torito-alerta:var(--state-warning-text);--torito-error:var(--state-danger-text);
+    }
+    html[data-torito-tema="oscuro"],
+    html[data-torito-tema="oscuro"] body,
+    html[data-torito-tema="oscuro"] body > div,
+    html[data-torito-tema="oscuro"] main {
+      background:var(--torito-fondo)!important;
+      background-image:none!important;
+      color:var(--torito-texto)!important;
+    }
+    /* Pintura automática: tapa superficies casi blancas detectadas en cualquier módulo,
+       sin tocar fotografías, videos, canvas, SVG, canchas ni acentos semánticos. */
+    html[data-torito-tema="oscuro"] .torito-pintura-oscura {
+      background-color:#151d28!important;
+      background-image:none!important;
+      border-color:#3a485b!important;
+      box-shadow:0 2px 10px rgba(0,0,0,.16)!important;
+    }
+    html[data-torito-tema="oscuro"] .torito-pintura-texto {
+      color:#f1f5fb!important;
+    }
+
+    /* Superficies claras heredadas o declaradas inline en módulos antiguos. */
+    html[data-torito-tema="oscuro"] body :is(
+      .bg-white,.bg-light,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100,
+      .table-light,.list-group-item,.dropdown-menu,.popover,.tooltip,.offcanvas,
+      .modal-content,.modal-header,.modal-footer,.accordion-item,.accordion-body,
+      .card,.card-body,.card-header,.panel,.panel-body,.panel-header,.toolbar,
+      .tool-bar,.tools-bar,.toolbar-group,.tool-group,.toolbox,.tool-panel,
+      .tab-content,.nav-tabs,.tabs-content,.table-responsive,.contenedor-tabla,
+      .fila-vacia,.empty-state,.empty-message,.estado-vacio,.mensaje-vacio,
+      .sin-datos,.contenedor-vacio,.form-control,.form-select
+    ),
+    html[data-torito-tema="oscuro"] body [style*="background:#fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background: #fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background-color:#fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background-color: #fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#ffffff" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#fefefe" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#fdfdfd" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#fafafa" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#f8f9fa" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#f5f5f5" i],
+    html[data-torito-tema="oscuro"] body [style*="background: white" i],
+    html[data-torito-tema="oscuro"] body [style*="background-color: white" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="rgb(255, 255, 255)" i] {
+      background-color:var(--torito-superficie)!important;
+      color:var(--torito-texto)!important;border-color:var(--torito-borde)!important;
+      box-shadow:0 1px 2px rgba(0,0,0,.18);
+    }
+
+    /* Wrappers frecuentes de planillas, biblioteca, pizarra y paneles dinámicos. */
+    html[data-torito-tema="oscuro"] body :is(
+      .planilla,.planilla-mensual,.tabla-asistencia,.grilla-asistencia,.calendario-grid,
+      .calendar-grid,.contenedor-planilla,.panel-principal,.panel-lateral,.panel-secundario,
+      .seccion-card,.card-panel,.surface,.surface-card,.toolbar-container,.barra-herramientas,
+      .grupo-herramientas,.grupo-botones,.tabs,.tab-panel,.drawer,.drawer-content,
+      [role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"]
+    ) {
+      background-color:var(--torito-superficie)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+
+    /* Texto oscuro fijado por estilos inline/clases utilitarias en superficies nocturnas. */
+    html[data-torito-tema="oscuro"] body [style*="color:#111" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #111" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#222" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #222" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#333" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #333" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#444" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #444" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#555" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #555" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#666" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #666" i],
+    html[data-torito-tema="oscuro"] body .text-dark,
+    html[data-torito-tema="oscuro"] body .text-black,
+    html[data-torito-tema="oscuro"] body .text-gray-900,
+    html[data-torito-tema="oscuro"] body .text-gray-800,
+    html[data-torito-tema="oscuro"] body .text-slate-900,
+    html[data-torito-tema="oscuro"] body .text-slate-800 {
+      color:var(--torito-texto)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(p,small,label,.muted,.text-muted,.subtitulo,.texto-secundario,.ayuda,.form-text,.hint,.placeholder) {
+      color:var(--torito-texto-suave)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(h1,h2,h3,h4,h5,h6,strong,b,th,td,legend,caption) {
+      color:var(--torito-texto);
+    }
+    html[data-torito-tema="oscuro"] body [style*="color:rgb(0, 0, 0)" i],
+    html[data-torito-tema="oscuro"] body [style*="color: rgb(0, 0, 0)" i] {
+      color:var(--torito-texto)!important;
+    }
+
+    /* Tablas y grillas: sin franjas blancas, manteniendo los estados semánticos. */
+    html[data-torito-tema="oscuro"] body :is(table,thead,tbody,tfoot,tr,th,td) {
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(thead,th) {
+      background-color:#202b39!important;color:#f1f5fb!important;
+    }
+    html[data-torito-tema="oscuro"] body tbody tr:nth-child(odd) {background-color:#151d28;}
+    html[data-torito-tema="oscuro"] body tbody tr:nth-child(even) {background-color:#1b2633;}
+    html[data-torito-tema="oscuro"] body :is(td,th) {background-clip:padding-box;}
+
+    /* Controles nativos y personalizados, estados interactivos y foco visible. */
+    html[data-torito-tema="oscuro"] body :is(input,textarea,select,option,.form-control,.form-select) {
+      color:var(--torito-texto)!important;background-color:var(--torito-control)!important;
+      border-color:var(--torito-borde)!important;accent-color:var(--torito-acento);
+    }
+    html[data-torito-tema="oscuro"] body :is(input,textarea,select)::placeholder {
+      color:#aebaca!important;opacity:1;
+    }
+    html[data-torito-tema="oscuro"] body select option,
+    html[data-torito-tema="oscuro"] body optgroup {
+      background:#151d28!important;color:#f1f5fb!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(button,.btn,[role="button"],.chip,.badge,.tab):not(.btn-primary):not(.btn-naranja):not(.btn-danger):not([class*="estado-"]) {
+      border-color:var(--torito-borde);
+    }
+    html[data-torito-tema="oscuro"] body :is(button,.btn,[role="button"]):hover:not(:disabled) {
+      filter:brightness(1.12);
+    }
+    html[data-torito-tema="oscuro"] body :is(button,.btn,input,textarea,select,[tabindex]):focus-visible {
+      outline:2px solid #ffad70!important;outline-offset:2px!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(button,input,textarea,select):disabled,
+    html[data-torito-tema="oscuro"] body [aria-disabled="true"] {
+      opacity:.62;cursor:not-allowed;
+    }
+
+    /* Capas flotantes y menús que se montan directamente sobre body. */
+    html[data-torito-tema="oscuro"] body :is(
+      .modal,.modal-dialog,.modal-content,.modal-header,.modal-footer,.dropdown-menu,
+      .popover,.tooltip,.offcanvas,.drawer,.menu-desplegable,.select2-dropdown,
+      .choices__list--dropdown,.flatpickr-calendar,[role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"]
+    ) {
+      background-color:var(--torito-superficie)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.modal-backdrop,.offcanvas-backdrop) {
+      background:rgba(0,0,0,.76)!important;
+    }
+
+
+    /* Ajustes explícitos de las dos vistas detectadas en la auditoría visual. */
+    html[data-torito-tema="oscuro"] body :is(
+      .selector-categoria-panel,.panel-asistencia,.cabecera-mes,.configuracion-dias,
+      .leyenda-asistencia,.planilla-cabecera,.tabla-contenedor,.pie-planilla,
+      .estado-guardado,.selector-orden,.planilla-mensaje-vacio,.mensaje-sin-jugadoras,
+      .tactical-toolbox,.tool-group,.tool-group-buttons,.tactical-tools-heading,
+      .tactical-board-heading,.workspace,.tabview,.exercise-form,.form-save-status
+    ) {
+      background-color:var(--torito-superficie)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.dia-semana,.tool,.btn.light,.btn-secondary,.boton-mes) {
+      background-color:var(--torito-superficie-2)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.dia-semana.activo,.tool.active,.tab.active) {
+      background:#49301f!important;color:#ffd0ad!important;border-color:#a85a28!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.tool-group-label,.tactical-tools-heading,.leyenda-titulo) {
+      color:#c0cad8!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-presente,.estado-presente) {
+      background:#123d2c!important;color:#8ff0bd!important;border-color:#287a55!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-ausente,.estado-ausente) {
+      background:#482323!important;color:#ffaaaa!important;border-color:#8e4141!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-tarde,.estado-tarde) {
+      background:#493719!important;color:#ffe09a!important;border-color:#92702c!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-justificada,.estado-justificada) {
+      background:#30284c!important;color:#d2c5ff!important;border-color:#6655a1!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.muestra-sin-entreno,.estado-sin-entreno) {
+      background:#303a47!important;color:#d0d8e3!important;border-color:#536174!important;
+    }
+
+
+    /* Barrido ampliado: superficies reales que los módulos antiguos declaran en blanco. */
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-editor,.phys-editor-toolbar,.phys-tool-group,.phys-properties,
+      .phys-editor-actions,.physical-background-actions,.tactical-actions,
+      .pitch-choices,.pitch-choice,.board-color,.player-color-control,
+      .saved-summary-card,.saved-summary-icon,.saved-filters,.saved-card,
+      .saved-card-tags span,.saved-card-actions,.saved-empty,.saved-panel,
+      .saved-results-line,.saved-results-hint,.saved-card-area,
+      .tactico-tools,.tactico-tools .tool,.favorite-filter,
+      .form,.filters,.filter-panel,.filter-bar,.filter-row,
+      .stats-card,.stat-card,.metric-card,.summary-card,.info-card,
+      .content-card,.data-card,.section-card,.list-card,.item-card,
+      .table-card,.table-wrapper,.table-container,.grid-container,
+      .empty,.empty-state,.empty-placeholder,.no-data,.sin-registros,
+      .toolbar-actions,.action-toolbar,.action-bar,.actions-bar,
+      .button-group,.button-toolbar,.control-group,.control-panel,
+      .field-group,.form-section,.form-actions,.form-footer,
+      .calendar-toolbar,.calendar-header,.calendar-cell,.day-cell,
+      .attendance-toolbar,.attendance-legend,.attendance-grid,
+      .month-header,.month-navigation,.days-selector,.weekday-selector,
+      .exercise-card,.exercise-panel,.exercise-toolbar,.exercise-actions,
+      .media-card,.media-toolbar,.media-filters,.media-empty,
+      .report-card,.report-toolbar,.report-filters,
+      .modal-card,.dialog-card,.drawer-panel,.side-panel,
+      .accordion,.accordion-header,.accordion-content
+    ) {
+      background-color:var(--torito-superficie)!important;
+      background-image:none!important;
+      color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+      box-shadow:0 2px 8px rgba(0,0,0,.18);
+    }
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-tool-group>strong,.phys-editor-head small,.phys-properties label,
+      .phys-editor-status,.phys-editor-status b,.saved-filters label,
+      .saved-summary-card small,.saved-card p,.saved-card-area,
+      .saved-results-hint,.saved-empty,.saved-empty strong,.saved-empty span,
+      .tactical-actions .board-help,.pitch-choices>span,.favorite-filter,
+      .form-save-status,.muted,.text-muted
+    ) {color:var(--torito-texto-suave)!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-tool-group,.phys-properties,.phys-editor-actions,
+      .physical-background-actions,.tactical-actions,.saved-filters,
+      .saved-card,.saved-summary-card,.saved-empty,.pitch-choices,
+      .board-color,.player-color-control,.favorite-filter
+    ) {background-color:#151d28!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-editor .tool,.phys-editor-actions button,.pitch-choice,
+      .tactical-actions .btn.light,.tactico-tools .tool,
+      .saved-card .btn,.saved-filters input,.saved-filters select
+    ) {
+      background-color:#202b39!important;color:#f1f5fb!important;
+      border-color:#46566b!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(
+      .phys-editor .tool.active,.pitch-choice.active,
+      .tactico-tools .tool.active
+    ) {background:#49301f!important;color:#ffd0ad!important;border-color:#ff8a3d!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .saved-card-tags span,.saved-summary-icon
+    ) {background:#29384a!important;color:#dbe7f6!important}
+    html[data-torito-tema="oscuro"] body :is(
+      .saved-card-actions,.saved-card-actions button
+    ) {border-color:#3a485b!important}
+    /* El lienzo táctico conserva el verde; el wrapper físico deja de ser una franja blanca. */
+    html[data-torito-tema="oscuro"] body .physical-board-wrap {
+      background-color:#151d28!important;border-color:#3a485b!important;
+    }
+    html[data-torito-tema="oscuro"] body .tactical-board-panel .board-wrap {
+      background-color:#397b4b!important;
+    }
+
+    /* No intervenir en el lienzo táctico, imágenes, video ni el relleno de la cancha. */
+    html[data-torito-tema="oscuro"] canvas,
+    html[data-torito-tema="oscuro"] video,
+    html[data-torito-tema="oscuro"] img,
+    html[data-torito-tema="oscuro"] svg,
+    html[data-torito-tema="oscuro"] svg * {
+      forced-color-adjust:none;
+    }
+    html[data-torito-tema="oscuro"] body :is(.estado-presente,.presente,.asistencia-presente) {color:#75e6ad!important;}
+    html[data-torito-tema="oscuro"] body :is(.estado-ausente,.ausente,.asistencia-ausente) {color:#ff9292!important;}
+    html[data-torito-tema="oscuro"] body :is(.estado-tarde,.tarde,.asistencia-tarde) {color:#ffda80!important;}
+    html[data-torito-tema="oscuro"] body :is(.estado-justificada,.justificada,.asistencia-justificada) {color:#c5b7ff!important;}
+
   `;
+
   document.head.appendChild(estilo);
+
+  // Capa adaptativa de pintura oscura para superficies claras heredadas.
+  // Detecta colores neutros luminosos por estilo calculado (incluye gradientes blancos),
+  // por lo que no depende de nombres de clases ni de cómo cada página construya su CSS.
+  const TORITO_PINTURA_EXCLUIR = /(?:accent|primary|primario|guardar|success|exito|warning|alerta|error|danger|presente|ausente|tarde|justific|sin-entreno|avatar|cancha|pitch|board|field|court|heatmap|chart|grafico|mapa|gps|toast)/i;
+  const TORITO_PINTURA_TAGS = new Set(["IMG","VIDEO","CANVAS","SVG","IFRAME","PICTURE","SOURCE","SCRIPT","STYLE","PATH","USE"]);
+  const TORITO_PINTURA_CLASE = "torito-pintura-oscura";
+  const TORITO_PINTURA_TEXTO = "torito-pintura-texto";
+  const toritoLeerColores = valor => {
+    const texto = String(valor || "");
+    const encontrados = [];
+    const rgb = /rgba?\(([^)]+)\)/gi;
+    let match;
+    while ((match = rgb.exec(texto))) {
+      const partes = match[1].replace(/\s*\/\s*/g, " ").split(/[ ,]+/).filter(Boolean);
+      const r = Number(partes[0]), g = Number(partes[1]), b = Number(partes[2]);
+      const a = partes[3] === undefined ? 1 : Number(partes[3]);
+      if ([r,g,b,a].every(Number.isFinite) && a > .08) encontrados.push({r,g,b,a});
+    }
+    // Los gradientes antiguos usan hex y el parser anterior solo reconocía rgb().
+    const hex = /#([0-9a-f]{3,8})\b/gi;
+    while ((match = hex.exec(texto))) {
+      let h = match[1];
+      if (h.length === 3 || h.length === 4) h = h.split("").map(ch => ch + ch).join("");
+      if (h.length !== 6 && h.length !== 8) continue;
+      const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+      const a = h.length === 8 ? parseInt(h.slice(6,8),16) / 255 : 1;
+      if (a > .08) encontrados.push({r,g,b,a});
+    }
+    if (/\bwhite\b/i.test(texto)) encontrados.push({r:255,g:255,b:255,a:1});
+    return encontrados;
+  };
+  const toritoEsNeutroClaro = color => {
+    const max = Math.max(color.r,color.g,color.b), min = Math.min(color.r,color.g,color.b);
+    const luminancia = (.2126*color.r + .7152*color.g + .0722*color.b) / 255;
+    return max-min <= 25 && luminancia >= .82;
+  };
+  const toritoEsNeutroOscuro = color => {
+    const max = Math.max(color.r,color.g,color.b), min = Math.min(color.r,color.g,color.b);
+    const luminancia = (.2126*color.r + .7152*color.g + .0722*color.b) / 255;
+    return max-min <= 42 && luminancia <= .34;
+  };
+  function toritoElementoProtegido(elemento) {
+    if (!elemento || TORITO_PINTURA_TAGS.has(elemento.tagName)) return true;
+    const clases = typeof elemento.className === "string" ? elemento.className : "";
+    return TORITO_PINTURA_EXCLUIR.test(clases) ||
+      elemento.hasAttribute("data-torito-preservar-fondo") ||
+      elemento.closest("svg,canvas,video,img,picture,[data-torito-preservar-fondo]");
+  }
+  function toritoFondoEsClaro(elemento) {
+    if (toritoElementoProtegido(elemento)) return false;
+    const estiloCalculado = getComputedStyle(elemento);
+    const imagen = estiloCalculado.backgroundImage;
+    if (imagen && imagen !== "none") {
+      if (/url\(/i.test(imagen)) return false;
+      const colores = toritoLeerColores(imagen);
+      return colores.length > 0 && colores.every(toritoEsNeutroClaro);
+    }
+    const colores = toritoLeerColores(estiloCalculado.backgroundColor);
+    return colores.length > 0 && toritoEsNeutroClaro(colores[0]);
+  }
+  function toritoPintarSuperficies() {
+    const oscuro = document.documentElement.dataset.toritoTema === "oscuro";
+    const elementos = document.body ? Array.from(document.body.querySelectorAll("*")) : [];
+    if (!oscuro) {
+      elementos.forEach(elemento => {
+        elemento.classList.remove(TORITO_PINTURA_CLASE,TORITO_PINTURA_TEXTO);
+      });
+      return;
+    }
+    elementos.forEach(elemento => {
+      if (toritoFondoEsClaro(elemento)) elemento.classList.add(TORITO_PINTURA_CLASE);
+      if (elemento.classList.contains(TORITO_PINTURA_CLASE) && toritoEsNeutroOscuro(toritoLeerColores(getComputedStyle(elemento).color)[0] || {r:0,g:0,b:0})) {
+        elemento.classList.add(TORITO_PINTURA_TEXTO);
+      }
+    });
+    elementos.forEach(elemento => {
+      if (!elemento.closest("." + TORITO_PINTURA_CLASE) || toritoElementoProtegido(elemento)) return;
+      const color = toritoLeerColores(getComputedStyle(elemento).color)[0];
+      if (color && toritoEsNeutroOscuro(color)) elemento.classList.add(TORITO_PINTURA_TEXTO);
+    });
+  }
+  let toritoPinturaPendiente = false;
+  function toritoProgramarPintura() {
+    if (toritoPinturaPendiente) return;
+    toritoPinturaPendiente = true;
+    requestAnimationFrame(() => {
+      toritoPinturaPendiente = false;
+      toritoPintarSuperficies();
+    });
+  }
+  toritoPintarSuperficies();
+  const toritoPinturaObserver = new MutationObserver(toritoProgramarPintura);
+  if (document.body) toritoPinturaObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+  window.addEventListener("torito-tema-cambio",toritoProgramarPintura);
+  window.addEventListener("pageshow",toritoProgramarPintura);
+
 
   // Cabecera compartida por página: reemplaza el título original y unifica
   // la selección de categoría. La página principal queda expresamente excluida.
@@ -806,6 +1425,17 @@
     sidebar.appendChild(bloque);
   });
 
+  // Configuración y reinicio de temporada: solo visible para administradores.
+  function aplicarVisibilidadConfiguracion(perfil) {
+    if (perfil?.rol === "admin") return;
+    const enlace = sidebar.querySelector('a[href="TORITO-configuracion.html"]');
+    enlace?.remove();
+    const grupo = document.getElementById("grupoConfiguracion");
+    if (grupo && !grupo.querySelector(".submenu a")) grupo.remove();
+  }
+  if (window.TORITO_PERMISOS) aplicarVisibilidadConfiguracion(window.TORITO_PERMISOS);
+  window.addEventListener("torito-permisos-listos", event => aplicarVisibilidadConfiguracion(event.detail), { once: true });
+
   // Ancla oculta de compatibilidad: algunas páginas antiguas todavía buscan
   // #cerrarSesion al inicializar sus scripts. El cierre visible vive en el perfil.
   const cierreCompatibilidad = document.createElement("a");
@@ -962,6 +1592,15 @@
   // Funciones transversales: filtros, scroll, estado de conexión y precarga.
   import("./TORITO-experiencia.js?v=20261224-experiencia1")
     .catch(error => console.warn("TORITO: no se pudo iniciar el módulo de experiencia.", error));
+
+  // Gestor USB/SSD único: se carga desde el layout compartido en todos los módulos.
+  // La Biblioteca conserva su integración específica, pero el acceso global vive aquí.
+  const usbGlobal = document.createElement("script");
+  usbGlobal.src = "./torito-usb-global.js?v=20261226-global4";
+  usbGlobal.async = true;
+  usbGlobal.onerror = () => console.warn("TORITO: no se pudo cargar el administrador USB/SSD global.");
+  document.head.appendChild(usbGlobal);
+
 
   // Señala que la barra lateral común ya está construida.
   window.TORITO_LAYOUT_LISTO = true;

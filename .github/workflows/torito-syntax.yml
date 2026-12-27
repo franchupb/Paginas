@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - master
+      - fix/torito-biblioteca-sync-safety
     paths:
       - "TORITO/**"
       - "scripts/check-torito-html.mjs"
@@ -26,3 +27,5 @@ jobs:
           node-version: 20
       - name: Check JavaScript in TORITO pages
         run: node scripts/check-torito-html.mjs
+      - name: Test robust timing classification
+        run: node --test TORITO/tests/tiempos-clasificacion.test.mjs
