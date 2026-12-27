@@ -1219,12 +1219,6 @@
   usbGlobal.async = true;
   usbGlobal.onerror = () => console.warn("TORITO: no se pudo cargar el administrador USB/SSD global.");
   document.head.appendChild(usbGlobal);
-  // Integración Google Drive compartida: OAuth por usuario y token solo en memoria.
-  const driveGlobal = document.createElement("script");
-  driveGlobal.src = "./TORITO-drive.js?v=20261227-drive1";
-  driveGlobal.async = true;
-  driveGlobal.onerror = () => console.warn("TORITO: no se pudo cargar la integración con Google Drive.");
-  document.head.appendChild(driveGlobal);
 
 
   // Señala que la barra lateral común ya está construida.
