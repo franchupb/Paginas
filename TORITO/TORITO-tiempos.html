@@ -1174,11 +1174,11 @@ window.TORITO_TIEMPOS_REPORT_API = {
  getCategory:()=>categoriaSeleccionada(),
  getCoach:()=>obtenerUsuario(),
  canEdit:()=>window.TORITO_PERMISOS?.puedeEditar===true,
- saveGroup:async(id,group,criterion)=>{
+ saveGroup:async(id,group,criterion,name)=>{
   if(window.TORITO_PERMISOS?.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para asignar grupos.");
   const current=datasetRendimiento.find(r=>String(r.id)===String(id));
   if(!current)throw new Error("No se encontró el registro de la jugadora.");
-  const next={...current,grupoRendimiento:["1","2","3"].includes(String(group))?String(group):"",criterioGrupo:String(criterion||""),actualizadoEn:new Date().toISOString()};
+  const next={...current,grupoRendimiento:["1","2","3"].includes(String(group))?String(group):"",criterioGrupo:String(criterion||""),nombreEvaluacion:String(name||current.nombreEvaluacion||""),actualizadoEn:new Date().toISOString()};
   await window.guardarRegistroTiemposNube(next);
   datasetRendimiento=datasetRendimiento.map(r=>String(r.id)===String(id)?next:r);
   if(!guardarRegistros())throw new Error("No se pudo actualizar la copia local del grupo.");
