@@ -41,10 +41,10 @@ before(async () => {
       categoria: "Primera", estado: "running", bloqueActual: 1, totalBloques: 3
     });
     await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
-      jugadoraId: "jugadora-primera", nombre: "Jugadora Primera", tiemposPorBloque: [12.4]
+      jugadoraId: "jugadora-primera", nombre: "Jugadora Primera", categoria: "Primera", tiemposPorBloque: [12.4]
     });
     await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra"), {
-      jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", tiemposPorBloque: [13.2]
+      jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", categoria: "Primera", tiemposPorBloque: [13.2]
     });
     await setDoc(doc(db, "usuarios", "inactivo-uid"), {
       activo: false, usuario: "inactivo", rol: "editor",
