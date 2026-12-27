@@ -1178,11 +1178,11 @@ window.TORITO_TIEMPOS_REPORT_API = {
  getCoach:()=>obtenerUsuario(),
  getPlayerMeta:(id,name)=>baseJugadoras.find(j=>String(j.id)===String(id))||baseJugadoras.find(j=>j.nombre===name)||{},
  canEdit:()=>window.TORITO_PERMISOS?.puedeEditar===true,
- saveGroup:async(id,group,criterion,name)=>{
+ saveGroup:async(id,group,criterion,name,manualOverride=false,outliersValidated=false,classificationMeta={})=>{
   if(window.TORITO_PERMISOS?.puedeEditar!==true)throw new Error("Tu perfil no tiene permiso para asignar grupos.");
   const current=datasetRendimiento.find(r=>String(r.id)===String(id));
   if(!current)throw new Error("No se encontró el registro de la jugadora.");
-  const next={...current,grupoRendimiento:["1","2","3"].includes(String(group))?String(group):"",criterioGrupo:String(criterion||""),nombreEvaluacion:String(name||current.nombreEvaluacion||""),actualizadoEn:new Date().toISOString()};
+  const next={...current,grupoRendimiento:["1","2","3"].includes(String(group))?String(group):"",grupoManual:manualOverride===true,outliersValidados:outliersValidated===true,clasificacionMeta:{margenProximidadSeg:Number(classificationMeta.marginSeconds)||1.5,desvioOutlier:Number(classificationMeta.outlierDeviation)||0.18,alertas:Array.isArray(classificationMeta.alerts)?classificationMeta.alerts:[]},criterioGrupo:String(criterion||""),nombreEvaluacion:String(name||current.nombreEvaluacion||""),actualizadoEn:new Date().toISOString()};
   await window.guardarRegistroTiemposNube(next);
   datasetRendimiento=datasetRendimiento.map(r=>String(r.id)===String(id)?next:r);
   if(!guardarRegistros())throw new Error("No se pudo actualizar la copia local del grupo.");
@@ -1373,7 +1373,7 @@ console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
 
 
 <script type="module" src="TORITO-tiempos-campo.js?v=20261227-campo4"></script>
-<script type="module" src="TORITO-tiempos-informes.js?v=20261227-informes7"></script>
+<script type="module" src="TORITO-tiempos-informes.js?v=20261228-informes1"></script>
 <script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>
