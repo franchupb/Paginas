@@ -32,6 +32,20 @@ before(async () => {
       activo: true, usuario: "coordinador", rol: "coordinadora",
       categorias: ["Primera"], puedeEliminar: false
     });
+    await setDoc(doc(db, "usuarios", "player-uid"), {
+      activo: true, usuario: "jugadora", nombre: "Jugadora Primera", rol: "jugadora",
+      jugadora: "Jugadora Primera", jugadoraId: "jugadora-primera",
+      categorias: ["Primera"], puedeEditar: false, puedeEliminar: false
+    });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-1"), {
+      categoria: "Primera", estado: "running", bloqueActual: 1, totalBloques: 3
+    });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+      jugadoraId: "jugadora-primera", nombre: "Jugadora Primera", tiemposPorBloque: [12.4]
+    });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra"), {
+      jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", tiemposPorBloque: [13.2]
+    });
     await setDoc(doc(db, "usuarios", "inactivo-uid"), {
       activo: false, usuario: "inactivo", rol: "editor",
       categorias: ["Primera"], puedeEditar: true
@@ -278,4 +292,28 @@ test("Fran administrador puede consultar todas las divisiones del índice multim
   const db = env.authenticatedContext("admin-uid").firestore();
   const snap = await assertSucceeds(getDocs(collection(db, "torito_multimedia_archivos")));
   assert.equal(snap.size, 3);
+});
+
+
+test("la jugadora solo puede leer su propio documento de tiempos en vivo", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_tiempos_live", "live-session-1")));
+  const own = await assertSucceeds(getDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera")));
+  assert.equal(own.data().nombre, "Jugadora Primera");
+  await assertFails(getDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
+  await assertFails(getDocs(collection(db, "torito_tiempos_live", "live-session-1", "jugadoras")));
+});
+
+test("la jugadora no puede escribir su estado ni el de otra jugadora", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertFails(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+    tiemposPorBloque: [1]
+  }, { merge: true }));
+});
+
+test("el cuerpo técnico puede actualizar documentos individuales de su categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
+    estado: "paused", tiemposPorBloque: [12.4, 12.8]
+  }, { merge: true }));
 });
