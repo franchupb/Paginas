@@ -987,10 +987,10 @@
   const TORITO_PINTURA_TEXTO = "torito-pintura-texto";
   const toritoLeerColores = valor => {
     const encontrados = [];
-    const regex = /rgba?\\(([^)]+)\\)/gi;
+    const regex = /rgba?\(([^)]+)\)/gi;
     let match;
     while ((match = regex.exec(String(valor || "")))) {
-      const partes = match[1].replace(/\\s*\\/\\s*/g, " ").split(/[ ,]+/).filter(Boolean);
+      const partes = match[1].replace(/\s*\/\s*/g, " ").split(/[ ,]+/).filter(Boolean);
       const r = Number(partes[0]), g = Number(partes[1]), b = Number(partes[2]);
       const a = partes[3] === undefined ? 1 : Number(partes[3]);
       if ([r,g,b,a].every(Number.isFinite) && a > .08) encontrados.push({r,g,b,a});
@@ -1019,7 +1019,7 @@
     const estiloCalculado = getComputedStyle(elemento);
     const imagen = estiloCalculado.backgroundImage;
     if (imagen && imagen !== "none") {
-      if (/url\\(/i.test(imagen)) return false;
+      if (/url\(/i.test(imagen)) return false;
       const colores = toritoLeerColores(imagen);
       return colores.length > 0 && colores.every(toritoEsNeutroClaro);
     }
