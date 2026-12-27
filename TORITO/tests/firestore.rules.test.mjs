@@ -71,6 +71,14 @@ before(async () => {
     for (const [collectionName, id, data] of categoriaDocs) {
       await setDoc(doc(db, collectionName, id), data);
     }
+    await setDoc(doc(db, "torito_multimedia_archivos", "multimedia-primera"), {
+      nombre: "Informe Primera.pdf", mimeType: "application/pdf", categoria: "Primera",
+      destinos: ["cloud"], createdAt: "2026-12-27T12:00:00.000Z", estado: "guardado"
+    });
+    await setDoc(doc(db, "torito_multimedia_archivos", "multimedia-sub14"), {
+      nombre: "Video Sub 14.mp4", mimeType: "video/mp4", categoria: "Sub 14",
+      destinos: ["cloud"], createdAt: "2026-12-27T12:00:00.000Z", estado: "guardado"
+    });
     await setDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: {} });
     await setDoc(doc(db, "torito_plantel", "jugadoras"), { lista: [] });
     await setDoc(doc(db, "torito_planificacionTORITO", "principal"), { datos: {} });
@@ -231,4 +239,43 @@ test("Liana consulta listas usando exclusivamente categoria canónica", async ()
     collection(db, "torito_jugadoras"), where("categoria", "in", ["Primera"])
   )));
   await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-legacy-division")));
+});
+
+
+test("Liana puede consultar y crear metadatos multimedia de Primera", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const q = query(
+    collection(db, "torito_multimedia_archivos"),
+    where("categoria", "in", ["Primera"])
+  );
+  const snap = await assertSucceeds(getDocs(q));
+  assert.equal(snap.size, 1);
+  await assertSucceeds(setDoc(doc(db, "torito_multimedia_archivos", "nuevo-multimedia-primera"), {
+    nombre: "Nuevo informe.pdf", mimeType: "application/pdf", categoria: "Primera",
+    destinos: ["cloud"], createdAt: "2026-12-27T13:00:00.000Z", estado: "guardado"
+  }));
+});
+
+test("Liana no puede leer, listar ni crear metadatos multimedia de Sub 14", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(getDoc(doc(db, "torito_multimedia_archivos", "multimedia-sub14")));
+  await assertFails(getDocs(query(
+    collection(db, "torito_multimedia_archivos"),
+    where("categoria", "in", ["Sub 14"])
+  )));
+  await assertFails(setDoc(doc(db, "torito_multimedia_archivos", "nuevo-multimedia-sub14"), {
+    nombre: "Archivo ajeno.mp4", mimeType: "video/mp4", categoria: "Sub 14",
+    destinos: ["cloud"], createdAt: "2026-12-27T13:00:00.000Z", estado: "guardado"
+  }));
+});
+
+test("Liana no puede eliminar archivos del índice multimedia", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(deleteDoc(doc(db, "torito_multimedia_archivos", "multimedia-primera")));
+});
+
+test("Fran administrador puede consultar todas las divisiones del índice multimedia", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  const snap = await assertSucceeds(getDocs(collection(db, "torito_multimedia_archivos")));
+  assert.equal(snap.size, 2);
 });
