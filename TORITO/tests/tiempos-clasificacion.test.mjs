@@ -63,3 +63,11 @@ test("conserva el override manual al recalcular automáticamente", () => {
   assert.equal(result.scored.find(item => item.record.id === "manual").manual, true);
   assert.equal(["1", "2", "3"].includes(result.groups.get("auto1")), true);
 });
+
+test("informa cluster compacto y cortes de borde cuando no hay brechas seguras", () => {
+  const rows = [10, 10.2, 10.4, 10.6, 10.8, 11].map((value, index) => record("compact-" + index, [value]));
+  const result = classifyThreeGroups(rows, "first", { marginSeconds: 1.5 });
+  const codes = result.alerts.map(alert => alert.code);
+  assert.ok(codes.includes("cluster_compacto"));
+  assert.ok(codes.includes("borde_de_grupo"));
+});
