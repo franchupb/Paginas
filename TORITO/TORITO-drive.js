@@ -166,5 +166,13 @@
   readConfig();
   window.TORITO_DRIVE=Object.freeze({version:1,connect,disconnect,setClientId,getStatus,ensureFolderPath,ensureStructure,listFiles,uploadFile,downloadFile});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",injectPanel,{once:true});else injectPanel();
+  function applyRoleVisibility(profile){
+    if(profile?.rol!=="jugadora")return;
+    const launcher=document.getElementById("toritoDriveLauncher"),panel=document.getElementById("toritoDrivePanel");
+    if(launcher)launcher.hidden=true;
+    if(panel)panel.hidden=true;
+  }
+  if(window.TORITO_PERMISOS)applyRoleVisibility(window.TORITO_PERMISOS);
+  window.addEventListener("torito-permisos-listos",event=>applyRoleVisibility(event.detail));
   window.dispatchEvent(new Event("torito-drive-ready"));
 })();
