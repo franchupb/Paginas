@@ -89,9 +89,10 @@
 
     /* Paleta nocturna común: prevalece sobre los estilos claros particulares de cada módulo. */
     html[data-torito-tema="oscuro"] {
-      color-scheme: dark; --torito-fondo:#10151d; --torito-superficie:#171f2a;
-      --torito-superficie-2:#202b39; --torito-borde:#344153; --torito-texto:#e8edf5;
-      --torito-texto-suave:#aab6c6; --torito-control:#111a25;
+      color-scheme:dark;--torito-fondo:var(--bg-app);--torito-superficie:var(--bg-surface);
+      --torito-superficie-2:var(--bg-surface-elevated);--torito-borde:var(--border-subtle);
+      --torito-texto:var(--text-primary);--torito-texto-suave:var(--text-secondary);
+      --torito-control:var(--bg-canvas);--torito-acento:var(--accent);
     }
     html[data-torito-tema="oscuro"] body { background:var(--torito-fondo)!important; color:var(--torito-texto)!important; color-scheme:dark; }
     html[data-torito-tema="oscuro"] .barra-superior,
@@ -702,10 +703,10 @@
       --torito-exito:#168451; --torito-alerta:#a96500; --torito-error:#c63838;
     }
     html[data-torito-tema="oscuro"] {
-      --torito-fondo:#0b1017; --torito-superficie:#151d28; --torito-superficie-2:#202b39;
-      --torito-borde:#3a485b; --torito-texto:#f1f5fb; --torito-texto-suave:#c0cad8;
-      --torito-muted:#aebaca; --torito-control:#101923; --torito-acento:#ff8a3d;
-      --torito-exito:#55d69a; --torito-alerta:#ffd166; --torito-error:#ff7777;
+      --torito-fondo:var(--bg-app);--torito-superficie:var(--bg-surface);--torito-superficie-2:var(--bg-surface-elevated);
+      --torito-borde:var(--border-subtle);--torito-texto:var(--text-primary);--torito-texto-suave:var(--text-secondary);
+      --torito-muted:var(--text-muted);--torito-control:var(--bg-canvas);--torito-acento:var(--accent);
+      --torito-exito:var(--state-success-text);--torito-alerta:var(--state-warning-text);--torito-error:var(--state-danger-text);
     }
     html[data-torito-tema="oscuro"],
     html[data-torito-tema="oscuro"] body,
