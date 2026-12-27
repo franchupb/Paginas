@@ -207,6 +207,11 @@ async function init(){
     if(!profile){document.querySelector(".mm-main").innerHTML='<section class="mm-card"><h2>Acceso restringido</h2><p>No se pudo validar tu perfil de TORITO.</p><a href="TORITO-Pagina Principal.html">Volver al inicio</a></section>';return;}
     if(profile.rol==="jugadora"){document.querySelector(".mm-main").innerHTML='<section class="mm-card"><h2>Acceso restringido</h2><p>Multimedia está disponible para el personal autorizado del club.</p><a href="TORITO-Pagina Principal.html">Volver al inicio</a></section>';return;}
     fillCategories();renderUsbStatus();renderDriveStatus();
+    if(profile.puedeEditar===false){
+      const uploadCard=$("mmUploadCard");
+      if(uploadCard)uploadCard.hidden=true;
+      setStatus("mmUploadStatus","Tu perfil tiene permisos de solo lectura para Multimedia.","warn");
+    }
     await loadCloud();
   }catch(error){setStatus("mmListStatus","No se pudo inicializar Multimedia: "+(error.message||error),"error");}
 }
