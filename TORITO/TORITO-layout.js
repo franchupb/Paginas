@@ -728,15 +728,15 @@
     html[data-torito-tema="oscuro"] body [style*="background: #fff" i],
     html[data-torito-tema="oscuro"] body [style*="background-color:#fff" i],
     html[data-torito-tema="oscuro"] body [style*="background-color: #fff" i],
-    html[data-torito-tema="oscuro"] body [style*="#ffffff" i],
-    html[data-torito-tema="oscuro"] body [style*="#fefefe" i],
-    html[data-torito-tema="oscuro"] body [style*="#fdfdfd" i],
-    html[data-torito-tema="oscuro"] body [style*="#fafafa" i],
-    html[data-torito-tema="oscuro"] body [style*="#f8f9fa" i],
-    html[data-torito-tema="oscuro"] body [style*="#f5f5f5" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#ffffff" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#fefefe" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#fdfdfd" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#fafafa" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#f8f9fa" i],
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="#f5f5f5" i],
     html[data-torito-tema="oscuro"] body [style*="background: white" i],
     html[data-torito-tema="oscuro"] body [style*="background-color: white" i],
-    html[data-torito-tema="oscuro"] body [style*="rgb(255, 255, 255)" i] {
+    html[data-torito-tema="oscuro"] body [style*="background" i][style*="rgb(255, 255, 255)" i] {
       background-color:var(--torito-superficie)!important;
       color:var(--torito-texto)!important;border-color:var(--torito-borde)!important;
       box-shadow:0 1px 2px rgba(0,0,0,.18);
