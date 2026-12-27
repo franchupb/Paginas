@@ -981,20 +981,32 @@
   // Capa adaptativa de pintura oscura para superficies claras heredadas.
   // Detecta colores neutros luminosos por estilo calculado (incluye gradientes blancos),
   // por lo que no depende de nombres de clases ni de cómo cada página construya su CSS.
-  const TORITO_PINTURA_EXCLUIR = /(?:accent|primary|primario|guardar|success|exito|warning|alerta|error|danger|presente|ausente|tarde|justific|sin-entreno|avatar|logo|cancha|pitch|board|field|court|heatmap|chart|grafico|mapa|gps|toast)/i;
+  const TORITO_PINTURA_EXCLUIR = /(?:accent|primary|primario|guardar|success|exito|warning|alerta|error|danger|presente|ausente|tarde|justific|sin-entreno|avatar|cancha|pitch|board|field|court|heatmap|chart|grafico|mapa|gps|toast)/i;
   const TORITO_PINTURA_TAGS = new Set(["IMG","VIDEO","CANVAS","SVG","IFRAME","PICTURE","SOURCE","SCRIPT","STYLE","PATH","USE"]);
   const TORITO_PINTURA_CLASE = "torito-pintura-oscura";
   const TORITO_PINTURA_TEXTO = "torito-pintura-texto";
   const toritoLeerColores = valor => {
+    const texto = String(valor || "");
     const encontrados = [];
-    const regex = /rgba?\(([^)]+)\)/gi;
+    const rgb = /rgba?\\(([^)]+)\\)/gi;
     let match;
-    while ((match = regex.exec(String(valor || "")))) {
-      const partes = match[1].replace(/\s*\/\s*/g, " ").split(/[ ,]+/).filter(Boolean);
+    while ((match = rgb.exec(texto))) {
+      const partes = match[1].replace(/\\s*\\/\\s*/g, " ").split(/[ ,]+/).filter(Boolean);
       const r = Number(partes[0]), g = Number(partes[1]), b = Number(partes[2]);
       const a = partes[3] === undefined ? 1 : Number(partes[3]);
       if ([r,g,b,a].every(Number.isFinite) && a > .08) encontrados.push({r,g,b,a});
     }
+    // Los gradientes antiguos usan hex y el parser anterior solo reconocía rgb().
+    const hex = /#([0-9a-f]{3,8})\\b/gi;
+    while ((match = hex.exec(texto))) {
+      let h = match[1];
+      if (h.length === 3 || h.length === 4) h = h.split("").map(ch => ch + ch).join("");
+      if (h.length !== 6 && h.length !== 8) continue;
+      const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+      const a = h.length === 8 ? parseInt(h.slice(6,8),16) / 255 : 1;
+      if (a > .08) encontrados.push({r,g,b,a});
+    }
+    if (/\\bwhite\\b/i.test(texto)) encontrados.push({r:255,g:255,b:255,a:1});
     return encontrados;
   };
   const toritoEsNeutroClaro = color => {
