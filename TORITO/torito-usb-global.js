@@ -176,6 +176,34 @@
     await walk(state.root,"",0);
     return {files,truncated:files.length>=maxFiles,count:files.length};
   }
+  function safeRelativePath(path){
+    const parts=String(path||"").replace(/\\/g,"/").split("/").filter(Boolean);
+    if(!parts.length||parts.some(part=>part==="."||part===".."||part.includes(":")))throw new Error("La ruta del archivo no es válida.");
+    return parts;
+  }
+  async function writeTextFile(path,content){
+    if(!state.root||!await permission(state.root,true))throw new Error("Conectá el USB/SSD y autorizá escritura.");
+    if(state.busy)throw new Error("Ya hay una transferencia en curso.");state.busy=true;
+    try{
+      const parts=safeRelativePath(path),fileName=parts.pop();let dir=state.root;
+      for(const part of parts)dir=await dir.getDirectoryHandle(part,{create:true});
+      const dot=fileName.lastIndexOf("."),stem=dot>0?fileName.slice(0,dot):fileName,ext=dot>0?fileName.slice(dot):"";
+      let unique=fileName,n=2;
+      while(true){try{await dir.getFileHandle(unique);unique=stem+"_"+n+++ext;}catch(error){if(error?.name==="NotFoundError")break;throw error;}}
+      const handle=await dir.getFileHandle(unique,{create:true}),writable=await handle.createWritable();
+      await writable.write(String(content??""));await writable.close();render();
+      notify("Respaldo guardado en el USB/SSD: "+parts.concat(unique).join("/"),"ok");
+      return {path:parts.concat(unique).join("/"),name:unique};
+    }finally{state.busy=false;}
+  }
+  async function readTextFile(path){
+    const parts=safeRelativePath(path);
+    if(!state.root||!await permission(state.root,true))throw new Error("Conectá el USB/SSD y autorizá lectura.");
+    let dir=state.root;for(const part of parts.slice(0,-1))dir=await dir.getDirectoryHandle(part);
+    const file=await (await dir.getFileHandle(parts[parts.length-1])).getFile();
+    if(file.size>30*1024*1024)throw new Error("El respaldo supera el límite de lectura de 30 MB.");
+    return await file.text();
+  }
   async function getFile(path){
     if(!state.root)throw new Error("Primero conectá el USB/SSD.");
     if(!await permission(state.root,true))throw new Error("No se concedió permiso para leer el USB/SSD.");
@@ -226,6 +254,7 @@
   window.TORITO_USB_GLOBAL={
     version:VERSION,connect,prepare,backupIndex,
     addFiles:(files,name,reference)=>addFiles(files,name,reference),
+    writeTextFile,readTextFile,
     listFiles, getFile,
     getManifest:()=>state.manifest?JSON.parse(JSON.stringify(state.manifest)):null,
     getStatus:()=>({connected:!!state.root,busy:state.busy,records:state.manifest?.records?.length||0,module:page()}),
