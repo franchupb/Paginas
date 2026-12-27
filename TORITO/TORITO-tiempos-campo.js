@@ -27,5 +27,36 @@ function begin(){index++;perf=performance.now();blocks[index-1].start=new Date()
 start.onclick=()=>{try{auth();const ids=Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value);players=ids.map(x=>ps().find(p=>p.id===x)).filter(Boolean);if(!players.length)throw Error("Seleccioná al menos una jugadora.");count=num("campoBloquesGrupal",1,30,5);rest=num("campoDescansoGrupal",0,1800,60);dist=num("campoDistanciaGrupal",1,10000,500);blocks=Array.from({length:count},()=>({times:{},fin:{},start:null}));index=0;ended=false;wall=Date.now();window.__campoSession=uid();start.disabled=true;end.disabled=false;begin();progress.textContent="Grupo iniciado · "+players.length+" jugadoras · "+count+" bloques.";}catch(e){status.textContent=e.message;window.mostrarToastTiempos?.(e.message,true);}};
 next.onclick=()=>{if(!running&&index<count&&Date.now()>=restEnd)begin();};
 end.onclick=async()=>{if(ended)return;if(running&&!confirm("Hay un bloque en curso. ¿Guardar solo los tiempos ya finalizados?"))return;ended=true;running=false;cancelAnimationFrame(raf);clearInterval(timer);start.disabled=true;next.disabled=true;end.disabled=true;try{const saved=await save("grupal",players,blocks,dist,rest,wall,Date.now());status.textContent="Sesión grupal guardada · "+saved.length+" jugadoras.";window.mostrarToastTiempos?.("Se guardaron "+saved.length+" registros individuales.");}catch(e){ended=false;end.disabled=false;status.textContent=e.message;window.mostrarToastTiempos?.(e.message,true);}};}
-async function init(){for(let i=0;i<100&&(!window.TORITO_PERMISOS||!$("addJugadora"));i++)await wait(150);tabs();fill();new MutationObserver(fill).observe($("addJugadora"),{childList:true,subtree:true});$("selectorCategoriaGlobal")?.addEventListener("change",fill);window.addEventListener("torito-permisos-listos",fill);individual();group();console.info("TORITO: captura individual y grupal lista.");}
+
+function gpsStats(track){
+ const R=6371000,rad=x=>x*Math.PI/180,segments=[];let distance=0,elapsed=0;
+ for(let i=1;i<track.length;i++){const a=track[i-1],b=track[i],dt=(b.t-a.t)/1000;if(dt<=0||dt>60)continue;const dlat=rad(b.lat-a.lat),dlon=rad(b.lon-a.lon),q=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlon/2)**2,d=2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));if(!Number.isFinite(d)||d>120)continue;const v=d/dt;if(v>12)continue;distance+=d;elapsed+=dt;segments.push(v);}
+ const sorted=segments.slice().sort((a,b)=>a-b),avg=elapsed?distance/elapsed:0;
+ return {distance:Math.round(distance),avg,max:sorted.length?sorted[sorted.length-1]:0,min:sorted.length?sorted[0]:0,pace:avg?1000/avg/60:0,accuracy:track.reduce((s,p)=>s+(Number(p.accuracy)||0),0)/Math.max(track.length,1)};
+}
+let leafletPromise=null;
+function loadLeaflet(){
+ if(window.L)return Promise.resolve();
+ if(leafletPromise)return leafletPromise;
+ leafletPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-torito-leaflet]')){const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";css.dataset.toritoLeaflet="1";document.head.appendChild(css);}
+  const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.onload=resolve;script.onerror=()=>reject(new Error("No se pudo cargar el mapa."));document.head.appendChild(script);
+ });
+ return leafletPromise;
+}
+async function renderGpsDetail(record){
+ const body=$("modalBody"),track=record?.gpsTrack||[];if(!body||track.length<2)return;
+ const stats=gpsStats(track),section=document.createElement("section");section.className="campo-gps-detalle";
+ section.innerHTML='<h4>Recorrido GPS · '+esc(record.jugadora)+'</h4><div class="campo-gps-metricas"><span><b>'+stats.distance+' m</b>Distancia estimada</span><span><b>'+(stats.max*3.6).toFixed(1)+' km/h</b>Velocidad máxima</span><span><b>'+(stats.avg*3.6).toFixed(1)+' km/h</b>Velocidad promedio</span><span><b>'+(stats.min*3.6).toFixed(1)+' km/h</b>Velocidad mínima</span><span><b>'+(stats.pace?stats.pace.toFixed(2):"—")+'</b>Ritmo min/km</span><span><b>±'+Math.round(stats.accuracy)+' m</b>Precisión media informada</span></div><div id="campoMapaGPS" class="campo-mapa-gps" role="img" aria-label="Mapa del recorrido GPS de '+esc(record.jugadora)+'"></div><p class="ayuda-campo">Recorrido estimado a partir de los puntos que entregó el dispositivo. La precisión y la distancia pueden variar según el teléfono, la señal y las condiciones del lugar.</p>';
+ body.appendChild(section);
+ try{await loadLeaflet();const mapEl=$("campoMapaGPS");if(!mapEl||!window.L)return;const map=L.map(mapEl,{scrollWheelZoom:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);const latlngs=track.map(p=>[p.lat,p.lon]);L.polyline(latlngs,{color:"#f47721",weight:5,opacity:.85}).addTo(map);L.marker(latlngs[0]).addTo(map).bindPopup("Inicio");L.marker(latlngs[latlngs.length-1]).addTo(map).bindPopup("Fin");map.fitBounds(latlngs,{padding:[20,20]});setTimeout(()=>map.invalidateSize(),120);}catch(e){const el=$("campoMapaGPS");if(el)el.textContent="El mapa no pudo cargarse. Los datos GPS siguen guardados.";}
+}
+function integrarDetalleGPS(){
+ if(typeof window.mostrarDetalle!=="function"||window.__campoDetalleGPS)return;
+ const original=window.mostrarDetalle;
+ window.mostrarDetalle=function(id){original(id);const r=(window.obtenerRegistrosTiemposLocales?.()||[]).find(x=>String(x.id)===String(id));if(r?.gpsTrack?.length)setTimeout(()=>renderGpsDetail(r),80);};
+ window.__campoDetalleGPS=true;
+}
+
+async function init(){for(let i=0;i<100&&(!window.TORITO_PERMISOS||!$("addJugadora"));i++)await wait(150);tabs();fill();new MutationObserver(fill).observe($("addJugadora"),{childList:true,subtree:true});$("selectorCategoriaGlobal")?.addEventListener("change",fill);window.addEventListener("torito-permisos-listos",fill);individual();group();integrarDetalleGPS();console.info("TORITO: captura individual y grupal lista.");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
