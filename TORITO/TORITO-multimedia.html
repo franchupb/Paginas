@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f47721">
+<title>TORITO · Multimedia</title>
+<link rel="icon" href="./torito-apple-touch-icon.png">
+<script src="TORITO-permisos.js?v=20261227-multimedia1"></script>
+<style>
+:root{--mm-bg:#f4f6f9;--mm-card:#fff;--mm-text:#202733;--mm-muted:#687386;--mm-border:#e2e7ee;--mm-accent:#f47721;--mm-soft:#fff0e6}
+*{box-sizing:border-box}body{margin:0;background:var(--mm-bg);color:var(--mm-text);font-family:Inter,system-ui,Arial,sans-serif}
+.contenedor{display:flex;min-height:calc(100vh - 84px)}main.main{min-width:0;flex:1}
+.mm-main{width:min(1500px,100%);margin:0 auto;padding:26px clamp(14px,3vw,34px) 60px}
+.mm-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.mm-eyebrow{font-size:11px;font-weight:850;letter-spacing:1.2px;color:var(--mm-accent)}
+.mm-heading h2{font-size:clamp(25px,3vw,34px);margin:7px 0;font-weight:850}
+.mm-heading p{color:var(--mm-muted);margin:0;max-width:780px;line-height:1.5}
+.mm-card{background:var(--mm-card);border:1px solid var(--mm-border);border-radius:15px;padding:17px;min-width:0}
+.mm-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:14px;margin:16px 0}
+.mm-card h3{font-size:16px;margin:0 0 7px}.mm-help{font-size:12px;line-height:1.5;color:var(--mm-muted);margin:0 0 14px}
+.mm-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.mm-row>*{min-width:0}
+.mm-button{border:1px solid var(--mm-border);border-radius:9px;padding:10px 13px;background:var(--mm-card);color:var(--mm-text);font-weight:750;cursor:pointer}
+.mm-button.primary{background:var(--mm-accent);border-color:var(--mm-accent);color:#fff}
+.mm-button:disabled{opacity:.5;cursor:not-allowed}
+.mm-field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:750;color:var(--mm-muted);margin:10px 0}
+.mm-field input,.mm-field select,.mm-search{width:100%;min-height:40px;padding:10px 12px;border:1px solid var(--mm-border);border-radius:9px;background:var(--mm-card);color:var(--mm-text);font:inherit}
+.mm-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.mm-destination{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--mm-border);border-radius:10px;padding:11px;font-size:12px;font-weight:750}
+.mm-destination input{accent-color:var(--mm-accent);margin-top:2px}
+.mm-destination small{display:block;color:var(--mm-muted);font-weight:400;line-height:1.35;margin-top:3px}
+.mm-status{min-height:22px;margin-top:10px;color:var(--mm-muted);font-size:12px;line-height:1.45;white-space:pre-wrap}
+.mm-status[data-kind=error]{color:#c0392b}.mm-status[data-kind=ok]{color:#24784a}.mm-status[data-kind=warn]{color:#a56812}
+.mm-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.mm-tab{border:1px solid var(--mm-border);border-radius:999px;padding:9px 14px;background:var(--mm-card);color:var(--mm-text);font-weight:750;cursor:pointer}
+.mm-tab.active{background:var(--mm-accent);border-color:var(--mm-accent);color:#fff}
+.mm-explorer{margin-top:14px}
+.mm-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) minmax(140px,220px) auto;gap:9px;margin:12px 0}
+.mm-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mm-file{display:flex;flex-direction:column;gap:8px;border:1px solid var(--mm-border);border-radius:12px;padding:12px;background:var(--mm-card);min-width:0}
+.mm-file-top{display:flex;align-items:center;gap:9px;min-width:0}
+.mm-file-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:10px;background:var(--mm-soft);color:#a64c0a;font-size:19px}
+.mm-file-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.mm-file-meta{font-size:11px;color:var(--mm-muted);line-height:1.4}
+.mm-file-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
+.mm-file-actions button,.mm-file-actions a{font-size:11px;padding:7px 9px;border-radius:8px;border:1px solid var(--mm-border);background:var(--mm-card);color:var(--mm-text);font-weight:750;text-decoration:none;cursor:pointer}
+.mm-empty{padding:30px;text-align:center;color:var(--mm-muted);border:1px dashed var(--mm-border);border-radius:12px;grid-column:1/-1}
+.mm-breadcrumb{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:var(--mm-muted);font-size:12px;margin:8px 0}
+.mm-breadcrumb button{border:0;background:transparent;color:var(--mm-accent);font-weight:750;cursor:pointer}
+.mm-note{padding:11px 13px;background:#fff7e8;color:#80530b;border-radius:10px;font-size:12px;line-height:1.5;margin-top:10px}
+#mmPreview{position:fixed;inset:0;z-index:10050;background:#10151dcc;display:grid;place-items:center;padding:18px}
+#mmPreview[hidden]{display:none}
+.mm-preview-card{width:min(100%,1000px);max-height:92vh;overflow:auto;background:var(--mm-card);color:var(--mm-text);border-radius:15px;padding:14px}
+.mm-preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.mm-preview-body{display:grid;place-items:center;min-height:200px;max-height:75vh;overflow:auto}
+.mm-preview-body img,.mm-preview-body video{max-width:100%;max-height:70vh;object-fit:contain}
+.mm-preview-body iframe{width:100%;height:70vh;border:0}
+@media(max-width:900px){.mm-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.mm-destinations{grid-template-columns:1fr}.mm-toolbar{grid-template-columns:1fr}.mm-main{padding-top:18px}}
+html[data-torito-tema="oscuro"] body{--mm-bg:#10151d;--mm-card:#171f2a;--mm-text:#e8edf5;--mm-muted:#aab6c6;--mm-border:#344153;--mm-soft:#3b2b20}
+html[data-torito-tema="oscuro"] .mm-note{background:#392e19;color:#f5d28a}
+html[data-torito-tema="oscuro"] .mm-file-icon{background:#49301f;color:#ffc18e}
+</style>
+</head>
+<body>
+<header class="barra-superior">
+<button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
+<img class="logo-superior" src="TORITO - Logo.png" alt="TORITO">
+<div class="titulo-superior"><h1>TORITO</h1><p>Gestión de archivos y material multimedia</p></div>
+<div class="perfil" id="perfilUsuario" tabindex="0"><div class="avatar" id="avatarUsuario">U</div><div><div class="nombre-perfil" id="nombreUsuario">Usuario</div><div class="rol-perfil" id="rolUsuario">Club TORITO</div></div></div>
+</header>
+<div class="capa-sidebar" id="capaSidebar"></div>
+<div class="contenedor">
+<aside class="sidebar" id="sidebar"></aside>
+<main class="main mm-main">
+<div class="mm-heading"><div><div class="mm-eyebrow">GESTIÓN Y RECURSOS</div><h2>Multimedia</h2><p>Explorá archivos del USB/SSD y Google Drive, consultá el índice de TORITO y guardá material en uno o varios destinos.</p></div></div>
+
+<div class="mm-grid">
+<section class="mm-card">
+<h3>Guardar archivos</h3>
+<p class="mm-help">Elegí uno o varios archivos y los destinos. La nube TORITO guarda la ficha y las referencias; el archivo binario se copia al USB o se sube a Drive según lo que selecciones.</p>
+<label class="mm-field">Archivos<input id="mmUploadFiles" type="file" multiple accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.odt,.ods,.zip"></label>
+<label class="mm-field">División asociada<select id="mmCategory"></select></label>
+<div class="mm-destinations">
+<label class="mm-destination"><input id="mmSaveCloud" type="checkbox" checked><span>Nube TORITO<small>Ficha, categoría y referencias en Firestore; no almacena el archivo pesado.</small></span></label>
+<label class="mm-destination"><input id="mmSaveUsb" type="checkbox"><span>USB / SSD<small>Copia física en la carpeta correspondiente del dispositivo.</small></span></label>
+<label class="mm-destination"><input id="mmSaveDrive" type="checkbox"><span>Google Drive<small>Subida a la carpeta TORITO de la cuenta autorizada.</small></span></label>
+</div>
+<div class="mm-row"><button class="mm-button primary" id="mmUploadButton" type="button">Guardar archivos seleccionados</button><button class="mm-button" id="mmClearUpload" type="button">Limpiar</button></div>
+<div class="mm-status" id="mmUploadStatus" aria-live="polite"></div>
+<div class="mm-note">Los archivos grandes se suben a Drive mediante carga reanudable. No se eliminan originales ni se reemplazan archivos existentes.</div>
+</section>
+
+<section class="mm-card">
+<h3>Conexiones y almacenamiento</h3>
+<p class="mm-help">Conectá los destinos disponibles. Cada conexión informa su propio estado; si uno falla, los demás no se consideran guardados automáticamente.</p>
+<div class="mm-row"><button class="mm-button" id="mmConnectUsb" type="button">Conectar USB / SSD</button><button class="mm-button" id="mmRefreshUsb" type="button">Actualizar USB</button></div>
+<div class="mm-status" id="mmUsbStatus" aria-live="polite">Comprobando USB/SSD…</div>
+<label class="mm-field">Client ID OAuth de Google<input id="mmDriveClientId" type="text" autocomplete="off" spellcheck="false" placeholder="Configurá el Client ID de Google Cloud"></label>
+<div class="mm-row"><button class="mm-button primary" id="mmConnectDrive" type="button">Guardar Client ID y conectar Drive</button><button class="mm-button" id="mmDisconnectDrive" type="button">Desconectar Drive</button></div>
+<div class="mm-status" id="mmDriveStatus" aria-live="polite">Drive todavía no está configurado.</div>
+</section>
+</div>
+
+<section class="mm-card mm-explorer">
+<h3>Explorador de archivos</h3>
+<p class="mm-help">Elegí el origen para consultar sus archivos. La vista de Drive explora la carpeta TORITO creada por esta aplicación; no muestra archivos privados ajenos a TORITO.</p>
+<div class="mm-tabs" role="tablist" aria-label="Origen de archivos">
+<button class="mm-tab active" data-source="cloud" type="button" role="tab" aria-selected="true">Nube TORITO</button>
+<button class="mm-tab" data-source="usb" type="button" role="tab" aria-selected="false">USB / SSD</button>
+<button class="mm-tab" data-source="drive" type="button" role="tab" aria-selected="false">Google Drive</button>
+</div>
+<div class="mm-toolbar">
+<input class="mm-search" id="mmSearch" type="search" placeholder="Buscar por nombre…">
+<select class="mm-search" id="mmType"><option value="">Todos los tipos</option><option value="image">Imágenes</option><option value="video">Videos</option><option value="audio">Audio</option><option value="pdf">PDF</option><option value="document">Documentos</option></select>
+<button class="mm-button" id="mmRefresh" type="button">Actualizar lista</button>
+</div>
+<div class="mm-breadcrumb" id="mmBreadcrumb"></div>
+<div class="mm-files" id="mmFiles"><div class="mm-empty">Cargando archivos…</div></div>
+<div class="mm-status" id="mmListStatus" aria-live="polite"></div>
+</section>
+</main>
+</div>
+
+<div id="mmPreview" hidden>
+<section class="mm-preview-card" role="dialog" aria-modal="true" aria-labelledby="mmPreviewTitle">
+<div class="mm-preview-head"><b id="mmPreviewTitle">Vista previa</b><button class="mm-button" id="mmPreviewClose" type="button">Cerrar</button></div>
+<div class="mm-preview-body" id="mmPreviewBody"></div>
+</section>
+</div>
+
+<script src="TORITO-drive.js?v=20261227-drive1"></script>
+<script type="module" src="TORITO-multimedia.js?v=20261227-multimedia1"></script>
+<script type="module" src="TORITO-layout.js?v=20261227-multimedia1"></script>
+</body>
+</html>
