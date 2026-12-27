@@ -281,6 +281,9 @@ main{padding:20px 10px 28px}
 .cronometro-controles #btnCronometroIniciar{grid-column:1/-1}
 .cronometro-controles .btn{width:100%;white-space:normal;padding:9px 8px}
 }
+
+/* Captura de campo individual y grupal */
+.campo-tabs{display:inline-flex;gap:5px;margin:0 0 18px;padding:5px;border:1px solid var(--borde);border-radius:11px;background:#f8f9fb}.campo-tab{min-width:125px;min-height:42px;padding:9px 18px;border:0;border-radius:8px;background:transparent;color:#626773;font-size:12px;font-weight:900}.campo-tab.activo{background:#fff0e6;color:var(--naranja-oscuro);box-shadow:0 1px 4px #0000000d}.campo-config-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.campo-config-lateral{display:grid;grid-template-columns:1fr;gap:12px}.campo-gps-opcion{display:flex;align-items:center;gap:9px;margin:16px 0 8px;font-size:12px;font-weight:800}.campo-gps-opcion input{width:17px;height:17px;accent-color:var(--naranja)}.campo-privacidad,.campo-nota-tecnica{margin:9px 0;padding:11px 13px;border:1px solid #e8eaf0;border-radius:9px;background:#f8f9fb;color:#626773;font-size:10px;line-height:1.7}.campo-nota-tecnica{margin-top:16px;border-color:#f0dfd1;background:#fffaf6}.campo-reloj{display:grid;justify-items:center;gap:6px;margin:16px 0;padding:19px;border:1px solid #f0d4c1;border-radius:13px;background:linear-gradient(135deg,#fffaf6,#fff)}.campo-reloj-numero{color:var(--negro);font-size:clamp(34px,6vw,52px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:1px}.campo-estado{color:var(--gris-texto);font-size:11px;font-weight:800}.campo-acciones{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.campo-progreso{padding:11px 13px;border:1px solid var(--borde);border-radius:9px;background:#fafbfc;color:#555d68;font-size:11px;line-height:1.6}.campo-jugadoras-activas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}.campo-jugadora-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--borde);border-radius:9px;background:#fff}.campo-jugadora-card strong{display:block;color:#242424;font-size:11px}.campo-jugadora-card small{display:block;margin-top:4px;color:#777d86;font-size:10px}.campo-resultados{display:grid;gap:7px;margin-top:13px}.campo-resultado{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #d9eee1;border-radius:8px;background:#f4fbf6;font-size:11px}.campo-resultado strong{font-variant-numeric:tabular-nums}.campo-config-grid select[multiple]{min-height:145px}.campo-panel[hidden]{display:none!important}@media(max-width:1100px){.campo-config-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.campo-tabs{display:grid;width:100%;grid-template-columns:1fr 1fr}.campo-tab{min-width:0}.campo-config-grid,.campo-jugadoras-activas{grid-template-columns:1fr}.campo-acciones .btn{flex:1 1 100%;min-height:44px}.campo-reloj{padding:15px}}
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -325,6 +328,45 @@ main{padding:20px 10px 28px}
         <article class="metrica"><div class="metrica-icono">⏱</div><div class="metrica-texto"><div class="metrica-etiqueta">Mejor tiempo registrado</div><div class="metrica-valor" id="lblMejorTiempo">—</div><div class="metrica-detalle" id="lblMejorTiempoJugadora">Sin registros</div></div></article>
         <article class="metrica"><div class="metrica-icono">↗</div><div class="metrica-texto"><div class="metrica-etiqueta">Ritmo promedio</div><div class="metrica-valor" id="lblRitmoPromedio">—</div><div class="metrica-detalle">Segundos cada 100 metros</div></div></article>
         <article class="metrica"><div class="metrica-icono">♥</div><div class="metrica-texto"><div class="metrica-etiqueta">FC más alta por minuto</div><div class="metrica-valor" id="lblFCPromedio">—</div><div class="metrica-detalle" id="lblFCMasAltaJugadora">Sin registros</div></div></article>
+    </section>
+
+    <section class="panel" id="panelCapturaCampo" aria-labelledby="tituloCapturaCampo">
+      <div class="panel-cabecera"><div><h3 id="tituloCapturaCampo">Nueva toma de tiempos</h3><p>Medición de campo con cronómetros independientes y opción de ubicación GPS durante la actividad.</p></div><span class="badge badge-verde">CAPTURA EN VIVO</span></div>
+      <div class="campo-tabs" role="tablist" aria-label="Tipo de medición">
+        <button type="button" class="campo-tab activo" id="tabCampoIndividual" role="tab" aria-selected="true" aria-controls="campoIndividual">Individual</button>
+        <button type="button" class="campo-tab" id="tabCampoGrupal" role="tab" aria-selected="false" aria-controls="campoGrupal">Grupal</button>
+      </div>
+      <div id="campoIndividual" class="campo-panel" role="tabpanel" aria-labelledby="tabCampoIndividual">
+        <div class="campo-config-grid">
+          <div class="filtro-item"><label for="campoJugadoraIndividual">Jugadora</label><select id="campoJugadoraIndividual"><option value="">Seleccioná una jugadora</option></select></div>
+          <div class="filtro-item"><label for="campoBloquesIndividual">Cantidad de bloques</label><input id="campoBloquesIndividual" type="number" min="1" max="30" value="5"></div>
+          <div class="filtro-item"><label for="campoDescansoIndividual">Descanso entre bloques (segundos)</label><input id="campoDescansoIndividual" type="number" min="0" max="1800" step="5" value="60"></div>
+          <div class="filtro-item"><label for="campoDistanciaIndividual">Distancia por bloque (metros)</label><input id="campoDistanciaIndividual" type="number" min="1" max="10000" value="500"></div>
+        </div>
+        <label class="campo-gps-opcion"><input type="checkbox" id="campoGpsIndividual"> Registrar ubicación GPS de este dispositivo durante la medición (opcional)</label>
+        <p class="campo-privacidad">El GPS solo se activa si lo autorizás y mientras la sesión está abierta. No se realiza seguimiento en segundo plano. La jugadora debe llevar este dispositivo para que el recorrido represente su actividad.</p>
+        <div class="campo-reloj"><div class="campo-reloj-numero" id="campoRelojIndividual">00:00.000</div><div class="campo-estado" id="campoEstadoIndividual" aria-live="polite">Listo para iniciar</div></div>
+        <div class="campo-acciones"><button class="btn btn-primary" id="campoIniciarIndividual" type="button">▶ Iniciar sesión</button><button class="btn btn-secondary" id="campoFinalizarBloqueIndividual" type="button" disabled>Finalizar bloque</button><button class="btn btn-secondary" id="campoFinalizarSesionIndividual" type="button" disabled>Finalizar sesión</button></div>
+        <div id="campoProgresoIndividual" class="campo-progreso">Configurá la prueba y comenzá cuando esté todo listo.</div>
+        <div id="campoResultadosIndividual" class="campo-resultados" aria-live="polite"></div>
+      </div>
+      <div id="campoGrupal" class="campo-panel oculto" role="tabpanel" aria-labelledby="tabCampoGrupal" hidden>
+        <div class="campo-config-grid">
+          <div class="filtro-item"><label for="campoJugadorasGrupal">Jugadoras del grupo</label><select id="campoJugadorasGrupal" multiple size="5" aria-describedby="ayudaCampoGrupo"></select><span class="ayuda-campo" id="ayudaCampoGrupo">Podés seleccionar varias jugadoras. Usá Ctrl o Cmd para elegir más de una en computadora.</span></div>
+          <div class="campo-config-lateral">
+            <div class="filtro-item"><label for="campoBloquesGrupal">Cantidad de bloques</label><input id="campoBloquesGrupal" type="number" min="1" max="30" value="5"></div>
+            <div class="filtro-item"><label for="campoDescansoGrupal">Descanso entre bloques (segundos)</label><input id="campoDescansoGrupal" type="number" min="0" max="1800" step="5" value="60"></div>
+            <div class="filtro-item"><label for="campoDistanciaGrupal">Distancia por bloque (metros)</label><input id="campoDistanciaGrupal" type="number" min="1" max="10000" value="500"></div>
+          </div>
+        </div>
+        <p class="campo-privacidad">Todas comienzan cada bloque con la misma señal. El cronómetro de cada jugadora se detiene individualmente con su botón. En modo grupal, el GPS opcional corresponde únicamente al dispositivo del entrenador, no a la ubicación individual de cada jugadora.</p>
+        <div class="campo-reloj"><div class="campo-reloj-numero" id="campoRelojGrupal">00:00.000</div><div class="campo-estado" id="campoEstadoGrupal" aria-live="polite">Listo para iniciar el grupo</div></div>
+        <div class="campo-acciones"><button class="btn btn-primary" id="campoIniciarGrupal" type="button">▶ Iniciar grupo</button><button class="btn btn-secondary" id="campoSiguienteGrupal" type="button" disabled>Iniciar siguiente bloque</button><button class="btn btn-secondary" id="campoFinalizarGrupal" type="button" disabled>Finalizar sesión</button></div>
+        <div id="campoProgresoGrupal" class="campo-progreso">Seleccioná las jugadoras y configurá los bloques.</div>
+        <div id="campoJugadorasActivas" class="campo-jugadoras-activas"></div>
+        <div id="campoResultadosGrupal" class="campo-resultados" aria-live="polite"></div>
+      </div>
+      <div class="campo-nota-tecnica">Precisión: el cronómetro usa el reloj monotónico del dispositivo. La ubicación usa el servicio de geolocalización del navegador con solicitud de alta precisión, pero el celular decide qué sensor y precisión entrega. En movimiento, la precisión puede variar; no equivale a un sistema profesional de cronometraje o GPS deportivo.</div>
     </section>
 
     <section class="panel oculto" id="panelFormulario">
@@ -1290,6 +1332,7 @@ console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
 
 
 
+<script type="module" src="TORITO-tiempos-campo.js?v=20261227-campo1"></script>
 <script type="module" src="TORITO-layout.js?v=20261226-config1"></script>
 </body>
 </html>
