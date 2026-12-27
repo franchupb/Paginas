@@ -693,6 +693,162 @@
       color:#ffffff!important;
     }
 
+
+    /* Tokens centralizados de tema: todos los módulos consumen la misma paleta. */
+    :root {
+      --torito-fondo:#f4f6f9; --torito-superficie:#ffffff; --torito-superficie-2:#eef2f6;
+      --torito-borde:#d8dee8; --torito-texto:#17202c; --torito-texto-suave:#566273;
+      --torito-muted:#596779; --torito-control:#ffffff; --torito-acento:#f47721;
+      --torito-exito:#168451; --torito-alerta:#a96500; --torito-error:#c63838;
+    }
+    html[data-torito-tema="oscuro"] {
+      --torito-fondo:#0b1017; --torito-superficie:#151d28; --torito-superficie-2:#202b39;
+      --torito-borde:#3a485b; --torito-texto:#f1f5fb; --torito-texto-suave:#c0cad8;
+      --torito-muted:#aebaca; --torito-control:#101923; --torito-acento:#ff8a3d;
+      --torito-exito:#55d69a; --torito-alerta:#ffd166; --torito-error:#ff7777;
+    }
+    html[data-torito-tema="oscuro"] body,
+    html[data-torito-tema="oscuro"] body > div,
+    html[data-torito-tema="oscuro"] main {
+      background-color:var(--torito-fondo)!important;color:var(--torito-texto)!important;
+    }
+
+    /* Superficies claras heredadas o declaradas inline en módulos antiguos. */
+    html[data-torito-tema="oscuro"] body :is(
+      .bg-white,.bg-light,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100,
+      .table-light,.list-group-item,.dropdown-menu,.popover,.tooltip,.offcanvas,
+      .modal-content,.modal-header,.modal-footer,.accordion-item,.accordion-body,
+      .card,.card-body,.card-header,.panel,.panel-body,.panel-header,.toolbar,
+      .tool-bar,.tools-bar,.toolbar-group,.tool-group,.toolbox,.tool-panel,
+      .tab-content,.nav-tabs,.tabs-content,.table-responsive,.contenedor-tabla,
+      .fila-vacia,.empty-state,.empty-message,.estado-vacio,.mensaje-vacio,
+      .sin-datos,.contenedor-vacio,.form-control,.form-select
+    ),
+    html[data-torito-tema="oscuro"] body [style*="background:#fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background: #fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background-color:#fff" i],
+    html[data-torito-tema="oscuro"] body [style*="background-color: #fff" i],
+    html[data-torito-tema="oscuro"] body [style*="#ffffff" i],
+    html[data-torito-tema="oscuro"] body [style*="#fefefe" i],
+    html[data-torito-tema="oscuro"] body [style*="#fdfdfd" i],
+    html[data-torito-tema="oscuro"] body [style*="#fafafa" i],
+    html[data-torito-tema="oscuro"] body [style*="#f8f9fa" i],
+    html[data-torito-tema="oscuro"] body [style*="#f5f5f5" i],
+    html[data-torito-tema="oscuro"] body [style*="background: white" i],
+    html[data-torito-tema="oscuro"] body [style*="background-color: white" i],
+    html[data-torito-tema="oscuro"] body [style*="rgb(255, 255, 255)" i] {
+      background-color:var(--torito-superficie)!important;
+      color:var(--torito-texto)!important;border-color:var(--torito-borde)!important;
+      box-shadow:0 1px 2px rgba(0,0,0,.18);
+    }
+
+    /* Wrappers frecuentes de planillas, biblioteca, pizarra y paneles dinámicos. */
+    html[data-torito-tema="oscuro"] body :is(
+      .planilla,.planilla-mensual,.tabla-asistencia,.grilla-asistencia,.calendario-grid,
+      .calendar-grid,.contenedor-planilla,.panel-principal,.panel-lateral,.panel-secundario,
+      .seccion-card,.card-panel,.surface,.surface-card,.toolbar-container,.barra-herramientas,
+      .grupo-herramientas,.grupo-botones,.tabs,.tab-panel,.drawer,.drawer-content,
+      [role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"]
+    ) {
+      background-color:var(--torito-superficie)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+
+    /* Texto oscuro fijado por estilos inline/clases utilitarias en superficies nocturnas. */
+    html[data-torito-tema="oscuro"] body [style*="color:#111" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #111" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#222" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #222" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#333" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #333" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#444" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #444" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#555" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #555" i],
+    html[data-torito-tema="oscuro"] body [style*="color:#666" i],
+    html[data-torito-tema="oscuro"] body [style*="color: #666" i],
+    html[data-torito-tema="oscuro"] body .text-dark,
+    html[data-torito-tema="oscuro"] body .text-black,
+    html[data-torito-tema="oscuro"] body .text-gray-900,
+    html[data-torito-tema="oscuro"] body .text-gray-800,
+    html[data-torito-tema="oscuro"] body .text-slate-900,
+    html[data-torito-tema="oscuro"] body .text-slate-800 {
+      color:var(--torito-texto)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(p,small,label,.muted,.text-muted,.subtitulo,.texto-secundario,.ayuda,.form-text,.hint,.placeholder) {
+      color:var(--torito-texto-suave)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(h1,h2,h3,h4,h5,h6,strong,b,th,td,legend,caption) {
+      color:var(--torito-texto);
+    }
+    html[data-torito-tema="oscuro"] body [style*="color:rgb(0, 0, 0)" i],
+    html[data-torito-tema="oscuro"] body [style*="color: rgb(0, 0, 0)" i] {
+      color:var(--torito-texto)!important;
+    }
+
+    /* Tablas y grillas: sin franjas blancas, manteniendo los estados semánticos. */
+    html[data-torito-tema="oscuro"] body :is(table,thead,tbody,tfoot,tr,th,td) {
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(thead,th) {
+      background-color:#202b39!important;color:#f1f5fb!important;
+    }
+    html[data-torito-tema="oscuro"] body tbody tr:nth-child(odd) {background-color:#151d28;}
+    html[data-torito-tema="oscuro"] body tbody tr:nth-child(even) {background-color:#1b2633;}
+    html[data-torito-tema="oscuro"] body :is(td,th) {background-clip:padding-box;}
+
+    /* Controles nativos y personalizados, estados interactivos y foco visible. */
+    html[data-torito-tema="oscuro"] body :is(input,textarea,select,option,.form-control,.form-select) {
+      color:var(--torito-texto)!important;background-color:var(--torito-control)!important;
+      border-color:var(--torito-borde)!important;accent-color:var(--torito-acento);
+    }
+    html[data-torito-tema="oscuro"] body :is(input,textarea,select)::placeholder {
+      color:#aebaca!important;opacity:1;
+    }
+    html[data-torito-tema="oscuro"] body select option,
+    html[data-torito-tema="oscuro"] body optgroup {
+      background:#151d28!important;color:#f1f5fb!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(button,.btn,[role="button"],.chip,.badge,.tab):not(.btn-primary):not(.btn-naranja):not(.btn-danger):not([class*="estado-"]) {
+      border-color:var(--torito-borde);
+    }
+    html[data-torito-tema="oscuro"] body :is(button,.btn,[role="button"]):hover:not(:disabled) {
+      filter:brightness(1.12);
+    }
+    html[data-torito-tema="oscuro"] body :is(button,.btn,input,textarea,select,[tabindex]):focus-visible {
+      outline:2px solid #ffad70!important;outline-offset:2px!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(button,input,textarea,select):disabled,
+    html[data-torito-tema="oscuro"] body [aria-disabled="true"] {
+      opacity:.62;cursor:not-allowed;
+    }
+
+    /* Capas flotantes y menús que se montan directamente sobre body. */
+    html[data-torito-tema="oscuro"] body :is(
+      .modal,.modal-dialog,.modal-content,.modal-header,.modal-footer,.dropdown-menu,
+      .popover,.tooltip,.offcanvas,.drawer,.menu-desplegable,.select2-dropdown,
+      .choices__list--dropdown,.flatpickr-calendar,[role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"]
+    ) {
+      background-color:var(--torito-superficie)!important;color:var(--torito-texto)!important;
+      border-color:var(--torito-borde)!important;
+    }
+    html[data-torito-tema="oscuro"] body :is(.modal-backdrop,.offcanvas-backdrop) {
+      background:rgba(0,0,0,.76)!important;
+    }
+
+    /* No intervenir en el lienzo táctico, imágenes, video ni el relleno de la cancha. */
+    html[data-torito-tema="oscuro"] canvas,
+    html[data-torito-tema="oscuro"] video,
+    html[data-torito-tema="oscuro"] img,
+    html[data-torito-tema="oscuro"] svg,
+    html[data-torito-tema="oscuro"] svg * {
+      forced-color-adjust:none;
+    }
+    html[data-torito-tema="oscuro"] body :is(.estado-presente,.presente,.asistencia-presente) {color:#75e6ad!important;}
+    html[data-torito-tema="oscuro"] body :is(.estado-ausente,.ausente,.asistencia-ausente) {color:#ff9292!important;}
+    html[data-torito-tema="oscuro"] body :is(.estado-tarde,.tarde,.asistencia-tarde) {color:#ffda80!important;}
+    html[data-torito-tema="oscuro"] body :is(.estado-justificada,.justificada,.asistencia-justificada) {color:#c5b7ff!important;}
+
   `;
   document.head.appendChild(estilo);
 
