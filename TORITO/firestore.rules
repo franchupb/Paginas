@@ -281,11 +281,28 @@ service cloud.firestore {
       return activeProfile(p) && session is map &&
         profileHasCategory(p, session.get('categoria', ''));
     }
+    function liveSessionSafeData(data) {
+      return data is map && data.keys().hasOnly([
+        'categoria', 'estado', 'modo', 'bloqueActual', 'totalBloques',
+        'distanciaMetros', 'descansoSegundos', 'inicioSesion', 'finSesion',
+        'blockStartedAt', 'elapsedMs', 'actualizadoEn', 'version'
+      ]);
+    }
+    function livePlayerSafeData(sessionId, jugadoraId, data) {
+      let session = liveSessionData(sessionId);
+      return data is map && data.keys().hasOnly([
+        'jugadoraId', 'nombre', 'posicion', 'categoria', 'estado',
+        'bloqueActual', 'totalBloques', 'bloques', 'tiemposPorBloque',
+        'elapsedMs', 'blockStartedAt', 'bloqueFinalizado', 'gpsRelativo',
+        'inicioSesion', 'finSesion', 'actualizadoEn'
+      ]) && data.get('jugadoraId', '') == jugadoraId &&
+        data.get('categoria', '') == session.get('categoria', '');
+    }
     match /torito_tiempos_live/{sessionId} {
       allow get: if canGetCategoryDocument(sessionId, resource.data);
       allow list: if false;
-      allow create: if canCreateCategoryDocument(sessionId);
-      allow update: if canUpdateCategoryDocument(sessionId);
+      allow create: if canCreateCategoryDocument(sessionId) && liveSessionSafeData(request.resource.data);
+      allow update: if canUpdateCategoryDocument(sessionId) && liveSessionSafeData(request.resource.data);
       allow delete: if canDeleteCategoryDocument(resource.data);
 
       match /jugadoras/{jugadoraId} {
@@ -298,7 +315,7 @@ service cloud.firestore {
         );
         allow list: if false;
         allow create, update: if activeUser() && canEditProfile(profileData()) &&
-          liveSessionCategoryAllowed(sessionId);
+          liveSessionCategoryAllowed(sessionId) && livePlayerSafeData(sessionId, jugadoraId, request.resource.data);
         allow delete: if isAdmin();
       }
     }
