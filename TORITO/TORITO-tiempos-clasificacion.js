@@ -60,7 +60,7 @@ function chooseCuts(scored, margin, windowSize) {
   }
   const valid = all.filter(cut => cut.gap > margin);
   const inWindow = valid.filter(cut => targets.some(target => Math.abs(cut.index - target) <= windowSize));
-  const choosePair = candidates => {
+  const choosePair = (candidates, prioritizeGap = false) => {
     let best = null;
     for (const first of candidates) for (const second of candidates) {
       if (first.index >= second.index) continue;
@@ -69,13 +69,14 @@ function chooseCuts(scored, margin, windowSize) {
       const safeCount = Number(first.gap > margin) + Number(second.gap > margin);
       const candidate = { cuts: [first.index, second.index], distance, gap, safeCount };
       if (!best || candidate.safeCount > best.safeCount ||
-        (candidate.safeCount === best.safeCount && candidate.distance < best.distance) ||
+        (candidate.safeCount === best.safeCount && prioritizeGap && candidate.gap > best.gap) ||
+        (candidate.safeCount === best.safeCount && (!prioritizeGap || candidate.gap === best.gap) && candidate.distance < best.distance) ||
         (candidate.safeCount === best.safeCount && candidate.distance === best.distance && candidate.gap > best.gap)) best = candidate;
     }
     return best;
   };
 
-  let best = choosePair(inWindow);
+  let best = choosePair(inWindow, true);
   if (!best) best = choosePair(valid);
   if (best) {
     const alerts = [];
