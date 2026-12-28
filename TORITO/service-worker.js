@@ -1,4 +1,5 @@
-const CACHE_NAME = "torito-static-v38";
+const CACHE_NAME = "torito-static-v39";
+const CACHE_PREFIX = "torito-static-";
 const APP_SHELL = [
   "./torito-apple-touch-icon.png",
   "./torito-pwa-icon-512.png",
@@ -18,7 +19,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("torito-") && key !== CACHE_NAME)
+        keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -32,6 +33,11 @@ async function limitarCache(cache) {
   }
 }
 
+async function fetchActualizado(request) {
+  const freshRequest = new Request(request, { cache: "no-store" });
+  return fetch(freshRequest);
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -39,16 +45,12 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // El HTML no se guarda en Cache Storage: así nunca se sirve una versión
-  // vieja de una página autenticada. Pero tampoco forzamos cache:"no-store":
-  // el navegador puede aprovechar el prefetch iniciado desde el menú y su
-  // caché HTTP normal, reduciendo la espera al navegar entre módulos.
-  // Firestore y Auth no se interceptan; sus SDK administran reconexión y cola.
+  // Nunca entregar HTML antiguo desde Cache Storage ni desde la caché HTTP.
   if (request.mode === "navigate" || request.destination === "document") {
     event.respondWith(
-      fetch(request).catch(() =>
+      fetchActualizado(request).catch(() =>
         new Response(
-          "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TORITO · Sin conexión</title><body style=\"font:16px Arial;max-width:560px;margin:12vh auto;padding:24px;color:#222\"><h1>Sin conexión</h1><p>No se pudo abrir TORITO porque no hay conexión. Tus datos guardados en la nube no se modificaron. Volvé a conectarte y recargá la página.</p><button onclick=\"location.reload()\">Reintentar</button></body></html>",
+          "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TORITO · Sin conexión</title><body style=\"font:16px Arial;max-width:560px;margin:12vh auto;padding:24px;color:#222\"><h1>Sin conexión</h1><p>No se pudo abrir TORITO porque no hay conexión. Tus cambios locales se conservan. Volvé a conectarte y recargá la página.</p><button onclick=\"location.reload()\">Reintentar</button></body></html>",
           { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }
         )
       )
@@ -56,27 +58,45 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Caché solo para recursos estáticos del mismo sitio. Estrategia stale-while-revalidate:
-  // muestra rápido la copia disponible y actualiza en segundo plano.
-  const esEstatico = /\.(?:js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname);
-  if (!esEstatico) return;
+  if (!/\\.(?:js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname)) return;
 
+  const esCodigo = /\\.(?:js|css)$/i.test(url.pathname);
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+    if (esCodigo) {
+      // Código: primero red para evitar servir JS/CSS viejo tras un deploy.
+      try {
+        const response = await fetchActualizado(request);
+        if (response && response.ok && response.type === "basic") {
+          await cache.put(request, response.clone());
+          await limitarCache(cache);
+        }
+        return response;
+      } catch (error) {
+        const copia = await cache.match(request);
+        if (copia) return copia;
+        return new Response("Código temporalmente no disponible. Revisá la conexión.", {
+          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+    }
+
+    // Recursos gráficos: caché primero y actualización en segundo plano.
     const cached = await cache.match(request);
-    const actualizacion = fetch(request).then(async response => {
+    const update = fetch(request).then(async response => {
       if (response && response.ok && response.type === "basic") {
         await cache.put(request, response.clone());
         await limitarCache(cache);
       }
       return response;
-    }).catch(() => null);
-
+    });
     if (cached) {
-      event.waitUntil(actualizacion);
+      event.waitUntil(update.catch(error => console.warn("TORITO: no se pudo actualizar un recurso estático.", error)));
       return cached;
     }
-    const response = await actualizacion;
-    return response || new Response("Recurso temporalmente no disponible", { status: 503 });
+    try { return await update; }
+    catch (error) {
+      return new Response("Recurso temporalmente no disponible.", { status: 503 });
+    }
   })());
 });
