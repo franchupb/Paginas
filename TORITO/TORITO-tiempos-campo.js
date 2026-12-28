@@ -258,7 +258,16 @@ function group(){
  async function restore(){
   try{
    const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
-   if(!saved?.sessionId||!Array.isArray(saved.playerIds)||saved.category!==cat())return;
+   if(!saved?.sessionId||!Array.isArray(saved.playerIds)||!saved.category)return;
+   const allowed=window.TORITO_PERMISOS?.rol==="admin"||(window.TORITO_PERMISOS?.categorias||[]).includes(saved.category);
+   if(!allowed)return;
+   if(cat()!==saved.category){
+    const selector=$("selectorCategoriaGlobal");
+    if(selector&&Array.from(selector.options).some(o=>o.value===saved.category)){
+     selector.value=saved.category;selector.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+   }
+   if(cat()!==saved.category)return;
    if(!window.TORITO_LIVE_TIMING_API?.loadSession)return;
    const data=await window.TORITO_LIVE_TIMING_API.loadSession(saved.sessionId,saved.playerIds);
    if(!data?.parent||data.parent.estado==="closed")return;
