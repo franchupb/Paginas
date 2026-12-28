@@ -203,8 +203,11 @@ window.addEventListener("keydown",e=>{
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){e.preventDefault();addAction("duplicate")}
  else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();addAction("delete")}
 });
+window.TORITO_RENDER_FISICA=renderPhysicalBoard;
 const originalSetTab=window.setTab;
-if(typeof originalSetTab==="function")window.setTab=function(name){originalSetTab(name);if(name==="fisica")requestAnimationFrame(renderPhysicalBoard)};
+if(typeof originalSetTab==="function")window.setTab=function(name){originalSetTab(name);if(name==="fisica")requestAnimationFrame(()=>{renderPhysicalBoard();cv.dispatchEvent(new Event("torito-board-visible"))})};
+const boardHost=cv.parentElement;
+if("ResizeObserver" in window&&boardHost){const boardObserver=new ResizeObserver(()=>{if(!$p("view-fisica")?.hidden)renderPhysicalBoard()});boardObserver.observe(boardHost)}
 const oldReset=window.resetForm;if(typeof oldReset==="function")window.resetForm=function(k){oldReset(k);if(k==="fisica"){setSelection([]);renderPhysicalBoard()}};
 const oldEdit=window.editRecord;if(typeof oldEdit==="function")window.editRecord=function(r){oldEdit(r);if(r?.areaKey==="fisica"){setSelection([]);renderPhysicalBoard()}};
 chooseTool("select");
