@@ -975,6 +975,7 @@
     html[data-torito-tema="oscuro"] body :is(.estado-tarde,.tarde,.asistencia-tarde) {color:#ffda80!important;}
     html[data-torito-tema="oscuro"] body :is(.estado-justificada,.justificada,.asistencia-justificada) {color:#c5b7ff!important;}
 
+
   `;
 
   document.head.appendChild(estilo);
@@ -1368,8 +1369,7 @@
   sidebar.classList.add("sidebar");
   sidebar.classList.remove("barra-lateral");
   sidebar.innerHTML = "";
-
-  const actual = normalizarArchivo(ARCHIVO_ACTUAL);
+const actual = normalizarArchivo(ARCHIVO_ACTUAL);
   const inicio = document.createElement("a");
   inicio.className = "menu-inicio";
   inicio.href = PRINCIPAL;
