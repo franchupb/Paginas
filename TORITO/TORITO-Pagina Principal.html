@@ -2973,13 +2973,6 @@ window.actividadesPlanificacionNube = {};
           : {};
         datosPorCategoria.set(normalizarCategoria(categoria), datos);
         actualizarCalendarioDesdeCategorias();
-        if (parametrosCalendarioInicio.get("abrir") === "1" &&
-            !window.__toritoCalendarioAutoOpen &&
-            selectorCategoria?.value === categoria &&
-            permisosIniciales.rol !== "jugadora") {
-          window.__toritoCalendarioAutoOpen = true;
-          abrirEditor(fechaInicialCalendario);
-        }
       }, error => {
         console.error("No se pudo sincronizar la categoría " + categoria + " del Calendario:", error);
       });
