@@ -83,11 +83,9 @@ function group(){
   try{localStorage.setItem(storageKey,JSON.stringify({sessionId,category:cat(),playerIds:players.map(p=>p.id)}));}catch(_){}
  }
  function showCode(){
-  const box=$("campoEnlaceJugadorasGrupal"),link=$("campoUrlJugadorasGrupal");
-  if(box)box.hidden=false;
+  showPlayerLink("grupal",sessionId);
   if(codeBox)codeBox.hidden=false;
   if(codeValue)codeValue.textContent=sessionId;
-  if(link){const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);link.href=url.href;}
   const iframe=$("campoEnVivoJugadora");
   if(iframe){const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);iframe.src=url.href;}
   if(copyCode)copyCode.onclick=async()=>{try{await navigator.clipboard.writeText(sessionId);copyCode.textContent="Código copiado";}catch(_){copyCode.textContent="No se pudo copiar";}};
