@@ -49,7 +49,6 @@
       paginas: [
         ["TORITO-encuestas.html", "Encuestas", false],
         ["TORITO-tiempos.html", "Tiempos", false],
-        ["TORITO-tiempos-jugadora.html", "Mis tiempos en vivo", false],
         ["TORITO-testeos.html", "Planilla de testeos", false],
         ["TORITO-lesiones.html", "Lesiones", false],
         ["TORITO-psicologia.html", "Psicología", true]
