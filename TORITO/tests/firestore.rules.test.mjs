@@ -121,17 +121,18 @@ test("Liana puede consultar Primera por el campo canónico categoria", async () 
   const db = env.authenticatedContext("liana-uid").firestore();
   const q = query(
     collection(db, "torito_jugadoras"),
-    where("categoria", "in", ["Primera"])
+    or(where("categoria", "in", ["Primera"]), where("division", "in", ["Primera"]))
   );
   const snap = await assertSucceeds(getDocs(q));
-  assert.equal(snap.size, 1);
-  assert.equal(snap.docs[0].id, "jugadora-primera");
+  assert.equal(snap.size, 2);
+  assert.deepEqual(new Set(snap.docs.map(d => d.id)), new Set(["jugadora-primera", "jugadora-legacy-division"]));
 });
 
 test("Liana no puede consultar ni leer documentos de Sub 14", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   const q = query(collection(db, "torito_jugadoras"), where("categoria", "in", ["Sub 14"]));
   await assertFails(getDocs(q));
+  await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-legacy-division")));
   await assertFails(getDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14")));
 });
 
