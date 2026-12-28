@@ -11,7 +11,7 @@ const set=(b,t,d)=>{b.textContent=t;b.disabled=!!d;};
 function playerPayload(players){return players.map(p=>{const meta=window.TORITO_TIEMPOS_REPORT_API?.getPlayerMeta?.(p.id,p.name)||{};return{id:p.id,name:p.name,position:meta.posicion||meta.puesto||""};});}
 async function publishLive(payload){for(let i=0;i<80&&typeof window.TORITO_LIVE_TIMING_API?.update!=="function";i++)await wait(100);if(typeof window.TORITO_LIVE_TIMING_API?.update!=="function")throw Error("No está disponible la sincronización en vivo. Recargá la página.");return window.TORITO_LIVE_TIMING_API.update(payload);}
 async function startLive(payload){for(let i=0;i<80&&typeof window.TORITO_LIVE_TIMING_API?.start!=="function";i++)await wait(100);if(typeof window.TORITO_LIVE_TIMING_API?.start!=="function")throw Error("No está disponible la sincronización en vivo. Recargá la página.");return window.TORITO_LIVE_TIMING_API.start(payload);}
-function showPlayerLink(mode,sessionId){const suffix=mode==="individual"?"Individual":"Grupal",box=$("campoEnlaceJugadoras"+suffix),link=$("campoUrlJugadoras"+suffix),code=$("campoCodigoJugadoras"+suffix);if(!box||!link||!code)return;const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);link.href=url.href;code.textContent=sessionId;const copy=$("campoCopiarEnlace"+suffix);if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);copy.textContent="Enlace copiado";}catch(_){copy.textContent="Copiá el enlace desde Abrir Modo Jugadora";}};box.hidden=false;}
+function showPlayerLink(mode,sessionId){const suffix=mode==="individual"?"Individual":"Grupal",box=$("campoEnlaceJugadoras"+suffix),link=$("campoUrlJugadoras"+suffix),code=$("campoCodigoJugadoras"+suffix);if(!box||!link||!code)return;const url=new URL("TORITO-tiempos.html",location.href);url.searchParams.set("sesion",sessionId);link.href=url.href;code.textContent=sessionId;const copy=$("campoCopiarEnlace"+suffix);if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);copy.textContent="Enlace copiado";}catch(_){copy.textContent="Copiá el enlace desde Abrir Modo Jugadora";}};box.hidden=false;}
 function tabs(){
  const items=[
   {tab:$("tabCampoIndividual"),panel:$("campoIndividual"),key:"individual"},
@@ -87,8 +87,7 @@ function group(){
   showPlayerLink("grupal",sessionId);
   if(codeBox)codeBox.hidden=false;
   if(codeValue)codeValue.textContent=sessionId;
-  const iframe=$("campoEnVivoJugadora");
-  if(iframe){const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);iframe.src=url.href;}
+  
   if(copyCode)copyCode.onclick=async()=>{try{await navigator.clipboard.writeText(sessionId);copyCode.textContent="Código copiado";}catch(_){copyCode.textContent="No se pudo copiar";}};
  }
  function sync(state="running",closedAt=null){
@@ -321,5 +320,5 @@ function integrarDetalleGPS(){
  window.__campoDetalleGPS=true;
 }
 
-async function init(){for(let i=0;i<100&&(!window.TORITO_PERMISOS||!$("addJugadora"));i++)await wait(150);tabs();if(window.TORITO_PERMISOS?.rol==="jugadora"){const frame=$("campoEnVivoJugadora");if(frame)frame.hidden=false;return;}fill();new MutationObserver(fill).observe($("addJugadora"),{childList:true,subtree:true});$("selectorCategoriaGlobal")?.addEventListener("change",fill);window.addEventListener("torito-permisos-listos",fill);$("campoGrupoBuscar")?.addEventListener("input",()=>renderGroupSelector());$("campoGrupoTodas")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=true);renderGroupSelector();});$("campoGrupoNinguna")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=false);renderGroupSelector();});individual();group();integrarDetalleGPS();console.info("TORITO: captura individual, grupal y En vivo lista.");}
+async function init(){for(let i=0;i<100&&(!window.TORITO_PERMISOS||!$("addJugadora"));i++)await wait(150);tabs();if(window.TORITO_PERMISOS?.rol==="jugadora")return;fill();new MutationObserver(fill).observe($("addJugadora"),{childList:true,subtree:true});$("selectorCategoriaGlobal")?.addEventListener("change",fill);window.addEventListener("torito-permisos-listos",fill);$("campoGrupoBuscar")?.addEventListener("input",()=>renderGroupSelector());$("campoGrupoTodas")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=true);renderGroupSelector();});$("campoGrupoNinguna")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=false);renderGroupSelector();});individual();group();integrarDetalleGPS();console.info("TORITO: captura individual, grupal y En vivo lista.");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
