@@ -1891,6 +1891,20 @@
         return permisosIniciales.puedeEliminar === true;
       }
 
+      function informarErrorJugadoras(error, contexto) {
+        const info = typeof window.TORITO_CLASIFICAR_ERROR === "function"
+          ? window.TORITO_CLASIFICAR_ERROR(error)
+          : { codigo: error?.code || "sin-codigo", titulo: "No se pudo completar la operación" };
+        if (typeof window.TORITO_MOSTRAR_ERROR === "function") {
+          window.TORITO_MOSTRAR_ERROR(error, contexto);
+        } else {
+          console.error("TORITO Jugadoras:", contexto, error);
+          alert((info.titulo || "Error") + " (" + (info.codigo || "sin-codigo") + "). " + (error?.message || ""));
+        }
+        window.TORITO_ESTADO_GUARDADO?.("error", (info.titulo || "Error") + " · " + (info.codigo || "sin-codigo"));
+        return info;
+      }
+
       // Los perfiles no administradores solo consultan las categorías asignadas.
       // Se contemplan los dos nombres históricos del campo para mantener compatibilidad.
       const categoriasConsultaPlantel = [...new Set(
@@ -1923,9 +1937,8 @@
         });
         renderizarJugadoras();
       }, error => {
-        console.error("TORITO Jugadoras: error cargando torito_jugadoras:", error);
+        informarErrorJugadoras(error, "Leer plantel de jugadoras");
         const codigo = error?.code || "sin-codigo";
-        window.TORITO_ESTADO_GUARDADO?.("error", "No se pudo cargar el plantel · " + codigo);
         const mensaje = document.getElementById("mensajeVacio");
         if (mensaje) mensaje.textContent = "No se pudo cargar el plantel desde Firestore (" + codigo + "). " + (error?.message || "Revisá la conexión y los permisos.");
       });
@@ -2229,7 +2242,7 @@
                 ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
                 category: datos.categoria, createdBy: auth.currentUser.uid,
                 createdAt: updatedAt, updatedAt, creadoEn: updatedAt,
-                actualizadoPor: usuarioGuardado, _syncRevision: 1
+                actualizadoEn: updatedAt, actualizadoPor: usuarioGuardado, _syncRevision: 1
               });
             });
           }
@@ -2237,14 +2250,9 @@
           cerrarModal();
         } catch (error) {
           console.error("Error al guardar en la nube:", error);
-          if (error?.code === "torito/conflict") {
-            alert("Esta jugadora fue modificada desde otro dispositivo mientras la estabas editando. No se sobrescribieron esos cambios. Cerrá la ventana, actualizá la lista y volvé a editar.");
-          } else {
-            const codigo = error?.code || "sin-codigo";
-            const detalle = error?.message || String(error);
-            window.TORITO_ESTADO_GUARDADO?.("error", "Error de permisos/red · " + codigo);
-            alert("No se pudieron guardar los datos en Firestore. Tus cambios siguen en el formulario.\nCódigo: " + codigo + "\nDetalle: " + detalle);
-          }
+          informarErrorJugadoras(error, error?.code === "torito/conflict"
+            ? "Conflicto al guardar jugadora"
+            : "Guardar jugadora");
         }
       });
 
@@ -2310,7 +2318,9 @@
             window.TORITO_ESTADO_GUARDADO?.("guardado", "Plantel actualizado en la nube");
           } catch (error) {
             console.error("Error al eliminar de la nube:", error);
-            alert(error?.code === "torito/conflict" ? "La jugadora cambió desde otro dispositivo. No se eliminó. Actualizá la lista y volvé a intentarlo." : "No se pudo eliminar a la jugadora.");
+            informarErrorJugadoras(error, error?.code === "torito/conflict"
+              ? "Conflicto al eliminar jugadora"
+              : "Eliminar jugadora");
           }
         }
       }
