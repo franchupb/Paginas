@@ -302,13 +302,13 @@ service cloud.firestore {
       let p = profileData();
       return activeProfile(p) && data is map && (
         staffCanManageLive(p) && (adminProfile(p) || profileHasCategory(p, data.get('categoria', ''))) ||
-        playerProfile(p) && profileHasCategory(p, data.get('categoria', '')) &&
-          livePlayerIsEnrolled(sessionId, p)
+        playerProfile(p) && data.get('modoVista', 'privado') == 'en_vivo' &&
+          profileHasCategory(p, data.get('categoria', '')) && livePlayerIsEnrolled(sessionId, p)
       );
     }
     function liveSessionSafeData(data) {
       return data is map && data.keys().hasOnly([
-        'sessionId', 'categoria', 'estado', 'modo', 'bloqueActual', 'totalBloques',
+        'sessionId', 'categoria', 'estado', 'modo', 'modoVista', 'bloqueActual', 'totalBloques',
         'distanciaMetros', 'metrosPorPasada', 'areaFuncional', 'descansoSegundos',
         'seriesTotal', 'inicioSesion', 'finSesion', 'blockStartedAt', 'elapsedMs',
         'actualizadoEn', 'updatedAt', 'version'
@@ -342,6 +342,7 @@ service cloud.firestore {
       match /jugadoras/{jugadoraId} {
         allow get: if activeUser() && liveSessionCategoryAllowed(sessionId) && (
           playerProfile(profileData()) &&
+            liveSessionData(sessionId).get('modoVista', 'privado') == 'en_vivo' &&
             profileData().get('jugadoraId', '') == jugadoraId ||
           staffCanManageLive(profileData())
         );
