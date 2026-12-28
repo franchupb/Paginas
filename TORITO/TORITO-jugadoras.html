@@ -1906,7 +1906,10 @@
       const consultaPlantel = permisosIniciales.rol === "admin"
         ? referenciaPlantel
         : categoriasConsultaPlantel.length
-          ? query(referenciaPlantel, where("categoria", "in", categoriasConsultaPlantel))
+          ? query(referenciaPlantel, or(
+              where("categoria", "in", categoriasConsultaPlantel),
+              where("division", "in", categoriasConsultaPlantel)
+            ))
           : null;
 
       // --- ESCUCHAR CAMBIOS EN TIEMPO REAL DESDE FIREBASE ---
