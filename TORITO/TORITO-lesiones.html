@@ -2277,18 +2277,16 @@ function toast(mensaje,error=false){const el=$("toast");el.textContent=mensaje;e
 function leerJSON(clave){try{const raw=localStorage.getItem(clave);return raw?JSON.parse(raw):null;}catch(e){console.warn("No se pudo leer",clave,e);return null;}}
 function guardarRegistros(){
     try{
+        registros=registros.map(r=>({...r,_syncEstado:"pendiente"}));
         localStorage.setItem(STORAGE_KEY,JSON.stringify(registros));
         if(typeof window.sincronizarLesionesNube==="function"){
             window.sincronizarLesionesNube(registros).catch(error=>{
-                console.error("No se pudieron sincronizar las lesiones con Firestore:",error);
-                toast("Cambios guardados en este navegador; la nube no respondió.",true);
+                if(typeof window.TORITO_MOSTRAR_ERROR==="function")window.TORITO_MOSTRAR_ERROR(error,"Guardar expedientes de lesiones");
+                else toast("Cambios guardados localmente; falta confirmación de Firestore.",true);
             });
         }
         return true;
-    }catch(e){
-        toast("No se pudieron guardar los cambios. Revisá el espacio disponible del navegador.",true);
-        return false;
-    }
+    }catch(e){toast("No se pudieron guardar los cambios. Revisá el espacio disponible del navegador.",true);return false;}
 }
 function normalizarRegistro(r){
     if(!r||typeof r!=="object")return null;
@@ -2308,30 +2306,17 @@ function normalizarRegistro(r){
         mecanismo:String(r.mecanismo||"No determinado"),gravedad:String(r.gravedad||"No evaluada"),estado:ESTADOS.includes(r.estado)?r.estado:"Pendiente de evaluación",
         proximoControl:String(r.proximoControl||""),fechaRetorno:String(r.fechaRetorno||""),autorizacionRetorno:String(r.autorizacionRetorno||"No evaluada / no consta"),profesional:String(r.profesional||""),
         descripcion:String(r.descripcion||""),atencionInicial:String(r.atencionInicial||""),restricciones:String(r.restricciones||""),observaciones:String(r.observaciones||""),seguimientos,rutina,
-        creadoEn:String(r.creadoEn||new Date().toISOString()),actualizadoEn:String(r.actualizadoEn||""),_syncRevision:Number.isSafeInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0
+        creadoEn:String(r.creadoEn||new Date().toISOString()),actualizadoEn:String(r.actualizadoEn||""),updatedAt:String(r.updatedAt||""),actualizadoPor:String(r.actualizadoPor||""),_syncRevision:Number.isSafeInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:null,_syncEstado:String(r._syncEstado||"")
     };
 }
 function cargarRegistros(){const v=leerJSON(STORAGE_KEY);registros=Array.isArray(v)?v.map(normalizarRegistro).filter(r=>r&&r.jugadora&&r.fecha):[];}
+window.persistirEstadoSyncLesiones=function(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(registros));actualizarTodo();}catch(e){console.warn("No se pudo persistir la confirmación de Firestore.",e);}};
 
-// Puente de recuperación: combina por ID y mantiene los expedientes locales
-// que todavía no existen en Firestore.
+// La lectura remota no escribe ni fusiona expedientes en conflicto.
 window.aplicarLesionesNube=function(lista){
-    const locales=Array.isArray(registros)?registros:[];
-    const remotos=Array.isArray(lista)?lista.map(normalizarRegistro).filter(r=>r&&r.jugadora&&r.fecha):[];
-    const mapa=new Map(remotos.map(r=>[String(r.id),r]));
-    const pendientes=[];
-    locales.forEach(local=>{
-        const id=String(local.id),remoto=mapa.get(id);
-        if(!remoto){mapa.set(id,local);pendientes.push(local);return;}
-        const tLocal=Date.parse(local.actualizadoEn||local.creadoEn||"")||0;
-        const tNube=Date.parse(remoto.actualizadoEn||remoto.creadoEn||"")||0;
-        if(tLocal>tNube){mapa.set(id,local);pendientes.push(local);}
-    });
-    registros=[...mapa.values()];
-    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(registros));}
-    catch(e){console.warn("No se pudo guardar la copia local combinada de lesiones.",e);}
-    actualizarTodo();
-    return pendientes;
+ const locales=Array.isArray(registros)?registros:[],remotos=Array.isArray(lista)?lista.map(normalizarRegistro).filter(r=>r&&r.jugadora&&r.fecha):[],mapa=new Map(remotos.map(r=>[String(r.id),r])),conflictos=[];
+ locales.forEach(local=>{const id=String(local.id),remoto=mapa.get(id);if(local._syncEstado==="pendiente"){if(!remoto||Number(local._syncRevision||0)!==Number(remoto._syncRevision||0)||(Date.parse(remoto.updatedAt||remoto.actualizadoEn||remoto.creadoEn||"")||0)>(Date.parse(local.updatedAt||local.actualizadoEn||local.creadoEn||"")||0))conflictos.push(local);mapa.set(id,local);return;}if(!remoto){mapa.set(id,local);return;}const lt=Date.parse(local.updatedAt||local.actualizadoEn||local.creadoEn||"")||0,rt=Date.parse(remoto.updatedAt||remoto.actualizadoEn||remoto.creadoEn||"")||0;if(rt>=lt)mapa.set(id,remoto);else{local._syncEstado="pendiente";mapa.set(id,local);conflictos.push(local);}});
+ registros=[...mapa.values()];try{localStorage.setItem(STORAGE_KEY,JSON.stringify(registros));}catch(e){console.warn("No se pudo guardar la copia local.",e);}if(conflictos.length&&typeof window.TORITO_MOSTRAR_ERROR==="function")window.TORITO_MOSTRAR_ERROR(Error("Conflicto de _syncRevision o updatedAt. Se conservó el respaldo local sin fusionar versiones."),"Sincronización de lesiones");actualizarTodo();return [];
 };
 
 /* Lectura flexible de la base actual de Jugadoras.html. No genera jugadoras de ejemplo. */
@@ -2413,7 +2398,7 @@ function renderizarTabla(){
     if(!lista.length){tbody.innerHTML='<tr><td colspan="7" class="tabla-vacia">No hay casos para mostrar con esta categoría y estos filtros.<br>Podés registrar una lesión nueva con el botón de arriba.</td></tr>';}
     else{tbody.innerHTML=lista.map(r=>{
         const dias=diasCaso(r);
-        return `<tr><td>${escapeHTML(fechaBonita(r.fecha))}</td><td><strong>${escapeHTML(r.jugadora)}</strong><br><span class="ayuda-campo">${escapeHTML(r.contexto)}</span></td><td>${escapeHTML(r.zona)}<br><span class="ayuda-campo">${escapeHTML(r.lado)}</span></td><td>${escapeHTML(r.tipo)}</td><td><span class="badge ${estadoBadge(r.estado)}">${escapeHTML(r.estado)}</span></td><td>${dias===null?'—':dias+(dias===1?' día':' días')}</td><td><div class="acciones-fila"><button class="btn btn-secondary btn-small" data-accion="ver" data-id="${escapeHTML(r.id)}" type="button">Detalle</button><button class="btn btn-secondary btn-small" data-accion="editar" data-id="${escapeHTML(r.id)}" type="button">Editar</button><button class="btn btn-danger btn-small" data-accion="eliminar" data-id="${escapeHTML(r.id)}" type="button" aria-label="Eliminar ficha de ${escapeHTML(r.jugadora)}">×</button></div></td></tr>`;
+        return `<tr><td>${escapeHTML(fechaBonita(r.fecha))}</td><td><strong>${escapeHTML(r.jugadora)}</strong><br><span class="ayuda-campo">${escapeHTML(r.contexto)}</span></td><td>${escapeHTML(r.zona)}<br><span class="ayuda-campo">${escapeHTML(r.lado)}</span></td><td>${escapeHTML(r.tipo)}</td><td><span class="badge ${estadoBadge(r.estado)}">${escapeHTML(r.estado)}</span>${r._syncEstado==="pendiente"?' <span class="badge badge-amarillo">Pendiente de nube</span>':''}</td><td>${dias===null?'—':dias+(dias===1?' día':' días')}</td><td><div class="acciones-fila"><button class="btn btn-secondary btn-small" data-accion="ver" data-id="${escapeHTML(r.id)}" type="button">Detalle</button><button class="btn btn-secondary btn-small" data-accion="editar" data-id="${escapeHTML(r.id)}" type="button">Editar</button><button class="btn btn-danger btn-small" data-accion="eliminar" data-id="${escapeHTML(r.id)}" type="button" aria-label="Eliminar ficha de ${escapeHTML(r.jugadora)}">×</button></div></td></tr>`;
     }).join("");}
     $("totalCasos").textContent=`${lista.length} ${lista.length===1?"caso":"casos"}`;
     $("resumenTabla").textContent=`Mostrando ${lista.length} de ${registrosActuales().length} casos de ${categoriaActual()}. Los días son transcurridos desde el incidente; no equivalen necesariamente a días oficiales de baja.`;
@@ -2547,7 +2532,7 @@ $('formLesion').addEventListener('submit',e=>{
     if(!$('zona').value||!$('tipoLesion').value||!$('descripcion').value.trim()){mostrarAviso("Completá zona corporal, tipo/clasificación y la descripción del incidente.");return;}
     const anterior=registros,editando=idEditando!==null,viejo=editando?registros.find(r=>r.id===idEditando):null;
     const estado=viejo?.estado||"Pendiente de evaluación";
-    const nuevo={id:idEditando||crearId(),_syncRevision:Number.isInteger(viejo?._syncRevision)&&viejo._syncRevision>=0?viejo._syncRevision:0,jugadora:jug.nombre,jugadoraId:jug.id,categoria:jug.categoria,fecha,fechaRetorno:viejo?.fechaRetorno||"",contexto:$('contexto').value,zona:$('zona').value.trim(),lado:$('lado').value,tipo:$('tipoLesion').value,mecanismo:$('mecanismo').value,gravedad:$('gravedad').value,estado,autorizacionRetorno:viejo?.autorizacionRetorno||"No evaluada / no consta",profesional:viejo?.profesional||"",descripcion:$('descripcion').value.trim(),atencionInicial:$('atencionInicial').value.trim(),restricciones:$('restricciones').value.trim(),observaciones:$('observaciones').value.trim(),seguimientos:viejo?.seguimientos||[],rutina:viejo?.rutina||[],creadoEn:viejo?.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()};
+    const nuevo={id:idEditando||crearId(),_syncRevision:Number.isInteger(viejo?._syncRevision)&&viejo._syncRevision>=0?viejo._syncRevision:0,_syncEstado:"pendiente",jugadora:jug.nombre,jugadoraId:jug.id,categoria:jug.categoria,fecha,fechaRetorno:viejo?.fechaRetorno||"",contexto:$('contexto').value,zona:$('zona').value.trim(),lado:$('lado').value,tipo:$('tipoLesion').value,mecanismo:$('mecanismo').value,gravedad:$('gravedad').value,estado,autorizacionRetorno:viejo?.autorizacionRetorno||"No evaluada / no consta",profesional:viejo?.profesional||"",descripcion:$('descripcion').value.trim(),atencionInicial:$('atencionInicial').value.trim(),restricciones:$('restricciones').value.trim(),observaciones:$('observaciones').value.trim(),seguimientos:viejo?.seguimientos||[],rutina:viejo?.rutina||[],creadoEn:viejo?.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString(),updatedAt:new Date().toISOString(),actualizadoPor:(typeof obtenerUsuario==="function"?obtenerUsuario():"Usuario")};
     if(editando)registros=registros.map(r=>r.id===idEditando?nuevo:r);else registros=[nuevo,...registros];
     if(!guardarRegistros()){registros=anterior;return;}
     $('panelFormulario').classList.add("oculto");formularioLimpio();actualizarTodo();toast(editando?"Ficha de lesión actualizada.":"Caso registrado correctamente.");$('panelRegistros').scrollIntoView({behavior:"smooth",block:"start"});
@@ -2649,161 +2634,25 @@ iniciar();
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDoc, runTransaction, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-    apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
-    authDomain: "torito-56078.firebaseapp.com",
-    projectId: "torito-56078",
-    storageBucket: "torito-56078.firebasestorage.app",
-    messagingSenderId: "497702302753",
-    appId: "1:497702302753:web:04d419e13ded4b59371f60",
-    measurementId: "G-32VFQHWP5Y"
-};
-
-const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
-const db = getFirestore(app);
-const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
-if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
-const coleccion = collection(db, "torito_lesiones");
-const coleccionJugadoras = collection(db, "torito_jugadoras");
-const esAdmin = permisosIniciales.rol === "admin";
-const categoriasPermitidas = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoriaLesiones).filter(Boolean))];
-function normalizarCategoriaLesiones(valor) {
-    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-function puedeGestionarLesion(registro) {
-    const categoria = registro?.categoria || registro?.division || "";
-    if (!normalizarCategoriaLesiones(categoria)) return false;
-    return esAdmin || categoriasPermitidas.includes(normalizarCategoriaLesiones(categoria));
-}
-function exigirEdicionLesion(registro) {
-    if (permisosIniciales.puedeEditar !== true || !puedeGestionarLesion(registro)) {
-        throw new Error("No tenés permiso para modificar lesiones de esta categoría.");
-    }
-}
-const categoriasOriginalesLesiones = categoriasPermitidas.map(c =>
-    (permisosIniciales.categorias || []).find(x => normalizarCategoriaLesiones(x) === c) || c
-);
-const consultaPorCategoria = (ref, incluirDivision = false) => esAdmin ? ref : categoriasOriginalesLesiones.length
-    ? query(ref, where("categoria", "in", categoriasOriginalesLesiones))
-    : null;
-
-const consultaJugadoras = consultaPorCategoria(coleccionJugadoras, true);
-if (consultaJugadoras) onSnapshot(consultaJugadoras, snapshot => {
-    const lista = snapshot.docs.map(d => ({ id:d.id, ...d.data() }));
-    if (typeof window.aplicarJugadorasNube === "function") {
-        window.aplicarJugadorasNube(lista);
-    }
-}, error => {
-    console.warn("No se pudo leer el plantel de Firestore; se conserva la copia local:", error);
-});
-let inicializado = false;
-let idsNube = new Set();
-const consultaLesiones = consultaPorCategoria(coleccion, true);
-
-window.eliminarLesionFirebase = async function(id, revisionEsperada = 0) {
-    if (id == null || String(id).trim() === "") return;
-    if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
-        throw new Error("Tu perfil no tiene permiso para eliminar lesiones.");
-    }
-    const referencia = doc(db, "torito_lesiones", String(id));
-    await runTransaction(db, async transaccion => {
-        const actual = await transaccion.get(referencia);
-        if (!actual.exists()) return;
-        const registro = { id: actual.id, ...actual.data() };
-        if (!puedeGestionarLesion(registro)) {
-            throw new Error("No podés eliminar un expediente de otra categoría.");
-        }
-        const revisionRemota = Number.isInteger(registro._syncRevision) && registro._syncRevision >= 0 ? registro._syncRevision : 0;
-        if (revisionRemota !== revisionEsperada) {
-            throw new Error("El expediente cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
-        }
-        transaccion.delete(referencia);
-    });
-};
-
-async function guardarLesionConRevision(registro) {
-    const categoriaRegistro = registro?.categoria || registro?.division || "";
-    const registroNormalizado = { ...registro, categoria: categoriaRegistro };
-    exigirEdicionLesion(registroNormalizado);
-    const referencia = doc(db, "torito_lesiones", String(registro.id));
-    const revisionEsperada = Number.isInteger(registroNormalizado._syncRevision) && registroNormalizado._syncRevision >= 0 ? registroNormalizado._syncRevision : 0;
-    const revisionNueva = await runTransaction(db, async transaccion => {
-        const actual = await transaccion.get(referencia);
-        let revision = 0;
-        if (actual.exists()) {
-            const remoto = actual.data() || {};
-            const categoriaRemota = remoto.categoria || remoto.division || "";
-            if (
-                normalizarCategoriaLesiones(categoriaRemota) !==
-                normalizarCategoriaLesiones(registroNormalizado.categoria)
-            ) {
-                throw new Error("El identificador ya pertenece a un expediente de otra categoría. No se sobrescribieron sus datos.");
-            }
-            const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
-            if (revisionRemota !== revisionEsperada) {
-                throw new Error("El expediente cambió desde otro dispositivo. Se conservó la copia local y no se sobrescribió la nube.");
-            }
-            const fechaLocal = Date.parse(registro.actualizadoEn || registro.creadoEn || "");
-            const fechaRemota = Date.parse(remoto.actualizadoEn || remoto.creadoEn || "") || 0;
-            if (fechaRemota > fechaLocal) {
-                throw new Error("Hay una versión más reciente de este expediente en la nube. Se canceló la sobrescritura.");
-            }
-            revision = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0
-                ? remoto._syncRevision
-                : 0;
-        }
-        transaccion.set(referencia, {
-            ...registroNormalizado,
-            categoria: registroNormalizado.categoria || registroNormalizado.division,
-            _syncRevision: revision + 1
-        }, { merge: true });
-        return revision + 1;
-    });
-    registroNormalizado._syncRevision = revisionNueva;
-    registro._syncRevision = revisionNueva;
-    return revisionNueva;
-}
-
-window.sincronizarLesionesNube = async function(lista) {
-    if (permisosIniciales.puedeEditar !== true) {
-        throw new Error("Tu perfil no tiene permiso para editar lesiones.");
-    }
-    // Solo sincroniza registros explícitamente pertenecientes a categorías autorizadas.
-    // No se borran documentos ni se completan categorías desconocidas por inferencia.
-    const actuales = Array.isArray(lista) ? lista : [];
-    for (const registro of actuales) {
-        if (!registro || registro.id == null) continue;
-        await guardarLesionConRevision(registro);
-        idsNube.add(String(registro.id));
-    }
-};
-
-if (consultaLesiones) onSnapshot(consultaLesiones, async snapshot => {
-    const nube = snapshot.docs.map(d => {
-        const datos = d.data() || {};
-        return { id: d.id, ...datos, categoria: datos.categoria || datos.division || "" };
-    }).filter(puedeGestionarLesion);
-    idsNube = new Set(nube.map(r => String(r.id)));
-    if (typeof window.aplicarLesionesNube !== "function") return;
-    const pendientes = window.aplicarLesionesNube(nube);
-    inicializado = true;
-    if (pendientes.length) {
-        try {
-            for (const registro of pendientes) {
-                await guardarLesionConRevision(registro);
-                idsNube.add(String(registro.id));
-            }
-            console.info("TORITO: expedientes locales recuperados en Firestore:", pendientes.length);
-        } catch (error) {
-            console.error("No se pudieron recuperar todos los expedientes locales:", error);
-        }
-    }
-}, error => {
-    console.error("Error al escuchar lesiones en Firestore:", error);
-    if (!inicializado) console.warn("Se conserva la información local de lesiones.");
-});
+import { getFirestore, collection, onSnapshot, doc, runTransaction, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
+const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(firebaseConfig,"torito-auth"),db=getFirestore(app);
+const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;if(!permisosIniciales)throw Error("No se pudo validar el perfil de TORITO.");
+const lesiones=collection(db,"torito_lesiones"),jugadoras=collection(db,"torito_jugadoras"),admin=permisosIniciales.rol==="admin";
+const cats=[...new Set((permisosIniciales.categorias||[]).map(norm).filter(Boolean))];
+function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function permit(r){const c=r?.categoria||r?.division||"";return !!norm(c)&&(admin||cats.includes(norm(c)));}
+function exigir(r){if(permisosIniciales.puedeEditar!==true||!permit(r))throw Error("No tenés permiso para modificar lesiones de esta categoría.");}
+const catNames=cats.map(c=>(permisosIniciales.categorias||[]).find(x=>norm(x)===c)||c),qcat=ref=>admin?ref:(catNames.length?query(ref,where("categoria","in",catNames)):null);
+const qj=qcat(jugadoras);if(qj)onSnapshot(qj,snap=>{const a=snap.docs.map(d=>({id:d.id,...d.data()}));if(typeof window.aplicarJugadorasNube==="function")window.aplicarJugadorasNube(a);},e=>console.warn("No se pudo leer el plantel; se conserva la copia local.",e));
+const ql=qcat(lesiones);
+window.eliminarLesionFirebase=async(id,expected=0)=>{if(id==null||String(id).trim()==="")return;if(permisosIniciales.puedeEliminar!==true&&permisosIniciales.rol!=="admin")throw Error("Tu perfil no tiene permiso para eliminar lesiones.");const ref=doc(db,"torito_lesiones",String(id));await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())return;const r={id:snap.id,...snap.data()};if(!permit(r))throw Error("No podés eliminar un expediente de otra categoría.");const has=Object.prototype.hasOwnProperty.call(r,"_syncRevision"),rev=has?r._syncRevision:0;if(!Number.isSafeInteger(rev)||rev!==expected)throw Error("Conflicto de _syncRevision: se canceló la eliminación y se conservó el respaldo local.");tx.delete(ref);});};
+async function saveOne(r){const category=r?.categoria||r?.division||"",record={...r,categoria:category};exigir(record);const ref=doc(db,"torito_lesiones",String(r.id)),expected=Number.isSafeInteger(record._syncRevision)&&record._syncRevision>=0?record._syncRevision:0,now=new Date().toISOString();let user="Usuario";try{const raw=localStorage.getItem("usuarioTORITO");if(raw){const u=JSON.parse(raw);user=typeof u==="string"?u:(u.nombreCompleto||u.nombre||u.usuario||u.username||"Usuario");}}catch(_){}
+const revision=await runTransaction(db,async tx=>{const snap=await tx.get(ref);let rev=0;if(snap.exists()){const remote=snap.data()||{},rc=remote.categoria||remote.division||"";if(norm(rc)!==norm(record.categoria))throw Error("El identificador ya pertenece a otra categoría; no se sobrescribieron sus datos.");const has=Object.prototype.hasOwnProperty.call(remote,"_syncRevision");if(has){if(!Number.isSafeInteger(remote._syncRevision)||remote._syncRevision!==expected)throw Error("Conflicto de _syncRevision. Se conservó el respaldo local.");rev=remote._syncRevision;}else{const lt=Date.parse(record.updatedAt||record.actualizadoEn||record.creadoEn||"")||0,rt=Date.parse(remote.updatedAt||remote.actualizadoEn||remote.creadoEn||"")||0;if(expected!==0||rt>lt)throw Error("Conflicto histórico: falta _syncRevision o updatedAt remoto es posterior. Se conservó el respaldo local.");rev=0;}const lt=Date.parse(record.updatedAt||record.actualizadoEn||record.creadoEn||"")||0,rt=Date.parse(remote.updatedAt||remote.actualizadoEn||remote.creadoEn||"")||0;if(rt>lt)throw Error("Conflicto de updatedAt: hay una versión remota posterior. Se conservó el respaldo local.");}
+tx.set(ref,{...record,categoria:record.categoria||record.division,_syncRevision:rev+1,updatedAt:now,actualizadoEn:now,actualizadoPor:user},{merge:true});return rev+1;});
+r._syncRevision=revision;r.updatedAt=now;r.actualizadoEn=now;r.actualizadoPor=user;r._syncEstado="sincronizado";return revision;}
+window.sincronizarLesionesNube=async lista=>{if(permisosIniciales.puedeEditar!==true)throw Error("Tu perfil no tiene permiso para editar lesiones.");for(const r of(Array.isArray(lista)?lista:[])){if(!r||r.id==null||r._syncEstado!=="pendiente")continue;try{await saveOne(r);if(typeof window.persistirEstadoSyncLesiones==="function")window.persistirEstadoSyncLesiones();}catch(e){if(typeof window.TORITO_MOSTRAR_ERROR==="function")window.TORITO_MOSTRAR_ERROR(e,"Guardar expediente de lesiones");throw e;}}};
+if(ql)onSnapshot(ql,snap=>{const nube=snap.docs.map(d=>{const x=d.data()||{};return{id:d.id,...x,categoria:x.categoria||x.division||""};}).filter(permit);if(typeof window.aplicarLesionesNube==="function")window.aplicarLesionesNube(nube);},e=>{if(typeof window.TORITO_MOSTRAR_ERROR==="function")window.TORITO_MOSTRAR_ERROR(e,"Leer expedientes de lesiones");else console.error(e);});
 </script>
 
 <script type="module" src="TORITO-layout.js?v=20261227-theme2"></script>
