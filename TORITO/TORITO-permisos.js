@@ -28,6 +28,7 @@
     "torito-gimnasio.html",
     "torito-partidos.html",
     "torito-testeos.html",
+    "torito-tiempos.html",
     "torito-pruebas.html",
     "torito-encuestas.html",
     "torito-estadisticas.html",
@@ -403,6 +404,23 @@
           const el = document.getElementById(id);
           if (el) el.hidden = true;
         });
+      }
+      // Tiempos: las jugadoras solo pueden usar el modo En vivo.
+      if (pagina === "torito-tiempos.html") {
+        const ocultar = selector => document.querySelectorAll(selector).forEach(el => { el.hidden = true; });
+        ocultar(".selector-categoria-principal, .metricas, #avisoCategoria, #panelFormulario, #panelRegistros, #panelComparativaGeneral, #panelCapturaCampo .campo-tab:not(#tabCampoEnVivo), #campoIndividual, #campoGrupal");
+        const contenido = document.getElementById("contenidoCategoria");
+        const captura = document.getElementById("panelCapturaCampo");
+        const tab = document.getElementById("tabCampoEnVivo");
+        const vista = document.getElementById("campoEnVivo");
+        contenido?.classList.remove("oculto");
+        if (captura) captura.hidden = false;
+        if (tab) { tab.hidden = false; tab.classList.add("activo"); tab.setAttribute("aria-selected", "true"); }
+        if (vista) { vista.hidden = false; vista.classList.remove("oculto"); }
+        const titulo = document.querySelector(".page-heading");
+        if (titulo) titulo.hidden = true;
+        const encabezado = captura?.querySelector(".panel-cabecera");
+        if (encabezado) encabezado.hidden = true;
       }
       // Testeos: para las jugadoras se muestra exclusivamente la pestaña Estadísticas.
       if (pagina === "torito-testeos.html") {
