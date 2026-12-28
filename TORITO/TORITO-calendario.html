@@ -2584,7 +2584,7 @@ const mesesAbreviados = [
 
 const parametrosCalendarioInicio = new URLSearchParams(location.search);
 const fechaInicialCalendario = parametrosCalendarioInicio.get("fecha") || "";
-const fechaInicialValida = /^\\d{4}-\\d{2}-\\d{2}$/.test(fechaInicialCalendario) &&
+const fechaInicialValida = /^\d{4}-\d{2}-\d{2}$/.test(fechaInicialCalendario) &&
   !Number.isNaN(new Date(fechaInicialCalendario + "T12:00:00").getTime());
 let fechaActual = fechaInicialValida
   ? new Date(Number(fechaInicialCalendario.slice(0,4)), Number(fechaInicialCalendario.slice(5,7))-1, 1)
