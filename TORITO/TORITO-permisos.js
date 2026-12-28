@@ -410,6 +410,7 @@
         const ocultar = selector => document.querySelectorAll(selector).forEach(el => { el.hidden = true; });
         ocultar(".selector-categoria-principal, .metricas, #avisoCategoria, #panelFormulario, #panelRegistros, #panelComparativaGeneral, #panelCapturaCampo .campo-tab:not(#tabCampoEnVivo), #campoIndividual, #campoGrupal");
         const contenido = document.getElementById("contenidoCategoria");
+        if (contenido) Array.from(contenido.children).forEach(el => { if (el.id !== "panelCapturaCampo") el.hidden = true; });
         const captura = document.getElementById("panelCapturaCampo");
         const tab = document.getElementById("tabCampoEnVivo");
         const vista = document.getElementById("campoEnVivo");
