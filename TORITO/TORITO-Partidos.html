@@ -2997,7 +2997,7 @@ async function guardarPartidoEnNube(partido) {
         const revisionEsperada = Number.isSafeInteger(partido._syncRevision) && partido._syncRevision >= 0
             ? partido._syncRevision
             : 0;
-        const revisionNueva = await runTransaction(db, async transaccion => {
+        const resultadoTransaccion = await runTransaction(db, async transaccion => {
             const existente = await transaccion.get(referencia);
             const datosExistentes = existente.exists() ? (existente.data() || {}) : {};
             if (existente.exists()) {
@@ -3026,8 +3026,10 @@ async function guardarPartidoEnNube(partido) {
                 actualizadoPor: usuarioGuardado,
                 actualizadoEl: new Date().toISOString()
             });
-            return siguiente;
+            return { revision: siguiente, convocatorias: convocatoriasFinales };
         });
+        const revisionNueva = resultadoTransaccion.revision;
+        partido.convocatorias = resultadoTransaccion.convocatorias;
         partido._syncRevision = revisionNueva;
         const indiceGuardado = partidos.findIndex(p => String(p.id) === String(partido.id));
         if (indiceGuardado >= 0) partidos[indiceGuardado]._syncRevision = revisionNueva;
