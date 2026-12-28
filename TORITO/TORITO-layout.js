@@ -517,6 +517,99 @@
     body[data-torito-theme="dark"] .barra-superior { background:#191c21 !important;border-color:#353a43 !important; }
     body[data-torito-theme="dark"] .barra-superior .boton-menu,
     body[data-torito-theme="dark"] .accion-cerrar-perfil { background:#252a32 !important;color:#f2f3f5 !important; }
+    /* Cobertura de superficies de los módulos: evita fondos claros heredados */
+    body[data-torito-theme="dark"] .contenedor,
+    body[data-torito-theme="dark"] main,
+    body[data-torito-theme="dark"] .main,
+    body[data-torito-theme="dark"] .contenido,
+    body[data-torito-theme="dark"] .contenido-principal,
+    body[data-torito-theme="dark"] .panel,
+    body[data-torito-theme="dark"] .panel-card,
+    body[data-torito-theme="dark"] .card,
+    body[data-torito-theme="dark"] .stat,
+    body[data-torito-theme="dark"] .stat-card,
+    body[data-torito-theme="dark"] .workspace > *,
+    body[data-torito-theme="dark"] .tabview,
+    body[data-torito-theme="dark"] .tab-panel,
+    body[data-torito-theme="dark"] .tabs,
+    body[data-torito-theme="dark"] .filters,
+    body[data-torito-theme="dark"] .filter-bar,
+    body[data-torito-theme="dark"] .list,
+    body[data-torito-theme="dark"] .list-item,
+    body[data-torito-theme="dark"] .item,
+    body[data-torito-theme="dark"] .exercise-card,
+    body[data-torito-theme="dark"] .exercise-item,
+    body[data-torito-theme="dark"] .detail,
+    body[data-torito-theme="dark"] .empty,
+    body[data-torito-theme="dark"] .section-note,
+    body[data-torito-theme="dark"] .board-tools,
+    body[data-torito-theme="dark"] .controlbar,
+    body[data-torito-theme="dark"] .toolrail,
+    body[data-torito-theme="dark"] .pitch-stage,
+    body[data-torito-theme="dark"] .table-wrap,
+    body[data-torito-theme="dark"] .table-container,
+    body[data-torito-theme="dark"] .tabla-contenedor,
+    body[data-torito-theme="dark"] .modal,
+    body[data-torito-theme="dark"] .modal-card,
+    body[data-torito-theme="dark"] .modal-body,
+    body[data-torito-theme="dark"] .modal-content,
+    body[data-torito-theme="dark"] .form-modal-card,
+    body[data-torito-theme="dark"] .informe-modal-card,
+    body[data-torito-theme="dark"] .drawer,
+    body[data-torito-theme="dark"] .drawer-panel,
+    body[data-torito-theme="dark"] .panel-lateral {
+      background-color:#1d2026 !important;
+      color:#edf0f4 !important;
+      border-color:#353a43 !important;
+      box-shadow:0 8px 28px #0005;
+    }
+    body[data-torito-theme="dark"] .contenedor,
+    body[data-torito-theme="dark"] main,
+    body[data-torito-theme="dark"] .main {
+      background-color:#15171b !important;
+    }
+    body[data-torito-theme="dark"] table,
+    body[data-torito-theme="dark"] thead,
+    body[data-torito-theme="dark"] tbody,
+    body[data-torito-theme="dark"] tr,
+    body[data-torito-theme="dark"] td,
+    body[data-torito-theme="dark"] th {
+      border-color:#353a43 !important;
+    }
+    body[data-torito-theme="dark"] th { background:#252a32 !important;color:#f2f3f5 !important; }
+    body[data-torito-theme="dark"] td { background:#1d2026 !important;color:#e4e8ee !important; }
+    body[data-torito-theme="dark"] input::placeholder,
+    body[data-torito-theme="dark"] textarea::placeholder { color:#929aa6 !important; }
+    body[data-torito-theme="dark"] option { background:#252a32 !important;color:#f2f3f5 !important; }
+    body[data-torito-theme="dark"] .btn-light,
+    body[data-torito-theme="dark"] .light,
+    body[data-torito-theme="dark"] .tool,
+    body[data-torito-theme="dark"] .icon-btn,
+    body[data-torito-theme="dark"] .tab:not(.active) {
+      background:#252a32 !important;color:#e9edf2 !important;border-color:#454c57 !important;
+    }
+    body[data-torito-theme="dark"] .empty,
+    body[data-torito-theme="dark"] .status,
+    body[data-torito-theme="dark"] .estado,
+    body[data-torito-theme="dark"] .board-help { background:#252a32 !important;color:#b9c0ca !important; }
+    body[data-torito-theme="dark"] .item,
+    body[data-torito-theme="dark"] .section-kicker,
+    body[data-torito-theme="dark"] .panel-head,
+    body[data-torito-theme="dark"] .modal-head { border-color:#353a43 !important; }
+    body[data-torito-theme="dark"] .muted,
+    body[data-torito-theme="dark"] .subtexto,
+    body[data-torito-theme="dark"] .helper,
+    body[data-torito-theme="dark"] .count,
+    body[data-torito-theme="dark"] .empty { color:#aeb4bf !important; }
+    body[data-torito-theme="dark"] .modal-backdrop,
+    body[data-torito-theme="dark"] .form-modal,
+    body[data-torito-theme="dark"] .informe-modal { background:rgba(0,0,0,.68) !important; }
+    body[data-torito-theme="dark"] .hero-library,
+    body[data-torito-theme="dark"] .page-heading { color:#fff !important; }
+    body[data-torito-theme="dark"] .hero-library *,
+    body[data-torito-theme="dark"] .page-heading * { color:inherit; }
+    body[data-torito-theme="dark"] .hero-library .hero-copy>p,
+    body[data-torito-theme="dark"] .page-heading p { color:#fffde0 !important; }
     body[data-torito-theme="dark"] .logo-superior,
     body[data-torito-theme="dark"] .logo-club,
     body[data-torito-theme="dark"] .identidad-club img { background:transparent !important; }
@@ -842,6 +935,7 @@
       document.documentElement.dataset.toritoTheme = tema;
       temaBtn.textContent = tema === "dark" ? "☀" : "☾";
       temaBtn.setAttribute("aria-pressed", String(tema === "dark"));
+      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content", tema === "dark" ? "#15171b" : "#f47721"));
       try { localStorage.setItem("toritoTema", tema); } catch (_) {}
     };
     let temaGuardado = "dark";
