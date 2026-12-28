@@ -2439,7 +2439,10 @@ button:disabled {
 .temporada-dia:focus-within{outline:2px solid #f7a36c;outline-offset:2px}
 .temporada-dias-ayuda{margin:8px 0 0;color:#737984;font-size:11px;line-height:1.45}
 @media(max-width:760px){.contenido>.cabecera-pagina{min-height:160px;padding:25px 21px;border-radius:18px}.contenido>.cabecera-pagina h2{font-size:27px}.contenido>.cabecera-pagina .descripcion-pagina{font-size:13px}.temporada-dia{min-width:calc(25% - 6px);flex:1}}
-.torito-usb-plan-backup{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px!important}.torito-usb-plan-copy{display:grid;gap:5px;min-width:220px;flex:1}.torito-usb-plan-copy strong{font-size:13px;color:#263b59}.torito-usb-plan-copy small,.torito-usb-plan-backup>p{font-size:11px;line-height:1.45;color:#707782}.torito-usb-plan-actions{display:flex;gap:8px;flex-wrap:wrap}.torito-usb-plan-actions button{padding:9px 12px!important;min-height:36px}.torito-usb-plan-backup>p{width:100%;margin:0}</style>
+.torito-usb-plan-backup{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px!important}.torito-usb-plan-copy{display:grid;gap:5px;min-width:220px;flex:1}.torito-usb-plan-copy strong{font-size:13px;color:#263b59}.torito-usb-plan-copy small,.torito-usb-plan-backup>p{font-size:11px;line-height:1.45;color:#707782}.torito-usb-plan-actions{display:flex;gap:8px;flex-wrap:wrap}.torito-usb-plan-actions button{padding:9px 12px!important;min-height:36px}.torito-usb-plan-backup>p{width:100%;margin:0}
+.plan-ejercicio-no-disponible{display:block;margin:6px 0;padding:7px 9px;border:1px solid #d69a42;border-radius:7px;background:#fff4df;color:#80520c;font-size:11px;line-height:1.4}
+html[data-torito-tema="oscuro"] .plan-ejercicio-no-disponible{border-color:#92702c;background:#493719;color:#ffe09a}
+</style>
 <script src="TORITO-permisos.js?v=20261227-integral1"></script>
 
 
@@ -2963,11 +2966,19 @@ window.firebasePlanificacionReady = (async () => {
     try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     if (!categoria || !claveSemana || !registro || typeof registro !== "object") return Promise.reject(new Error("Faltan datos de categoría o semana para sincronizar."));
     const copia = JSON.parse(JSON.stringify(registro));
-    const limpiarReferenciaImagen = ejercicio => { if (ejercicio && typeof ejercicio === "object") { delete ejercicio.boardBackground; delete ejercicio.boardData; } };
+    const compactarEjercicio = ejercicio => {
+      const id = String(ejercicio?.id || "").trim();
+      return id ? { id } : null;
+    };
     (Array.isArray(copia.sesiones) ? copia.sesiones : []).forEach(sesion => {
-      limpiarReferenciaImagen(sesion.ecEjercicioBiblioteca); limpiarReferenciaImagen(sesion.activacionEjercicioBiblioteca);
-      (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));
-      (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));
+      if (sesion.ecEjercicioBiblioteca) sesion.ecEjercicioBiblioteca = compactarEjercicio(sesion.ecEjercicioBiblioteca);
+      if (sesion.activacionEjercicioBiblioteca) sesion.activacionEjercicioBiblioteca = compactarEjercicio(sesion.activacionEjercicioBiblioteca);
+      (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => {
+        if (bloque?.ejercicioBiblioteca) bloque.ejercicioBiblioteca = compactarEjercicio(bloque.ejercicioBiblioteca);
+      });
+      (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => {
+        if (bloque?.ejercicioBiblioteca) bloque.ejercicioBiblioteca = compactarEjercicio(bloque.ejercicioBiblioteca);
+      });
     });
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
@@ -3012,6 +3023,20 @@ window.firebasePlanificacionReady = (async () => {
     try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     if (!categoria || !claveSemana || !registro || typeof registro !== "object") return Promise.reject(new Error("Faltan datos para restaurar el microciclo."));
     const destino = referenciaCategoriaPlanificacion(categoria), copia = JSON.parse(JSON.stringify(registro));
+    const compactarEjercicioImportado = ejercicio => {
+      const id = String(ejercicio?.id || "").trim();
+      return id ? { id } : null;
+    };
+    (Array.isArray(copia.sesiones) ? copia.sesiones : []).forEach(sesion => {
+      if (sesion.ecEjercicioBiblioteca) sesion.ecEjercicioBiblioteca = compactarEjercicioImportado(sesion.ecEjercicioBiblioteca);
+      if (sesion.activacionEjercicioBiblioteca) sesion.activacionEjercicioBiblioteca = compactarEjercicioImportado(sesion.activacionEjercicioBiblioteca);
+      (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => {
+        if (bloque?.ejercicioBiblioteca) bloque.ejercicioBiblioteca = compactarEjercicioImportado(bloque.ejercicioBiblioteca);
+      });
+      (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => {
+        if (bloque?.ejercicioBiblioteca) bloque.ejercicioBiblioteca = compactarEjercicioImportado(bloque.ejercicioBiblioteca);
+      });
+    });
     colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
@@ -3153,7 +3178,15 @@ function normalizarEjercicioBiblioteca(ejercicio) {
   if (!ejercicio || typeof ejercicio !== "object") return null;
   const id = String(ejercicio.id || "").trim();
   const nombre = String(ejercicio.nombre || "").trim();
-  if (!id || !nombre) return null;
+  if (!id) return null;
+  if (!nombre) {
+    const catalogado = catalogoEjerciciosBiblioteca.find(item => String(item.id) === id);
+    if (catalogado) return normalizarEjercicioBiblioteca(catalogado);
+    return { id, nombre: "Ejercicio eliminado", categoria: "", area: "", areaKey: "tactico",
+      subcategoria: "", duracion: "", objetivo: "", desarrollo: "", organizacion: "",
+      espacio: "", intensidad: "", materiales: "", variantes: "", boardBackground: "",
+      boardData: [], noDisponible: true };
+  }
   return {
     id, nombre,
     categoria: String(ejercicio.categoria || ""),
@@ -3185,23 +3218,42 @@ function normalizarCategoriaEjercicio(valor) {
 async function cargarCatalogoEjerciciosBiblioteca(categoria) {
   const version = ++versionCargaEjerciciosBiblioteca;
   catalogoEjerciciosBibliotecaError = false;
+  const categoriaBuscada = normalizarCategoriaEjercicio(categoria);
+  const registros = new Map(catalogoEjerciciosBiblioteca.map(item => [String(item.id), item]));
   try {
+    // La caché local de Biblioteca permite resolver referencias sin red y
+    // conserva el contenido histórico si un ejercicio ya no está en Firestore.
+    try {
+      const locales = JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1") || "[]");
+      if (Array.isArray(locales)) locales.forEach(item => {
+        const normalizado = normalizarEjercicioBiblioteca(item);
+        if (normalizado && ["tactico", "fisica"].includes(normalizado.areaKey) &&
+            ["todas", categoriaBuscada].includes(normalizarCategoriaEjercicio(normalizado.categoria))) {
+          registros.set(String(normalizado.id), normalizado);
+        }
+      });
+    } catch (error) {
+      console.warn("No se pudo leer la caché local de Biblioteca para Planificación:", error);
+    }
     if (typeof window.cargarEjerciciosBibliotecaNube !== "function") {
       throw new Error("La conexión con la Biblioteca todavía no está disponible.");
     }
     const ejercicios = await window.cargarEjerciciosBibliotecaNube(categoria);
     if (version !== versionCargaEjerciciosBiblioteca) return;
-    const categoriaBuscada = normalizarCategoriaEjercicio(categoria);
-    catalogoEjerciciosBiblioteca = (Array.isArray(ejercicios) ? ejercicios : [])
-      .map(normalizarEjercicioBiblioteca)
-      .filter(ejercicio => ejercicio &&
-        ["tactico", "fisica"].includes(ejercicio.areaKey) &&
-        ["todas", categoriaBuscada].includes(normalizarCategoriaEjercicio(ejercicio.categoria)))
+    (Array.isArray(ejercicios) ? ejercicios : []).forEach(item => {
+      const normalizado = normalizarEjercicioBiblioteca(item);
+      if (normalizado && ["tactico", "fisica"].includes(normalizado.areaKey) &&
+          ["todas", categoriaBuscada].includes(normalizarCategoriaEjercicio(normalizado.categoria))) {
+        registros.set(String(normalizado.id), normalizado);
+      }
+    });
+    catalogoEjerciciosBiblioteca = [...registros.values()]
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   } catch (error) {
     if (version !== versionCargaEjerciciosBiblioteca) return;
     catalogoEjerciciosBibliotecaError = true;
-    catalogoEjerciciosBiblioteca = [];
+    catalogoEjerciciosBiblioteca = [...registros.values()]
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     console.warn("No se pudo cargar la Biblioteca de ejercicios para Planificación:", error);
   }
 }
@@ -3228,6 +3280,7 @@ function renderizarFichaEjercicioBiblioteca(ejercicio, titulo = "EJERCICIO DE LA
     <div class="plan-ejercicio-vinculado">
       <div class="plan-ejercicio-vinculado-etiqueta">${escaparHTML(titulo)}</div>
       <strong>${escaparHTML(seleccionado.nombre)}</strong>
+      ${seleccionado.noDisponible ? '<small class="plan-ejercicio-no-disponible">⚠ Este ejercicio ya no está en la Biblioteca. La referencia se conservó; revisá el respaldo o elegí otro ejercicio.</small>' : ""}
       ${imagenHTML}
       ${detalles.length ? `<p>${detalles.map(escaparHTML).join("<br>")}</p>` : ""}
       ${seleccionado.variantes ? `<small>Variantes: ${escaparHTML(seleccionado.variantes)}</small>` : ""}
@@ -7784,6 +7837,36 @@ async function inicializarPlanificacion() {
     await window.firebasePlanificacionReady;
 
     const datosNube = await window.cargarPlanificacionNube();
+    // Resolver las referencias contra Biblioteca antes de combinar con la copia local.
+    for (const categoriaNube of Object.keys(datosNube || {})) {
+      await cargarCatalogoEjerciciosBiblioteca(categoriaNube);
+      const semanasNube = datosNube[categoriaNube] || {};
+      Object.values(semanasNube).forEach(registro => {
+        (Array.isArray(registro?.sesiones) ? registro.sesiones : []).forEach(sesion => {
+          const resolver = ejercicio => {
+            const id = String(ejercicio?.id || "").trim();
+            if (!id) return ejercicio;
+            if (ejercicio.nombre) return ejercicio; // Histórico embebido: conservar aunque el original ya no exista.
+            const catalogado = catalogoEjerciciosBiblioteca.find(item => String(item.id) === id);
+            return catalogado ? { ...catalogado } : {
+              id, nombre: "Ejercicio eliminado", categoria: categoriaNube,
+              area: "", areaKey: "tactico", subcategoria: "", duracion: "",
+              objetivo: "", desarrollo: "", organizacion: "", espacio: "",
+              intensidad: "", materiales: "", variantes: "", boardBackground: "",
+              boardData: [], noDisponible: true
+            };
+          };
+          sesion.ecEjercicioBiblioteca = resolver(sesion.ecEjercicioBiblioteca);
+          sesion.activacionEjercicioBiblioteca = resolver(sesion.activacionEjercicioBiblioteca);
+          (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => {
+            if (bloque?.ejercicioBiblioteca) bloque.ejercicioBiblioteca = resolver(bloque.ejercicioBiblioteca);
+          });
+          (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => {
+            if (bloque?.ejercicioBiblioteca) bloque.ejercicioBiblioteca = resolver(bloque.ejercicioBiblioteca);
+          });
+        });
+      });
+    }
     // Una respuesta correcta habilita la sincronización, aunque el documento aún no exista.
     planificacionNubeLista = true;
     const datosLocales = cargarAlmacen();
