@@ -1347,7 +1347,7 @@ tbody tr:hover td.fija-izquierda {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, collection, getDocs, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, or, runTransaction, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONEXIÓN A FIRESTORE (TORITO)
@@ -1549,7 +1549,10 @@ async function sincronizarJugadorasDesdeBase() {
   if (lista.length === 0) {
     const rawLocal = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
     if (rawLocal) {
-      try { const local = JSON.parse(rawLocal); lista = Array.isArray(local) ? local.filter(j => puedeVerCategoriaEstadisticas(j?.categoria || j?.division)) : []; } catch (e) {}
+      try { const local = JSON.parse(rawLocal); lista = Array.isArray(local) ? local.filter(j => puedeVerCategoriaEstadisticas(j?.categoria || j?.division)) : []; } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
     }
   }
 
@@ -1836,6 +1839,213 @@ window.cerrarFichaJugadora = function() {
 };
 
 /* --- EXTRAER PARTIDOS DE TORITO-Partidos.html --- */
+
+function normalizarCampoMigracion(valor) {
+  return String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function hashDeterministaMigracion(texto) {
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b9;
+  for (let i = 0; i < texto.length; i++) {
+    const codigo = texto.charCodeAt(i);
+    a = Math.imul(a ^ codigo, 0x01000193) >>> 0;
+    b = Math.imul(b ^ (codigo + i), 0x85ebca6b) >>> 0;
+  }
+  return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+}
+
+function obtenerIdentidadMigracionPartido(partido) {
+  const categoria = String(partido.categoria || partido.division || partido.category || "").trim();
+  const fecha = String(partido.fecha || partido.dia || partido.fechaPartido || "").trim();
+  const competencia = String(partido.competencia || partido.torneo || partido.campeonato || "Sin competencia").trim();
+  const rival = String(partido.rival || partido.equipoRival || partido.contrincante || "").trim();
+  const condicion = String(partido.condicion || partido.localia || partido.localVisitante || "").trim();
+  const jornada = String(partido.jornada || partido.numeroJornada || partido.fechaNumero || "").trim();
+  const base = [normalizarCampoMigracion(categoria), normalizarCampoMigracion(fecha),
+    normalizarCampoMigracion(competencia), normalizarCampoMigracion(rival)].join("|");
+  const identidad = [base, normalizarCampoMigracion(condicion), normalizarCampoMigracion(jornada)].join("|");
+  return { categoria, fecha, competencia, rival, condicion, jornada, base, identidad };
+}
+
+window.migrarEstadisticasLocalAFirestore = async function () {
+  const reporteMigracion = {
+    ok: false,
+    encontrados: 0,
+    migrados: 0,
+    yaExistian: 0,
+    omitidos: 0,
+    errores: [],
+    partidosAmbiguos: [],
+    requiereRevisionManual: false,
+    marcasConfirmadas: []
+  };
+  if (!nubeActiva || !db) {
+    const error = new Error("Firestore no está disponible para migrar las estadísticas.");
+    error.code = "unavailable";
+    window.TORITO_MOSTRAR_ERROR?.(error, "migración de estadísticas");
+    reporteMigracion.errores.push({ codigo: error.code, mensaje: error.message });
+    return reporteMigracion;
+  }
+  if (!permisosEstadisticas || (!esAdminEstadisticas && !categoriasPermitidasEstadisticas.length)) {
+    const error = new Error("El perfil no tiene categorías habilitadas para migrar estadísticas.");
+    error.code = "permission-denied";
+    window.TORITO_MOSTRAR_ERROR?.(error, "migración de estadísticas");
+    reporteMigracion.errores.push({ codigo: error.code, mensaje: error.message });
+    return reporteMigracion;
+  }
+
+  const clavesOrigen = ["partidosTORITO", "registroPartidosTORITO", "fixtureTORITO", "partidosJugadosTORITO"];
+  const candidatos = [];
+  for (const clave of clavesOrigen) {
+    const raw = localStorage.getItem(clave);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        reporteMigracion.errores.push({ origen: clave, mensaje: "La fuente local no contiene una lista de partidos." });
+        continue;
+      }
+      parsed.forEach((partido, indice) => {
+        if (!partido || typeof partido !== "object") return;
+        const identidad = obtenerIdentidadMigracionPartido(partido);
+        if (!puedeVerCategoriaEstadisticas(identidad.categoria)) return;
+        candidatos.push({ partido, clave, indice, identidad });
+      });
+    } catch (error) {
+      window.TORITO_CLASIFICAR_ERROR?.(error);
+      console.warn("TORITO Estadísticas: no se pudo leer una fuente local.", clave, error);
+      reporteMigracion.errores.push({ origen: clave, mensaje: "No se pudo interpretar el contenido local." });
+    }
+  }
+
+  reporteMigracion.encontrados = candidatos.length;
+  const gruposBase = new Map();
+  candidatos.forEach(item => {
+    const grupo = gruposBase.get(item.identidad.base) || [];
+    grupo.push(item);
+    gruposBase.set(item.identidad.base, grupo);
+  });
+
+  const ambiguos = new Set();
+  gruposBase.forEach(grupo => {
+    const sinDesempate = grupo.filter(item => !item.identidad.condicion && !item.identidad.jornada);
+    if (sinDesempate.length > 1) {
+      sinDesempate.forEach(item => ambiguos.add(item));
+    }
+  });
+
+  ambiguos.forEach(item => {
+    reporteMigracion.requiereRevisionManual = true;
+    reporteMigracion.omitidos++;
+    reporteMigracion.partidosAmbiguos.push({
+      origen: item.clave,
+      indice: item.indice,
+      categoria: item.identidad.categoria,
+      fecha: item.identidad.fecha,
+      competencia: item.identidad.competencia,
+      rival: item.identidad.rival,
+      motivo: "Hay más de un partido con la misma categoría, fecha, competencia y rival, sin condición ni jornada para distinguirlos."
+    });
+  });
+
+  const lotes = new Map();
+  candidatos.filter(item => !ambiguos.has(item)).forEach(item => {
+    const i = item.identidad;
+    if (!i.categoria || !i.fecha || !i.rival) {
+      reporteMigracion.requiereRevisionManual = true;
+      reporteMigracion.omitidos++;
+      reporteMigracion.partidosAmbiguos.push({
+        origen: item.clave, indice: item.indice, categoria: i.categoria,
+        fecha: i.fecha, competencia: i.competencia, rival: i.rival,
+        motivo: "Faltan categoría, fecha o rival para construir una identidad segura."
+      });
+      return;
+    }
+    const claveLote = normalizarCampoMigracion(i.categoria) + "|" + normalizarCampoMigracion(i.competencia);
+    const lista = lotes.get(claveLote) || [];
+    lista.push(item);
+    lotes.set(claveLote, lista);
+  });
+
+  for (const [claveLote, lista] of lotes) {
+    const primera = lista[0].identidad;
+    const categoriaClave = normalizarCampoMigracion(primera.categoria).replace(/[^a-z0-9]+/g, "_");
+    const competenciaClave = normalizarCampoMigracion(primera.competencia).replace(/[^a-z0-9]+/g, "_");
+    const marca = "torito_estadisticas_migracion_v1_" + categoriaClave + "_" + competenciaClave;
+    if (localStorage.getItem(marca)) {
+      reporteMigracion.yaExistian += lista.length;
+      reporteMigracion.marcasConfirmadas.push(marca);
+      continue;
+    }
+
+    let loteConfirmado = true;
+    for (const item of lista) {
+      const i = item.identidad;
+      const id = "migracion_local_" + hashDeterministaMigracion(i.identidad);
+      const referencia = doc(db, "torito_partidos", id);
+      const identidadGuardada = i.identidad;
+      try {
+        await runTransaction(db, async transaccion => {
+          const existente = await transaccion.get(referencia);
+          if (existente.exists()) {
+            const datos = existente.data();
+            const mismaIdentidad = datos._migracionIdentidad === identidadGuardada ||
+              obtenerIdentidadMigracionPartido(datos).identidad === identidadGuardada;
+            if (!mismaIdentidad) {
+              const conflicto = new Error("El ID determinista ya está ocupado por otro partido; no se sobrescribió.");
+              conflicto.code = "already-exists";
+              throw conflicto;
+            }
+            return;
+          }
+          const documento = {
+            ...item.partido,
+            id,
+            categoria: i.categoria,
+            fecha: i.fecha,
+            rival: i.rival,
+            competencia: i.competencia,
+            _migracionIdentidad: identidadGuardada,
+            _migradoDesdeLocal: true,
+            _migracionVersion: 1,
+            _migracionOrigen: item.clave
+          };
+          transaccion.set(referencia, documento);
+        });
+        const confirmado = await getDoc(referencia);
+        if (!confirmado.exists() || confirmado.data()._migracionIdentidad !== identidadGuardada) {
+          throw new Error("Firestore no confirmó la escritura del partido migrado.");
+        }
+        if (confirmado.data()._migracionOrigen === item.clave) reporteMigracion.migrados++;
+        else reporteMigracion.yaExistian++;
+      } catch (error) {
+        loteConfirmado = false;
+        reporteMigracion.errores.push({
+          origen: item.clave, indice: item.indice,
+          codigo: window.TORITO_CLASIFICAR_ERROR?.(error)?.codigo || error.code || "unknown",
+          mensaje: error.message || "No se pudo confirmar la migración."
+        });
+        window.TORITO_MOSTRAR_ERROR?.(error, "migración de un partido");
+      }
+    }
+
+    if (loteConfirmado) {
+      localStorage.setItem(marca, JSON.stringify({
+        version: 1,
+        categoria: primera.categoria,
+        competencia: primera.competencia,
+        confirmadaEn: new Date().toISOString(),
+        cantidad: lista.length
+      }));
+      reporteMigracion.marcasConfirmadas.push(marca);
+    }
+  }
+
+  reporteMigracion.ok = reporteMigracion.errores.length === 0 && !reporteMigracion.requiereRevisionManual;
+  return reporteMigracion;
+};
+
 async function obtenerTodosPartidosExternos() {
   let partidos = [];
 
@@ -1844,7 +2054,9 @@ async function obtenerTodosPartidosExternos() {
       const consultaPartidos = consultaEstadisticasPorCategoria(collection(db,"torito_partidos"), true);
       const snap = consultaPartidos ? await getDocs(consultaPartidos) : null;
       snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) partidos.push(registro); });
-    } catch (e) {}
+    } catch (e) {
+      window.TORITO_MOSTRAR_ERROR?.(e, "consulta de estadísticas");
+    }
   }
 
   ["partidosTORITO", "registroPartidosTORITO", "fixtureTORITO", "partidosJugadosTORITO"].forEach(k => {
@@ -1853,7 +2065,10 @@ async function obtenerTodosPartidosExternos() {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) partidos.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
-      } catch (e) {}
+      } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
     }
   });
 
@@ -1875,10 +2090,13 @@ async function obtenerTodosInformesExternos() {
             if (puedeVerRegistroEstadisticas(registro)) informes.push(registro);
           });
         } catch (errorColeccion) {
+          window.TORITO_MOSTRAR_ERROR?.(errorColeccion, "consulta de informes");
           console.warn("No se pudo consultar la colección de informes", nombreColeccion, errorColeccion);
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      window.TORITO_MOSTRAR_ERROR?.(e, "consulta de estadísticas");
+    }
   }
 
   ["informesTORITO", "informesJugadorasTORITO", "informesPartidosTORITO", "informesTecnicosTORITO"].forEach(k => {
@@ -1887,7 +2105,10 @@ async function obtenerTodosInformesExternos() {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) informes.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
-      } catch (e) {}
+      } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
     }
   });
 
@@ -1950,11 +2171,15 @@ async function obtenerInfoTesteosJugadora(jugadora) {
       try {
         const snap = await getDoc(doc(db,"torito_testeos_torito", clave));
         if (snap.exists()) data = snap.data();
-      } catch (e) {}
+      } catch (e) {
+      window.TORITO_MOSTRAR_ERROR?.(e, "consulta de estadísticas");
+    }
     }
     if (!data) {
       const raw = localStorage.getItem("torito_testeos_torito_" + clave);
-      if (raw) { try { data = JSON.parse(raw); } catch (e) {} }
+      if (raw) { try { data = JSON.parse(raw); } catch (e) {
+      window.TORITO_MOSTRAR_ERROR?.(e, "consulta de estadísticas");
+    } }
     }
 
     if (data && data.valores) {
@@ -2017,7 +2242,10 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
         }
         registros.push(dato);
       });
-    } catch (e) {}
+    } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
   }
 
   // Leer todas las posibles estructuras guardadas por TORITO-asistencia.html en localStorage
@@ -2052,7 +2280,10 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
           }
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
   });
 
   let presentes = 0, ausentes = 0, tarde = 0, justificados = 0, total = 0;
@@ -2163,7 +2394,9 @@ async function obtenerInfoTiemposJugadora(jugadora) {
       const consultaTiempos = consultaEstadisticasPorCategoria(collection(db,"torito_tiemposRendimiento"));
       const snap = consultaTiempos ? await getDocs(consultaTiempos) : null;
       snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) tiempos.push(registro); });
-    } catch (e) {}
+    } catch (e) {
+      window.TORITO_MOSTRAR_ERROR?.(e, "consulta de estadísticas");
+    }
   }
 
   ["tiemposTORITO", "registroTiemposTORITO", "tiemposEntrenamientoTORITO"].forEach(k => {
@@ -2172,7 +2405,10 @@ async function obtenerInfoTiemposJugadora(jugadora) {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) tiempos.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
-      } catch (e) {}
+      } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
     }
   });
 
@@ -2210,7 +2446,9 @@ async function obtenerInfoLesionesJugadora(jugadora) {
       const consultaLesiones = consultaEstadisticasPorCategoria(collection(db,"torito_lesiones"));
       const snap = consultaLesiones ? await getDocs(consultaLesiones) : null;
       snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) lesiones.push(registro); });
-    } catch (e) {}
+    } catch (e) {
+      window.TORITO_MOSTRAR_ERROR?.(e, "consulta de estadísticas");
+    }
   }
 
   ["lesionesTORITO", "registroLesionesTORITO", "historialLesionesTORITO"].forEach(k => {
@@ -2219,7 +2457,10 @@ async function obtenerInfoLesionesJugadora(jugadora) {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) lesiones.push(...parsed.filter(p => puedeVerRegistroEstadisticas(p)));
-      } catch (e) {}
+      } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
     }
   });
 
@@ -2543,7 +2784,10 @@ function obtenerJornadasActuales() {
   const clave = obtenerClaveDatosEstadisticas(division) + "_jornadas";
   let jornadas = localStorage.getItem(clave);
   if (jornadas) {
-    try { return JSON.parse(jornadas); } catch(e) {}
+    try { return JSON.parse(jornadas); } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
   }
   return [
     { id: "j1", numero: 1, rival: "CENTRAL.png" }
@@ -2562,7 +2806,10 @@ function obtenerDatosPartidosJugadoras() {
   const clave = obtenerClaveDatosEstadisticas(division) + "_" + competencia.replace(/\s+/g, '_') + "_partidos";
   let datos = localStorage.getItem(clave);
   if (datos) {
-    try { return JSON.parse(datos); } catch(e) {}
+    try { return JSON.parse(datos); } catch (e) {
+      window.TORITO_CLASIFICAR_ERROR?.(e);
+      console.warn("TORITO Estadísticas: dato local no válido.", e);
+    }
   }
   return {};
 }
