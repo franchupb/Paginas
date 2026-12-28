@@ -3247,9 +3247,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
           </div>
           <div id="resumenRevision" class="resumen-revision" aria-live="polite"></div>
           <div class="campo campo-observaciones-revision">
-            <label for="observaciones">Observaciones del cuerpo técnico</label>
-            <textarea id="observaciones" maxlength="3000" rows="4"
-              placeholder="Análisis del partido, aspectos tácticos, puntos fuertes, aspectos a mejorar y observaciones..."></textarea>
+            <label for="observaciones">Observaciones generales</label>
+            <textarea id="observaciones" maxlength="3000" rows="3" placeholder="Observaciones del cuerpo técnico..."></textarea>
+          </div>
+          <div class="rejilla" style="margin-top:14px">
+            <div class="campo col-12"><label for="analisisTactico">Análisis táctico</label><textarea id="analisisTactico" maxlength="5000" rows="5" placeholder="Organización ofensiva y defensiva, presión, transiciones, pelota parada y aspectos a mejorar..."></textarea></div>
+            <div class="campo col-12"><label for="referenciasJugadoras">Referencias individuales de jugadoras</label><textarea id="referenciasJugadoras" maxlength="3000" rows="3" placeholder="Una referencia por línea. Ej.: Nombre: observación individual."></textarea><small>Las referencias quedan guardadas con este informe.</small></div>
           </div>
           <div class="divisor">Línea de tiempo del encuentro</div><div id="timelineInforme" class="timeline-informe" aria-live="polite"></div><div id="avisoGolesIndividuales" class="aviso neutro oculto">
             <span>ⓘ</span>
@@ -3406,8 +3409,10 @@ button:disabled { opacity: .5; cursor: not-allowed; }
         </div>
       </div>
 
-      <div class="estadisticas-grid">
-        <div class="panel">
+      <div class="panel"><div class="panel-cabecera"><div><h3>Comparar partidos</h3><p>Contrastá dos encuentros de la categoría seleccionada.</p></div></div>
+        <div class="comparacion-grid"><div class="campo"><label for="compararPartidoA">Primer partido</label><select id="compararPartidoA" onchange="renderizarComparacionPartidos()"></select></div><div class="campo"><label for="compararPartidoB">Segundo partido</label><select id="compararPartidoB" onchange="renderizarComparacionPartidos()"></select></div></div>
+        <div id="resultadoComparacion" class="comparacion-resultado"><div class="aviso neutro">Seleccioná dos partidos.</div></div></div>
+      <div class="estadisticas-grid"><div class="panel">
           <div class="panel-cabecera">
             <div>
               <h3>Goleadoras</h3>
@@ -5493,6 +5498,8 @@ function nuevoPartido() {
   $("golesAdiur").value="";
   $("golesRival").value="";
   $("observaciones").value="";
+  $("analisisTactico").value="";
+  $("referenciasJugadoras").value="";
   $("localia").value="Local";
 
   $("tituloFormulario").textContent="Datos del encuentro";
@@ -5542,6 +5549,8 @@ function editarPartido(id) {
   $("golesAdiur").value=p.golesFavor===null?"":p.golesFavor;
   $("golesRival").value=p.golesContra===null?"":p.golesContra;
   $("observaciones").value=p.observaciones||"";
+  $("analisisTactico").value=p.analisisTactico||"";
+  $("referenciasJugadoras").value=Array.isArray(p.referenciasJugadoras)?p.referenciasJugadoras.join("\n"):String(p.referenciasJugadoras||"");
 
   completarSelectorRival(p.rival);
   if ($("rival").value==="__otro__") $("rivalOtro").value=p.rival;
@@ -5720,6 +5729,8 @@ function guardarPartido(evento) {
     golesContra:gc,
     duracionPartido:duracion,
     observaciones:$("observaciones").value.trim(),
+    analisisTactico:$("analisisTactico").value.trim(),
+    referenciasJugadoras:$("referenciasJugadoras").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
     jugadoras:jugadorasRegistradas.map(j=>({
       id:j.id,
       nombre:j.nombre,
@@ -6265,10 +6276,12 @@ function configurarNavegacion() {
 }
 
 function renderizarTimelineInforme(){const box=$("timelineInforme");if(!box)return;const ev=[];leerEventosGoles().filter(x=>x.jugadora).forEach(x=>ev.push({m:x.minuto,t:"Gol",n:x.jugadora,o:1}));leerEventosTarjetas().filter(x=>x.jugadora).forEach(x=>ev.push({m:x.minuto,t:"Tarjeta "+x.tipo,n:x.jugadora,o:3}));leerParticipacionesFormulario().forEach(j=>{if(j.jugo&&!j.titular&&j.minutoIngreso!==null)ev.push({m:j.minutoIngreso,t:"Cambio",n:"Entra "+j.nombre,o:2});if(j.jugo&&j.minutoSalida!==null)ev.push({m:j.minutoSalida,t:"Cambio",n:"Sale "+j.nombre,o:2});});ev.sort((a,b)=>(a.m??999)-(b.m??999)||a.o-b.o);box.innerHTML=ev.length?ev.map(x=>'<div class="timeline-evento"><span class="timeline-minuto">'+(x.m===null?"—":x.m+"′")+'</span><div><div class="timeline-tipo">'+escaparHTML(x.t)+'</div><div class="timeline-texto">'+escaparHTML(x.n)+'</div></div></div>').join(""):'<div class="aviso neutro">Todavía no hay eventos con jugadora registrada.</div>';}
+function renderizarComparacionPartidos(){const a=$("compararPartidoA"),b=$("compararPartidoB"),out=$("resultadoComparacion");if(!a||!b||!out)return;const lista=partidosVisiblesPorPermiso().filter(p=>!$("division").value||p.division===$("division").value),va=a.value,vb=b.value;[a,b].forEach(sel=>{sel.replaceChildren(new Option("Seleccionar partido...",""));lista.forEach(p=>sel.add(new Option(formatearFecha(p.fecha)+" · "+p.rival+" · "+p.torneo,String(p.id))));});if(lista.some(p=>String(p.id)===va))a.value=va;if(lista.some(p=>String(p.id)===vb))b.value=vb;const x=lista.find(p=>String(p.id)===a.value),y=lista.find(p=>String(p.id)===b.value);if(!x||!y||String(x.id)===String(y.id)){out.innerHTML='<div class="aviso neutro">Elegí dos partidos diferentes para comparar.</div>';return;}const st=p=>({gf:numeroSeguro(p.golesFavor),gc:numeroSeguro(p.golesContra),amarillas:(p.jugadoras||[]).reduce((n,j)=>n+numeroSeguro(j.amarillas),0),rojas:(p.jugadoras||[]).reduce((n,j)=>n+numeroSeguro(j.rojas),0),minutos:(p.jugadoras||[]).reduce((n,j)=>n+numeroSeguro(j.minutos),0)});const u=st(x),v=st(y);out.innerHTML=[["Resultado",u.gf+"–"+u.gc,v.gf+"–"+v.gc],["Amarillas",u.amarillas,v.amarillas],["Rojas",u.rojas,v.rojas],["Minutos jugadora",u.minutos,v.minutos]].map(d=>'<div class="comparacion-dato"><small>'+d[0]+'</small><strong>'+d[1]+' / '+d[2]+'</strong></div>').join("");}
 function renderizarTodo() {
   actualizarResumen();
   renderizarPartidos();
   renderizarEstadisticas();
+  renderizarComparacionPartidos();
 }
 
 function obtenerRolVisible(usuario) {
