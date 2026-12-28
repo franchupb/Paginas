@@ -2233,7 +2233,7 @@ async function obtenerInfoLesionesJugadora(jugadora) {
       const idPropio = String(permisosEstadisticas?.jugadoraId || "");
       const consultaLesiones = esJugadora
         ? (idPropio ? query(referenciaLesiones, where("jugadoraId", "==", idPropio)) : null)
-        : consultaEstadisticasPorCategoria(referenciaLesiones);
+        : consultaEstadisticasPorCategoria(referenciaLesiones, true);
       const snap = consultaLesiones ? await getDocs(consultaLesiones) : null;
       snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) lesiones.push(registro); });
     } catch (e) {
@@ -2831,7 +2831,12 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (jugadoraId) {
     const jugadora = obtenerJugadoras().find(j => String(j.id) === String(jugadoraId));
     if (jugadora && puedeVerCategoriaEstadisticas(jugadora.categoria)) {
-      document.getElementById("filtroDivision").value = jugadora.categoria;
+      const selectorDivision = document.getElementById("filtroDivision");
+      const opcionCategoria = Array.from(selectorDivision.options).find(opcion =>
+        normalizarCategoriaEstadisticas(opcion.value) === normalizarCategoriaEstadisticas(jugadora.categoria)
+      );
+      if (!opcionCategoria) return;
+      selectorDivision.value = opcionCategoria.value;
       cambiarDivision();
       document.getElementById("filtroModulo").value = "partidos";
       await window.seleccionarJugadoraFicha(jugadoraId);
