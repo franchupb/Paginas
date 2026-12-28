@@ -2612,7 +2612,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (error) { console.warn("TORITO Calendario: no se pudieron leer las categorías locales.", error); }
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
