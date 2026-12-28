@@ -12,7 +12,11 @@ service cloud.firestore {
       return p is map && p.get('activo', false) == true;
     }
     function adminProfile(p) {
-      return p.get('rol', p.get('tipo', '')) in ['admin', 'administrador', 'superadmin'];
+      // Acepta las mismas variantes que TORITO-permisos.js, sin distinguir mayúsculas ni espacios externos.
+      let role = p.get('rol', p.get('tipo', ''));
+      return role is string && role.lower().trim() in [
+        'admin', 'administrador', 'superadmin', 'super admin'
+      ];
     }
     function isAdmin() {
       return signedIn() && exists(profilePath(request.auth.uid)) &&
