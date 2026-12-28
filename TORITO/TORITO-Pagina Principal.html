@@ -2894,6 +2894,7 @@ window.actividadesPlanificacionNube = {};
             const intensidad = normalizarIntensidad(sesion.intensidad);
             const partido = intensidad === "partido";
             const suspendido = intensidad === "suspendido";
+            const libre = intensidad === "libre";
             const rivales = Array.isArray(sesion.rivales)
               ? sesion.rivales.map(item => String(item || "").trim()).filter(Boolean)
               : (sesion.rival ? [String(sesion.rival).trim()] : []);
@@ -2908,6 +2909,8 @@ window.actividadesPlanificacionNube = {};
               estado = "libre";
             } else if (suspendido) {
               texto = "Sesión suspendida · " + categoria;
+            } else if (libre) {
+              texto = "Día libre · " + categoria;
             } else {
               const lineas = [
                 "Entrenamiento · " + categoria,
