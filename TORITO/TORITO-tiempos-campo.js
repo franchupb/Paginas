@@ -11,10 +11,24 @@ function playerPayload(players){return players.map(p=>{const meta=window.TORITO_
 async function publishLive(payload){for(let i=0;i<80&&typeof window.TORITO_LIVE_TIMING_API?.update!=="function";i++)await wait(100);if(typeof window.TORITO_LIVE_TIMING_API?.update!=="function")throw Error("No está disponible la sincronización en vivo. Recargá la página.");return window.TORITO_LIVE_TIMING_API.update(payload);}
 async function startLive(payload){for(let i=0;i<80&&typeof window.TORITO_LIVE_TIMING_API?.start!=="function";i++)await wait(100);if(typeof window.TORITO_LIVE_TIMING_API?.start!=="function")throw Error("No está disponible la sincronización en vivo. Recargá la página.");return window.TORITO_LIVE_TIMING_API.start(payload);}
 function showPlayerLink(mode,sessionId){const suffix=mode==="individual"?"Individual":"Grupal",box=$("campoEnlaceJugadoras"+suffix),link=$("campoUrlJugadoras"+suffix),code=$("campoCodigoJugadoras"+suffix);if(!box||!link||!code)return;const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);link.href=url.href;code.textContent=sessionId;const copy=$("campoCopiarEnlace"+suffix);if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);copy.textContent="Enlace copiado";}catch(_){copy.textContent="Copiá el enlace desde Abrir Modo Jugadora";}};box.hidden=false;}
-function tabs(){const a=$("tabCampoIndividual"),b=$("tabCampoGrupal"),x=$("campoIndividual"),y=$("campoGrupal"),show=v=>{a.classList.toggle("activo",v);b.classList.toggle("activo",!v);a.setAttribute("aria-selected",String(v));b.setAttribute("aria-selected",String(!v));x.hidden=!v;x.classList.toggle("oculto",!v);y.hidden=v;y.classList.toggle("oculto",v);};a.onclick=()=>show(true);b.onclick=()=>show(false);show(true);}
+function tabs(){
+ const items=[
+  {tab:$("tabCampoIndividual"),panel:$("campoIndividual"),key:"individual"},
+  {tab:$("tabCampoGrupal"),panel:$("campoGrupal"),key:"grupal"},
+  {tab:$("tabCampoEnVivo"),panel:$("campoEnVivo"),key:"live"}
+ ];
+ const player=window.TORITO_PERMISOS?.rol==="jugadora";
+ const show=key=>items.forEach(item=>{
+  const active=item.key===key;
+  if(item.tab){item.tab.classList.toggle("activo",active);item.tab.hidden=player&&item.key!=="live";item.tab.setAttribute("aria-selected",String(active));}
+  if(item.panel){item.panel.hidden=!active;item.panel.classList.toggle("oculto",!active);}
+ });
+ items.forEach(item=>item.tab?.addEventListener("click",()=>{if(!player)show(item.key);}));
+ show(player?"live":"individual");
+}
 function fill(){const all=ps(),a=$("campoJugadoraIndividual"),b=$("campoJugadorasGrupal"),old=a.value,sel=new Set(Array.from(b.selectedOptions).map(o=>o.value)),opts=all.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");a.innerHTML='<option value="">Seleccioná una jugadora</option>'+opts;if(all.some(p=>p.id===old))a.value=old;b.innerHTML=opts;Array.from(b.options).forEach(o=>o.selected=sel.has(o.value));renderGroupSelector(all,sel);}function renderGroupSelector(all=ps(),selected=new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value))){const list=$("campoGrupoLista"),search=$("campoGrupoBuscar"),count=$("campoGrupoSeleccionadas");if(!list)return;const term=(search?.value||"").trim().toLocaleLowerCase("es");const visible=all.filter(p=>p.name.toLocaleLowerCase("es").includes(term));count.textContent=selected.size+" seleccionada"+(selected.size===1?"":"s");list.innerHTML=visible.length?visible.map(p=>'<label class="campo-selector-opcion"><input type="checkbox" data-player-id="'+esc(p.id)+'" '+(selected.has(p.id)?"checked":"")+'><span>'+esc(p.name)+'</span></label>').join(""):'<div class="campo-selector-vacio">'+(all.length?"No hay coincidencias con esa búsqueda.":"No hay jugadoras cargadas en esta categoría.")+'</div>';list.querySelectorAll("input[data-player-id]").forEach(input=>input.addEventListener("change",()=>{const option=Array.from($("campoJugadorasGrupal").options).find(o=>o.value===input.dataset.playerId);if(option)option.selected=input.checked;renderGroupSelector(all,new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value)));}));}
 function auth(){if(!window.TORITO_PERMISOS||window.TORITO_PERMISOS.puedeEditar!==true)throw Error("Tu perfil no tiene permiso para registrar mediciones.");if(!cat())throw Error("Seleccioná primero la categoría del plantel.");}
-async function save(mode,players,blocks,dist,rest,start,end,track=[]){auth();for(let i=0;i<80&&typeof window.guardarRegistroTiemposNube!=="function";i++)await wait(150);if(typeof window.guardarRegistroTiemposNube!=="function")throw Error("La conexión con la nube todavía no está lista.");const saved=[];for(const p of players){const times=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);if(!times.length)continue;const r={id:uid(),jugadoraId:p.id,jugadora:p.name,categoria:cat(),division:cat(),fecha:new Date(start).toLocaleDateString("en-CA"),areaFuncional:"VELOCIDAD",exigenciaMetros:dist,pasadas:times,fc10Pasadas:times.map(()=>null),observaciones:"Captura "+mode+" · descanso "+rest+" s.",creadoEn:new Date(start).toISOString(),actualizadoEn:new Date().toISOString(),_syncRevision:0,modoCaptura:"campo_"+mode,sesionId:window.__campoSession,distanciaMetros:dist,descansoSegundos:rest,inicioSesion:new Date(start).toISOString(),finSesion:new Date(end).toISOString(),bloques:blocks.map((b,i)=>({numero:i+1,tiempo:b.times[p.id]??null,inicio:b.start||null,fin:b.fin[p.id]||null})),...(track.length?{gpsTrack:track.slice(0,120)}:{})};await window.guardarRegistroTiemposNube(r);saved.push(r);}return saved;}
+async function save(mode,players,blocks,dist,rest,start,end,track=[],area="VELOCIDAD"){auth();for(let i=0;i<80&&typeof window.guardarRegistroTiemposNube!=="function";i++)await wait(150);if(typeof window.guardarRegistroTiemposNube!=="function")throw Error("La conexión con la nube todavía no está lista.");const saved=[];for(const p of players){const times=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);if(!times.length)continue;const r={id:uid(),jugadoraId:p.id,jugadora:p.name,categoria:cat(),division:cat(),fecha:new Date(start).toLocaleDateString("en-CA"),areaFuncional:area||"VELOCIDAD",exigenciaMetros:dist,pasadas:times,fc10Pasadas:times.map(()=>null),observaciones:"Captura "+mode+" · descanso "+rest+" s.",creadoEn:new Date(start).toISOString(),actualizadoEn:new Date().toISOString(),updatedAt:new Date().toISOString(),_syncRevision:0,modoCaptura:"campo_"+mode,sesionId:window.__campoSession,distanciaMetros:dist,descansoSegundos:rest,inicioSesion:new Date(start).toISOString(),finSesion:new Date(end).toISOString(),bloques:blocks.map((b,i)=>({numero:i+1,tiempo:b.times[p.id]??null,inicio:b.start||null,fin:b.fin[p.id]||null})),...(track.length?{gpsTrack:track.slice(0,120)}:{})};await window.guardarRegistroTiemposNube(r);saved.push(r);}return saved;}
 function gps(status){let id=null,track=[];const pauseHidden=()=>{if(document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;status("GPS pausado porque la página pasó a segundo plano. Volvé a iniciar la medición si corresponde.");}};document.addEventListener("visibilitychange",pauseHidden);return{start(){if(!navigator.geolocation||!isSecureContext){status("GPS requiere navegador compatible y HTTPS.");return;}status("Solicitando permiso GPS…");id=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(c.accuracy>80)return;track.push({lat:c.latitude,lon:c.longitude,t:p.timestamp||Date.now(),accuracy:c.accuracy});if(track.length>120)track=track.filter((_,i)=>i%2===0);status("GPS activo · precisión informada ±"+Math.round(c.accuracy)+" m · "+track.length+" puntos");},e=>status(e.code===1?"Permiso GPS denegado.":"Ubicación no disponible o sin respuesta."),{enableHighAccuracy:true,maximumAge:0,timeout:20000});},stop(){if(id!==null)navigator.geolocation.clearWatch(id);id=null;document.removeEventListener("visibilitychange",pauseHidden);},get:()=>track.slice()};}
 function render(out,players,blocks){out.innerHTML=players.map(p=>{const t=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);return '<div class="campo-resultado"><span>'+esc(p.name)+' · '+t.length+'/'+blocks.length+' bloques</span><strong>'+(t.length?fmt(Math.min(...t)*1000):"—")+'</strong></div>';}).join("");}
 function individual(){
@@ -31,19 +45,231 @@ function individual(){
  end.onclick=async()=>{if(ended)return;if(running)finish.click();ended=true;running=false;paused=false;cancelAnimationFrame(raf);raf=0;clearInterval(timer);tracker.stop();end.disabled=true;start.disabled=true;finish.disabled=true;pause.disabled=true;try{const saved=await save("individual",players,blocks,dist,rest,wall,Date.now(),tracker.get());await publishLive(payload("closed",0,new Date().toISOString()));status.textContent="Sesión guardada · "+saved.length+" registro(s).";window.mostrarToastTiempos?.("Sesión individual guardada en la nube.");}catch(e){ended=false;end.disabled=false;status.textContent=e.message;window.mostrarToastTiempos?.(e.message,true);}};
 }
 function group(){
- const start=$("campoIniciarGrupal"),next=$("campoSiguienteGrupal"),pause=$("campoPausarGrupal"),end=$("campoFinalizarGrupal"),clock=$("campoRelojGrupal"),status=$("campoEstadoGrupal"),progress=$("campoProgresoGrupal"),cards=$("campoJugadorasActivas"),out=$("campoResultadosGrupal");
- let players=[],blocks=[],count=0,index=0,rest=0,dist=0,running=false,paused=false,ended=false,perf=0,accumulated=0,wall=0,sessionId="",liveStartedAt=null,restEnd=0,timer=null,raf=0;
- const elapsed=()=>accumulated+(running?performance.now()-perf:0);
- const payload=(state,ms=0,closedAt=null)=>({sessionId,state,blockIndex:Math.max(1,index),totalBlocks:count,players:playerPayload(players),blocks,elapsedMs:ms,blockStartedAt:state==="running"?liveStartedAt:null,startedAt:new Date(wall).toISOString(),closedAt,gpsTrack:[]});
- const sync=async(state,ms=0,closedAt=null)=>{try{await publishLive(payload(state,ms,closedAt));}catch(e){status.textContent="Aviso: "+e.message;}};
- const paint=()=>{if(running){clock.textContent=fmt(elapsed());raf=requestAnimationFrame(paint);}};
- function draw(){cards.innerHTML=players.map(p=>{const done=Number.isFinite(blocks[index-1]?.times[p.id]);return '<div class="campo-jugadora-card"><div><strong>'+esc(p.name)+'</strong><small>'+(done?"Bloque "+index+": "+fmt(blocks[index-1].times[p.id]*1000):"Esperando llegada")+'</small></div><button type="button" class="btn '+(done?"btn-secondary":"btn-primary")+' btn-small" data-finish="'+esc(p.id)+'" '+(done||!running?"disabled":"")+'>'+(done?"Finalizado":"Finalizar bloque")+'</button></div>';}).join("");cards.querySelectorAll("[data-finish]").forEach(b=>b.onclick=()=>{if(!running||b.disabled)return;const p=players.find(x=>x.id===b.dataset.finish);blocks[index-1].times[p.id]=elapsed()/1000;blocks[index-1].fin[p.id]=new Date().toISOString();draw();render(out,players,blocks);const n=players.filter(x=>Number.isFinite(blocks[index-1].times[x.id])).length;progress.textContent="Bloque "+index+"/"+count+" · "+n+"/"+players.length+" finalizaron.";sync("running",accumulated);if(n===players.length)closeBlock();});}
- function closeBlock(){running=false;paused=false;cancelAnimationFrame(raf);raf=0;set(pause,"Pausar",true);set(next,"Preparando descanso…",true);if(index===count){status.textContent="Todos los bloques completados. Finalizá la sesión para guardar.";sync("ready",0);return;}sync("rest",0);if(!rest){status.textContent="Bloque completo. Iniciá el siguiente.";set(next,"Iniciar bloque "+(index+1),false);return;}restEnd=Date.now()+rest*1000;clearInterval(timer);timer=setInterval(()=>{const left=Math.max(0,Math.ceil((restEnd-Date.now())/1000));status.textContent="Descanso grupal · "+left+" s";if(!left){clearInterval(timer);status.textContent="Descanso finalizado. Iniciá el siguiente.";set(next,"Iniciar bloque "+(index+1),false);}},200);}
- function begin(){index++;accumulated=0;perf=performance.now();liveStartedAt=new Date().toISOString();blocks[index-1].start=liveStartedAt;running=true;paused=false;clock.textContent="00:00.000";status.textContent="Bloque "+index+"/"+count+" en curso";set(next,"Bloque en curso",true);set(pause,"Pausar",false);draw();sync("running",0);paint();}
- start.onclick=async()=>{try{auth();const ids=Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value);players=ids.map(x=>ps().find(p=>p.id===x)).filter(Boolean);if(!players.length)throw Error("Seleccioná al menos una jugadora.");count=num("campoBloquesGrupal",1,30,5);rest=num("campoDescansoGrupal",0,1800,60);dist=num("campoDistanciaGrupal",1,10000,500);blocks=Array.from({length:count},()=>({times:{},fin:{},start:null}));index=0;ended=false;paused=false;wall=Date.now();sessionId=uid();window.__campoSession=sessionId;await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,startedAt:new Date(wall).toISOString(),blockStartedAt:new Date().toISOString(),players:playerPayload(players)});showPlayerLink("grupal",sessionId);start.disabled=true;end.disabled=false;begin();progress.textContent="Grupo iniciado · "+players.length+" jugadoras · "+count+" bloques.";}catch(e){status.textContent=e.message;window.mostrarToastTiempos?.(e.message,true);}};
- pause.onclick=()=>{if(running){accumulated=elapsed();running=false;paused=true;cancelAnimationFrame(raf);raf=0;set(pause,"Reanudar",false);draw();status.textContent="Cronómetro grupal pausado";sync("paused",accumulated);}else if(paused&&!ended){paused=false;running=true;perf=performance.now();liveStartedAt=new Date().toISOString();set(pause,"Pausar",false);status.textContent="Bloque "+index+"/"+count+" en curso";draw();sync("running",accumulated);paint();}};
- next.onclick=()=>{if(!running&&index<count&&Date.now()>=restEnd)begin();};
- end.onclick=async()=>{if(ended)return;if(running&&!confirm("Hay un bloque en curso. ¿Guardar solo los tiempos ya finalizados?"))return;ended=true;running=false;paused=false;cancelAnimationFrame(raf);raf=0;clearInterval(timer);start.disabled=true;next.disabled=true;pause.disabled=true;end.disabled=true;try{const saved=await save("grupal",players,blocks,dist,rest,wall,Date.now());await publishLive(payload("closed",0,new Date().toISOString()));status.textContent="Sesión grupal guardada · "+saved.length+" jugadoras.";window.mostrarToastTiempos?.("Se guardaron "+saved.length+" registros individuales.");}catch(e){ended=false;end.disabled=false;status.textContent=e.message;window.mostrarToastTiempos?.(e.message,true);}};
+ const create=$("campoCrearSesionGrupal"),start=$("campoIniciarGrupal"),end=$("campoFinalizarGrupal"),
+       status=$("campoEstadoGrupal"),progress=$("campoProgresoGrupal"),cards=$("campoJugadorasActivas"),
+       out=$("campoResultadosGrupal"),area=$("campoAreaGrupal"),plan=$("campoCargarPlanGrupal"),
+       planStatus=$("campoPlanEstado"),codeBox=$("campoEnVivoCodigo"),codeValue=$("campoEnVivoCodigoValor"),
+       copyCode=$("campoEnVivoCopiarCodigo");
+ let players=[],states=[],count=1,rest=60,dist=500,areaName="VELOCIDAD",wall=0,sessionId="",created=false,
+     firstPassStarted=false,ended=false,tickTimer=null,syncQueue=Promise.resolve(),lastError="";
+ const storageKey="torito_tiempos_grupal_activa_v2";
+ const dateNow=()=>Date.now();
+ const iso=t=>new Date(t).toISOString();
+ const elapsedFor=s=>s.startedAt?Math.max(0,dateNow()-Date.parse(s.startedAt)):0;
+ const remainingFor=s=>s.restUntil?Math.max(0,Date.parse(s.restUntil)-dateNow()):0;
+ const seriesDone=s=>s.series.filter(x=>Number.isFinite(x.timeSeconds)).length;
+ const fmtRemaining=ms=>fmt(Math.max(0,ms));
+ function legacyBlocks(){
+  return Array.from({length:count},(_,i)=>{
+   const block={times:{},fin:{},start:null};
+   states.forEach(s=>{
+    const item=s.series[i];
+    if(item&&Number.isFinite(item.timeSeconds)){block.times[s.id]=item.timeSeconds;block.fin[s.id]=item.finishedAt||null;}
+    if(item?.startedAt&&(!block.start||Date.parse(item.startedAt)<Date.parse(block.start)))block.start=item.startedAt;
+   });
+   return block;
+  });
+ }
+ function payload(state="running",closedAt=null){
+  return {sessionId,state,blockIndex:Math.max(1,Math.min(count,Math.max(...states.map(s=>s.currentSeries||1)))),
+   totalBlocks:count,players:playerPayload(players),playerStates:states.map(s=>({
+    id:s.id,name:s.name,position:s.position,state:s.state,currentSeries:s.currentSeries,
+    series:s.series.map(x=>({...x})),startedAt:s.series[s.currentSeries-1]?.startedAt||null,
+    restUntil:s.restUntil||null,finishedAt:s.finishedAt||null
+   })),blocks:legacyBlocks(),elapsedMs:0,blockStartedAt:null,startedAt:iso(wall),
+   closedAt,areaFuncional:areaName,distance:dist,rest,seriesTotal:count};
+ }
+ function persistLocal(){
+  try{localStorage.setItem(storageKey,JSON.stringify({sessionId,category:cat(),playerIds:players.map(p=>p.id)}));}catch(_){}
+ }
+ function showCode(){
+  const box=$("campoEnlaceJugadorasGrupal"),link=$("campoUrlJugadorasGrupal");
+  if(box)box.hidden=false;
+  if(codeBox)codeBox.hidden=false;
+  if(codeValue)codeValue.textContent=sessionId;
+  if(link){const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);link.href=url.href;}
+  const iframe=$("campoEnVivoJugadora");
+  if(iframe){const url=new URL("TORITO-tiempos-jugadora.html",location.href);url.searchParams.set("sesion",sessionId);iframe.src=url.href;}
+  if(copyCode)copyCode.onclick=async()=>{try{await navigator.clipboard.writeText(sessionId);copyCode.textContent="Código copiado";}catch(_){copyCode.textContent="No se pudo copiar";}};
+ }
+ function sync(state="running",closedAt=null){
+  if(!window.TORITO_LIVE_TIMING_API?.update){status.textContent="Sin servicio de sincronización en vivo.";return Promise.reject(new Error("Servicio de sincronización no disponible."));}
+  const data=payload(state,closedAt);
+  syncQueue=syncQueue.catch(()=>{}).then(()=>window.TORITO_LIVE_TIMING_API.update(data));
+  return syncQueue.then(()=>{lastError="";status.dataset.sync="ok";},error=>{
+   lastError=error?.message||"Error desconocido";
+   status.dataset.sync="error";
+   status.textContent="No se pudo sincronizar: "+lastError;
+   window.mostrarToastTiempos?.("No se pudo sincronizar la sesión en la nube: "+lastError,true);
+   throw error;
+  });
+ }
+ function cardMarkup(s){
+  const done=seriesDone(s),current=s.series[s.currentSeries-1],name=esc(s.name);
+  let label="",clock="",action="",disabled="";
+  if(s.state==="running"&&current){
+   label="Serie "+s.currentSeries+"/"+count+" · En curso";
+   clock=fmt(elapsedFor(current));
+   action='<button type="button" class="btn btn-primary btn-small" data-action="finish" data-player="'+esc(s.id)+'">Pausa (llegada)</button>';
+  }else if(s.state==="rest"){
+   const left=remainingFor(s);
+   label="Descanso · Serie "+s.currentSeries+"/"+count;
+   clock=fmtRemaining(left);
+   action='<button type="button" class="btn btn-secondary btn-small" disabled>Descansando</button>';
+  }else if(s.state==="ready"&&s.currentSeries>0){
+   label="Descanso finalizado · Preparada para serie "+(s.currentSeries+1);
+   clock="00:00.000";
+   action='<button type="button" class="btn btn-primary btn-small" data-action="next" data-player="'+esc(s.id)+'">Iniciar serie '+(s.currentSeries+1)+'</button>';
+  }else if(s.state==="finished"){
+   label="Finalizado · "+done+"/"+count+" series";
+   clock="✓";
+   action='<span class="badge badge-verde">Finalizado</span>';
+  }else{
+   label="Esperando inicio de la pasada";
+   clock="—";
+   action='<button type="button" class="btn btn-secondary btn-small" disabled>Esperando</button>';
+  }
+  const summary=s.series.filter(x=>Number.isFinite(x.timeSeconds)).map(x=>'<span class="campo-privacidad">S'+x.number+': <b>'+fmt(x.timeSeconds*1000)+'</b></span>').join("");
+  return '<article class="campo-jugadora-card" data-player-card="'+esc(s.id)+'"><div class="campo-jugadora-card-info"><strong>'+name+'</strong><small>'+label+'</small><b class="campo-jugadora-tiempo">'+clock+'</b><div class="campo-jugadora-series">'+summary+'</div></div><div class="campo-jugadora-acciones">'+action+'</div></article>';
+ }
+ function render(){
+  if(!cards)return;
+  cards.innerHTML=states.map(cardMarkup).join("");
+  const done=states.filter(s=>s.state==="finished").length;
+  const completed=states.reduce((n,s)=>n+seriesDone(s),0);
+  progress.textContent=done+"/"+states.length+" jugadoras finalizaron · "+completed+"/"+(states.length*count)+" pasadas registradas.";
+  if(created&&!ended){
+   const anyRunning=states.some(s=>s.state==="running");
+   const allFinished=states.length>0&&states.every(s=>s.state==="finished");
+   start.disabled=firstPassStarted||anyRunning||allFinished;
+   end.disabled=false;
+  }
+ }
+ async function tick(){
+  let changed=false;
+  states.forEach(s=>{
+   if(s.state==="rest"&&remainingFor(s)<=0){s.state="ready";s.restUntil=null;changed=true;}
+  });
+  render();
+  if(changed&&created&&!ended){try{await sync("running");}catch(_){}}
+ }
+ function addFirstPass(){
+  if(!created||firstPassStarted||ended)return;
+  const started=iso(dateNow());
+  states.forEach(s=>{
+   s.currentSeries=1;s.state="running";s.restUntil=null;
+   s.series=[{number:1,startedAt:started,finishedAt:null,timeSeconds:null}];
+  });
+  firstPassStarted=true;start.disabled=true;
+  sync("running").catch(()=>{});
+  status.textContent="Primera pasada iniciada simultáneamente para todas.";
+  render();
+ }
+ function registerFinish(id){
+  const s=states.find(x=>x.id===id);if(!s||s.state!=="running")return;
+  const current=s.series[s.currentSeries-1];if(!current?.startedAt)return;
+  const finishedAt=dateNow(),ms=Math.max(0,finishedAt-Date.parse(current.startedAt));
+  current.finishedAt=iso(finishedAt);current.timeSeconds=ms/1000;
+  if(s.currentSeries>=count){s.state="finished";s.restUntil=null;s.finishedAt=iso(finishedAt);}
+  else if(rest>0){s.state="rest";s.restUntil=iso(finishedAt+rest*1000);}
+  else{s.state="ready";s.restUntil=null;}
+  render();
+  sync("running").catch(()=>{});
+  if(states.every(x=>x.state==="finished"))finalize(false);
+ }
+ function startNext(id){
+  const s=states.find(x=>x.id===id);if(!s||s.state!=="ready"||s.currentSeries>=count)return;
+  if(remainingFor(s)>0)return;
+  const now=iso(dateNow());s.currentSeries+=1;s.state="running";s.restUntil=null;
+  s.series.push({number:s.currentSeries,startedAt:now,finishedAt:null,timeSeconds:null});
+  render();sync("running").catch(()=>{});
+ }
+ async function createSession(){
+  try{
+   auth();
+   if(created&&!ended)throw new Error("Ya hay una sesión grupal abierta. Finalizala antes de crear otra.");
+   const ids=Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value);
+   players=ids.map(id=>ps().find(p=>p.id===id)).filter(Boolean);
+   if(!players.length)throw new Error("Seleccioná al menos una jugadora.");
+   count=num("campoBloquesGrupal",1,30,1);rest=num("campoDescansoGrupal",0,1800,60);
+   dist=num("campoDistanciaGrupal",1,10000,500);areaName=area?.value||"VELOCIDAD";
+   wall=dateNow();sessionId=uid();ended=false;created=false;firstPassStarted=false;
+   states=players.map(p=>({id:p.id,name:p.name,position:(window.TORITO_TIEMPOS_REPORT_API?.getPlayerMeta?.(p.id,p.name)||{}).posicion||"",state:"waiting",currentSeries:0,series:[],restUntil:null,finishedAt:null}));
+   await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,areaFuncional:areaName,startedAt:iso(wall),initialState:"ready",players:playerPayload(players)});
+   created=true;window.__campoSession=sessionId;persistLocal();showCode();
+   start.disabled=false;end.disabled=false;create.disabled=true;
+   status.textContent="Nueva sesión creada · "+players.length+" jugadoras · "+count+" pasadas · "+dist+" m · "+areaName+".";
+   render();
+   if(tickTimer)clearInterval(tickTimer);tickTimer=setInterval(()=>{tick().catch(()=>{});},200);
+  }catch(e){status.textContent=e.message;window.mostrarToastTiempos?.(e.message,true);}
+ }
+ async function finalize(ask=true){
+  if(!created||ended)return;
+  if(ask&&!confirm("¿Finalizar la sesión y guardar los tiempos registrados hasta ahora?"))return;
+  ended=true;if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  start.disabled=true;end.disabled=true;create.disabled=false;
+  try{
+   const blocks=legacyBlocks();
+   const saved=await save("grupal",players,blocks,dist,rest,wall,dateNow(),[],areaName);
+   await sync("closed",iso(dateNow()));
+   status.textContent="Sesión grupal finalizada · "+saved.length+" registros guardados en la nube.";
+   window.mostrarToastTiempos?.("Se guardaron "+saved.length+" registros individuales.");
+   try{localStorage.removeItem(storageKey);}catch(_){}
+   states.forEach(s=>{if(s.state!=="finished")s.state="finished";});
+   render();created=false;
+  }catch(e){
+   ended=false;end.disabled=false;create.disabled=true;
+   status.textContent="No se pudo finalizar/guardar: "+e.message;
+   window.mostrarToastTiempos?.("No se pudo finalizar la sesión: "+e.message,true);
+  }
+ }
+ cards?.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-action]");if(!button||button.disabled)return;
+  const id=button.dataset.player;
+  if(button.dataset.action==="finish")registerFinish(id);
+  if(button.dataset.action==="next")startNext(id);
+ });
+ create?.addEventListener("click",createSession);
+ start?.addEventListener("click",addFirstPass);
+ end?.addEventListener("click",()=>finalize(true));
+ plan?.addEventListener("click",async()=>{
+  if(typeof window.TORITO_LIVE_TIMING_API?.loadActivePlan!=="function"){planStatus.textContent="La carga automática del plan todavía no está disponible.";return;}
+  plan.disabled=true;planStatus.textContent="Buscando la sesión activa de hoy…";
+  try{
+   const p=await window.TORITO_LIVE_TIMING_API.loadActivePlan(cat());
+   if(!p){planStatus.textContent="No hay una sesión activa publicada para hoy en esta categoría. Podés configurar los valores manualmente.";return;}
+   if(p.area&&area)area.value=p.area;
+   if(Number(p.distance)>0)$("campoDistanciaGrupal").value=p.distance;
+   if(Number(p.series)>0)$("campoBloquesGrupal").value=p.series;
+   if(Number.isFinite(Number(p.rest))) $("campoDescansoGrupal").value=p.rest;
+   planStatus.textContent="Se cargó la sesión planificada de hoy. Revisá los valores antes de crear la sesión.";
+  }catch(e){planStatus.textContent="No se pudo cargar el plan: "+e.message;}
+  finally{plan.disabled=false;}
+ });
+ async function restore(){
+  try{
+   const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
+   if(!saved?.sessionId||!Array.isArray(saved.playerIds)||saved.category!==cat())return;
+   if(!window.TORITO_LIVE_TIMING_API?.loadSession)return;
+   const data=await window.TORITO_LIVE_TIMING_API.loadSession(saved.sessionId,saved.playerIds);
+   if(!data?.parent||data.parent.estado==="closed")return;
+   const parent=data.parent;
+   sessionId=saved.sessionId;window.__campoSession=sessionId;wall=Date.parse(parent.inicioSesion)||dateNow();
+   count=Number(parent.seriesTotal||parent.totalBloques)||1;rest=Number(parent.descansoSegundos)||0;
+   dist=Number(parent.metrosPorPasada||parent.distanciaMetros)||0;areaName=parent.areaFuncional||"VELOCIDAD";
+   if(area)area.value=areaName;
+   $("campoBloquesGrupal").value=count;$("campoDescansoGrupal").value=rest;$("campoDistanciaGrupal").value=dist;
+   players=data.players.map(x=>({id:x.jugadoraId,name:x.nombre,position:x.posicion||""}));
+   states=data.players.map(x=>({id:x.jugadoraId,name:x.nombre,position:x.posicion||"",state:x.estadoIndividual||"waiting",currentSeries:Number(x.serieActual)||0,series:Array.isArray(x.series)?x.series:[],restUntil:x.restUntil||null,finishedAt:x.finishedAt||null}));
+   created=true;ended=false;firstPassStarted=states.some(s=>s.currentSeries>0);
+   create.disabled=true;start.disabled=firstPassStarted;end.disabled=false;showCode();render();
+   status.textContent="Sesión grupal recuperada desde la nube · "+players.length+" jugadoras.";
+   if(tickTimer)clearInterval(tickTimer);tickTimer=setInterval(()=>{tick().catch(()=>{});},200);
+  }catch(e){status.textContent="No se pudo recuperar la sesión anterior: "+e.message;}
+ }
+ restore();
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick().catch(()=>{});});
+ window.addEventListener("online",()=>{if(created&&!ended)sync("running").catch(()=>{});});
 }
 
 function gpsStats(track){
@@ -76,5 +302,5 @@ function integrarDetalleGPS(){
  window.__campoDetalleGPS=true;
 }
 
-async function init(){for(let i=0;i<100&&(!window.TORITO_PERMISOS||!$("addJugadora"));i++)await wait(150);tabs();fill();new MutationObserver(fill).observe($("addJugadora"),{childList:true,subtree:true});$("selectorCategoriaGlobal")?.addEventListener("change",fill);window.addEventListener("torito-permisos-listos",fill);$("campoGrupoBuscar")?.addEventListener("input",()=>renderGroupSelector());$("campoGrupoTodas")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=true);renderGroupSelector();});$("campoGrupoNinguna")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=false);renderGroupSelector();});individual();group();integrarDetalleGPS();console.info("TORITO: captura individual y grupal lista.");}
+async function init(){for(let i=0;i<100&&(!window.TORITO_PERMISOS||!$("addJugadora"));i++)await wait(150);tabs();if(window.TORITO_PERMISOS?.rol==="jugadora"){const frame=$("campoEnVivoJugadora");if(frame)frame.hidden=false;return;}fill();new MutationObserver(fill).observe($("addJugadora"),{childList:true,subtree:true});$("selectorCategoriaGlobal")?.addEventListener("change",fill);window.addEventListener("torito-permisos-listos",fill);$("campoGrupoBuscar")?.addEventListener("input",()=>renderGroupSelector());$("campoGrupoTodas")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=true);renderGroupSelector();});$("campoGrupoNinguna")?.addEventListener("click",()=>{Array.from($("campoJugadorasGrupal").options).forEach(o=>o.selected=false);renderGroupSelector();});individual();group();integrarDetalleGPS();console.info("TORITO: captura individual, grupal y En vivo lista.");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
