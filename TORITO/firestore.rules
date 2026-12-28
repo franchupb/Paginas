@@ -275,13 +275,6 @@ service cloud.firestore {
       allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
-    match /torito_tiemposRendimiento/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
-      allow delete: if canDeleteCategoryDocument(resource.data);
-    }
     // Estado en vivo: el padre contiene solo metadatos; cada jugadora tiene
     // un subdocumento privado. Las jugadoras solo pueden leer su propia sesión
     // si fueron incluidas explícitamente por el preparador.
@@ -298,7 +291,7 @@ service cloud.firestore {
       let p = profileData();
       let session = liveSessionData(sessionId);
       return activeProfile(p) && session is map &&
-        profileHasCategory(p, session.get('categoria', ''));
+        (adminProfile(p) || profileHasCategory(p, session.get('categoria', '')));
     }
     function livePlayerIsEnrolled(sessionId, p) {
       let playerId = p.get('jugadoraId', '');
@@ -308,7 +301,7 @@ service cloud.firestore {
     function liveSessionCanBeRead(sessionId, data) {
       let p = profileData();
       return activeProfile(p) && data is map && (
-        staffCanManageLive(p) && profileHasCategory(p, data.get('categoria', '')) ||
+        staffCanManageLive(p) && (adminProfile(p) || profileHasCategory(p, data.get('categoria', ''))) ||
         playerProfile(p) && profileHasCategory(p, data.get('categoria', '')) &&
           livePlayerIsEnrolled(sessionId, p)
       );
