@@ -93,6 +93,12 @@ before(async () => {
       nombre: "Video Sub 14.mp4", mimeType: "video/mp4", categoria: "Sub 14",
       destinos: ["cloud"], createdAt: "2026-12-27T12:00:00.000Z", estado: "guardado"
     });
+    await setDoc(doc(db, "torito_lesiones", "lesion-player-own"), {
+      categoria: "Primera", jugadoraId: "jugadora-primera", estado: "En seguimiento"
+    });
+    await setDoc(doc(db, "torito_lesiones", "lesion-player-other"), {
+      categoria: "Primera", jugadoraId: "jugadora-otra", estado: "En seguimiento"
+    });
     await setDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: {} });
     await setDoc(doc(db, "torito_plantel", "jugadoras"), { lista: [] });
     await setDoc(doc(db, "torito_planificacionTORITO", "principal"), { datos: {} });
@@ -359,4 +365,19 @@ test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio"
   assert.equal(summary.estado, "closed");
   assert.equal(summary.nombre, "Jugadora Primera");
   await assertFails(getDoc(doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
+});
+
+test("una jugadora solo puede leer su propio expediente de disponibilidad", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_lesiones", "lesion-player-own")));
+  await assertFails(getDoc(doc(db, "torito_lesiones", "lesion-player-other")));
+  const propia = await assertSucceeds(getDocs(query(
+    collection(db, "torito_lesiones"),
+    where("jugadoraId", "==", "jugadora-primera")
+  )));
+  assert.equal(propia.size, 1);
+  await assertFails(getDocs(query(
+    collection(db, "torito_lesiones"),
+    where("categoria", "==", "Primera")
+  )));
 });
