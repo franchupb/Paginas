@@ -917,11 +917,11 @@
   // Unifica el logotipo, sin tocar los elementos de perfil ni sus eventos.
   const logo = barra.querySelector(".logo-superior, .logo-club, .identidad-club img");
   if (logo) {
-    logo.src = "TORITO - Logo.png";
+    logo.src = "torito-pwa-icon-512.png";
     logo.alt = "Escudo TORITO";
     logo.classList.add("logo-superior");
     logo.style.cssText += ";background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;mix-blend-mode:normal!important;filter:none!important";
-    logo.addEventListener("error", () => console.error("TORITO: no se pudo cargar TORITO - Logo.png"), {once:true});
+    logo.addEventListener("error", () => console.error("TORITO: no se pudo cargar torito-pwa-icon-512.png"), {once:true});
   }
   const perfilCabecera = barra.querySelector(".perfil, .perfil-superior");
   if (!barra.querySelector(".torito-tema-toggle")) {
@@ -952,7 +952,7 @@
   sidebar.innerHTML = "";
   const escudoMenu = document.createElement("img");
   escudoMenu.className = "torito-escudo-menu";
-  escudoMenu.src = "TORITO - Logo.png";
+  escudoMenu.src = "torito-pwa-icon-512.png";
   escudoMenu.alt = "Escudo TORITO";
   escudoMenu.decoding = "async";
   sidebar.appendChild(escudoMenu);
