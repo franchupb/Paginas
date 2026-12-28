@@ -2968,7 +2968,7 @@ window.firebasePlanificacionReady = (async () => {
       (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).forEach(bloque => limpiarReferenciaImagen(bloque?.ejercicioBiblioteca));
     });
     const destino = referenciaCategoriaPlanificacion(categoria);
-    colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
+    colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
         throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
@@ -3010,7 +3010,7 @@ window.firebasePlanificacionReady = (async () => {
     try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     if (!categoria || !claveSemana || !registro || typeof registro !== "object") return Promise.reject(new Error("Faltan datos para restaurar el microciclo."));
     const destino = referenciaCategoriaPlanificacion(categoria), copia = JSON.parse(JSON.stringify(registro));
-    colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
+    colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
         throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
@@ -3046,7 +3046,7 @@ window.firebasePlanificacionReady = (async () => {
     const lista = [...new Set((Array.isArray(claves) ? claves : []).map(String).filter(Boolean))];
     if (!categoria || !lista.length) return Promise.reject(new Error("No se indicaron microciclos para eliminar."));
     const destino = referenciaCategoriaPlanificacion(categoria);
-    colaGuardado = colaGuardado.catch(() => {}).then(() => runTransaction(db, async transaccion => {
+    colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
         throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
