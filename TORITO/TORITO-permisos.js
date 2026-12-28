@@ -746,4 +746,64 @@
       mostrarPaginaAutorizada();
     }
   }, 3500);
+
+  // Clasificación común de errores de escritura para las páginas TORITO.
+  // No reintenta ni modifica datos: informa el tipo de problema al usuario.
+  window.TORITO_CLASIFICAR_ERROR = function (error) {
+    const codigo = String(error?.code || "").toLowerCase();
+    const mensaje = String(error?.message || error || "Error desconocido");
+    const texto = (codigo + " " + mensaje).toLowerCase();
+    let tipo = "general";
+    let titulo = "No se pudo completar la operación";
+    let detalle = mensaje;
+
+    if (/permission-denied|unauthorized|insufficient permissions|missing or insufficient/.test(texto)) {
+      tipo = "permisos";
+      titulo = "No tenés permisos para guardar";
+      detalle = "Firebase rechazó la operación por permisos. No se confirmó ningún cambio en la nube.";
+    } else if (/aborted|failed-precondition|conflict|revision|concurren/.test(texto)) {
+      tipo = "conflicto";
+      titulo = "Hay cambios pendientes de revisar";
+      detalle = "Los datos de la nube cambiaron desde la última lectura. Conservá tu copia local y actualizá la información antes de volver a guardar.";
+    } else if (/unavailable|deadline-exceeded|network|offline|internet|timeout/.test(texto)) {
+      tipo = "red";
+      titulo = "No se pudo conectar con Firebase";
+      detalle = "Revisá la conexión. La operación no se considera guardada en la nube.";
+    }
+
+    return { tipo, codigo, titulo, detalle, mensaje };
+  };
+
+  window.TORITO_MOSTRAR_ERROR = function (error, contexto = "") {
+    const info = window.TORITO_CLASIFICAR_ERROR(error);
+    console.error("TORITO: " + (contexto || "operación") + ".", error);
+    const mostrar = () => {
+      if (!document.body) return;
+      document.getElementById("torito-error-operacion")?.remove();
+      const aviso = document.createElement("div");
+      aviso.id = "torito-error-operacion";
+      aviso.setAttribute("role", "alert");
+      aviso.setAttribute("aria-live", "assertive");
+      aviso.style.cssText = "position:fixed;z-index:10050;left:16px;right:16px;bottom:16px;max-width:720px;margin:0 auto;padding:14px 16px;border:1px solid #e6b66d;border-radius:12px;background:#fff8ed;color:#713d0b;box-shadow:0 8px 28px #0002;font:14px/1.45 Arial,sans-serif";
+      const titulo = document.createElement("strong");
+      titulo.textContent = info.titulo;
+      const texto = document.createElement("p");
+      texto.style.cssText = "margin:6px 0 0";
+      texto.textContent = info.detalle;
+      const cerrar = document.createElement("button");
+      cerrar.type = "button";
+      cerrar.textContent = "Cerrar";
+      cerrar.style.cssText = "display:block;margin:10px 0 0 auto;border:0;border-radius:7px;padding:7px 12px;background:#f0dfc8;color:#713d0b;font-weight:700;cursor:pointer";
+      cerrar.addEventListener("click", () => aviso.remove());
+      aviso.append(titulo, texto, cerrar);
+      document.body.appendChild(aviso);
+    };
+    if (document.readyState === "loading" && !document.body) {
+      document.addEventListener("DOMContentLoaded", mostrar, { once: true });
+    } else {
+      mostrar();
+    }
+    return info;
+  };
+
 })();
