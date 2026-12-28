@@ -440,7 +440,7 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
  cv.addEventListener("pointerdown",e=>{
   if(!canEdit())return;
   const p=point(cv,e),tool=tools[k];
-  if(cv.setPointerCapture){try{cv.setPointerCapture(e.pointerId)}catch(err){}}
+  if(cv.setPointerCapture){try{cv.setPointerCapture(e.pointerId)}catch(err){console.warn("TORITO Biblioteca: no se pudo capturar el puntero del lienzo.",err)}}
   if(tool==="select"){
    const index=hit(k,p);if(index<0){if(!e.shiftKey){selectedObjects[k]=[];boardDraw(k)}return}
    const obj=boards[k][index],chosen=selectedObjects[k].slice(),already=chosen.includes(obj);
