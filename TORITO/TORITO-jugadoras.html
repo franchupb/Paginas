@@ -1712,6 +1712,7 @@
   <!-- SCRIPT DE FIREBASE Y LÓGICA CONECTADA A LA NUBE -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, onSnapshot, runTransaction, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1726,6 +1727,9 @@
     };
 
     const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
+    const auth = getAuth(app);
+    if (typeof auth.authStateReady === "function") await auth.authStateReady();
+    if (!auth.currentUser) throw new Error("No hay una sesión de Firebase autenticada para Jugadoras.");
     const analytics = getAnalytics(app);
     const db = getFirestore(app);
     const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
@@ -1918,6 +1922,12 @@
           });
         });
         renderizarJugadoras();
+      }, error => {
+        console.error("TORITO Jugadoras: error cargando torito_jugadoras:", error);
+        const codigo = error?.code || "sin-codigo";
+        window.TORITO_ESTADO_GUARDADO?.("error", "No se pudo cargar el plantel · " + codigo);
+        const mensaje = document.getElementById("mensajeVacio");
+        if (mensaje) mensaje.textContent = "No se pudo cargar el plantel desde Firestore (" + codigo + "). " + (error?.message || "Revisá la conexión y los permisos.");
       });
 
       function calcularEdad(fecha) {
@@ -2202,11 +2212,11 @@
                 conflicto.code = "torito/conflict";
                 throw conflicto;
               }
+              const updatedAt = new Date().toISOString();
               transaction.update(docRef, {
-                ...datos,
-                actualizadoEn: new Date().toISOString(),
-                actualizadoPor: usuarioGuardado,
-                _syncRevision: revisionRemota + 1
+                ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
+                category: datos.categoria, updatedAt, actualizadoEn: updatedAt,
+                actualizadoPor: usuarioGuardado, _syncRevision: revisionRemota + 1
               });
             });
           } else {
@@ -2214,11 +2224,12 @@
             await runTransaction(db, async transaction => {
               const existente = await transaction.get(nuevaReferencia);
               if (existente.exists()) throw new Error("El identificador generado ya existe. Volvé a intentar.");
+              const updatedAt = new Date().toISOString();
               transaction.set(nuevaReferencia, {
-                ...datos,
-                creadoEn: new Date().toISOString(),
-                actualizadoPor: usuarioGuardado,
-                _syncRevision: 1
+                ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
+                category: datos.categoria, createdBy: auth.currentUser.uid,
+                createdAt: updatedAt, updatedAt, creadoEn: updatedAt,
+                actualizadoPor: usuarioGuardado, _syncRevision: 1
               });
             });
           }
@@ -2229,8 +2240,10 @@
           if (error?.code === "torito/conflict") {
             alert("Esta jugadora fue modificada desde otro dispositivo mientras la estabas editando. No se sobrescribieron esos cambios. Cerrá la ventana, actualizá la lista y volvé a editar.");
           } else {
-            window.TORITO_ESTADO_GUARDADO?.("error", "No se pudo guardar el plantel");
-            alert("No se pudieron guardar los datos en la nube. Tus cambios siguen en el formulario; verificá la conexión e intentá nuevamente.");
+            const codigo = error?.code || "sin-codigo";
+            const detalle = error?.message || String(error);
+            window.TORITO_ESTADO_GUARDADO?.("error", "Error de permisos/red · " + codigo);
+            alert("No se pudieron guardar los datos en Firestore. Tus cambios siguen en el formulario.\nCódigo: " + codigo + "\nDetalle: " + detalle);
           }
         }
       });
