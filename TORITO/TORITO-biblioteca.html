@@ -904,7 +904,7 @@ function iniciarBibliotecaNube(){
  const consulta=query(collection(db,nombreColeccion),where("categoria","in",permitidas));
  unsubscribeCloud=onSnapshot(consulta,snap=>{
   const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));let local=[];
-  try{const permitidasNormalizadas=new Set(permitidas.map(norm));local=JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1")||"[]").filter(r=>permitidasNormalizadas.has(norm(r.categoria))||norm(r.categoria)==="todas")}catch(e){}
+  try{const permitidasNormalizadas=new Set(permitidas.map(norm));local=JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1")||"[]").filter(r=>permitidasNormalizadas.has(norm(r.categoria))||norm(r.categoria)==="todas")}catch(e){console.warn("TORITO Biblioteca: no se pudo leer la copia local durante la sincronización.",e)}
   latestCloudRecords=new Map(cloud.map(r=>[String(r.id),r]));
   const idsNube=new Set(cloud.map(r=>String(r.id)));
   const mapa=new Map(cloud.map(r=>[String(r.id),r]));
