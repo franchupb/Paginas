@@ -286,10 +286,11 @@ function puedeGestionarCategoriaBiblioteca(categoria){
  return Array.isArray(p.categorias)&&p.categorias.some(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(canonica));
 }
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
-function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
+function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Pendiente de sincronizar",sync:"Sincronizando…",ok:"Guardado en nube",error:"Error de permisos/red"}[state]||state)}
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
 async function saveRecord(r){
  if(!puedeGestionarCategoriaBiblioteca(r?.categoria)){aviso("Tu perfil no puede modificar ejercicios de esta categoría.");return false}
+ try{if(window.__clubModuleCloud?.prepare)r=window.__clubModuleCloud.prepare(r)}catch(error){aviso("No se pudo validar la sesión: "+(error?.message||error));return false}
  const id=String(r.id),indice=registros.findIndex(x=>String(x.id)===id);
  if(indice>=0)registros[indice]={...r};else registros.unshift({...r});
  try{marcarPendienteBiblioteca(id,"upsert",r)}catch(e){aviso(e.message);return false}
@@ -787,19 +788,26 @@ $("detalle").addEventListener("click",e=>{const b=e.target.closest("[data-action
 <script type="module">
 import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,onSnapshot,doc,runTransaction,deleteDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth");
-const db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
+const auth=getAuth(app),db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
 let unsubscribeCloud=null;
 const escriturasBiblioteca=new Map();
 function encolarEscrituraBiblioteca(id,trabajo){const anterior=escriturasBiblioteca.get(id)||Promise.resolve();const actual=anterior.catch(error=>{console.warn("TORITO Biblioteca: una escritura anterior falló; se continúa la cola para no bloquear las siguientes.",error)}).then(trabajo);escriturasBiblioteca.set(id,actual);return actual.finally(()=>{if(escriturasBiblioteca.get(id)===actual)escriturasBiblioteca.delete(id)})}
 window.__clubModuleCloud={
+ prepare:r=>{
+  const user=auth.currentUser;if(!user)throw new Error("No hay una sesión de Firebase autenticada.");
+  const updatedAt=new Date().toISOString();
+  return {...r,clubId:"TORITO",userId:user.uid,updatedBy:user.uid,category:r.categoria,updatedAt,actualizadoEn:updatedAt};
+ },
  save:r=>{
   const p=window.TORITO_PERMISOS;
   const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
   const esAdmin=norm(p?.rol)==="admin";
   if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));
   if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));
+  let registroNube;try{registroNube=window.__clubModuleCloud.prepare(r)}catch(error){return Promise.reject(error)}
   return encolarEscrituraBiblioteca(String(r.id),()=>runTransaction(db,async tx=>{
    const ref=doc(db,nombreColeccion,String(r.id));
    const snap=await tx.get(ref);
@@ -822,7 +830,7 @@ window.__clubModuleCloud={
     throw error;
    }
    const revisionNueva=revisionRemota+1;
-   tx.set(ref,{...r,_syncRevision:revisionNueva,_syncUpdatedAt:serverTimestamp()});
+   tx.set(ref,{...registroNube,_syncRevision:revisionNueva,_syncUpdatedAt:serverTimestamp()});
    return {revision:revisionNueva};
   }));
  },
@@ -898,6 +906,7 @@ async function reintentarPendientesBiblioteca(){
 window.addEventListener("online",()=>{void reintentarPendientesBiblioteca()});
 function iniciarBibliotecaNube(){
  const p=window.TORITO_PERMISOS;if(!p)return;
+ if(!auth.currentUser){const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="Sesión de Firebase no disponible";}console.error("TORITO Biblioteca: no hay auth.currentUser al iniciar la suscripción.");return;}
  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const permitidas=norm(p.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>norm(v)===norm(c))).filter(Boolean);
  if(!permitidas.length)return;
  if(unsubscribeCloud)unsubscribeCloud();
@@ -919,7 +928,7 @@ function iniciarBibliotecaNube(){
   const combinados=[...mapa.values()].map(r=>({...r,categoria:categoriaCanonicaBiblioteca(r.categoria),areaKey:r.areaKey||(normalizarCategoriaBiblioteca(r.area).includes("preparacion")?"fisica":"tactico")}));
   window.__setClubRecords?.(combinados);
   void reintentarPendientesBiblioteca();
- },e=>{console.error("TORITO biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="No se pudo sincronizar con la nube";}});
+ },e=>{console.error("TORITO Biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="Error de permisos/red · "+(e?.code||e?.message||"Firestore");}});
 }
 window.addEventListener("torito-permisos-listos",iniciarBibliotecaNube,{once:true});
 if(window.TORITO_PERMISOS)iniciarBibliotecaNube();
