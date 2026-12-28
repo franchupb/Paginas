@@ -71,7 +71,7 @@ function group(){
   });
  }
  function payload(state="running",closedAt=null){
-  return {sessionId,state,blockIndex:Math.max(1,Math.min(count,Math.max(...states.map(s=>s.currentSeries||1)))),
+  return {sessionId,categoria:cat(),state,blockIndex:Math.max(1,Math.min(count,Math.max(...states.map(s=>s.currentSeries||1)))),
    totalBlocks:count,players:playerPayload(players),playerStates:states.map(s=>({
     id:s.id,name:s.name,position:s.position,state:s.state,currentSeries:s.currentSeries,
     series:s.series.map(x=>({...x})),startedAt:s.series[s.currentSeries-1]?.startedAt||null,
