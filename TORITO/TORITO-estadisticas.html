@@ -2223,7 +2223,12 @@ async function obtenerInfoLesionesJugadora(jugadora) {
 
   if (nubeActiva && db) {
     try {
-      const consultaLesiones = consultaEstadisticasPorCategoria(collection(db,"torito_lesiones"));
+      const referenciaLesiones = collection(db,"torito_lesiones");
+      const esJugadora = permisosEstadisticas?.rol === "jugadora";
+      const idPropio = String(permisosEstadisticas?.jugadoraId || "");
+      const consultaLesiones = esJugadora
+        ? (idPropio ? query(referenciaLesiones, where("jugadoraId", "==", idPropio)) : null)
+        : consultaEstadisticasPorCategoria(referenciaLesiones);
       const snap = consultaLesiones ? await getDocs(consultaLesiones) : null;
       snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) lesiones.push(registro); });
     } catch (e) {
