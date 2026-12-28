@@ -1754,7 +1754,19 @@ window.seleccionarJugadoraFicha = async function(jugadoraId) {
     obtenerInfoLesionesJugadora(jugadora)
   ]);
 
-  let tarjetasHtml = "";
+  const escaparFicha = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+  const historialCategorias = Array.isArray(jugadora.historialCategorias) ? jugadora.historialCategorias : [];
+  const objetivos = Array.isArray(jugadora.objetivos) ? jugadora.objetivos : [];
+  let tarjetasHtml = `
+    <div class="ficha-card">
+      <div class="ficha-card-titulo"><span>Ficha deportiva y objetivos</span><a href="TORITO-jugadoras.html">Ir al plantel →</a></div>
+      <div class="ficha-lista-items">
+        <div class="ficha-item-box"><strong>Objetivos individuales</strong><div>${objetivos.length ? objetivos.map(escaparFicha).join("<br>") : "Sin objetivos cargados."}</div></div>
+        <div class="ficha-item-box"><strong>Historial de categorías</strong><div>${historialCategorias.length ? historialCategorias.map(x => escaparFicha(x.categoria || "Categoría") + (x.desde ? " · desde " + escaparFicha(x.desde) : "") + (x.hasta ? " · hasta " + escaparFicha(x.hasta) : "")).join("<br>") : escaparFicha(jugadora.categoria) + " · categoría actual"}</div></div>
+      </div>
+    </div>`;
 
   if (moduloActivo === "partidos") {
     tarjetasHtml += `
