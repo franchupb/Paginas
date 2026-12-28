@@ -182,6 +182,7 @@ service cloud.firestore {
       let categories = p.get('categorias', []);
       return activeProfile(p) && (
         adminProfile(p) ||
+        (data is map && data.get('categoria', '') == 'Todas') ||
         (data is map && categories is list &&
           data.categoria is string && data.categoria in categories)
       );
@@ -218,7 +219,9 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
     match /torito_jugadoras/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
+      // Las transacciones leen primero el ID nuevo. Permitir comprobar que todavía no existe no expone documentos de otras categorías.
+      allow get: if canGetCategoryDocument(id, resource.data) ||
+        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id)));
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
@@ -321,8 +324,10 @@ service cloud.firestore {
     }
 
     match /torito_biblioteca_ejercicios/{id} {
-      allow get: if signedIn() && exists(profilePath(request.auth.uid)) &&
-        canReadLibrary(resource.data);
+      // La transacción de alta consulta primero un ID nuevo; permitir solo comprobar su inexistencia.
+      allow get: if (signedIn() && exists(profilePath(request.auth.uid)) &&
+        canReadLibrary(resource.data)) ||
+        (activeUser() && !exists(/databases/$(database)/documents/torito_biblioteca_ejercicios/$(id)));
       allow list: if signedIn() && exists(profilePath(request.auth.uid)) &&
         canListLibrary(resource.data);
       allow create: if signedIn() && exists(profilePath(request.auth.uid)) &&
