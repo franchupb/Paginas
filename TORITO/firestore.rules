@@ -22,14 +22,6 @@ service cloud.firestore {
       return signedIn() && exists(profilePath(request.auth.uid)) &&
         activeProfile(profileData()) && adminProfile(profileData());
     }
-    function playerProfile(p) {
-      let role = p.get('rol', p.get('tipo', ''));
-      return role is string && role.lower().trim() in ['jugadora', 'jugador'];
-    }
-    function staffCanManageLive(p) {
-      return activeProfile(p) && !playerProfile(p) &&
-        (adminProfile(p) || canEditProfile(p));
-    }
     function activeUser() {
       return signedIn() && exists(profilePath(request.auth.uid)) &&
         activeProfile(profileData());
@@ -61,6 +53,14 @@ service cloud.firestore {
     function canEditProfile(p) {
       return p.get('puedeEditar',
         p.get('permisos', {}).get('puedeEditar', defaultCanEditRole(p))) == true;
+    }
+    function playerProfile(p) {
+      let role = p.get('rol', p.get('tipo', ''));
+      return role is string && role.lower().trim() in ['jugadora', 'jugador'];
+    }
+    function staffCanManageLive(p) {
+      return activeProfile(p) && !playerProfile(p) &&
+        (adminProfile(p) || canEditProfile(p));
     }
     function canDeleteProfile(p) {
       return p.get('puedeEliminar',
