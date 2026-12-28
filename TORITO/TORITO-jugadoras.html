@@ -1273,6 +1273,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
+<script src="./TORITO-relaciones-etapa1.js?v=20261228-e1"></script>
 </head>
 <body>
   <header class="barra-superior">
@@ -2091,6 +2092,18 @@
           const celdaAcciones = document.createElement("td");
           const acciones = document.createElement("div");
           acciones.className = "acciones";
+          const botonFicha = document.createElement("button");
+          botonFicha.type = "button";
+          botonFicha.className = "boton-secundario";
+          botonFicha.textContent = "Ficha integral";
+          botonFicha.addEventListener("click", () => {
+            const url = new URL("TORITO-estadisticas.html", window.location.href);
+            url.searchParams.set("jugadoraId", String(j.id));
+            url.searchParams.set("categoria", categoriaJugadoraPlantel(j));
+            window.location.href = url.toString();
+          });
+          acciones.appendChild(botonFicha);
+
           const botonEditar = document.createElement("button");
           botonEditar.type = "button";
           botonEditar.className = "boton-secundario";
@@ -2216,7 +2229,7 @@
               transaction.update(docRef, {
                 ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
                 category: datos.categoria, updatedAt, actualizadoEn: updatedAt,
-                actualizadoPor: usuarioGuardado, _syncRevision: revisionRemota + 1
+                actualizadoPor: usuarioGuardado, updatedBy: auth.currentUser.uid, _syncRevision: revisionRemota + 1
               });
             });
           } else {
@@ -2229,7 +2242,7 @@
                 ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
                 category: datos.categoria, createdBy: auth.currentUser.uid,
                 createdAt: updatedAt, updatedAt, creadoEn: updatedAt,
-                actualizadoPor: usuarioGuardado, _syncRevision: 1
+                actualizadoPor: usuarioGuardado, updatedBy: auth.currentUser.uid, _syncRevision: 1
               });
             });
           }
