@@ -1751,6 +1751,13 @@ body.eliminando .btn-puntos {
         transition-duration: .01ms !important;
     }
 }
+
+.estado-partido-etiqueta{display:inline-flex;margin:0 5px;padding:4px 8px;border-radius:999px;background:#fff0e6;color:#a84b0b;font-size:9px;font-weight:900;text-transform:uppercase}
+.partido-ficha{margin:0 9px 9px;padding:0 10px 9px;border-top:1px solid #f0f1f3;background:#fcfcfd;color:#353941;font-size:10px}
+.partido-ficha summary{padding:9px 2px;cursor:pointer;color:#a84b0b;font-weight:900}
+.partido-ficha-contenido{display:grid;gap:9px;padding:8px 0}.partido-ficha-contenido ul{display:grid;gap:5px;padding-left:18px}.partido-ficha-contenido li{padding:5px}.partido-ficha-contenido a{justify-self:start}
+html[data-torito-tema="oscuro"] body .partido-ficha{background:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-primary)!important}
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -2183,14 +2190,17 @@ body.eliminando .btn-puntos {
 
                     <div class="field">
                         <label for="golesRival">Goles RIVAL</label>
-                        <input
-                            type="number"
-                            id="golesRival"
-                            min="0"
-                            max="99"
-                            step="1"
-                            placeholder="Ej.: 1"
-                        >
+                        <input type="number" id="golesRival" min="0" max="99" step="1" placeholder="Ej.: 1">
+                    </div>
+                    <div class="field">
+                        <label for="estadoPartido">Estado del partido</label>
+                        <select id="estadoPartido">
+                            <option value="programado">Programado</option>
+                            <option value="confirmado">Confirmado</option>
+                            <option value="jugado">Jugado</option>
+                            <option value="suspendido">Suspendido</option>
+                            <option value="reprogramado">Reprogramado</option>
+                        </select>
                     </div>
 
                 </div>
@@ -2894,6 +2904,9 @@ function normalizarObjetoPartido(p, indice = 0) {
         golesRival: golesRival === "" || golesRival === null
             ? ""
             : String(golesRival),
+        estado: ["programado", "confirmado", "jugado", "suspendido", "reprogramado"].includes(p.estado)
+            ? p.estado
+            : (golesAdiur !== "" && golesAdiur != null && golesRival !== "" && golesRival != null ? "jugado" : "programado"),
         _syncRevision: Number.isSafeInteger(p._syncRevision) && p._syncRevision >= 0
             ? p._syncRevision
             : 0
@@ -3367,6 +3380,7 @@ function abrirModal(id = null) {
 
         document.getElementById("golesRival").value =
             partido.golesRival ?? "";
+        document.getElementById("estadoPartido").value = partido.estado || "programado";
 
         completarSelectorRival(
             partido.rival,
@@ -3449,6 +3463,7 @@ async function guardarPartido(event) {
     const lugarPartido = document.getElementById("lugarPartido").value.trim();
     const golesAdiurIngresados = document.getElementById("golesAdiur").value;
     const golesRivalIngresados = document.getElementById("golesRival").value;
+    const estadoPartido = document.getElementById("estadoPartido").value;
 
     if (
         golesAdiurIngresados !== "" &&
@@ -3532,6 +3547,7 @@ async function guardarPartido(event) {
         escudoRival: escudoRival || (anterior?.escudoRival || ""),
         golesAdiur: golesAdiurIngresados,
         golesRival: golesRivalIngresados,
+        estado: ["programado", "confirmado", "jugado", "suspendido", "reprogramado"].includes(estadoPartido) ? estadoPartido : "programado",
         _syncRevision: Number.isSafeInteger(anterior?._syncRevision) && anterior._syncRevision >= 0
             ? anterior._syncRevision
             : 0
@@ -3679,6 +3695,21 @@ function mostrarGol(valor) {
         : escaparHTML(valor);
 }
 
+const ESTADOS_PARTIDO = {programado:"Programado",confirmado:"Confirmado",jugado:"Jugado",suspendido:"Suspendido",reprogramado:"Reprogramado"};
+function estadoPartidoNormalizado(p){
+  if(ESTADOS_PARTIDO[p && p.estado]) return p.estado;
+  return p && p.golesAdiur!=="" && p.golesAdiur!=null && p.golesRival!=="" && p.golesRival!=null ? "jugado" : "programado";
+}
+function construirFichaPrevia(p){
+  const clave=normalizarUsuario(p.rival||"");
+  const escudo=rutaImagen(p.escudoRival||"").toLowerCase();
+  const historial=partidos.filter(o=>String(o.id)!==String(p.id) && normalizarCategoriaPartidos(o.division||o.categoria)===normalizarCategoriaPartidos(p.division||p.categoria) && ((clave && normalizarUsuario(o.rival||"")===clave) || (escudo && rutaImagen(o.escudoRival||"").toLowerCase()===escudo))).sort((a,b)=>String(b.fechaPartido||b.fecha||"").localeCompare(String(a.fechaPartido||a.fecha||""))).slice(0,5);
+  const fecha=p.fechaPartido ? p.fechaPartido.split("-").reverse().join("/") : "A confirmar";
+  const filas=historial.length ? historial.map(o=>"<li><span>"+escaparHTML(o.fechaPartido||o.fecha||"Fecha s/d")+"</span><strong>"+(o.golesAdiur!=="" && o.golesAdiur!=null && o.golesRival!=="" && o.golesRival!=null ? escaparHTML(o.golesAdiur)+" - "+escaparHTML(o.golesRival) : "Sin resultado")+"</strong></li>").join("") : "<li>No hay enfrentamientos anteriores registrados.</li>";
+  const params=new URLSearchParams({partidoId:String(p.id||""),categoria:String(p.division||p.categoria||""),competicion:String(p.competicion||""),rival:String(p.rival||""),fechaPartido:String(p.fechaPartido||""),lugarPartido:String(p.lugarPartido||""),golesAdiur:String(p.golesAdiur??""),golesRival:String(p.golesRival??"")});
+  const estado=estadoPartidoNormalizado(p);
+  return '<details class="partido-ficha"><summary>Ficha previa · '+escaparHTML(ESTADOS_PARTIDO[estado])+'</summary><div class="partido-ficha-contenido"><p><strong>Fecha:</strong> '+escaparHTML(fecha)+' · <strong>Sede:</strong> '+escaparHTML(p.lugarPartido||"A confirmar")+'</p><p><strong>Competición:</strong> '+escaparHTML(p.competicion||"Sin definir")+' · <strong>Estado:</strong> '+escaparHTML(ESTADOS_PARTIDO[estado])+'</p><strong>Historial ante '+escaparHTML(p.rival||"el rival")+'</strong><ul>'+filas+'</ul><a class="btn btn-secondary" href="TORITO-informes.html?'+params.toString()+'">Abrir informe del partido</a></div></details>';
+}
 /* =====================================================
    RENDERIZAR FIXTURE
 ===================================================== */
@@ -3841,6 +3872,7 @@ function renderizarFixture() {
                                 <span class="marcador-gol">${mostrarGol(p.golesRival)}</span>
                                 <span class="equipo-nombre">${nombreRival}</span>
                                 ${escudoRival}
+                                <span class="estado-partido-etiqueta">${escaparHTML(ESTADOS_PARTIDO[estadoPartidoNormalizado(p)])}</span>
 
                                 <div class="acciones">
                                     ${puedeEditar ? `
@@ -3880,6 +3912,7 @@ function renderizarFixture() {
                                     ` : ""}
                                 </div>
                             ` : ""}
+                            ${construirFichaPrevia(p)}
                         `;
                     });
 
