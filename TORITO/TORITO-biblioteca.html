@@ -187,7 +187,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(e=>console.warn("TORITO PWA",e)));}</script>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-integral1">
 </head><body>
 <header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="./TORITO%20-%20Logo.png" alt="Escudo TORITO"><div class="textos-club"><h1>TORITO</h1><p>Preparación física · Desarrollo técnico</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">TORITO</span></span></button></header>
@@ -792,7 +792,7 @@ const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-a
 const db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
 let unsubscribeCloud=null;
 const escriturasBiblioteca=new Map();
-function encolarEscrituraBiblioteca(id,trabajo){const anterior=escriturasBiblioteca.get(id)||Promise.resolve();const actual=anterior.catch(()=>{}).then(trabajo);escriturasBiblioteca.set(id,actual);return actual.finally(()=>{if(escriturasBiblioteca.get(id)===actual)escriturasBiblioteca.delete(id)})}
+function encolarEscrituraBiblioteca(id,trabajo){const anterior=escriturasBiblioteca.get(id)||Promise.resolve();const actual=anterior.catch(error=>{console.warn("TORITO Biblioteca: una escritura anterior falló; se continúa la cola para no bloquear las siguientes.",error)}).then(trabajo);escriturasBiblioteca.set(id,actual);return actual.finally(()=>{if(escriturasBiblioteca.get(id)===actual)escriturasBiblioteca.delete(id)})}
 window.__clubModuleCloud={
  save:r=>{
   const p=window.TORITO_PERMISOS;
