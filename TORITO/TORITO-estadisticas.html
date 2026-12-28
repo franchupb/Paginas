@@ -1396,7 +1396,12 @@ function consultaEstadisticasPorCategoria(referencia, incluirDivision = false) {
   if (esAdminEstadisticas) return referencia;
   const originales = (permisosEstadisticas?.categorias || []).filter(c => categoriasPermitidasEstadisticas.includes(normalizarCategoriaEstadisticas(c)));
   if (!originales.length) return null;
-  return query(referencia, where("categoria", "in", originales));
+  return incluirDivision
+    ? query(referencia, or(
+        where("categoria", "in", originales),
+        where("division", "in", originales)
+      ))
+    : query(referencia, where("categoria", "in", originales));
 }
 
 
