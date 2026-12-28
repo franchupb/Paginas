@@ -2778,6 +2778,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .panel-eventos .evento-eliminar { width: 34px; height: 40px; }
 }
 
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--gris:#242424;--gris-texto:#b5b5b5;--borde:#3b3b3b;--texto:#eee;--negro:#fff;--naranja-claro:#4a2a18;--verde-fondo:#173b29;--rojo-fondo:#482323}body{background:#151515;color:#eee}.barra-superior,.barra-lateral,.panel,.metrica,.pestanas{background:#202020;border-color:#3b3b3b}.menu-boton,.campo input,.campo select,.campo textarea,.filtro input,.filtro select,.numeros-goles input{background:#292929;color:#f2f2f2;border-color:#505050}.marca h1,.perfil-superior strong,.panel-cabecera h3,.campo label,.equipo-marcador strong,.metrica-valor{color:#f5f5f5}.submenu a,.titulo-grupo,.pestana{color:#d0d0d0}.submenu a:hover,.titulo-grupo:hover,.pestana:hover{background:#34302d}.marcador-partido,.aviso.neutro,.escudo-bloque{background:#292522;border-color:#55402f}.aviso{background:#34271f;color:#f0c7a8}.aviso.exito{background:#173b29;color:#b9e8cb}.aviso.error{background:#482323;color:#ffc4c4}.evento-registro,.ranking-fila,.partido-card,.tabla-estadisticas th,.tabla-estadisticas td{background:#242424;border-color:#414141;color:#ededed}}
+.timeline-informe{display:grid;gap:8px;margin-top:12px}.timeline-evento{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--borde);border-radius:9px;background:var(--gris)}.timeline-minuto{min-width:48px;color:var(--naranja-oscuro);font-weight:800}.timeline-tipo{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gris-texto)}.timeline-texto{font-size:12px;color:var(--texto)}
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -3249,7 +3251,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
             <textarea id="observaciones" maxlength="3000" rows="4"
               placeholder="Análisis del partido, aspectos tácticos, puntos fuertes, aspectos a mejorar y observaciones..."></textarea>
           </div>
-          <div id="avisoGolesIndividuales" class="aviso neutro oculto">
+          <div class="divisor">Línea de tiempo del encuentro</div><div id="timelineInforme" class="timeline-informe" aria-live="polite"></div><div id="avisoGolesIndividuales" class="aviso neutro oculto">
             <span>ⓘ</span>
             <div id="textoAvisoGoles"></div>
           </div>
@@ -5023,6 +5025,7 @@ function renderizarEventosGoles(eventos=[]) {
     : `<div class="eventos-vacio"><span class="eventos-vacio-icono">⚽</span><div><strong>Todavía no hay goles cargados</strong><small>Agregá un registro por cada gol del partido.</small></div></div>`;
   renumerarGoles();
   actualizarAvisoGoles();
+  renderizarTimelineInforme();
 }
 
 function agregarEventoGol() {
@@ -5124,6 +5127,7 @@ function renderizarEventosTarjetas(eventos=[]) {
     ? lista.map((evento,i)=>filaTarjeta(evento,i)).join("")
     : `<div class="eventos-vacio"><span class="eventos-vacio-icono">🟨</span><div><strong>Todavía no hay tarjetas cargadas</strong><small>Agregá una por cada amonestación o expulsión.</small></div></div>`;
   renumerarTarjetas();
+  renderizarTimelineInforme();
 }
 
 function sincronizarEventosConConvocatoria(mostrarAviso=true) {
@@ -6260,6 +6264,7 @@ function configurarNavegacion() {
   });
 }
 
+function renderizarTimelineInforme(){const box=$("timelineInforme");if(!box)return;const ev=[];leerEventosGoles().filter(x=>x.jugadora).forEach(x=>ev.push({m:x.minuto,t:"Gol",n:x.jugadora,o:1}));leerEventosTarjetas().filter(x=>x.jugadora).forEach(x=>ev.push({m:x.minuto,t:"Tarjeta "+x.tipo,n:x.jugadora,o:3}));leerParticipacionesFormulario().forEach(j=>{if(j.jugo&&!j.titular&&j.minutoIngreso!==null)ev.push({m:j.minutoIngreso,t:"Cambio",n:"Entra "+j.nombre,o:2});if(j.jugo&&j.minutoSalida!==null)ev.push({m:j.minutoSalida,t:"Cambio",n:"Sale "+j.nombre,o:2});});ev.sort((a,b)=>(a.m??999)-(b.m??999)||a.o-b.o);box.innerHTML=ev.length?ev.map(x=>'<div class="timeline-evento"><span class="timeline-minuto">'+(x.m===null?"—":x.m+"′")+'</span><div><div class="timeline-tipo">'+escaparHTML(x.t)+'</div><div class="timeline-texto">'+escaparHTML(x.n)+'</div></div></div>').join(""):'<div class="aviso neutro">Todavía no hay eventos con jugadora registrada.</div>';}
 function renderizarTodo() {
   actualizarResumen();
   renderizarPartidos();
@@ -6462,7 +6467,8 @@ function inicializar() {
 }
 
 inicializar();
-
+const partidoIdURL=new URLSearchParams(window.location.search).get("partidoId");
+if(partidoIdURL){const fixtureURL=partidosFixture.find(p=>String(p.id)===String(partidoIdURL));if(fixtureURL){$("division").value=fixtureURL.division;aplicarDuracionCategoria();actualizarSelectorFixture();$("seleccionFixture").value=String(fixtureURL.id);if($("seleccionFixture").value===String(fixtureURL.id))cargarDesdeFixture();else mostrarMensaje("El partido no está disponible para tu categoría o permisos.","error");}else mostrarMensaje("No se encontró el partido solicitado en el fixture cargado.","error");}
 window.addEventListener("storage",evento=>{
   if (evento.key===CLAVE_FIXTURE) {
     const idVinculadoAntes = $("fixtureIdVinculado").value || $("seleccionFixture").value;
