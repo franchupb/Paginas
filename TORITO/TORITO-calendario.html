@@ -3858,7 +3858,7 @@ window.actividadesPlanificacionNube = {};
     const idCategoria = categoria => normalizarCategoria(categoria).replace(/[^a-z0-9]/g, "");
     const datosPorCategoria = new Map();
     let datosLegadosAdmin = {};
-    let primerSnapshotProcesado = false;
+    let respaldoLegadoProcesado = !esAdmin;
     const actualizarCalendarioDesdeCategorias = () => {
       const datos = {};
       categoriasVisibles.forEach(categoria => {
@@ -4031,6 +4031,7 @@ window.actividadesPlanificacionNube = {};
             parametrosCalendarioInicio.get("abrir") === "1" &&
             !window.__toritoCalendarioAutoOpen &&
             selectorCategoria?.value === categoria &&
+            respaldoLegadoProcesado &&
             permisosIniciales.rol !== "jugadora") {
           window.__toritoCalendarioAutoOpen = true;
           abrirEditor(fechaInicialCalendario);
@@ -4048,6 +4049,7 @@ window.actividadesPlanificacionNube = {};
         datosLegadosAdmin = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
           ? snapshot.data().datos
           : {};
+        respaldoLegadoProcesado = true;
         actualizarCalendarioDesdeCategorias();
       }, error => {
         console.error("No se pudo leer el respaldo histórico de Planificación:", error);
