@@ -161,6 +161,17 @@ service cloud.firestore {
         (canDeleteProfile(p) && categoryFieldsWritable(p, data))
       );
     }
+    function syncRevisionTransition() {
+      let oldHasRevision = resource.data.keys().hasAny(['_syncRevision']);
+      let newHasRevision = request.resource.data.keys().hasAny(['_syncRevision']);
+      let newRevision = request.resource.data.get('_syncRevision', null);
+      return newHasRevision && newRevision is int && (
+        (!oldHasRevision && newRevision == 1) ||
+        (oldHasRevision &&
+          resource.data.get('_syncRevision', null) is int &&
+          newRevision == resource.data.get('_syncRevision', 0) + 1)
+      );
+    }
     function canListCategoryDocument(data) {
       return signedIn() && exists(profilePath(request.auth.uid)) &&
         listCategoryAllowed(profileData(), data);
@@ -236,7 +247,7 @@ service cloud.firestore {
         (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id)));
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_partidos/{id} {
@@ -250,7 +261,7 @@ service cloud.firestore {
       allow get: if canGetCategoryDocument(id, resource.data);
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_configuracionAsistenciaTORITO/{id} {
@@ -264,7 +275,7 @@ service cloud.firestore {
       allow get: if canGetCategoryDocument(id, resource.data);
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
+      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_testeos_torito/{id} {
