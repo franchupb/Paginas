@@ -3796,7 +3796,7 @@ window.actividadesPlanificacionNube = {};
 
 (async () => {
   try {
-    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocs, onSnapshot, query, where }] =
+    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocsFromServer, onSnapshot, query, where }] =
       await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
@@ -3885,7 +3885,7 @@ window.actividadesPlanificacionNube = {};
       collection(db, "torito_biblioteca_ejercicios"),
       where("categoria", "in", [...categoriasVisibles, "Todas"])
     );
-    const bibliotecaSnapshot = await getDocs(consultaBiblioteca);
+    const bibliotecaSnapshot = await getDocsFromServer(consultaBiblioteca);
     const bibliotecaPorId = new Map(
       bibliotecaSnapshot.docs.map(documento => [String(documento.id), { id: documento.id, ...documento.data() }])
     );
@@ -3915,10 +3915,11 @@ window.actividadesPlanificacionNube = {};
 
     const normalizarIntensidad = valor => {
       const intensidad = String(valor || "").toLowerCase().trim();
+      if (["libre", "blanco"].includes(intensidad)) return "libre";
       if (["baja", "bajo", "verde"].includes(intensidad)) return "bajo";
       if (["media", "medio", "amarillo"].includes(intensidad)) return "medio";
       if (["alta", "alto", "rojo"].includes(intensidad)) return "alto";
-      if (["suspendido", "gris"].includes(intensidad)) return "suspendido";
+      if (["suspendido", "suspendida", "gris"].includes(intensidad)) return "suspendido";
       if (intensidad === "partido") return "partido";
       return "medio";
     };
@@ -4019,12 +4020,20 @@ window.actividadesPlanificacionNube = {};
     // perfiles limitados descarguen el documento histórico compartido.
     categoriasVisibles.forEach(categoria => {
       const referenciaCategoria = doc(db, COLECCION_PLANIFICACION_CATEGORIAS, idCategoria(categoria));
-      onSnapshot(referenciaCategoria, snapshot => {
+      onSnapshot(referenciaCategoria, { includeMetadataChanges: true }, snapshot => {
+        if (snapshot.metadata.fromCache) return;
         const datos = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
           ? snapshot.data().datos
           : {};
         datosPorCategoria.set(normalizarCategoria(categoria), datos);
         actualizarCalendarioDesdeCategorias();
+        if (parametrosCalendarioInicio.get("abrir") === "1" &&
+            !window.__toritoCalendarioAutoOpen &&
+            categoria.value === categoria &&
+            permisosIniciales.rol !== "jugadora") {
+          window.__toritoCalendarioAutoOpen = true;
+          abrirEditor(fechaInicialCalendario);
+        }
       }, error => {
         console.error("No se pudo sincronizar la categoría " + categoria + " del Calendario:", error);
       });
@@ -4033,7 +4042,8 @@ window.actividadesPlanificacionNube = {};
     // El documento histórico se mantiene temporalmente como respaldo exclusivo
     // del administrador hasta verificar la migración de todas las categorías.
     if (esAdmin) {
-      onSnapshot(referenciaLegada, snapshot => {
+      onSnapshot(referenciaLegada, { includeMetadataChanges: true }, snapshot => {
+        if (snapshot.metadata.fromCache) return;
         datosLegadosAdmin = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
           ? snapshot.data().datos
           : {};
