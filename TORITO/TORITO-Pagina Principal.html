@@ -2532,7 +2532,7 @@ function actualizarEnlaceCalendarioCompleto(fecha = fechaSeleccionada) {
   const division = document.getElementById("filtroCalendario")?.value || "Primera";
   if (!enlace) return;
   const destino = new URL("TORITO-calendario.html", location.href);
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(String(fecha || ""))) destino.searchParams.set("fecha", fecha);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ""))) destino.searchParams.set("fecha", fecha);
   destino.searchParams.set("categoria", division);
   enlace.href = destino.pathname.split("/").pop() + destino.search;
 }
