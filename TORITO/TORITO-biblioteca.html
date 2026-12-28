@@ -852,6 +852,50 @@ window.__clubModuleCloud={
   }));
  }
 };
+let reintentandoPendientesBiblioteca = false;
+async function reintentarPendientesBiblioteca(){
+ if(reintentandoPendientesBiblioteca||!window.__clubModuleCloud||!window.TORITO_PERMISOS)return;
+ reintentandoPendientesBiblioteca=true;
+ try{
+  const pendientes=leerPendientesBiblioteca();
+  for(const [id,pendiente] of Object.entries(pendientes)){
+   if(pendiente?.operacion!=="upsert"||!pendiente.registro)continue;
+   const registro={...pendiente.registro};
+   if(!puedeGestionarCategoriaBiblioteca(registro.categoria))continue;
+   const remoto=latestCloudRecords.get(String(id));
+   const revisionLocal=Number.isSafeInteger(Number(registro._syncRevision))?Number(registro._syncRevision):0;
+   const revisionRemota=Number.isSafeInteger(Number(remoto?._syncRevision))?Number(remoto._syncRevision):0;
+   if(remoto&&revisionRemota!==revisionLocal){
+    registrarConflictoBiblioteca(id,registro,remoto);
+    continue;
+   }
+   try{
+    const resultado=await window.__clubModuleCloud.save(registro);
+    if(Number.isFinite(resultado?.revision)){
+     registro._syncRevision=resultado.revision;
+     const indice=registros.findIndex(item=>String(item.id)===String(id));
+     if(indice>=0)registros[indice]={...registros[indice],_syncRevision:resultado.revision};
+     const actuales=leerPendientesBiblioteca();
+     if(actuales[id]?.actualizadoEn===pendiente.actualizadoEn){
+      delete actuales[id];
+      guardarPendientesBiblioteca(actuales);
+     }
+     latestCloudRecords.set(String(id),{...registro});
+    }
+   }catch(error){
+    console.warn("TORITO Biblioteca: no se pudo reintentar el ejercicio pendiente "+id+". Se conserva la copia local.",error);
+    setSyncState("local");
+    break;
+   }
+  }
+  persistLocal();
+  render();
+  if(Object.keys(leerPendientesBiblioteca()).length===0)setSyncState("ok");
+ }finally{
+  reintentandoPendientesBiblioteca=false;
+ }
+}
+window.addEventListener("online",()=>{void reintentarPendientesBiblioteca()});
 function iniciarBibliotecaNube(){
  const p=window.TORITO_PERMISOS;if(!p)return;
  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const permitidas=norm(p.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>norm(v)===norm(c))).filter(Boolean);
@@ -874,6 +918,7 @@ function iniciarBibliotecaNube(){
 
   const combinados=[...mapa.values()].map(r=>({...r,categoria:categoriaCanonicaBiblioteca(r.categoria),areaKey:r.areaKey||(normalizarCategoriaBiblioteca(r.area).includes("preparacion")?"fisica":"tactico")}));
   window.__setClubRecords?.(combinados);
+  void reintentarPendientesBiblioteca();
  },e=>{console.error("TORITO biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="No se pudo sincronizar con la nube";}});
 }
 window.addEventListener("torito-permisos-listos",iniciarBibliotecaNube,{once:true});
