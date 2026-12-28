@@ -53,10 +53,11 @@ function renderRoute(points){
 }
 function currentElapsed(){
  if(!own)return 0;
- const base=Math.max(0,Number(own.elapsedMs)||0);
- if(parent?.estado!=="running"||own.bloqueFinalizado||!own.blockStartedAt)return base;
- const started=Date.parse(own.blockStartedAt);
- return base+(Number.isFinite(started)?Math.max(0,Date.now()-started):0);
+ const state=String(own.estadoIndividual||own.estado||parent?.estado||"waiting");
+ if(state==="rest"&&own.restUntil){const until=Date.parse(own.restUntil);return Number.isFinite(until)?Math.max(0,until-Date.now()):0;}
+ const startedAt=own.startedAt||own.blockStartedAt;
+ if(state==="running"&&!own.bloqueFinalizado&&startedAt){const started=Date.parse(startedAt);return Number.isFinite(started)?Math.max(0,Date.now()-started):Math.max(0,Number(own.elapsedMs)||0);}
+ return Math.max(0,Number(own.elapsedMs)||0);
 }
 function paintClock(){
  if(!parent||!own)return;
@@ -76,20 +77,22 @@ function render(){
  $("liveRest").textContent=(Number(parent.descansoSegundos)||0)+" s";
  renderBlocks($("blockList"),blocks);
  renderEvolution(blocks);
- const state=String(parent.estado||own.estado||"waiting");
+ const state=String(own.estadoIndividual||own.estado||parent.estado||"waiting");
  const phase={
-  running:own.bloqueFinalizado?"Tu bloque terminó · esperando al grupo":"Bloque "+(parent.bloqueActual||own.bloqueActual||"")+" en curso",
+  running:"Serie "+(own.serieActual||own.bloqueActual||parent.bloqueActual||1)+" en curso",
   paused:"Cronómetro pausado",
-  rest:"Descanso entre bloques",
-  ready:"Bloques completados · esperando cierre",
+  rest:"Descanso individual · "+Math.ceil(currentElapsed()/1000)+" s restantes",
+  ready:"Descanso finalizado · esperando la próxima serie",
+  finished:"Sesión completada",
+  waiting:"Esperando el inicio del preparador físico",
   closed:"Sesión finalizada"
  }[state]||"Esperando al preparador físico";
  $("livePhase").textContent=phase;
- $("liveNotice").textContent=state==="closed"?"La sesión terminó. Tu resumen individual está listo.":state==="running"?"El tiempo se actualiza con el estado del cronómetro del PF.":state==="paused"?"El cronómetro está pausado; tu tiempo permanece detenido.":state==="rest"?"Bloque cerrado. El próximo comienza cuando el PF lo indique.":"Sin actividad de cronómetro.";
+ $("liveNotice").textContent=state==="closed"||state==="finished"?"La sesión terminó. Tu resumen individual está listo.":state==="running"?"El cronómetro se calcula con la hora de inicio guardada y se actualiza automáticamente.":state==="paused"?"El cronómetro está pausado; tu tiempo permanece detenido.":state==="rest"?"Tu descanso se calcula con la hora de finalización de la pasada.":"Sin actividad de cronómetro.";
  renderRoute(own.gpsRelativo);
- if(state==="closed")showSummary(blocks);
+ if(state==="closed"||state==="finished")showSummary(blocks);
  else $("summaryCard").classList.add("hidden");
- if(state==="running"&&!own.bloqueFinalizado){if(!frame)paintClock();}
+ if((state==="running"||state==="rest")&&!own.bloqueFinalizado){if(!frame)paintClock();}
  else{cancelAnimationFrame(frame);frame=0;$("liveClock").textContent=fmt(currentElapsed());}
 }
 function showSummary(blocks){
