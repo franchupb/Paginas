@@ -19,13 +19,22 @@ function tabs(){
   {tab:$("tabCampoEnVivo"),panel:$("campoEnVivo"),key:"live"}
  ];
  const player=window.TORITO_PERMISOS?.rol==="jugadora";
+ const requestedLive=new URLSearchParams(location.search).get("vista")==="en-vivo"||location.hash.toLowerCase()==="#en-vivo";
  const show=key=>items.forEach(item=>{
   const active=item.key===key;
   if(item.tab){item.tab.classList.toggle("activo",active);item.tab.hidden=player&&item.key!=="live";item.tab.setAttribute("aria-selected",String(active));}
   if(item.panel){item.panel.hidden=!active;item.panel.classList.toggle("oculto",!active);}
  });
- items.forEach(item=>item.tab?.addEventListener("click",()=>{if(!player)show(item.key);}));
- show(player?"live":"individual");
+ const setAddress=key=>{
+  const url=new URL(location.href);
+  url.searchParams.delete("vista");
+  url.hash=key==="live"?"en-vivo":"";
+  history.replaceState(null,"",url.pathname+url.search+url.hash);
+ };
+ items.forEach(item=>item.tab?.addEventListener("click",()=>{if(!player){show(item.key);setAddress(item.key);}}));
+ window.addEventListener("hashchange",()=>show(player?"live":(location.hash.toLowerCase()==="#en-vivo"?"live":"individual")));
+ show(player||requestedLive?"live":"individual");
+ if(requestedLive)setAddress("live");
 }
 function fill(){const all=ps(),a=$("campoJugadoraIndividual"),b=$("campoJugadorasGrupal"),old=a.value,sel=new Set(Array.from(b.selectedOptions).map(o=>o.value)),opts=all.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");a.innerHTML='<option value="">Seleccioná una jugadora</option>'+opts;if(all.some(p=>p.id===old))a.value=old;b.innerHTML=opts;Array.from(b.options).forEach(o=>o.selected=sel.has(o.value));renderGroupSelector(all,sel);}function renderGroupSelector(all=ps(),selected=new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value))){const list=$("campoGrupoLista"),search=$("campoGrupoBuscar"),count=$("campoGrupoSeleccionadas");if(!list)return;const term=(search?.value||"").trim().toLocaleLowerCase("es");const visible=all.filter(p=>p.name.toLocaleLowerCase("es").includes(term));count.textContent=selected.size+" seleccionada"+(selected.size===1?"":"s");list.innerHTML=visible.length?visible.map(p=>'<label class="campo-selector-opcion"><input type="checkbox" data-player-id="'+esc(p.id)+'" '+(selected.has(p.id)?"checked":"")+'><span>'+esc(p.name)+'</span></label>').join(""):'<div class="campo-selector-vacio">'+(all.length?"No hay coincidencias con esa búsqueda.":"No hay jugadoras cargadas en esta categoría.")+'</div>';list.querySelectorAll("input[data-player-id]").forEach(input=>input.addEventListener("change",()=>{const option=Array.from($("campoJugadorasGrupal").options).find(o=>o.value===input.dataset.playerId);if(option)option.selected=input.checked;renderGroupSelector(all,new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value)));}));}
 function auth(category=cat()){const p=window.TORITO_PERMISOS;if(!p||p.rol==="jugadora"||p.puedeEditar!==true)throw Error("Tu perfil no tiene permiso para registrar mediciones.");if(!category)throw Error("Seleccioná primero la categoría del plantel.");if(p.rol!=="admin"&&!(p.categorias||[]).includes(category))throw Error("Tu perfil no tiene permiso para registrar mediciones en "+category+".");}
