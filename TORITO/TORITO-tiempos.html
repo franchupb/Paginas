@@ -1425,14 +1425,14 @@ window.TORITO_LIVE_TIMING_API = {
                 const elapsed=running&&current?.startedAt?Math.max(0,Date.now()-Date.parse(current.startedAt)):0;
                 return setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
                     sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
-                    categoria:payload.categoria||cat(),estado:String(payload.state||"running"),
-                    estadoIndividual:String(state.state||"waiting"),bloqueActual:Number(state.currentSeries)||0,
+                    categoria:payload.categoria,estado:String(payload.state||"running"),
+                    estadoIndividual:payload.state==="closed"?"finished":String(state.state||"waiting"),bloqueActual:Number(state.currentSeries)||0,
                     serieActual:Number(state.currentSeries)||0,totalBloques:Number(payload.totalBlocks)||1,
                     totalSeries:Number(payload.seriesTotal||payload.totalBlocks)||1,
                     series:state.series||[],bloques:series,tiemposPorBloque:series.map(x=>x.tiempoSegundos),
                     elapsedMs:elapsed,blockStartedAt:running?current.startedAt:null,startedAt:running?current.startedAt:null,
                     restUntil:state.restUntil||null,finishedAt:state.finishedAt||null,
-                    bloqueFinalizado:state.state==="finished",gpsRelativo:[],
+                    bloqueFinalizado:payload.state==="closed"||state.state==="finished",gpsRelativo:[],
                     areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),metrosPorPasada:Number(payload.distance)||0,
                     inicioSesion:payload.startedAt||null,finSesion:payload.closedAt||null,
                     actualizadoEn:updated,updatedAt:serverTimestamp()
