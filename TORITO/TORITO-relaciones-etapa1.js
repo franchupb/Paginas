@@ -45,14 +45,13 @@
 
   function auditoria(registro = {}, actor = "", ahora = new Date().toISOString()) {
     const usuario = String(actor || "usuario-no-identificado").trim();
+    const tieneFechaCreacion = Boolean(registro.createdAt || registro.creadoEn);
     const creado = String(registro.createdAt || registro.creadoEn || ahora);
-    const creador = String(registro.createdBy || registro.creadoPor || usuario);
-    return {
-      createdAt: creado,
-      createdBy: creador,
-      updatedAt: ahora,
-      updatedBy: usuario
-    };
+    const creador = String(registro.createdBy || registro.creadoPor || "");
+    const salida = { createdAt: creado, updatedAt: ahora, updatedBy: usuario };
+    if (creador) salida.createdBy = creador;
+    else if (!tieneFechaCreacion) salida.createdBy = usuario;
+    return salida;
   }
 
   function relacionar(registro, opciones = {}) {
