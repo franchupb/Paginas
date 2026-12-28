@@ -894,6 +894,7 @@ tbody tr:hover td.fija-izquierda {
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
+<script src="./TORITO-relaciones-etapa1.js?v=20261228-e1"></script>
 </head>
 
 <body>
@@ -2017,7 +2018,9 @@ async function obtenerInfoAsistenciaJugadora(jugadora, mesFiltro = "total") {
         }
         registros.push(dato);
       });
-    } catch (e) {}
+    } catch (e) {
+      console.warn("No se pudo consultar la asistencia en Firestore; se intentará con los respaldos locales.", e);
+    }
   }
 
   // Leer todas las posibles estructuras guardadas por TORITO-asistencia.html en localStorage
@@ -2204,13 +2207,17 @@ async function obtenerInfoTiemposJugadora(jugadora) {
 /* --- 5. EXTRAER DATOS DE lesiones.html --- */
 async function obtenerInfoLesionesJugadora(jugadora) {
   let lesiones = [];
+  let errorConsultaNube = false;
 
   if (nubeActiva && db) {
     try {
       const consultaLesiones = consultaEstadisticasPorCategoria(collection(db,"torito_lesiones"));
       const snap = consultaLesiones ? await getDocs(consultaLesiones) : null;
       snap?.forEach(d => { const registro = { id: d.id, ...d.data() }; if (puedeVerRegistroEstadisticas(registro)) lesiones.push(registro); });
-    } catch (e) {}
+    } catch (e) {
+      errorConsultaNube = true;
+      console.warn("No se pudo verificar el historial de lesiones en Firestore.", e);
+    }
   }
 
   ["lesionesTORITO", "registroLesionesTORITO", "historialLesionesTORITO"].forEach(k => {
@@ -2226,16 +2233,19 @@ async function obtenerInfoLesionesJugadora(jugadora) {
   const deJugadora = lesiones.filter(l => l && coincideJugadora(l, jugadora));
 
   if (deJugadora.length === 0) {
+    const texto = errorConsultaNube
+      ? "No se pudo verificar el historial completo. Revisá la conexión o los permisos."
+      : "No hay registros administrativos de disponibilidad para mostrar.";
     return {
       lista: [],
-      html: `<div class="dato-fila"><span class="etiqueta">Estado físico</span><strong style="color:#18743b;">✓ Sin lesiones registradas</strong></div>`
+      html: `<div class="dato-fila"><span class="etiqueta">Disponibilidad administrativa</span><strong>${texto}</strong></div>`
     };
   }
 
   return {
     lista: deJugadora,
     html: `<div class="ficha-lista-items">` + deJugadora.slice(0, 5).map(l => {
-      const tipo = l.lesion || l.tipo || l.diagnostico || l.zona || "Lesión";
+      const tipo = l.tipo || l.zona || "Incidente registrado";
       const estado = l.estado || l.recuperacion || "En seguimiento";
       const fecha = l.fecha || l.fechaInicio || "";
       return `
@@ -2794,6 +2804,19 @@ window.cerrarModal = function(id) {
 window.addEventListener("DOMContentLoaded", async () => {
   await sincronizarJugadorasDesdeBase();
   cambiarDivision();
+  const params = new URLSearchParams(window.location.search);
+  const jugadoraId = params.get("jugadoraId");
+  if (jugadoraId) {
+    const jugadora = obtenerJugadoras().find(j => String(j.id) === String(jugadoraId));
+    if (jugadora && puedeVerCategoriaEstadisticas(jugadora.categoria)) {
+      document.getElementById("filtroDivision").value = jugadora.categoria;
+      cambiarDivision();
+      document.getElementById("filtroModulo").value = "partidos";
+      await window.seleccionarJugadoraFicha(jugadoraId);
+    } else {
+      console.warn("TORITO: el enlace de ficha no coincide con una jugadora visible para este perfil.");
+    }
+  }
 });
 </script>
 
