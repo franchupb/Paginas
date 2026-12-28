@@ -58,6 +58,15 @@ service cloud.firestore {
       let role = p.get('rol', p.get('tipo', ''));
       return role is string && role.lower().trim() in ['jugadora', 'jugador'];
     }
+    // Una jugadora solo puede consultar su propio expediente administrativo.
+    // Los perfiles legacy sin jugadoraId no se exponen por coincidencia de nombre.
+    function canReadOwnInjury(data) {
+      let p = profileData();
+      let ownId = p.get('jugadoraId', '');
+      return activeProfile(p) && playerProfile(p) &&
+        ownId is string && ownId != '' &&
+        data is map && data.get('jugadoraId', '') == ownId;
+    }
     function staffCanManageLive(p) {
       return activeProfile(p) && !playerProfile(p) &&
         (adminProfile(p) || canEditProfile(p));
@@ -261,8 +270,16 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
+      // El cuerpo técnico consulta expedientes de sus categorías; las jugadoras
+      // solo pueden leer documentos vinculados a su propio ID estable.
+      allow get: if activeUser() && (
+        canReadOwnInjury(resource.data) ||
+        (!playerProfile(profileData()) && canGetCategoryDocument(id, resource.data))
+      );
+      allow list: if activeUser() && (
+        canReadOwnInjury(resource.data) ||
+        (!playerProfile(profileData()) && canListCategoryDocument(resource.data))
+      );
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
