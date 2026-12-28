@@ -1694,6 +1694,11 @@
             <option value="A prueba">A prueba</option>
           </select>
         </div>
+        <div class="campo">
+          <label for="objetivos">Objetivos deportivos individuales</label>
+          <textarea id="objetivos" rows="3" maxlength="1200" placeholder="Un objetivo por línea (opcional)"></textarea>
+          <p class="ayuda">Se conservan como objetivos de seguimiento; no modifican permisos ni estados administrativos.</p>
+        </div>
         <div class="botones-modal">
           <button
             type="button"
@@ -2177,7 +2182,8 @@
           nacimiento: campoNacimiento.value,
           pierna: document.getElementById("pierna").value,
           posicion: document.getElementById("posicion").value,
-          estado: document.getElementById("estado").value
+          estado: document.getElementById("estado").value,
+          objetivos: document.getElementById("objetivos").value.split("\n").map(x => x.trim()).filter(Boolean)
         };
         if (!datos.nombre || !datos.categoria || !datos.nacimiento || !datos.pierna || !datos.estado) {
           alert("Completá todos los campos obligatorios.");
@@ -2226,8 +2232,17 @@
                 throw conflicto;
               }
               const updatedAt = new Date().toISOString();
+              const historialCategorias = Array.isArray(remoto.historialCategorias) ? remoto.historialCategorias.slice() : [];
+              if (normalizarCategoriaPlantel(categoriaRemota) !== normalizarCategoriaPlantel(datos.categoria)) {
+                if (!historialCategorias.length) historialCategorias.push({ categoria: categoriaRemota, desde: remoto.createdAt || remoto.creadoEn || "" });
+                const ultimo = historialCategorias[historialCategorias.length - 1];
+                if (ultimo && !ultimo.hasta) ultimo.hasta = updatedAt;
+                historialCategorias.push({ categoria: datos.categoria, desde: updatedAt });
+              } else if (!historialCategorias.length) {
+                historialCategorias.push({ categoria: datos.categoria, desde: remoto.createdAt || remoto.creadoEn || updatedAt });
+              }
               transaction.update(docRef, {
-                ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
+                ...datos, historialCategorias, clubId: "TORITO", userId: auth.currentUser.uid,
                 category: datos.categoria, updatedAt, actualizadoEn: updatedAt,
                 actualizadoPor: usuarioGuardado, updatedBy: auth.currentUser.uid, _syncRevision: revisionRemota + 1
               });
@@ -2241,6 +2256,7 @@
               transaction.set(nuevaReferencia, {
                 ...datos, clubId: "TORITO", userId: auth.currentUser.uid,
                 category: datos.categoria, createdBy: auth.currentUser.uid,
+                historialCategorias: [{ categoria: datos.categoria, desde: updatedAt }],
                 createdAt: updatedAt, updatedAt, creadoEn: updatedAt,
                 actualizadoPor: usuarioGuardado, updatedBy: auth.currentUser.uid, _syncRevision: 1
               });
@@ -2276,6 +2292,7 @@
         document.getElementById("pierna").value = jugadora.pierna || "";
         document.getElementById("posicion").value = jugadora.posicion || "";
         document.getElementById("estado").value = jugadora.estado || "Activo";
+        document.getElementById("objetivos").value = Array.isArray(jugadora.objetivos) ? jugadora.objetivos.join("\n") : "";
         actualizarEdadFormulario();
         abrirModal();
       }
