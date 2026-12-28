@@ -2193,6 +2193,11 @@ html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-pri
                         <input type="number" id="golesRival" min="0" max="99" step="1" placeholder="Ej.: 1">
                     </div>
                     <div class="field">
+                        <label for="convocatoriasTexto">Convocatorias y confirmaciones</label>
+                        <textarea id="convocatoriasTexto" rows="5" maxlength="12000" placeholder="Una por línea: jugadoraId=convocada\njugadoraId=confirmada\nEstados: pendiente, convocada, confirmada, no_confirmada"></textarea>
+                        <small class="form-help">Usá el ID estable de cada jugadora. Las líneas vacías se ignoran; las confirmaciones se combinan con las que ya estén guardadas en la nube.</small>
+                    </div>
+                    <div class="field">
                         <label for="estadoPartido">Estado del partido</label>
                         <select id="estadoPartido">
                             <option value="programado">Programado</option>
@@ -2947,6 +2952,34 @@ function respaldarEnLocalStorage() {
     }
 }
 
+function leerConvocatoriasFormulario() {
+    const resultado = {};
+    const lineas = String(document.getElementById("convocatoriasTexto")?.value || "").split(/\r?\n/);
+    const estadosValidos = new Set(["pendiente", "convocada", "confirmada", "no_confirmada"]);
+    for (const linea of lineas) {
+        const separador = linea.indexOf("=");
+        if (separador < 1) continue;
+        const jugadoraId = linea.slice(0, separador).trim();
+        const estado = linea.slice(separador + 1).trim().toLowerCase();
+        if (!jugadoraId || jugadoraId.length > 180 || !estadosValidos.has(estado)) continue;
+        resultado[jugadoraId] = { estado };
+    }
+    return resultado;
+}
+
+function fusionarConvocatoriasRemotas(remotas, cambios) {
+    const fusion = remotas && typeof remotas === "object" && !Array.isArray(remotas) ? { ...remotas } : {};
+    const ahora = new Date().toISOString();
+    Object.entries(cambios || {}).forEach(([jugadoraId, dato]) => {
+        fusion[jugadoraId] = {
+            ...(fusion[jugadoraId] && typeof fusion[jugadoraId] === "object" ? fusion[jugadoraId] : {}),
+            estado: dato.estado,
+            updatedAt: ahora,
+            updatedBy: usuarioGuardado
+        };
+    });
+    return fusion;
+}
 async function guardarPartidoEnNube(partido) {
     if (!puedeGestionarCategoriaPartido(partido?.division)) {
         throw new Error("No tenés permiso para guardar partidos en esta categoría.");
@@ -2982,8 +3015,12 @@ async function guardarPartidoEnNube(partido) {
                 throw error;
             }
             const siguiente = revisionRemota + 1;
+            const convocatoriasRemotas = datosExistentes.convocatorias || {};
+            const convocatoriasFinales = fusionarConvocatoriasRemotas(convocatoriasRemotas, partido.convocatorias || {});
             transaccion.set(referencia, {
+                ...datosExistentes,
                 ...partido,
+                convocatorias: convocatoriasFinales,
                 categoria: partido.categoria || partido.division,
                 _syncRevision: siguiente,
                 actualizadoPor: usuarioGuardado,
@@ -3381,6 +3418,7 @@ function abrirModal(id = null) {
         document.getElementById("golesRival").value =
             partido.golesRival ?? "";
         document.getElementById("estadoPartido").value = partido.estado || "programado";
+        document.getElementById("convocatoriasTexto").value = Object.entries(partido.convocatorias || {}).map(([id, dato]) => id + "=" + (typeof dato === "string" ? dato : dato?.estado || "pendiente")).join("\n");
 
         completarSelectorRival(
             partido.rival,
@@ -3464,6 +3502,7 @@ async function guardarPartido(event) {
     const golesAdiurIngresados = document.getElementById("golesAdiur").value;
     const golesRivalIngresados = document.getElementById("golesRival").value;
     const estadoPartido = document.getElementById("estadoPartido").value;
+    const convocatoriasCambios = leerConvocatoriasFormulario();
 
     if (
         golesAdiurIngresados !== "" &&
@@ -3548,6 +3587,7 @@ async function guardarPartido(event) {
         golesAdiur: golesAdiurIngresados,
         golesRival: golesRivalIngresados,
         estado: ["programado", "confirmado", "jugado", "suspendido", "reprogramado"].includes(estadoPartido) ? estadoPartido : "programado",
+        convocatorias: convocatoriasCambios,
         _syncRevision: Number.isSafeInteger(anterior?._syncRevision) && anterior._syncRevision >= 0
             ? anterior._syncRevision
             : 0
