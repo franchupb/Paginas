@@ -670,6 +670,37 @@
     (document.head || document.documentElement).appendChild(estiloEspera);
   }
 
+  let avisoPermisosPendientes = null;
+  function bloquearEdicionSinPermisos(event) {
+    const control = event.target?.closest?.("button, input[type=submit], input[type=button], [data-action], [data-accion]");
+    if (!control) return;
+    const texto = textoControl(control);
+    if (!PALABRAS_EDICION.test(texto) && !PALABRAS_BORRADO.test(texto)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (avisoPermisosPendientes) avisoPermisosPendientes.textContent = "La sesión todavía se está verificando. No se guardó ningún cambio; esperá a que finalice la validación.";
+  }
+  function mostrarVistaMientrasSeValidanPermisos() {
+    if (configActiva || accesoPaginaDenegado || !document.documentElement.classList.contains("torito-permisos-pendientes")) return;
+    document.documentElement.classList.remove("torito-permisos-pendientes");
+    document.getElementById("torito-espera-permisos")?.remove();
+    avisoPermisosPendientes = document.createElement("div");
+    avisoPermisosPendientes.id = "torito-aviso-permisos-pendientes";
+    avisoPermisosPendientes.setAttribute("role", "status");
+    avisoPermisosPendientes.style.cssText = "position:fixed;z-index:10000;left:12px;right:12px;top:12px;max-width:760px;margin:auto;padding:13px 16px;border:1px solid #f0c28f;border-radius:10px;background:#fff7ed;color:#7c3d0b;font:13px/1.45 Arial,sans-serif;box-shadow:0 5px 20px #0002";
+    avisoPermisosPendientes.textContent = "TORITO está tardando en verificar la sesión. La vista queda disponible, pero las acciones de edición y guardado permanecen bloqueadas hasta confirmar los permisos.";
+    document.body?.appendChild(avisoPermisosPendientes);
+    document.addEventListener("click", bloquearEdicionSinPermisos, true);
+    document.addEventListener("submit", bloquearEdicionSinPermisos, true);
+    console.warn("TORITO: la validación de sesión sigue pendiente; se mostró la interfaz sin habilitar escrituras.");
+  }
+  window.addEventListener("torito-permisos-listos", () => {
+    document.removeEventListener("click", bloquearEdicionSinPermisos, true);
+    document.removeEventListener("submit", bloquearEdicionSinPermisos, true);
+    avisoPermisosPendientes?.remove();
+    avisoPermisosPendientes = null;
+  }, { once: true });
+
   function mostrarPaginaAutorizada() {
     if (!configActiva || accesoPaginaDenegado) return;
     if (!permisosAplicadosTrasLayout) {
@@ -683,6 +714,10 @@
   window.addEventListener("torito-layout-listo", mostrarPaginaAutorizada, { once: true });
   iniciarControlFirebase();
   if (window.TORITO_LAYOUT_LISTO) mostrarPaginaAutorizada();
+
+  // Si Auth no resuelve la restauración de sesión, no ocultar indefinidamente
+  // toda la aplicación. Se permite navegar/consultar, pero no mutar datos.
+  setTimeout(mostrarVistaMientrasSeValidanPermisos, 8000);
 
   // Respaldo visual: si el layout compartido falla en una página puntual,
   // una cuenta ya autenticada y autorizada no debe quedar con toda la pantalla
