@@ -505,6 +505,8 @@ function formData(kind){const g=id=>$(id+"-"+kind)?.value.trim()||"";const prev=
 function resetForm(k){$("form-"+k).reset();$("id-"+k).value="";boards[k]=[];history[k]=[];future[k]=[];boardBackgroundData[k]="";boardBackgroundImages[k]=null;actualizarControlesFondo(k);boardDraw(k);$("guardar-"+k).textContent=k==="tactico"?"Guardar tarea":"Guardar ejercicio"}
 function editRecord(r){if(!canEdit()){aviso("Tu perfil tiene permiso de consulta.");return}const k=r.areaKey==="fisica"?"fisica":"tactico";setTab(k);if(k==="fisica"){$("nombre-fisica").value=r.nombre||"";$("subcategoria-fisica").value=r.subcategoria||"";$("objetivo-fisica").value=r.objetivo||r.desarrollo||"";$("duracion-fisica").value=r.duracion||""}else{$("subcategoria-tactico").value=r.subcategoria||"";["nombre","categoria","area","organizacion","espacio","duracion","materiales","objetivo","desarrollo","variantes"].forEach(f=>{const el=$(f+"-"+k);if(el)el.value=r[f]||""})}$("id-"+k).value=r.id;boards[k]=Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[];history[k]=[];future[k]=[];boardBackgroundData[k]="";boardBackgroundImages[k]=null;actualizarControlesFondo(k);if(r.boardBackground)cargarImagenFondo(k,r.boardBackground).catch(error=>{console.warn("No se pudo recuperar la imagen de fondo:",error);aviso("El ejercicio se abrió, pero no se pudo cargar su imagen de fondo.")});boardDraw(k);$("guardar-"+k).textContent="Guardar cambios";$("form-"+k).scrollIntoView({behavior:"smooth",block:"start"})}
 const guardadosEnCurso=new Set();
+let permisosBibliotecaErrorFinal=false;
+let temporizadorPermisosBiblioteca=null;
 function actualizarEstadoPermisosBiblioteca(){
  const p=window.TORITO_PERMISOS;
  ["tactico","fisica"].forEach(k=>{
@@ -512,7 +514,9 @@ function actualizarEstadoPermisosBiblioteca(){
   if(!btn)return;
   if(!p){
    btn.disabled=true;
-   if(estado)estado.textContent="Verificando tu sesión y tus permisos…";
+   if(estado)estado.textContent=permisosBibliotecaErrorFinal
+    ?"No se pudieron verificar los permisos. Revisá tu conexión y recargá la página."
+    :"Verificando tu sesión y tus permisos…";
   }else if(!p.puedeEditar){
    btn.disabled=true;
    if(estado)estado.textContent="Tu perfil tiene permiso de consulta. No puede crear ni editar ejercicios.";
@@ -522,8 +526,26 @@ function actualizarEstadoPermisosBiblioteca(){
   }
  });
 }
-window.addEventListener("torito-permisos-listos",actualizarEstadoPermisosBiblioteca);
+function finalizarVerificacionPermisosBiblioteca(permisos){
+ if(temporizadorPermisosBiblioteca){clearTimeout(temporizadorPermisosBiblioteca);temporizadorPermisosBiblioteca=null;}
+ permisosBibliotecaErrorFinal=!permisos&&!window.TORITO_PERMISOS;
+ actualizarEstadoPermisosBiblioteca();
+}
+window.addEventListener("torito-permisos-listos",()=>finalizarVerificacionPermisosBiblioteca(window.TORITO_PERMISOS));
 actualizarEstadoPermisosBiblioteca();
+const permisosBibliotecaReady=window.TORITO_PERMISOS_READY;
+if(permisosBibliotecaReady&&typeof permisosBibliotecaReady.then==="function"){
+ permisosBibliotecaReady.then(finalizarVerificacionPermisosBiblioteca).catch(error=>{
+  console.error("TORITO Biblioteca: no se pudo finalizar la validación de permisos.",error);
+  finalizarVerificacionPermisosBiblioteca(null);
+ });
+}
+temporizadorPermisosBiblioteca=setTimeout(()=>{
+ if(!window.TORITO_PERMISOS){
+  permisosBibliotecaErrorFinal=true;
+  actualizarEstadoPermisosBiblioteca();
+ }
+},12000);
 async function submitExercise(k,e){
  e.preventDefault();
  const btn=$("guardar-"+k),estado=$("estado-guardado-"+k);
