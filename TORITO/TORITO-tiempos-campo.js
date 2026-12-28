@@ -143,13 +143,24 @@ function group(){
    end.disabled=false;
   }
  }
+ function updateClocks(){
+  if(!cards)return;
+  const nodes=Array.from(cards.querySelectorAll("[data-player-card]"));
+  states.forEach(s=>{
+   const card=nodes.find(node=>node.dataset.playerCard===String(s.id));
+   const clock=card?.querySelector(".campo-jugadora-tiempo");
+   if(!clock)return;
+   const current=s.series[s.currentSeries-1];
+   clock.textContent=s.state==="running"&&current?fmt(elapsedFor(current)):s.state==="rest"?fmtRemaining(remainingFor(s)):s.state==="finished"?"✓":s.state==="ready"?"00:00.000":"—";
+  });
+ }
  async function tick(){
   let changed=false;
   states.forEach(s=>{
    if(s.state==="rest"&&remainingFor(s)<=0){s.state="ready";s.restUntil=null;changed=true;}
   });
-  render();
-  if(changed&&created&&!ended){try{await sync("running");}catch(_){}}
+  if(changed){render();if(created&&!ended){try{await sync("running");}catch(_){}}}
+  else updateClocks();
  }
  function addFirstPass(){
   if(!created||firstPassStarted||ended)return;
