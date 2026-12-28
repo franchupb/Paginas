@@ -26,7 +26,7 @@ test("solo resuelve una jugadora cuando nombre y categoría identifican un únic
 test("auditoría conserva la creación legacy y agrega campos nuevos opcionales", () => {
   const result = api.auditoria({ creadoEn: "2025-01-01T00:00:00.000Z" }, "fran", "2026-12-28T12:00:00.000Z");
   assert.equal(result.createdAt, "2025-01-01T00:00:00.000Z");
-  assert.equal(result.createdBy, "fran");
+  assert.equal(Object.hasOwn(result, "createdBy"), false);
   assert.equal(result.updatedAt, "2026-12-28T12:00:00.000Z");
   assert.equal(result.updatedBy, "fran");
 });
@@ -55,4 +55,10 @@ test("deduplicar conserva la versión más reciente por ID y no colapsa registro
   ]);
   assert.equal(result.length, 1);
   assert.equal(result[0].valor, 2);
+});
+
+test("un registro nuevo sí recibe creador y fecha de creación", () => {
+  const result = api.auditoria({}, "fran", "2026-12-28T12:00:00.000Z");
+  assert.equal(result.createdBy, "fran");
+  assert.equal(result.createdAt, "2026-12-28T12:00:00.000Z");
 });
