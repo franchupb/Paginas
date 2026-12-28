@@ -2440,7 +2440,7 @@ button:disabled {
 .temporada-dias-ayuda{margin:8px 0 0;color:#737984;font-size:11px;line-height:1.45}
 @media(max-width:760px){.contenido>.cabecera-pagina{min-height:160px;padding:25px 21px;border-radius:18px}.contenido>.cabecera-pagina h2{font-size:27px}.contenido>.cabecera-pagina .descripcion-pagina{font-size:13px}.temporada-dia{min-width:calc(25% - 6px);flex:1}}
 .torito-usb-plan-backup{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px!important}.torito-usb-plan-copy{display:grid;gap:5px;min-width:220px;flex:1}.torito-usb-plan-copy strong{font-size:13px;color:#263b59}.torito-usb-plan-copy small,.torito-usb-plan-backup>p{font-size:11px;line-height:1.45;color:#707782}.torito-usb-plan-actions{display:flex;gap:8px;flex-wrap:wrap}.torito-usb-plan-actions button{padding:9px 12px!important;min-height:36px}.torito-usb-plan-backup>p{width:100%;margin:0}</style>
-<script src="TORITO-permisos.js?v=20261226-perf1"></script>
+<script src="TORITO-permisos.js?v=20261227-integral1"></script>
 
 
 <link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
@@ -2452,7 +2452,7 @@ button:disabled {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(e=>console.warn("TORITO PWA",e)));}</script>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
 
@@ -7973,7 +7973,7 @@ document.addEventListener("DOMContentLoaded", inicializarPlanificacion);
 
 
 
-<script type="module" src="TORITO-layout.js?v=20261227-theme2"></script>
+<script type="module" src="TORITO-layout.js?v=20261227-integral1"></script>
 <script src="torito-planificacion-backup.js?v=20261226-backup7"></script>
 </body>
 </html>
