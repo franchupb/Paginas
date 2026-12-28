@@ -6480,8 +6480,15 @@ function inicializar() {
 }
 
 inicializar();
-const partidoIdURL=new URLSearchParams(window.location.search).get("partidoId");
-if(partidoIdURL){const fixtureURL=partidosFixture.find(p=>String(p.id)===String(partidoIdURL));if(fixtureURL){$("division").value=fixtureURL.division;aplicarDuracionCategoria();actualizarSelectorFixture();$("seleccionFixture").value=String(fixtureURL.id);if($("seleccionFixture").value===String(fixtureURL.id))cargarDesdeFixture();else mostrarMensaje("El partido no está disponible para tu categoría o permisos.","error");}else mostrarMensaje("No se encontró el partido solicitado en el fixture cargado.","error");}
+window.aplicarPartidoDesdeURL=function(){
+ const partidoIdURL=new URLSearchParams(window.location.search).get("partidoId");if(!partidoIdURL)return false;
+ const fixtureURL=partidosFixture.find(p=>String(p.id)===String(partidoIdURL));
+ if(!fixtureURL)return false;
+ $("division").value=fixtureURL.division;aplicarDuracionCategoria();actualizarSelectorFixture();$("seleccionFixture").value=String(fixtureURL.id);
+ if($("seleccionFixture").value===String(fixtureURL.id)){cargarDesdeFixture();return true;}
+ mostrarMensaje("El partido no está disponible para tu categoría o permisos.","error");return false;
+};
+window.aplicarPartidoDesdeURL();
 window.addEventListener("storage",evento=>{
   if (evento.key===CLAVE_FIXTURE) {
     const idVinculadoAntes = $("fixtureIdVinculado").value || $("seleccionFixture").value;
@@ -6639,6 +6646,7 @@ window.addEventListener("storage",evento=>{
     }
     partidosFixture = cargarFixture();
     actualizarSelectorFixture();
+    window.aplicarPartidoDesdeURL?.();
     console.info("TORITO Informes: fixture recibido desde Firestore:", fixtureNube.length);
   }, error => {
     console.error("No se pudo cargar el fixture de Partidos para Informes:", error);
