@@ -32,7 +32,6 @@
     "torito-pruebas.html",
     "torito-encuestas.html",
     "torito-estadisticas.html",
-    "torito-tiempos-jugadora.html"
   ]);
 
   const DIVISIONES = {
