@@ -1953,6 +1953,7 @@ a {
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
+<script src="./TORITO-relaciones-etapa1.js?v=20261228-e1"></script>
 </head>
 
 <body>
@@ -3124,7 +3125,14 @@ async function guardarSesionAsistenciaConRevision(id, sesion) {
       throw new Error("La asistencia cambió desde otro dispositivo. Actualizá la información antes de volver a guardar.");
     }
     const siguiente = revisionRemota + 1;
-    transaccion.set(referencia, { ...sesion, categoria: sesion.categoria || sesion.division, _syncRevision: siguiente });
+    const auditoria = window.TORITO_RELACIONES_ETAPA1?.auditoria(
+      datosActuales, localStorage.getItem("usuarioTORITO") || "usuario", new Date().toISOString()
+    ) || {};
+    transaccion.set(referencia, {
+      ...sesion, ...auditoria,
+      categoria: sesion.categoria || sesion.division,
+      _syncRevision: siguiente
+    });
     return siguiente;
   });
   sesion._syncRevision = revisionNueva;
@@ -3707,6 +3715,24 @@ function guardarEstadoJugadora(jugadora, fecha, nuevoEstado) {
   const sesion = crearSesion(jugadora.categoria, fecha);
   const clave = claveJugadora(jugadora);
 
+  if (nuevoEstado === "justificada") {
+    const motivo = window.prompt("Motivo de la justificación (obligatorio):");
+    if (!motivo || !motivo.trim()) {
+      window.alert("La justificación necesita un motivo para quedar registrada.");
+      return;
+    }
+    const observacion = window.prompt("Observación adicional (opcional):") || "";
+    sesion.justificaciones = sesion.justificaciones && typeof sesion.justificaciones === "object" ? sesion.justificaciones : {};
+    sesion.justificaciones[clave] = {
+      jugadoraId: String(jugadora.id || ""),
+      nombre: jugadora.nombre,
+      motivo: motivo.trim(),
+      observacion: observacion.trim(),
+      estadoRevision: "Pendiente",
+      updatedAt: new Date().toISOString(),
+      updatedBy: localStorage.getItem("usuarioTORITO") || "usuario"
+    };
+  }
   if (nuevoEstado) {
     sesion.asistencias[clave] =
       nuevoEstado === "presente" ? "Presente" :
@@ -3716,7 +3742,14 @@ function guardarEstadoJugadora(jugadora, fecha, nuevoEstado) {
   } else {
     delete sesion.asistencias[clave];
   }
+  sesion.jugadoraRefs = sesion.jugadoraRefs && typeof sesion.jugadoraRefs === "object" ? sesion.jugadoraRefs : {};
+  if (jugadora.id) sesion.jugadoraRefs[clave] = {
+    jugadoraId: String(jugadora.id), categoria: jugadora.categoria, nombre: jugadora.nombre
+  };
   sesion.actualizadoEn = new Date().toISOString();
+  Object.assign(sesion, window.TORITO_RELACIONES_ETAPA1?.auditoria(
+    sesion, localStorage.getItem("usuarioTORITO") || "usuario", sesion.actualizadoEn
+  ) || {});
   guardarSesionesLocales();
 }
 
