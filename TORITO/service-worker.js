@@ -58,9 +58,9 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (!/\\.(?:js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname)) return;
+  if (!/\.(?:js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname)) return;
 
-  const esCodigo = /\\.(?:js|css)$/i.test(url.pathname);
+  const esCodigo = /\.(?:js|css)$/i.test(url.pathname);
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     if (esCodigo) {
