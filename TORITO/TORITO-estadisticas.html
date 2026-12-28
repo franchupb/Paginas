@@ -1973,7 +1973,12 @@ window.migrarEstadisticasLocalAFirestore = async function () {
     const categoriaClave = normalizarCampoMigracion(primera.categoria).replace(/[^a-z0-9]+/g, "_");
     const competenciaClave = normalizarCampoMigracion(primera.competencia).replace(/[^a-z0-9]+/g, "_");
     const marca = "torito_estadisticas_migracion_v1_" + categoriaClave + "_" + competenciaClave;
-    if (localStorage.getItem(marca)) {
+    const loteTieneAmbiguos = candidatos.some(item => {
+      if (!ambiguos.has(item)) return false;
+      return normalizarCampoMigracion(item.identidad.categoria) + "|" +
+        normalizarCampoMigracion(item.identidad.competencia) === claveLote;
+    });
+    if (localStorage.getItem(marca) && !loteTieneAmbiguos) {
       reporteMigracion.yaExistian += lista.length;
       reporteMigracion.marcasConfirmadas.push(marca);
       continue;
@@ -2030,7 +2035,7 @@ window.migrarEstadisticasLocalAFirestore = async function () {
       }
     }
 
-    if (loteConfirmado) {
+    if (loteConfirmado && !loteTieneAmbiguos) {
       localStorage.setItem(marca, JSON.stringify({
         version: 1,
         categoria: primera.categoria,
