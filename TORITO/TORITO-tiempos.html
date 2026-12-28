@@ -1378,7 +1378,7 @@ window.TORITO_LIVE_TIMING_API = {
         if (!sessionId || !payload.categoria || !Array.isArray(payload.players) || !payload.players.length) throw new Error("Faltan datos para abrir la sesión en vivo.");
         const updated=new Date().toISOString();
         const parent={
-            sessionId,categoria:payload.categoria,estado:payload.initialState||"running",modo:payload.mode||"grupal",
+            sessionId,categoria:payload.categoria,estado:payload.initialState||"running",modo:payload.mode||"grupal",modoVista:payload.mode==="grupal"?"en_vivo":"privado",
             bloqueActual:1,totalBloques:Number(payload.totalBlocks)||1,
             distanciaMetros:Number(payload.distance)||0,metrosPorPasada:Number(payload.distance)||0,
             areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
