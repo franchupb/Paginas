@@ -4027,7 +4027,8 @@ window.actividadesPlanificacionNube = {};
           : {};
         datosPorCategoria.set(normalizarCategoria(categoria), datos);
         actualizarCalendarioDesdeCategorias();
-        if (parametrosCalendarioInicio.get("abrir") === "1" &&
+        if (fechaInicialValida &&
+            parametrosCalendarioInicio.get("abrir") === "1" &&
             !window.__toritoCalendarioAutoOpen &&
             selectorCategoria?.value === categoria &&
             permisosIniciales.rol !== "jugadora") {
