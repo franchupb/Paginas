@@ -1486,10 +1486,13 @@ window.TORITO_LIVE_TIMING_API = {
             const text=[session.fisico||"",...(session.fisicoBloques||[]).map(b=>b?.tipo||" "+(b?.contenido||""))].join(" ");
             const areas=[["POTENCIA ANAEROBICA",/potencia anaer[oó]b/i],["TOLERANCIA ANAEROBICA",/tolerancia anaer[oó]b/i],["RESISTENCIA ANAEROBICA",/resistencia anaer[oó]b/i],["VO2 MÀX",/vo2/i],["SUPERAEROBICO",/superaer[oó]b/i],["SUBAEROBICO",/subaer[oó]b/i],["VELOCIDAD",/velocidad/i],["REGENERATIVO",/regenerativo/i]];
             const area=areas.find(x=>x[1].test(text))?.[0]||"VELOCIDAD";
-            const meters=Number(String(session.volumenMetros||"").replace(/[^0-9.,]/g,"").replace(",","."));
+            const volume=String(session.volumenMetros||"");
+            const volumeMatch=volume.match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/i);
+            const meters=volumeMatch?Number(volumeMatch[1].replace(",", "."))*Number(volumeMatch[2].replace(",", ".")):Number(volume.replace(/[^0-9.,]/g,"").replace(",","."));
             const restMatch=text.match(/descanso\s*[:=]?\s*(\d{1,4})\s*(?:s|seg)?/i);
             const seriesMatch=text.match(/(?:series|pasadas|repeticiones)\s*[:=]?\s*(\d{1,2})/i);
-            return {area,distance:Number.isFinite(meters)&&meters>0?meters:0,rest:restMatch?Number(restMatch[1]):null,series:seriesMatch?Number(seriesMatch[1]):null,sessionDate:todayKey};
+            const series=seriesMatch?Number(seriesMatch[1]):volumeMatch?Number(volumeMatch[1].replace(",", ".")):null;
+            return {area,distance:Number.isFinite(meters)&&meters>0?meters:0,rest:restMatch?Number(restMatch[1]):null,series,sessionDate:todayKey};
         }
         return null;
     }
