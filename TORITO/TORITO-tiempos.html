@@ -1219,7 +1219,8 @@ import {
     runTransaction,
     query,
     where,
-    or
+    or,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1247,7 +1248,7 @@ function puedeVerRegistroTiempos(registro) {
     return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(categoria));
 }
 function exigirEdicionTiempos(registro) {
-    if (permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
+    if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true || !puedeVerRegistroTiempos(registro)) {
         throw new Error("No tenés permiso para modificar registros de esta categoría.");
     }
 }
@@ -1262,7 +1263,7 @@ function consultaTiemposPorCategoria(ref, incluirDivision = false) {
 // JUGADORAS: ESCUCHAR CAMBIOS EN FIREBASE
 // ======================================
 
-const consultaJugadorasTiempos = consultaTiemposPorCategoria(collection(db, "torito_jugadoras"), true);
+const consultaJugadorasTiempos = permisosIniciales.rol === "jugadora" ? null : consultaTiemposPorCategoria(collection(db, "torito_jugadoras"), true);
 if (consultaJugadorasTiempos) onSnapshot(
     consultaJugadorasTiempos,
     (snapshot) => {
@@ -1286,7 +1287,7 @@ if (consultaJugadorasTiempos) onSnapshot(
 // TIEMPOS: ESCUCHAR REGISTROS EN FIREBASE
 // ======================================
 
-const consultaRegistrosTiempos = consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"), true);
+const consultaRegistrosTiempos = permisosIniciales.rol === "jugadora" ? null : consultaTiemposPorCategoria(collection(db, "torito_tiemposRendimiento"), true);
 // Firestore puede emitir snapshots consecutivos mientras la recuperación local
 // todavía está subiendo registros. Serializamos el trabajo para evitar dos
 // transacciones simultáneas con la misma revisión esperada.
@@ -1372,57 +1373,125 @@ function gpsRelativo(track) {
 }
 window.TORITO_LIVE_TIMING_API = {
     async start(payload) {
-        if (permisosIniciales.puedeEditar !== true) throw new Error("Solo el PF puede iniciar una sesión en vivo.");
+        if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede iniciar una sesión.");
         const sessionId=String(payload.sessionId||"");
         if (!sessionId || !payload.categoria || !Array.isArray(payload.players) || !payload.players.length) throw new Error("Faltan datos para abrir la sesión en vivo.");
+        const updated=new Date().toISOString();
         const parent={
-            categoria:payload.categoria,estado:"running",modo:payload.mode||"grupal",
+            sessionId,categoria:payload.categoria,estado:payload.initialState||"running",modo:payload.mode||"grupal",
             bloqueActual:1,totalBloques:Number(payload.totalBlocks)||1,
-            distanciaMetros:Number(payload.distance)||0,descansoSegundos:Number(payload.rest)||0,
-            inicioSesion:payload.startedAt||new Date().toISOString(),
-            actualizadoEn:new Date().toISOString(),version:1
+            distanciaMetros:Number(payload.distance)||0,metrosPorPasada:Number(payload.distance)||0,
+            areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
+            descansoSegundos:Number(payload.rest)||0,seriesTotal:Number(payload.totalBlocks)||1,
+            inicioSesion:payload.startedAt||updated,actualizadoEn:updated,updatedAt:serverTimestamp(),version:2
         };
         await setDoc(doc(db,"torito_tiempos_live",sessionId),parent);
         await Promise.all(payload.players.map(player=>setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
-            jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
-            categoria:payload.categoria,estado:"running",bloqueActual:1,totalBloques:Number(payload.totalBlocks)||1,
-            bloques:[],tiemposPorBloque:[],elapsedMs:0,blockStartedAt:payload.blockStartedAt||new Date().toISOString(),
-            bloqueFinalizado:false,gpsRelativo:[],inicioSesion:payload.startedAt||new Date().toISOString(),
-            actualizadoEn:new Date().toISOString()
+            sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
+            categoria:payload.categoria,estado:payload.initialState||"running",estadoIndividual:payload.initialState==="ready"?"waiting":"running",
+            bloqueActual:1,serieActual:0,totalBloques:Number(payload.totalBlocks)||1,totalSeries:Number(payload.totalBlocks)||1,
+            bloques:[],series:[],tiemposPorBloque:[],elapsedMs:0,blockStartedAt:null,startedAt:null,
+            restUntil:null,bloqueFinalizado:false,gpsRelativo:[],areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
+            metrosPorPasada:Number(payload.distance)||0,inicioSesion:payload.startedAt||updated,
+            actualizadoEn:updated,updatedAt:serverTimestamp()
         })));
         return sessionId;
     },
     async update(payload) {
-        if (permisosIniciales.puedeEditar !== true) throw new Error("Solo el PF puede actualizar la sesión en vivo.");
+        if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede actualizar la sesión en vivo.");
         const sessionId=String(payload.sessionId||"");
         if (!sessionId || !Array.isArray(payload.players)) throw new Error("Sesión en vivo incompleta.");
         const updated=new Date().toISOString();
         await setDoc(doc(db,"torito_tiempos_live",sessionId),{
-            estado:String(payload.state||"running"),bloqueActual:Number(payload.blockIndex)||1,
+            sessionId,estado:String(payload.state||"running"),bloqueActual:Number(payload.blockIndex)||1,
             totalBloques:Number(payload.totalBlocks)||1,blockStartedAt:payload.blockStartedAt||null,
-            elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),actualizadoEn:updated,
+            elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
+            metrosPorPasada:Number(payload.distance)||0,distanciaMetros:Number(payload.distance)||0,
+            descansoSegundos:Number(payload.rest)||0,seriesTotal:Number(payload.seriesTotal||payload.totalBlocks)||1,
+            actualizadoEn:updated,updatedAt:serverTimestamp(),
             ...(payload.closedAt?{finSesion:payload.closedAt}:{})
         },{merge:true});
+        const playerStates=Array.isArray(payload.playerStates)?payload.playerStates:null;
         await Promise.all(payload.players.map(player=>{
+            const state=playerStates?.find(x=>String(x.id)===String(player.id));
+            if(state){
+                const series=(Array.isArray(state.series)?state.series:[]).map((item,index)=>({
+                    numero:Number(item.number)||index+1,
+                    tiempoSegundos:Number.isFinite(Number(item.timeSeconds))?Number(item.timeSeconds):null,
+                    inicio:item.startedAt||null,fin:item.finishedAt||null
+                }));
+                const current=state.series?.[Math.max(0,(Number(state.currentSeries)||1)-1)]||null;
+                const running=state.state==="running";
+                const elapsed=running&&current?.startedAt?Math.max(0,Date.now()-Date.parse(current.startedAt)):0;
+                return setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
+                    sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
+                    categoria:payload.categoria||cat(),estado:String(payload.state||"running"),
+                    estadoIndividual:String(state.state||"waiting"),bloqueActual:Number(state.currentSeries)||0,
+                    serieActual:Number(state.currentSeries)||0,totalBloques:Number(payload.totalBlocks)||1,
+                    totalSeries:Number(payload.seriesTotal||payload.totalBlocks)||1,
+                    series:state.series||[],bloques:series,tiemposPorBloque:series.map(x=>x.tiempoSegundos),
+                    elapsedMs:elapsed,blockStartedAt:running?current.startedAt:null,startedAt:running?current.startedAt:null,
+                    restUntil:state.restUntil||null,finishedAt:state.finishedAt||null,
+                    bloqueFinalizado:state.state==="finished",gpsRelativo:[],
+                    areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),metrosPorPasada:Number(payload.distance)||0,
+                    inicioSesion:payload.startedAt||null,finSesion:payload.closedAt||null,
+                    actualizadoEn:updated,updatedAt:serverTimestamp()
+                },{merge:true});
+            }
             const blocks=(payload.blocks||[]).map((block,index)=>({
                 numero:index+1,tiempoSegundos:Number.isFinite(block.times?.[player.id])?block.times[player.id]:null,
                 inicio:block.start||null,fin:block.fin?.[player.id]||null
             }));
             const current=blocks[Math.max(0,(Number(payload.blockIndex)||1)-1)];
             return setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
-                jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
-                estado:String(payload.state||"running"),bloqueActual:Number(payload.blockIndex)||1,
-                totalBloques:Number(payload.totalBlocks)||1,bloques,
-                tiemposPorBloque:blocks.map(b=>b.tiempoSegundos),
-                elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),
-                blockStartedAt:payload.blockStartedAt||null,
-                bloqueFinalizado:Number.isFinite(current?.tiempoSegundos),
-                gpsRelativo:gpsRelativo(payload.gpsTrack||[]),
-                inicioSesion:payload.startedAt||null,finSesion:payload.closedAt||null,
-                actualizadoEn:updated
+                sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
+                estado:String(payload.state||"running"),estadoIndividual:String(payload.state||"running"),
+                bloqueActual:Number(payload.blockIndex)||1,serieActual:Number(payload.blockIndex)||1,
+                totalBloques:Number(payload.totalBlocks)||1,bloques,series:[],tiemposPorBloque:blocks.map(b=>b.tiempoSegundos),
+                elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),blockStartedAt:payload.blockStartedAt||null,
+                startedAt:payload.blockStartedAt||null,restUntil:null,bloqueFinalizado:Number.isFinite(current?.tiempoSegundos),
+                gpsRelativo:gpsRelativo(payload.gpsTrack||[]),inicioSesion:payload.startedAt||null,
+                finSesion:payload.closedAt||null,actualizadoEn:updated,updatedAt:serverTimestamp()
             },{merge:true});
         }));
         return true;
+    },
+    async loadSession(sessionId, playerIds) {
+        if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede recuperar sesiones.");
+        const parentSnap=await getDoc(doc(db,"torito_tiempos_live",String(sessionId)));
+        if(!parentSnap.exists())return null;
+        const snapshots=await Promise.all((playerIds||[]).map(id=>getDoc(doc(db,"torito_tiempos_live",String(sessionId),"jugadoras",String(id)))));
+        return {parent:parentSnap.data()||{},players:snapshots.filter(s=>s.exists()).map(s=>s.data()||{})};
+    },
+    async loadActivePlan(category) {
+        if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede cargar la planificación.");
+        const normalized=String(category||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+        if(!categoriasPermitidasTiempos.includes(normalized))throw new Error("No tenés permiso para consultar esa categoría.");
+        const snapshot=await getDoc(doc(db,"torito_planificacion_categoriasTORITO",normalized));
+        if(!snapshot.exists())return null;
+        const data=snapshot.data()||{};
+        if(normalizarCategoriaTiemposPermiso(data.categoria||data.category)!==normalized)throw new Error("La planificación no coincide con la categoría seleccionada.");
+        const weeks=data.datos&&typeof data.datos==="object"?Object.values(data.datos):[];
+        const today=new Date(),mondayIndex=(today.getDay()+6)%7;
+        const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+        const todayKey=dateKey(today);
+        for(const week of weeks){
+            if(!week||week.guardada!==true||!week.fechaInicio||!Array.isArray(week.sesiones))continue;
+            const monday=new Date(String(week.fechaInicio).slice(0,10)+"T00:00:00");
+            if(Number.isNaN(monday.getTime()))continue;
+            const sessionDate=new Date(monday);sessionDate.setDate(sessionDate.getDate()+mondayIndex);
+            if(dateKey(sessionDate)!==todayKey)continue;
+            const session=week.sesiones.find(s=>s&&s.activa!==false&&String(s.intensidad||"").toLowerCase()!=="partido"&&String(s.intensidad||"").toLowerCase()!=="suspendido");
+            if(!session)continue;
+            const text=[session.fisico||"",...(session.fisicoBloques||[]).map(b=>b?.tipo||" "+(b?.contenido||""))].join(" ");
+            const areas=[["POTENCIA ANAEROBICA",/potencia anaer[oó]b/i],["TOLERANCIA ANAEROBICA",/tolerancia anaer[oó]b/i],["RESISTENCIA ANAEROBICA",/resistencia anaer[oó]b/i],["VO2 MÀX",/vo2/i],["SUPERAEROBICO",/superaer[oó]b/i],["SUBAEROBICO",/subaer[oó]b/i],["VELOCIDAD",/velocidad/i],["REGENERATIVO",/regenerativo/i]];
+            const area=areas.find(x=>x[1].test(text))?.[0]||"VELOCIDAD";
+            const meters=Number(String(session.volumenMetros||"").replace(/[^0-9.,]/g,"").replace(",","."));
+            const restMatch=text.match(/descanso\s*[:=]?\s*(\d{1,4})\s*(?:s|seg)?/i);
+            const seriesMatch=text.match(/(?:series|pasadas|repeticiones)\s*[:=]?\s*(\d{1,2})/i);
+            return {area,distance:Number.isFinite(meters)&&meters>0?meters:0,rest:restMatch?Number(restMatch[1]):null,series:seriesMatch?Number(seriesMatch[1]):null,sessionDate:todayKey};
+        }
+        return null;
     }
 };
 
