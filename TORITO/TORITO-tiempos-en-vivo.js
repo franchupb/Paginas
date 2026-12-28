@@ -67,7 +67,7 @@ function paintClock(){
 function render(){
  if(!parent||!own)return;
  $("liveCard").classList.remove("hidden");
- $("playerName").textContent=String(own.nombre||profile?.nombre||"Mis tiempos");
+ $("playerName").textContent=String(own.nombre||profile?.nombre||"Tu seguimiento");
  $("playerPosition").textContent=String(own.posicion||"Seguimiento individual");
  const blocks=Array.isArray(own.bloques)?own.bloques:[];
  const done=blocks.filter(b=>Number.isFinite(Number(b.tiempoSegundos??b.tiempo))).length;
@@ -143,7 +143,14 @@ async function connect(code){
 async function init(){
  profile=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
  if(!profile){message("No se pudo validar tu sesión de TORITO.",true);$("connectBtn").disabled=true;return;}
- if(profile.rol!=="jugadora"){message("Ingresá con una cuenta de jugadora para abrir esta vista.",true);$("connectBtn").disabled=true;return;}
+ if(profile.rol!=="jugadora"){
+  $("accessCard").classList.add("hidden");
+  $("liveCard").classList.add("hidden");
+  $("summaryCard").classList.add("hidden");
+  const ayuda=$("campoEnVivoAyuda");
+  if(ayuda)ayuda.textContent="La vista personal es exclusiva de cada jugadora. Para iniciar una medición y compartir su acceso, utilizá los modos Individual o Grupal.";
+  return;
+ }
  $("sessionCode").value=(new URLSearchParams(location.search).get("sesion")||"").toUpperCase();
  $("connectBtn").addEventListener("click",()=>connect($("sessionCode").value));
  $("sessionCode").addEventListener("keydown",e=>{if(e.key==="Enter")connect($("sessionCode").value);});
