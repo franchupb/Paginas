@@ -2408,7 +2408,12 @@ function consultaAsistenciaPorCategoria(referencia, incluirDivision = false) {
   if (esAdminAsistencia) return referencia;
   const originales = (permisosIniciales.categorias || []).filter(c => puedeGestionarAsistencia(c));
   if (!originales.length) return null;
-  return query(referencia, where("categoria", "in", originales));
+  return incluirDivision
+    ? query(referencia, or(
+        where("categoria", "in", originales),
+        where("division", "in", originales)
+      ))
+    : query(referencia, where("categoria", "in", originales));
 }
 
 /* =====================================================
