@@ -176,7 +176,35 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 @media(max-width:1000px){.phys-editor-toolbar{grid-template-columns:1fr}}
 @media(max-width:760px){.phys-tool-group{padding:11px}.phys-tool-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.phys-editor .tool{min-height:36px;padding:7px 5px;font-size:10px}.physical-board-wrap .board{min-width:0}}
 @media(max-width:420px){.phys-tool-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.form select{min-height:43px}.saved-filters{grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,1fr))}.saved-card-tags span:last-child{background:#fff0e6;color:#b94f0a}@media(max-width:760px){.saved-filters{grid-template-columns:1fr}}</style>
+.form select{min-height:43px}.saved-filters{grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,1fr))}.saved-card-tags span:last-child{background:#fff0e6;color:#b94f0a}@media(max-width:760px){.saved-filters{grid-template-columns:1fr}}
+/* Biblioteca · superficies coherentes con el tema global oscuro.
+   Solo interfaz: cancha, datos de pizarra y exportaciones conservan sus estilos. */
+@media screen{
+ html[data-torito-tema="oscuro"] body main.main{background:transparent!important;color:var(--text-primary)!important}
+ html[data-torito-tema="oscuro"] body :is(.tabs,.tabview,.workspace,.library-layout,.panel,.saved-panel,.saved-summary,.saved-filters,.saved-search,.saved-results-line,.saved-empty,.saved-card,.saved-summary-card,.detail,.section-note,.empty,.board-tools,.tactical-toolbox,.tool-group,.phys-editor-toolbar,.phys-tool-group,.phys-properties,.phys-editor-actions,.physical-board-controls,.pitch-choices,.tactical-actions,.physical-background-actions,.board-angle-control,.board-help,.player-color-control,.board-color,.favorite-filter,#bibliotecaUsbSync,#bibliotecaConflictosUI){
+  background-color:var(--bg-surface)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;box-shadow:none!important
+ }
+ html[data-torito-tema="oscuro"] body :is(.tab,.tool,.btn.light,.pitch-choice,.phys-editor-actions button,.phys-tool-group .tool,.tactical-toolbox .tool,.physical-background-actions button,.tactical-actions button,.board-actions button,.player-color-control,.board-color,.favorite-filter){
+  background:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important
+ }
+ html[data-torito-tema="oscuro"] body :is(.tab.active,.tool.active,.pitch-choice.active,.phys-editor .tool.active,.tactical-toolbox .tool.active){
+  background:var(--accent-soft)!important;color:#ffd0ad!important;border-color:var(--accent)!important
+ }
+ html[data-torito-tema="oscuro"] body :is(.form label,.filters label,.head h3,.panel h3,.detail dt,.board-angle-control label,.pitch-choices>span,.tactical-tools-heading>span,.tool-group-label,.phys-tool-group>strong,.phys-properties label){color:var(--text-primary)!important}
+ html[data-torito-tema="oscuro"] body :is(.form input,.form select,.form textarea,.filters input,.filters select,#bibliotecaUsbBackupSelect){
+  background:var(--bg-canvas)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;color-scheme:dark
+ }
+ html[data-torito-tema="oscuro"] body :is(.muted,.item-main p,.detail dd,.board-help,.phys-editor-status,.form-save-status,.saved-results-hint,.saved-card-area,.count,.item-main small){color:var(--text-secondary)!important}
+ html[data-torito-tema="oscuro"] body .item{border-color:var(--border-subtle)!important}
+ html[data-torito-tema="oscuro"] body :is(.saved-card-tags span,.chips span,.count){background:var(--accent-soft)!important;color:#ffd0ad!important}
+ /* Cancha táctica verde y su contenido quedan intactos. */
+ html[data-torito-tema="oscuro"] body .board-wrap:not(.physical-board-wrap),html[data-torito-tema="oscuro"] body .tactical-board-panel .board-wrap{background:#397b4b!important;border-color:#b9d9bd!important}
+ html[data-torito-tema="oscuro"] body .tactical-board-panel .board{background:transparent!important}
+ /* El tablero físico es un lienzo, no una tarjeta de interfaz. */
+ html[data-torito-tema="oscuro"] body .physical-board-wrap{background-color:var(--bg-canvas)!important}
+}
+
+</style>
 
 <link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./torito-apple-touch-icon.png">
