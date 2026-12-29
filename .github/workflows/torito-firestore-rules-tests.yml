@@ -1,6 +1,14 @@
 name: TORITO Firestore rules tests
 
 on:
+  push:
+    branches:
+      - master
+      - "fix/**"
+    paths:
+      - "TORITO/firestore.rules"
+      - "TORITO/tests/**"
+      - ".github/workflows/torito-firestore-rules-tests.yml"
   pull_request:
     paths:
       - "TORITO/firestore.rules"
