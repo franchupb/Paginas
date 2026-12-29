@@ -288,6 +288,23 @@ main{padding:20px 10px 28px}
 .campo-gps-detalle{margin-top:16px;padding:14px;border:1px solid #e8eaf0;border-radius:11px;background:#fbfcfd}.campo-gps-detalle h4{margin:0 0 12px;color:#171717;font-size:13px;font-weight:900}.campo-gps-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.campo-gps-metricas span{padding:9px;border:1px solid #e8ebef;border-radius:8px;background:#fff;color:#727782;font-size:9px;line-height:1.5}.campo-gps-metricas b{display:block;margin-bottom:3px;color:#222;font-size:14px;font-variant-numeric:tabular-nums}.campo-mapa-gps{height:300px;overflow:hidden;border:1px solid #dfe3e8;border-radius:9px;background:#f1f3f5;color:#667;font-size:12px}.campo-gps-detalle .ayuda-campo{display:block;margin-top:8px}@media(max-width:640px){.campo-gps-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.campo-mapa-gps{height:240px}}
 
 .informe-tiempos-panel{margin-top:18px}.informe-controles{display:grid;grid-template-columns:1.5fr 1fr auto auto;gap:12px;align-items:end}.informe-acciones{display:flex;flex-wrap:wrap;gap:9px}.informe-ayuda{margin:12px 0 0;color:var(--gris-texto);font-size:11px;line-height:1.65}.informe-tabla-wrap{overflow:auto;margin-top:15px}.informe-tabla{width:100%;border-collapse:collapse;min-width:650px}.informe-tabla th,.informe-tabla td{padding:11px 10px;border-bottom:1px solid var(--borde);text-align:left;font-size:11px}.informe-tabla th{color:#737984;font-size:9px;letter-spacing:.06em;text-transform:uppercase}.informe-tabla select{min-width:100px;padding:8px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:#222}.informe-resumen{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.informe-resumen span{padding:8px 11px;border:1px solid var(--borde);border-radius:9px;background:#fafbfc;color:#555;font-size:10px}.informe-resumen strong{color:#222}.informe-vacio{padding:18px;border:1px dashed var(--borde);border-radius:10px;color:var(--gris-texto);font-size:12px;text-align:center}@media(max-width:900px){.informe-controles{grid-template-columns:1fr 1fr}.informe-acciones{grid-column:1/-1}}@media(max-width:560px){.informe-controles{grid-template-columns:1fr}.informe-acciones{grid-column:auto}.informe-acciones .btn{flex:1}}
+
+/* Tiempos · componentes específicos bajo el tema global */
+html[data-torito-tema="oscuro"] body :is(.selector-categoria-principal,.metrica,.pasadas-editor-panel,.pasadas-editor-cabecera,.pasada-fila,.pasadas-resumen,.filtros-registros,.comparativa-area-card,.comparativa-area-metrica,.comparativa-vacia,.dato-modal,.chart-svg,.grafico-sin-datos,.campo-live-card,.campo-jugadora-card,.campo-progreso,.campo-resultado,.campo-privacidad,.campo-selector-lista,.campo-selector-opcion,.campo-live-blocks,.campo-live-metrics,.campo-live-evolution,.campo-live-notice,.campo-live-phase,.campo-live-status){
+ background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.pasada-fila input,.campo-live-card input,.campo-selector-lista,.campo-live-card,.campo-live-blocks,.campo-live-metrics,.campo-live-notice){
+ background-color:var(--bg-canvas)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.pasada-calculo,.dato-modal,.comparativa-area-metrica,.campo-jugadora-tiempo){
+ background-color:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.tabla-rendimiento td,.tabla-rendimiento th,.pasadas-resumen,.comparativa-area-registros span,.metrica-detalle,.campo-privacidad,.campo-live-sub,.campo-live-notice){
+ color:var(--text-secondary)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.tabla-rendimiento tbody tr:hover td){background-color:#253244!important}
+html[data-torito-tema="oscuro"] body .chart-svg{background-color:var(--bg-canvas)!important}
+html[data-torito-tema="oscuro"] body .campo-live-dot{box-shadow:0 0 0 3px rgba(145,239,189,.12)}
 </style>
 <script src="TORITO-permisos.js?v=20261227-times-live2"></script>
 
