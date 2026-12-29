@@ -58,4 +58,4 @@ jobs:
 
       - name: Run Firestore rules suite in Emulator
         working-directory: TORITO
-        run: npx firebase-tools emulators:exec --only firestore --project torito-56078 "node --test tests/firestore.rules.test.mjs"
+        run: npx firebase-tools emulators:exec --only firestore --project torito-56078 "node --test tests/firestore.rules.test.mjs && python -m unittest discover -s tests -p 'test_backup_restore*.py'"
