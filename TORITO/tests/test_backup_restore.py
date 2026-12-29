@@ -66,6 +66,12 @@ class BackupVerificationTests(unittest.TestCase):
             with self.assertRaises(MODULE.BackupError):
                 MODULE.load_and_verify(root, "torito-56078")
 
+    def test_crc32c_known_vector(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "crc.txt"
+            path.write_bytes(b"123456789")
+            self.assertEqual(MODULE.file_checksums(path)["crc32c"], "4waSgw==")
+
 
 if __name__ == "__main__":
     unittest.main()
