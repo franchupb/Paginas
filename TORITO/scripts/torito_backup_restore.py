@@ -383,6 +383,7 @@ def do_backup(args) -> None:
     }
     manifest_path = destination / "backup-verification.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    load_and_verify(destination, project)
     print("\nRESPALDO VERIFICADO")
     print(f"Firestore: {total} documentos · {len(collection_counts)} colecciones/subcolecciones")
     print(f"Storage: {len(inventory)} objetos · {manifest['storage']['totalBytes']} bytes")
@@ -400,6 +401,8 @@ def load_and_verify(folder: Path, project: str | None = None) -> tuple[dict, Pat
     verification = manifest.get("verification", {})
     if verification.get("firestoreFileHashCalculated") is not True or verification.get("storageObjectNamesAndSizesMatched") is not True or verification.get("storageObjectChecksumsMatched") is not True:
         raise BackupError("El manifiesto no certifica hashes e integridad completa de Firestore y Storage.")
+    if not manifest.get("firestore", {}).get("readTime"):
+        raise BackupError("El manifiesto no contiene una instantánea consistente de Firestore.")
     if project and manifest.get("project") != project:
         raise BackupError(f"El respaldo pertenece a {manifest.get('project')}, no a {project}.")
     docs = folder / manifest["firestore"]["file"]
@@ -434,6 +437,8 @@ def load_and_verify(folder: Path, project: str | None = None) -> tuple[dict, Pat
         raise BackupError("La cantidad de documentos no coincide con el manifiesto.")
     if counts != manifest["firestore"].get("counts", {}):
         raise BackupError("El inventario de colecciones/subcolecciones no coincide con el manifiesto.")
+    if len(counts) != int(manifest["firestore"]["collectionsAndSubcollections"]):
+        raise BackupError("La cantidad de colecciones/subcolecciones no coincide con el manifiesto.")
     return manifest, docs
 
 
