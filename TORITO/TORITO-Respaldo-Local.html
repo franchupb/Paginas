@@ -104,7 +104,7 @@ $("start").addEventListener("click",async()=>{
   const firestoreFiles=[];
   for(const name of collections)firestoreFiles.push({path:"firestore/"+name+".json",documents:firestoreCounts[name]});
   const manifest={
-   type:"torito_full_backup_verified",project:"torito-56078",createdAt:new Date().toISOString(),
+   type:"torito_browser_backup_verified",project:"torito-56078",createdAt:new Date().toISOString(),
    method:"firebase-web-sdk-local-folder",snapshotMode:"writes-paused-by-operator",
    firestore:{documents:total,collectionsAndSubcollections:collections.length+liveChildren.length,exportStartedAt:startedAt,collections:firestoreCounts,liveSubcollections:liveChildren},
    storage:{objects:storageInventory.length,inventory:storageInventory},
