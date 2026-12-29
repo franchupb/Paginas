@@ -28,6 +28,14 @@ before(async () => {
       categorias: ["Primera"], puedeEditar: true,
       puedeEliminar: true, puedeGestionarUsuarios: true
     });
+    await setDoc(doc(db, "usuarios", "staff-primera-uid"), {
+      activo: true, usuario: "staff-primera", rol: "cuerpo_tecnico",
+      categorias: ["Primera"], puedeEditar: true, puedeEliminar: false
+    });
+    await setDoc(doc(db, "usuarios", "staff-sub14-uid"), {
+      activo: true, usuario: "staff-sub14", rol: "cuerpo_tecnico",
+      categorias: ["Sub 14"], puedeEditar: true
+    });
     await setDoc(doc(db, "usuarios", "coordinator-default-uid"), {
       activo: true, usuario: "coordinador", rol: "coordinadora",
       categorias: ["Primera"], puedeEliminar: false
@@ -170,9 +178,21 @@ test("una cuenta inactiva y una sesión anónima no pueden leer datos", async ()
   await assertFails(getDocs(collection(anonymousDb, "torito_jugadoras")));
 });
 
-test("Liana no puede leer perfiles privados de otros usuarios sin permiso de gestión", async () => {
+test("Liana gestiona perfiles de Primera, pero no perfiles de otras categorías ni administradores", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "usuarios", "staff-primera-uid")));
+  await assertFails(getDoc(doc(db, "usuarios", "staff-sub14-uid")));
   await assertFails(getDoc(doc(db, "usuarios", "admin-uid")));
+  await assertSucceeds(updateDoc(doc(db, "usuarios", "staff-primera-uid"), {
+    nombre: "Personal Primera actualizado"
+  }));
+  await assertFails(updateDoc(doc(db, "usuarios", "staff-primera-uid"), {
+    categorias: ["Primera", "Sub 14"]
+  }));
+  await assertFails(updateDoc(doc(db, "usuarios", "staff-primera-uid"), {
+    rol: "admin"
+  }));
+  await assertSucceeds(deleteDoc(doc(db, "usuarios", "staff-primera-uid")));
 });
 
 test("los usuarios activos pueden leer y consultar la biblioteca de su categoría", async () => {
