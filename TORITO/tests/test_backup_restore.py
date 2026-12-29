@@ -32,6 +32,7 @@ class BackupVerificationTests(unittest.TestCase):
             "firestore": {
                 "documents": 1, "collectionsAndSubcollections": 1,
                 "counts": {"torito_jugadoras": 1},
+                "readTime": "2026-12-29T00:00:00.000000Z",
                 "file": "firestore/documents.jsonl",
                 "sha256": MODULE.sha256_file(docs)
             },
