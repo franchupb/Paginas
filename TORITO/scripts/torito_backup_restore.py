@@ -64,6 +64,14 @@ class FirestoreREST:
         self.project = project
         self.root = API_ROOT.format(project, quote(DATABASE, safe="()"))
         self.gcloud = gcloud
+        self.read_time = ""
+
+    def establish_snapshot(self) -> str:
+        data = self.request(self.root + "/usuarios?pageSize=1")
+        self.read_time = data.get("readTime", "")
+        if not self.read_time:
+            raise BackupError("Firestore no devolvió readTime; se cancela para evitar un respaldo sin snapshot consistente.")
+        return self.read_time
 
     def request(self, url: str, body: dict | None = None) -> dict:
         payload = None if body is None else json.dumps(body).encode("utf-8")
@@ -86,6 +94,8 @@ class FirestoreREST:
         token = ""
         while True:
             body: dict = {"pageSize": 1000}
+            if self.read_time:
+                body["readTime"] = self.read_time
             if token:
                 body["pageToken"] = token
             data = self.request(parent + ":listCollectionIds", body)
@@ -100,6 +110,8 @@ class FirestoreREST:
         while True:
             separator = "&" if "?" in self.root else "?"
             url = f"{self.root}/{url_path}?pageSize=1000"
+            if self.read_time:
+                url += "&readTime=" + quote(self.read_time, safe="")
             if token:
                 url += "&pageToken=" + quote(token, safe="")
             data = self.request(url)
@@ -176,6 +188,7 @@ def storage_inventory(bucket: str, gcloud: Gcloud) -> list[dict]:
             result.append({
                 "name": bucket + "/" + item["name"],
                 "size": int(item.get("size", 0)),
+                "generation": item.get("generation"),
                 "md5Hash": item.get("md5Hash"),
                 "crc32c": item.get("crc32c")
             })
@@ -242,6 +255,8 @@ def do_backup(args) -> None:
     print(f"Proyecto: {project} · bucket: gs://{bucket}")
     print(f"Destino local: {destination}")
     fs = FirestoreREST(project, gcloud)
+    snapshot_time = fs.establish_snapshot()
+    print(f"Firestore snapshot: {snapshot_time}")
     docs_path = destination / "firestore" / "documents.jsonl"
     collection_counts: dict[str, int] = {}
     total = 0
@@ -265,6 +280,9 @@ def do_backup(args) -> None:
     local_files = {p.relative_to(local_objects).as_posix(): p.stat().st_size
                    for p in local_objects.rglob("*") if p.is_file()} if local_objects.exists() else {}
     verify_storage_objects(local_objects, inventory)
+    inventory_after_copy = storage_inventory(bucket, gcloud)
+    if inventory_after_copy != inventory:
+        raise BackupError("Storage cambió durante la copia. No se certificó el respaldo; detené las cargas y repetí.")
     firestore_hash = sha256_file(docs_path)
     inventory_hash = sha256_file(inventory_path)
     manifest = {
@@ -275,7 +293,7 @@ def do_backup(args) -> None:
         "createdAt": datetime.now(timezone.utc).isoformat(),
         "firestore": {
             "documents": total, "collectionsAndSubcollections": len(collection_counts),
-            "counts": collection_counts, "file": "firestore/documents.jsonl",
+            "readTime": snapshot_time, "counts": collection_counts, "file": "firestore/documents.jsonl",
             "sha256": firestore_hash
         },
         "storage": {
