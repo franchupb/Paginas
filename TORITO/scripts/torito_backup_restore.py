@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+import base64
 
 PROJECT_DEFAULT = "torito-56078"
 DATABASE = "(default)"
@@ -154,18 +155,78 @@ def resolve_bucket(project: str, gcloud: Gcloud, requested: str | None) -> str:
 
 
 def storage_inventory(bucket: str, gcloud: Gcloud) -> list[dict]:
-    raw = gcloud.run(["storage", "ls", "--recursive", "--format=json", f"gs://{bucket}"])
-    try:
-        values = json.loads(raw) if raw else []
-    except json.JSONDecodeError as exc:
-        raise BackupError("gcloud no devolvió un inventario JSON válido de Storage.") from exc
-    result = []
-    for item in values:
-        name = str(item.get("name") or "").removeprefix("gs://")
-        if not name or name.endswith("/"):
-            continue
-        result.append({"name": name, "size": int(item.get("size", 0))})
+    result: list[dict] = []
+    token = ""
+    while True:
+        query = "?maxResults=1000&fields=items(name,size,md5Hash,crc32c),nextPageToken"
+        if token:
+            query += "&pageToken=" + quote(token, safe="")
+        url = f"https://storage.googleapis.com/storage/v1/b/{quote(bucket, safe='')}/o{query}"
+        req = Request(url)
+        req.add_header("Authorization", "Bearer " + gcloud.token())
+        try:
+            with urlopen(req, timeout=120) as response:
+                data = json.loads(response.read())
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")
+            raise BackupError(f"Storage API respondió HTTP {exc.code}: {detail[:1200]}") from exc
+        except (URLError, TimeoutError) as exc:
+            raise BackupError(f"No se pudo consultar el inventario de Storage: {exc}") from exc
+        for item in data.get("items", []):
+            result.append({
+                "name": bucket + "/" + item["name"],
+                "size": int(item.get("size", 0)),
+                "md5Hash": item.get("md5Hash"),
+                "crc32c": item.get("crc32c")
+            })
+        token = data.get("nextPageToken", "")
+        if not token:
+            break
     return sorted(result, key=lambda x: x["name"])
+
+
+def file_checksums(path: Path) -> dict:
+    md5 = hashlib.md5(usedforsecurity=False)
+    crc = 0xFFFFFFFF
+    table = []
+    for value in range(256):
+        current = value
+        for _ in range(8):
+            current = (current >> 1) ^ (0x82F63B78 if current & 1 else 0)
+        table.append(current)
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            md5.update(chunk)
+            for value in chunk:
+                crc = table[(crc ^ value) & 0xFF] ^ (crc >> 8)
+    crc_bytes = (crc ^ 0xFFFFFFFF).to_bytes(4, "big")
+    return {
+        "md5Hash": base64.b64encode(md5.digest()).decode("ascii"),
+        "crc32c": base64.b64encode(crc_bytes).decode("ascii")
+    }
+
+
+def verify_storage_objects(objects_dir: Path, inventory: list[dict]) -> None:
+    expected = {}
+    for item in inventory:
+        name = item["name"].split("/", 1)[1]
+        if not item.get("md5Hash") and not item.get("crc32c"):
+            raise BackupError(f"Storage no entregó checksum remoto para {name}; no se puede verificar integridad.")
+        expected[name] = item
+    local = {p.relative_to(objects_dir).as_posix(): p for p in objects_dir.rglob("*") if p.is_file()} if objects_dir.exists() else {}
+    if set(expected) != set(local):
+        missing = sorted(set(expected) - set(local))
+        extra = sorted(set(local) - set(expected))
+        raise BackupError(f"Storage no coincide con el inventario: faltan {len(missing)} objetos y sobran {len(extra)}.")
+    for name, item in expected.items():
+        path = local[name]
+        if path.stat().st_size != int(item["size"]):
+            raise BackupError(f"Tamaño incorrecto en la copia local de Storage: {name}")
+        sums = file_checksums(path)
+        if item.get("md5Hash") and sums["md5Hash"] != item["md5Hash"]:
+            raise BackupError(f"MD5 incorrecto en la copia local de Storage: {name}")
+        if item.get("crc32c") and sums["crc32c"] != item["crc32c"]:
+            raise BackupError(f"CRC32C incorrecto en la copia local de Storage: {name}")
 
 
 def do_backup(args) -> None:
@@ -203,16 +264,7 @@ def do_backup(args) -> None:
     gcloud.run(["storage", "rsync", "--recursive", f"gs://{bucket}", str(local_objects)], capture=True)
     local_files = {p.relative_to(local_objects).as_posix(): p.stat().st_size
                    for p in local_objects.rglob("*") if p.is_file()} if local_objects.exists() else {}
-    expected = {x["name"].split("/", 1)[1]: x["size"] for x in inventory
-                if x["name"].startswith(bucket + "/")}
-    missing = [name for name, size in expected.items()
-               if name not in local_files or local_files[name] != size]
-    extra = [name for name in local_files if name not in expected]
-    if missing or extra:
-        raise BackupError(
-            f"Storage no coincide con el inventario: faltan/cambian {len(missing)} objetos; "
-            f"sobran {len(extra)}. No se certificó el respaldo."
-        )
+    verify_storage_objects(local_objects, inventory)
     firestore_hash = sha256_file(docs_path)
     inventory_hash = sha256_file(inventory_path)
     manifest = {
@@ -235,6 +287,7 @@ def do_backup(args) -> None:
         "verification": {
             "firestoreFileHashCalculated": True,
             "storageObjectNamesAndSizesMatched": True,
+            "storageObjectChecksumsMatched": True,
             "managedExportUsed": False
         }
     }
@@ -263,12 +316,7 @@ def load_and_verify(folder: Path, project: str | None = None) -> tuple[dict, Pat
     if not inventory.is_file() or sha256_file(inventory) != manifest["storage"]["inventorySha256"]:
         raise BackupError("El inventario de Storage falta o no coincide con su SHA-256.")
     objects_dir = folder / manifest["storage"]["localObjectsDirectory"]
-    expected = {x["name"].split("/", 1)[1]: int(x["size"]) for x in json.loads(inventory.read_text(encoding="utf-8"))
-                if x["name"].startswith(manifest["bucket"] + "/")}
-    local = {p.relative_to(objects_dir).as_posix(): p.stat().st_size
-             for p in objects_dir.rglob("*") if p.is_file()} if objects_dir.exists() else {}
-    if expected != local:
-        raise BackupError("Los objetos locales de Storage no coinciden exactamente con el inventario.")
+    verify_storage_objects(objects_dir, json.loads(inventory.read_text(encoding="utf-8")))
     count = sum(1 for line in docs.open("r", encoding="utf-8") if line.strip())
     if count != int(manifest["firestore"]["documents"]):
         raise BackupError("La cantidad de documentos no coincide con el manifiesto.")
