@@ -50,7 +50,14 @@ async function loadUsb(){
   if(!api){setStatus("mmListStatus","El gestor USB todavía se está cargando. Volvé a actualizar en unos segundos.","warn");return;}
   try{
     const result=await api.listFiles({askPermission:false,maxFiles:2000,maxDepth:8});
-    usbFiles=result.files||[];renderFiles();
+    const manifest=api.getManifest?.(),metadataByPath=new Map();
+    (manifest?.records||[]).forEach(record=>(record.files||[]).forEach(item=>{
+      const path=String(item.folder||"")+"/"+String(item.storedAs||"");
+      const raw=String(record.reference||"");
+      if(!raw.startsWith("multimedia-meta:"))return;
+      try{metadataByPath.set(path,JSON.parse(decodeURIComponent(raw.slice(16))));}catch(_){}
+    }));
+    usbFiles=(result.files||[]).map(file=>({...file,...(metadataByPath.get(file.path)||{})}));renderFiles();
     setStatus("mmListStatus",usbFiles.length+" archivo(s) encontrados en el USB/SSD."+(result.truncated?" Se alcanzó el límite de exploración; conectá una carpeta más específica o filtrá el contenido.":""),"ok");
   }catch(error){usbFiles=[];renderFiles();setStatus("mmListStatus",error.message||"No se pudo explorar el USB/SSD.","warn");}
 }
@@ -110,8 +117,8 @@ async function saveOneFile(file,category,destinations){
   }
   if(destinations.includes("usb")){
     try{
-      const refs=[...record.jugadoras,...record.ejercicios,...record.entrenamientos,...record.partidos].join(" | ");
-      const result=await window.TORITO_USB_GLOBAL.addFiles([file],file.name,"multimedia:"+category+(record.actividad?":"+record.actividad:"")+(refs?":"+refs:""));
+      const usbMetadata={categoria:category,actividad:record.actividad,coleccion:record.coleccion,comentarioTecnico:record.comentarioTecnico,jugadoras:record.jugadoras,ejercicios:record.ejercicios,entrenamientos:record.entrenamientos,partidos:record.partidos,createdAt:record.createdAt};
+      const result=await window.TORITO_USB_GLOBAL.addFiles([file],file.name,"multimedia-meta:"+encodeURIComponent(JSON.stringify(usbMetadata)));
       const stored=result?.files?.[0];usbPath=stored?stored.folder+"/"+stored.storedAs:"";
       usbCode=result?.code||"";
     }catch(error){errors.push("USB: "+(error.message||error));}
