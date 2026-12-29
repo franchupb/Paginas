@@ -1390,6 +1390,7 @@ async function guardarTiempoConRevision(registro) {
     exigirEdicionTiempos(registro);
     const referencia = doc(db, "torito_tiemposRendimiento", String(registro.id));
     const revisionEsperada = Number.isInteger(registro._syncRevision) && registro._syncRevision >= 0 ? registro._syncRevision : 0;
+    const datosNube = { ...registro }; delete datosNube._soloLocal; delete datosNube.eliminadoEn;
     const revisionNueva = await runTransaction(db, async transaccion => {
         const actual = await transaccion.get(referencia);
         const remoto = actual.exists() ? (actual.data() || {}) : {};
@@ -1404,7 +1405,7 @@ async function guardarTiempoConRevision(registro) {
         const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
         if (revisionRemota !== revisionEsperada) throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
         const siguiente = revisionRemota + 1, actualizado = new Date().toISOString();
-        transaccion.set(referencia, { ...registro, categoria: registro.categoria || registro.division, actualizadoEn: actualizado, updatedAt: actualizado, _syncRevision: siguiente, eliminado: false }, { merge: true });
+        transaccion.set(referencia, { ...datosNube, categoria: registro.categoria || registro.division, actualizadoEn: actualizado, updatedAt: actualizado, _syncRevision: siguiente, eliminado: false }, { merge: true });
         return siguiente;
     });
     registro._syncRevision = revisionNueva;
