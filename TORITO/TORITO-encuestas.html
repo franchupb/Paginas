@@ -1676,6 +1676,9 @@ function guardarNuevoDiaSemana(event) {
 
   const partesFecha = fechaIso.split("-");
   const fechaStr = `${partesFecha[2]}/${partesFecha[1]}`;
+  const actividadTipo = document.getElementById("selectVinculoActividad")?.value || "ninguna";
+  const actividadTitulo = document.getElementById("inputActividadTitulo")?.value.trim() || "";
+  const actividadId = document.getElementById("inputActividadId")?.value.trim() || "";
 
   let encuestasIniciales = [];
   const diaId = "dia_" + Date.now();
@@ -1701,6 +1704,7 @@ function guardarNuevoDiaSemana(event) {
     fechaStr: fechaStr,
     iso: fechaIso,
     tipo: tipoDia,
+    actividad: actividadTipo !== "ninguna" ? { tipo: actividadTipo, titulo: actividadTitulo, id: actividadId, fecha: fechaIso } : null,
     encuestas: encuestasIniciales
   });
 
@@ -1744,7 +1748,8 @@ function guardarNuevaEncuestaDia(event) {
       dia.encuestas.push({
         id: "enc_" + Date.now() + "_" + Math.floor(Math.random()*1000),
         tipo: tipo,
-        pregunta: pregunta
+        pregunta: pregunta,
+        privacidad: document.getElementById("privacidadEncuestaCrear")?.value || "identificada"
       });
       guardarEstructuraEncuestas(estructura);
     }
