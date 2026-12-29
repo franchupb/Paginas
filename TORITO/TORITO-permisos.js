@@ -28,9 +28,10 @@
     "torito-gimnasio.html",
     "torito-partidos.html",
     "torito-testeos.html",
+    "torito-tiempos.html",
     "torito-pruebas.html",
     "torito-encuestas.html",
-    "torito-estadisticas.html"
+    "torito-estadisticas.html",
   ]);
 
   const DIVISIONES = {
@@ -56,6 +57,7 @@
   }
 
   function mostrarErrorInicializacion(error, tituloMensaje, detalleMensaje, enlaceAccion = null) {
+    resolverPermisosListos(null);
     console.error("TORITO: no se pudo completar la validación de permisos.", error);
     document.documentElement.classList.remove("torito-permisos-pendientes");
     const pantalla = document.createElement("main");
@@ -91,6 +93,15 @@
       }, { once: true });
     }
     document.getElementById("torito-espera-permisos")?.remove();
+  }
+
+  let resolverPermisosReady = null;
+  let permisosReadyResuelto = false;
+  window.TORITO_PERMISOS_READY = new Promise(resolve => { resolverPermisosReady = resolve; });
+  function resolverPermisosListos(valor) {
+    if (permisosReadyResuelto) return;
+    permisosReadyResuelto = true;
+    resolverPermisosReady?.(valor || null);
   }
 
   let perfilActivo = null;
@@ -393,6 +404,24 @@
           if (el) el.hidden = true;
         });
       }
+      // Tiempos: las jugadoras solo pueden usar el modo En vivo.
+      if (pagina === "torito-tiempos.html") {
+        const ocultar = selector => document.querySelectorAll(selector).forEach(el => { el.hidden = true; });
+        ocultar(".selector-categoria-principal, .metricas, #avisoCategoria, #panelFormulario, #panelRegistros, #panelComparativaGeneral, #panelCapturaCampo .campo-tab:not(#tabCampoEnVivo), #campoIndividual, #campoGrupal");
+        const contenido = document.getElementById("contenidoCategoria");
+        if (contenido) Array.from(contenido.children).forEach(el => { if (el.id !== "panelCapturaCampo") el.hidden = true; });
+        const captura = document.getElementById("panelCapturaCampo");
+        const tab = document.getElementById("tabCampoEnVivo");
+        const vista = document.getElementById("campoEnVivo");
+        contenido?.classList.remove("oculto");
+        if (captura) captura.hidden = false;
+        if (tab) { tab.hidden = false; tab.classList.add("activo"); tab.setAttribute("aria-selected", "true"); }
+        if (vista) { vista.hidden = false; vista.classList.remove("oculto"); }
+        const titulo = document.querySelector(".page-heading");
+        if (titulo) titulo.hidden = true;
+        const encabezado = captura?.querySelector(".panel-cabecera");
+        if (encabezado) encabezado.hidden = true;
+      }
       // Testeos: para las jugadoras se muestra exclusivamente la pestaña Estadísticas.
       if (pagina === "torito-testeos.html") {
         ["btnTabCarga", "btnTabBiblioteca"].forEach(id => {
@@ -503,6 +532,7 @@
               rol,
               categorias: rol === "admin" ? todasLasCategorias : categorias,
               jugadora: String(perfil.jugadora || (rol === "jugadora" ? nombre : "")).trim() || null,
+              jugadoraId: String(perfil.jugadoraId || perfil.idJugadora || "").trim() || null,
               puedeGestionarUsuarios: permiso("puedeGestionarUsuarios", rol === "admin"),
               puedeEditar: permiso("puedeEditar", ["admin", "editor", "cuerpo_tecnico"].includes(rol)),
               puedeEliminar: permiso("puedeEliminar", rol === "admin"),
@@ -553,6 +583,7 @@
             rol: base.rol,
             categorias: [...base.categorias],
             jugadora: base.jugadora || null,
+            jugadoraId: base.jugadoraId || null,
             puedeEditar: base.puedeEditar,
             puedeEliminar: base.puedeEliminar,
             puedeGestionarUsuarios: base.puedeGestionarUsuarios,
@@ -561,6 +592,7 @@
           });
           if (!aplicarPermisos()) {
             window.TORITO_PERMISOS = null;
+            resolverPermisosListos(null);
             return;
           }
           // Si el layout ya existe, esta aplicación también cubre el menú.
@@ -569,6 +601,7 @@
           window.dispatchEvent(new CustomEvent("torito-permisos-listos", {
             detail: window.TORITO_PERMISOS
           }));
+          resolverPermisosListos(window.TORITO_PERMISOS);
           if (!refrescoInicialRealizado) {
             refrescoInicialRealizado = true;
             if (paginaActual() === "torito-asistencia.html") {
@@ -655,6 +688,37 @@
     (document.head || document.documentElement).appendChild(estiloEspera);
   }
 
+  let avisoPermisosPendientes = null;
+  function bloquearEdicionSinPermisos(event) {
+    const control = event.target?.closest?.("button, input[type=submit], input[type=button], [data-action], [data-accion]");
+    if (!control) return;
+    const texto = textoControl(control);
+    if (!PALABRAS_EDICION.test(texto) && !PALABRAS_BORRADO.test(texto)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (avisoPermisosPendientes) avisoPermisosPendientes.textContent = "La sesión todavía se está verificando. No se guardó ningún cambio; esperá a que finalice la validación.";
+  }
+  function mostrarVistaMientrasSeValidanPermisos() {
+    if (configActiva || accesoPaginaDenegado || !document.documentElement.classList.contains("torito-permisos-pendientes")) return;
+    document.documentElement.classList.remove("torito-permisos-pendientes");
+    document.getElementById("torito-espera-permisos")?.remove();
+    avisoPermisosPendientes = document.createElement("div");
+    avisoPermisosPendientes.id = "torito-aviso-permisos-pendientes";
+    avisoPermisosPendientes.setAttribute("role", "status");
+    avisoPermisosPendientes.style.cssText = "position:fixed;z-index:10000;left:12px;right:12px;top:12px;max-width:760px;margin:auto;padding:13px 16px;border:1px solid #f0c28f;border-radius:10px;background:#fff7ed;color:#7c3d0b;font:13px/1.45 Arial,sans-serif;box-shadow:0 5px 20px #0002";
+    avisoPermisosPendientes.textContent = "TORITO está tardando en verificar la sesión. La vista queda disponible, pero las acciones de edición y guardado permanecen bloqueadas hasta confirmar los permisos.";
+    document.body?.appendChild(avisoPermisosPendientes);
+    document.addEventListener("click", bloquearEdicionSinPermisos, true);
+    document.addEventListener("submit", bloquearEdicionSinPermisos, true);
+    console.warn("TORITO: la validación de sesión sigue pendiente; se mostró la interfaz sin habilitar escrituras.");
+  }
+  window.addEventListener("torito-permisos-listos", () => {
+    document.removeEventListener("click", bloquearEdicionSinPermisos, true);
+    document.removeEventListener("submit", bloquearEdicionSinPermisos, true);
+    avisoPermisosPendientes?.remove();
+    avisoPermisosPendientes = null;
+  }, { once: true });
+
   function mostrarPaginaAutorizada() {
     if (!configActiva || accesoPaginaDenegado) return;
     if (!permisosAplicadosTrasLayout) {
@@ -669,6 +733,10 @@
   iniciarControlFirebase();
   if (window.TORITO_LAYOUT_LISTO) mostrarPaginaAutorizada();
 
+  // Si Auth no resuelve la restauración de sesión, no ocultar indefinidamente
+  // toda la aplicación. Se permite navegar/consultar, pero no mutar datos.
+  setTimeout(mostrarVistaMientrasSeValidanPermisos, 8000);
+
   // Respaldo visual: si el layout compartido falla en una página puntual,
   // una cuenta ya autenticada y autorizada no debe quedar con toda la pantalla
   // invisible indefinidamente.
@@ -678,4 +746,64 @@
       mostrarPaginaAutorizada();
     }
   }, 3500);
+
+  // Clasificación común de errores de escritura para las páginas TORITO.
+  // No reintenta ni modifica datos: informa el tipo de problema al usuario.
+  window.TORITO_CLASIFICAR_ERROR = function (error) {
+    const codigo = String(error?.code || "").toLowerCase();
+    const mensaje = String(error?.message || error || "Error desconocido");
+    const texto = (codigo + " " + mensaje).toLowerCase();
+    let tipo = "general";
+    let titulo = "No se pudo completar la operación";
+    let detalle = mensaje;
+
+    if (/permission-denied|unauthorized|insufficient permissions|missing or insufficient/.test(texto)) {
+      tipo = "permisos";
+      titulo = "No tenés permisos para guardar";
+      detalle = "Firebase rechazó la operación por permisos. No se confirmó ningún cambio en la nube.";
+    } else if (/aborted|failed-precondition|conflict|revision|concurren/.test(texto)) {
+      tipo = "conflicto";
+      titulo = "Hay cambios pendientes de revisar";
+      detalle = "Los datos de la nube cambiaron desde la última lectura. Conservá tu copia local y actualizá la información antes de volver a guardar.";
+    } else if (/unavailable|deadline-exceeded|network|offline|internet|timeout/.test(texto)) {
+      tipo = "red";
+      titulo = "No se pudo conectar con Firebase";
+      detalle = "Revisá la conexión. La operación no se considera guardada en la nube.";
+    }
+
+    return { tipo, codigo, titulo, detalle, mensaje };
+  };
+
+  window.TORITO_MOSTRAR_ERROR = function (error, contexto = "") {
+    const info = window.TORITO_CLASIFICAR_ERROR(error);
+    console.error("TORITO: " + (contexto || "operación") + ".", error);
+    const mostrar = () => {
+      if (!document.body) return;
+      document.getElementById("torito-error-operacion")?.remove();
+      const aviso = document.createElement("div");
+      aviso.id = "torito-error-operacion";
+      aviso.setAttribute("role", "alert");
+      aviso.setAttribute("aria-live", "assertive");
+      aviso.style.cssText = "position:fixed;z-index:10050;left:16px;right:16px;bottom:16px;max-width:720px;margin:0 auto;padding:14px 16px;border:1px solid #e6b66d;border-radius:12px;background:#fff8ed;color:#713d0b;box-shadow:0 8px 28px #0002;font:14px/1.45 Arial,sans-serif";
+      const titulo = document.createElement("strong");
+      titulo.textContent = info.titulo;
+      const texto = document.createElement("p");
+      texto.style.cssText = "margin:6px 0 0";
+      texto.textContent = info.detalle;
+      const cerrar = document.createElement("button");
+      cerrar.type = "button";
+      cerrar.textContent = "Cerrar";
+      cerrar.style.cssText = "display:block;margin:10px 0 0 auto;border:0;border-radius:7px;padding:7px 12px;background:#f0dfc8;color:#713d0b;font-weight:700;cursor:pointer";
+      cerrar.addEventListener("click", () => aviso.remove());
+      aviso.append(titulo, texto, cerrar);
+      document.body.appendChild(aviso);
+    };
+    if (document.readyState === "loading" && !document.body) {
+      document.addEventListener("DOMContentLoaded", mostrar, { once: true });
+    } else {
+      mostrar();
+    }
+    return info;
+  };
+
 })();
