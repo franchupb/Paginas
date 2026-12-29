@@ -5048,10 +5048,10 @@ function guardarProgramacionCalendarioCompatible(item){
   const anterior=actividades[categoria][item.fecha];
   const actividad=anterior&&typeof anterior==="object"?{...anterior}:typeof anterior==="string"?{texto:anterior}:{};
   const programadasMismoDia=obtenerProgramacionesTesteos().filter(registro=>registro.fecha===item.fecha&&normalizarCategoriaTesteos(registro.categoria)===normalizarCategoriaTesteos(item.categoria));
-  const lineas=String(actividad.texto||actividad.descripcion||"").split("\\n").filter(Boolean);
+  const lineas=String(actividad.texto||actividad.descripcion||"").split("\n").filter(Boolean);
   const sinMarca=lineas.filter(linea=>!linea.startsWith("[TESTEO TORITO] "));
   programadasMismoDia.forEach(registro=>sinMarca.push("[TESTEO TORITO] "+registro.nombre+" · "+registro.estado));
-  actividad.texto=sinMarca.join("\\n");
+  actividad.texto=sinMarca.join("\n");
   actividad.estado=actividad.estado||"libre";
   actividad.imagen=actividad.imagen||"";
   actividad.origenTesteosTORITO=true;
@@ -5095,6 +5095,16 @@ window.abrirFechaTesteosEnCalendario=function(fecha,categoria){
   if(usuarioNormalizado)localStorage.setItem("divisionPreferidaTORITO_"+usuarioNormalizado,categoria);
   location.href="TORITO-calendario.html?fecha="+encodeURIComponent(fecha);
 };
+window.abrirProgramacionCalendarioPorId=function(idCodificado){
+  const id=decodeURIComponent(String(idCodificado||""));
+  const item=obtenerProgramacionesTesteos().find(registro=>registro.id===id);
+  if(item)window.abrirFechaTesteosEnCalendario(item.fecha,item.categoria);
+};
+window.cargarPlanillaPorProgramacionId=function(idCodificado){
+  const id=decodeURIComponent(String(idCodificado||""));
+  const item=obtenerProgramacionesTesteos().find(registro=>registro.id===id);
+  if(item)window.cargarPlanillaProgramadaTesteos(item.fecha,item.categoria,item.nombre);
+};
 window.cargarPlanillaProgramadaTesteos=function(fecha,categoria,nombre){
   const division=document.getElementById("selectDivision");
   const periodo=document.getElementById("selectMes");
@@ -5112,7 +5122,8 @@ function renderizarProgramacionTesteos(){
   if(!lista.length){contenedor.innerHTML='<div class="lista-sin-jugadoras">No hay evaluaciones programadas para las categorías habilitadas.</div>';return;}
   contenedor.innerHTML=lista.map(item=>{
     const fecha=new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
-    return '<article class="testeos-item"><div><strong>'+escapeHTML(item.nombre)+'</strong><small>'+escapeHTML(item.categoria)+' · '+escapeHTML(fecha)+' · '+escapeHTML(item.area||"Integral")+' · '+escapeHTML(item.estado||"Programada")+(item.notas?"<br>"+escapeHTML(item.notas):"")+'</small></div><div class="testeos-acciones"><button class="btn-secundario" type="button" onclick="abrirFechaTesteosEnCalendario(\''+escapeHTML(item.fecha)+'\',\''+escapeHTML(item.categoria)+'\')">Abrir Calendario</button><button class="btn-secundario" type="button" onclick="cargarPlanillaProgramadaTesteos(\''+escapeHTML(item.fecha)+'\',\''+escapeHTML(item.categoria)+'\',\''+escapeHTML(item.nombre).replace(/'/g,"&#39;")+'\')">Cargar planilla</button></div></article>';
+    const idSeguro=encodeURIComponent(String(item.id)).replace(/'/g,"%27");
+    return '<article class="testeos-item"><div><strong>'+escapeHTML(item.nombre)+'</strong><small>'+escapeHTML(item.categoria)+' · '+escapeHTML(fecha)+' · '+escapeHTML(item.area||"Integral")+' · '+escapeHTML(item.estado||"Programada")+(item.notas?"<br>"+escapeHTML(item.notas):"")+'</small></div><div class="testeos-acciones"><button class="btn-secundario" type="button" onclick="abrirProgramacionCalendarioPorId('+'\''+idSeguro+'\''+')">Abrir Calendario</button><button class="btn-secundario" type="button" onclick="cargarPlanillaPorProgramacionId('+'\''+idSeguro+'\''+')">Cargar planilla</button></div></article>';
   }).join("");
 }
 
@@ -5284,14 +5295,14 @@ function validarPlanillaTesteos(mostrar=true){
 /* =====================================================
    INFORME CONSOLIDADO DE TEMPORADA
 ===================================================== */
-window.generarInformeTemporadaTesteos=function(){
+window.generarInformeTemporadaTesteos=async function(){
   const desde=document.getElementById("temporadaDesde").value;
   const hasta=document.getElementById("temporadaHasta").value;
   const categoria=document.getElementById("temporadaCategoria").value;
   if(desde&&hasta&&desde>hasta){alert("La fecha inicial no puede ser posterior a la fecha final.");return;}
   const mapa=new Map();
   const incorporar=item=>{
-    if(!item||!Array.isArray(item.columnas)||!item.valores)return;
+    if(!item||!Array.isArray(item.columnas)||!item.valores||!item.division)return;
     if(!puedeVerCategoriaTesteos(item.division))return;
     if(categoria&&normalizarCategoriaTesteos(categoria)!==normalizarCategoriaTesteos(item.division))return;
     const marca=item.fechaGuardado||item.ultimaActualizacion||"";
@@ -5303,8 +5314,20 @@ window.generarInformeTemporadaTesteos=function(){
     const anteriorFecha=anterior?.fechaGuardado||anterior?.ultimaActualizacion||"";
     if(!anterior||String(marca)>=String(anteriorFecha))mapa.set(clave,{...item,clave});
   };
+  leerBibliotecaLocal().forEach(incorporar);
+  Object.keys(localStorage).forEach(key=>{
+    if(!key.startsWith("torito_testeos_torito_")||key.includes("_conflicto_testeos_")||key.startsWith("torito_testeos_torito___biblioteca__"))return;
+    try{incorporar(JSON.parse(localStorage.getItem(key)||"null"));}catch(error){console.warn("No se pudo leer una planilla local para el informe.",key,error);}
+  });
   (planillasOperativas||[]).forEach(incorporar);
   (planillasBiblioteca||[]).forEach(incorporar);
+  if(nubeActiva&&db){
+    try{
+      const consulta=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+      const snap=consulta?await getDocs(consulta):null;
+      snap?.forEach(documento=>incorporar({...documento.data(),clave:documento.data()?.clave||documento.id}));
+    }catch(error){console.warn("El informe usa las planillas locales disponibles; no se pudo completar la lectura de nube.",error);}
+  }
   const planillas=[...mapa.values()];
   const resultados=new Map();
   let totalRegistros=0,planteles=new Set();
@@ -5319,7 +5342,7 @@ window.generarInformeTemporadaTesteos=function(){
         const cantidad=obtenerCantidadIntentos(col);
         const valores=Array.from({length:cantidad},(_,i)=>numero(obtenerValorIntento(item.valores||{},nombre,col,i+1))).filter(n=>n!==null);
         if(!valores.length)return;
-        const mejor=resumen.criterio==="menor"?Math.min(...valores):Math.max(...valores);
+        const mejor=resumen.criterio==="menor"?Math.min(...valores):resumen.criterio==="mayor"?Math.max(...valores):valores.reduce((a,b)=>a+b,0)/valores.length;
         resumen.valores.push(mejor);resumen.jugadoras.add(nombre);totalRegistros+=valores.length;
       });
     });
@@ -5330,9 +5353,9 @@ window.generarInformeTemporadaTesteos=function(){
   const filas=ordenados.map(item=>{
     const promedio=item.valores.length?item.valores.reduce((a,b)=>a+b,0)/item.valores.length:null;
     const mejor=item.valores.length?(item.criterio==="menor"?Math.min(...item.valores):Math.max(...item.valores)):null;
-    return '<tr><td>'+escapeHTML(item.categoria)+'</td><td>'+escapeHTML(item.grupo+" · "+item.nombre)+'</td><td>'+item.planillas+'</td><td>'+item.jugadoras.size+'</td><td>'+(promedio===null?"—":escapeHTML(formatear(promedio))+" "+escapeHTML(item.unidad))+'</td><td>'+(mejor===null?"—":escapeHTML(formatear(mejor))+" "+escapeHTML(item.unidad))+'</td></tr>';
+    return '<tr><td>'+escapeHTML(item.categoria)+'</td><td>'+escapeHTML(item.grupo+" · "+item.nombre)+'</td><td>'+item.planillas+'</td><td>'+item.jugadoras.size+'</td><td>'+(promedio===null?"—":escapeHTML(formatear(promedio))+" "+escapeHTML(item.unidad))+'</td><td>'+(mejor===null||item.criterio==="ninguno"?"—":escapeHTML(formatear(mejor))+" "+escapeHTML(item.unidad))+'</td></tr>';
   }).join("");
-  contenedor.innerHTML='<div class="testeos-validacion"><div><strong>'+planillas.length+'</strong><small>Planillas consolidadas</small></div><div><strong>'+planteles.size+'</strong><small>Registros de jugadoras/categoría</small></div><div><strong>'+totalRegistros+'</strong><small>Mediciones numéricas</small></div></div><div class="testeos-tabla-wrap" style="margin-top:12px"><table class="testeos-tabla"><thead><tr><th>Categoría</th><th>Prueba</th><th>Planillas</th><th>Jugadoras</th><th>Promedio de mejores</th><th>Mejor resultado</th></tr></thead><tbody>'+filas+'</tbody></table></div><div class="ayuda-editor">Período: '+escapeHTML(desde||"inicio del historial")+' a '+escapeHTML(hasta||"último registro")+'. El informe consolida la mejor medición de cada jugadora por planilla, respetando el criterio mayor/menor configurado. No modifica los históricos.</div>';
+  contenedor.innerHTML='<div class="testeos-validacion"><div><strong>'+planillas.length+'</strong><small>Planillas consolidadas</small></div><div><strong>'+planteles.size+'</strong><small>Registros de jugadoras/categoría</small></div><div><strong>'+totalRegistros+'</strong><small>Mediciones numéricas</small></div></div><div class="testeos-tabla-wrap" style="margin-top:12px"><table class="testeos-tabla"><thead><tr><th>Categoría</th><th>Prueba</th><th>Planillas</th><th>Jugadoras</th><th>Promedio por jugadora</th><th>Mejor resultado según criterio</th></tr></thead><tbody>'+filas+'</tbody></table></div><div class="ayuda-editor">Período: '+escapeHTML(desde||"inicio del historial")+' a '+escapeHTML(hasta||"último registro")+'. El informe consolida la mejor medición de cada jugadora por planilla, respetando el criterio mayor/menor configurado. No modifica los históricos.</div>';
 };
 
 /* =====================================================
