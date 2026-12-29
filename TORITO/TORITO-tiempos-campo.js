@@ -71,7 +71,7 @@ function group(){
        planStatus=$("campoPlanEstado"),codeBox=$("campoEnVivoCodigo"),codeValue=$("campoEnVivoCodigoValor"),
        copyCode=$("campoEnVivoCopiarCodigo");
  let players=[],states=[],count=1,rest=60,dist=500,areaName="VELOCIDAD",sessionCategory="",wall=0,sessionId="",planReference=null,created=false,
-     firstPassStarted=false,ended=false,tickTimer=null,syncQueue=Promise.resolve(),lastError="";
+     firstPassStarted=false,ended=false,tickTimer=null,syncQueue=Promise.resolve(),lastError="",sessionRevision=0,playerRevisions={};
  const storageKey="torito_tiempos_grupal_activa_v2";
  const dateNow=()=>Date.now();
  const iso=t=>new Date(t).toISOString();
@@ -91,7 +91,8 @@ function group(){
   });
  }
  function payload(state="running",closedAt=null){
-  return {sessionId,categoria:sessionCategory,state,blockIndex:Math.max(1,Math.min(count,Math.max(...states.map(s=>s.currentSeries||1)))),
+  return {sessionId,categoria:sessionCategory,state,_syncRevision:sessionRevision,playerRevisions:{...playerRevisions},
+   blockIndex:Math.max(1,Math.min(count,Math.max(...states.map(s=>s.currentSeries||1)))),
    totalBlocks:count,players:playerPayload(players),playerStates:states.map(s=>({
     id:s.id,name:s.name,position:s.position,state:s.state,currentSeries:s.currentSeries,
     series:s.series.map(x=>({...x})),startedAt:s.series[s.currentSeries-1]?.startedAt||null,
@@ -100,7 +101,7 @@ function group(){
    closedAt,areaFuncional:areaName,distance:dist,rest,seriesTotal:count,planificacion:planReference};
  }
  function persistLocal(){
-  try{localStorage.setItem(storageKey,JSON.stringify({sessionId,category:sessionCategory,playerIds:players.map(p=>p.id),planificacion:planReference}));}catch(_){}
+  try{localStorage.setItem(storageKey,JSON.stringify({sessionId,category:sessionCategory,playerIds:players.map(p=>p.id),planificacion:planReference,sessionRevision,playerRevisions}));}catch(_){}
  }
  function showCode(){
   showPlayerLink("grupal",sessionId);
@@ -111,8 +112,15 @@ function group(){
  }
  function sync(state="running",closedAt=null){
   if(!window.TORITO_LIVE_TIMING_API?.update){status.textContent="Sin servicio de sincronización en vivo.";return Promise.reject(new Error("Servicio de sincronización no disponible."));}
-  const data=payload(state,closedAt);
-  syncQueue=syncQueue.catch(()=>{}).then(()=>window.TORITO_LIVE_TIMING_API.update(data));
+  // Construir el payload dentro de la cola evita reutilizar revisiones antiguas
+  // cuando se producen varios eventos seguidos en el mismo dispositivo.
+  syncQueue=syncQueue.catch(()=>{}).then(async()=>{
+   const result=await window.TORITO_LIVE_TIMING_API.update(payload(state,closedAt));
+   sessionRevision=Number(result?.sessionRevision)||sessionRevision;
+   playerRevisions=result?.playerRevisions||playerRevisions;
+   persistLocal();
+   return result;
+  });
   return syncQueue.then(()=>{lastError="";status.dataset.sync="ok";},error=>{
    lastError=error?.message||"Error desconocido";
    status.dataset.sync="error";
@@ -224,7 +232,7 @@ function group(){
    if(planReference?.categoria&&planReference.categoria!==String(cat()).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""))planReference=null;
    wall=dateNow();sessionId=sessionCode();ended=false;created=false;firstPassStarted=false;
    states=players.map(p=>({id:p.id,name:p.name,position:(window.TORITO_TIEMPOS_REPORT_API?.getPlayerMeta?.(p.id,p.name)||{}).posicion||"",state:"waiting",currentSeries:0,series:[],restUntil:null,finishedAt:null}));
-   await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,areaFuncional:areaName,startedAt:iso(wall),initialState:"ready",planificacion:planReference,players:playerPayload(players)});
+   const started=await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,areaFuncional:areaName,startedAt:iso(wall),initialState:"ready",planificacion:planReference,players:playerPayload(players)});sessionRevision=Number(started?.sessionRevision)||1;playerRevisions=started?.playerRevisions||Object.fromEntries(players.map(p=>[String(p.id),1]));
    created=true;window.__campoSession=sessionId;persistLocal();showCode();
    start.disabled=false;end.disabled=false;create.disabled=true;
    status.textContent="Nueva sesión creada · "+players.length+" jugadoras · "+count+" pasadas · "+dist+" m · "+areaName+".";
@@ -297,7 +305,10 @@ function group(){
    const data=await window.TORITO_LIVE_TIMING_API.loadSession(saved.sessionId,saved.playerIds);
    if(!data?.parent||data.parent.estado==="closed")return;
    const parent=data.parent;
-   sessionId=saved.sessionId;sessionCategory=parent.categoria||saved.category;planReference=parent.planificacion||saved.planificacion||null;window.__campoSession=sessionId;wall=Date.parse(parent.inicioSesion)||dateNow();
+   sessionId=saved.sessionId;sessionCategory=parent.categoria||saved.category;planReference=parent.planificacion||saved.planificacion||null;
+   sessionRevision=Number(parent._syncRevision)||0;
+   playerRevisions=Object.fromEntries(data.players.map(x=>[String(x.jugadoraId),Number(x._syncRevision)||0]));
+   window.__campoSession=sessionId;wall=Date.parse(parent.inicioSesion)||dateNow();
    count=Number(parent.seriesTotal||parent.totalBloques)||1;rest=Number(parent.descansoSegundos)||0;
    dist=Number(parent.metrosPorPasada||parent.distanciaMetros)||0;areaName=parent.areaFuncional||"VELOCIDAD";
    if(area)area.value=areaName;
@@ -305,7 +316,7 @@ function group(){
    players=data.players.map(x=>({id:x.jugadoraId,name:x.nombre,position:x.posicion||""}));
    states=data.players.map(x=>({id:x.jugadoraId,name:x.nombre,position:x.posicion||"",state:x.estadoIndividual||"waiting",currentSeries:Number(x.serieActual)||0,series:Array.isArray(x.series)?x.series:[],restUntil:x.restUntil||null,finishedAt:x.finishedAt||null}));
    created=true;ended=false;firstPassStarted=states.some(s=>s.currentSeries>0);
-   create.disabled=true;start.disabled=firstPassStarted;end.disabled=false;showCode();render();
+   create.disabled=true;start.disabled=firstPassStarted;end.disabled=false;showCode();render();persistLocal();
    status.textContent="Sesión grupal recuperada desde la nube · "+players.length+" jugadoras.";
    if(tickTimer)clearInterval(tickTimer);tickTimer=setInterval(()=>{tick().catch(()=>{});},200);
   }catch(e){status.textContent="No se pudo recuperar la sesión anterior: "+e.message;}
