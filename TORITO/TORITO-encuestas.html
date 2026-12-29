@@ -1451,7 +1451,13 @@ function obtenerRespuestas() {
 }
 
 function guardarRespuestas(respuestas) {
-  localStorage.setItem("torito_respuestasEncuestasSemanales", JSON.stringify(respuestas));
+  try {
+    localStorage.setItem("torito_respuestasEncuestasSemanales", JSON.stringify(respuestas));
+    return true;
+  } catch(error) {
+    console.error("No se pudieron guardar las respuestas de encuestas.", error);
+    return false;
+  }
 }
 
 /* =====================================================
@@ -1513,7 +1519,7 @@ function renderizarCalendarioSemana() {
       let card = document.createElement("div");
       card.className = "encuesta-card";
 
-      let yaRespondida = respuestas[enc.id] && respuestas[enc.id][usuarioGuardado];
+      let yaRespondida = (respuestas[enc.id] && respuestas[enc.id][usuarioGuardado]) || (enc.privacidad==="anonima" && encuestasAnonimasRespondidasSesion.has(enc.id));
       let btnBorrarEncHtml = (esFran || esToto) ? `<button class="btn-eliminar-encuesta" title="Eliminar encuesta" onclick="eliminarEncuesta('${division}', '${dia.id}', '${enc.id}')">&times;</button>` : '';
 
       card.innerHTML = `
@@ -1667,6 +1673,7 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
    GESTIÓN MANUAL DE DÍAS (DT / ADMIN)
 ===================================================== */
 function abrirModalAgregarDia() {
+  if(!permisoGestionEncuestas()){alert("No tenés permisos para crear actividades de encuesta.");return;}
   document.getElementById("formAgregarDia").reset();
   const hoyStr = new Date().toISOString().split("T")[0];
   document.getElementById("inputFechaDia").value = hoyStr;
@@ -1675,6 +1682,7 @@ function abrirModalAgregarDia() {
 
 function guardarNuevoDiaSemana(event) {
   event.preventDefault();
+  if(!permisoGestionEncuestas()){alert("No tenés permisos para modificar encuestas.");return;}
   const division = document.getElementById("filtroDivisionEncuesta").value;
   const nombreDia = document.getElementById("selectNombreDia").value;
   const fechaIso = document.getElementById("inputFechaDia").value;
@@ -1720,6 +1728,7 @@ function guardarNuevoDiaSemana(event) {
 }
 
 function eliminarDiaSemana(division, diaId) {
+  if(!permisoGestionEncuestas())return;
   if (!confirm("¿Estás seguro de eliminar este día y todas sus encuestas asociadas?")) return;
 
   let estructura = obtenerEstructuraEncuestas();
@@ -1743,6 +1752,7 @@ function abrirModalAgregarEncuesta(diaId) {
 
 function guardarNuevaEncuestaDia(event) {
   event.preventDefault();
+  if(!permisoGestionEncuestas()){alert("No tenés permisos para crear encuestas.");return;}
   const division = document.getElementById("filtroDivisionEncuesta").value;
   const diaId = document.getElementById("inputDiaId").value;
   const tipo = document.getElementById("tipoEncuestaCrear").value;
@@ -1768,6 +1778,7 @@ function guardarNuevaEncuestaDia(event) {
 }
 
 function eliminarEncuesta(division, diaId, encuestaId) {
+  if(!permisoGestionEncuestas())return;
   if (!confirm("¿Estás seguro de eliminar esta encuesta?")) return;
 
   let estructura = obtenerEstructuraEncuestas();
@@ -1962,6 +1973,7 @@ function enviarRespuestaEncuesta(event) {
   if(privacidad==="anonima"){
     if(!Array.isArray(respuestas[encuestaActivaId].__anonimas))respuestas[encuestaActivaId].__anonimas=[];
     respuestas[encuestaActivaId].__anonimas.push({...datosRespuesta});
+    encuestasAnonimasRespondidasSesion.add(encuestaActivaId);
   }else{
     respuestas[encuestaActivaId][usuarioGuardado]=datosRespuesta;
   }
@@ -1997,7 +2009,7 @@ function permisoGestionEncuestas(){
 }
 function permisoLecturaSeguimientoEncuestas(){
   const p=permisosEncuestasActuales;
-  return !p||p.rol!=="jugadora";
+  return p ? p.rol!=="jugadora" : (esFran||esToto);
 }
 function categoriaPermitidaEncuestas(division){
   const p=permisosEncuestasActuales;
@@ -2121,6 +2133,7 @@ function decorarTarjetasEncuestas(division,dias){
     });
   });
 }
+const encuestasAnonimasRespondidasSesion=new Set();
 const renderizarCalendarioSemanaBase=renderizarCalendarioSemana;
 window.renderizarCalendarioSemana=function(){
   renderizarCalendarioSemanaBase();
