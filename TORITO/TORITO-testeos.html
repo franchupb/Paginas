@@ -5060,7 +5060,7 @@ function guardarProgramacionCalendarioCompatible(item){
   try{localStorage.setItem(clave,JSON.stringify(actividades));return true;}
   catch(error){console.warn("No se pudo reflejar el testeo en Calendario",error);return false;}
 }
-window.guardarProgramacionTesteos=function(){
+window.guardarProgramacionTesteos=async function(){
   const fecha=document.getElementById("programacionFecha")?.value||"";
   const categoria=document.getElementById("programacionCategoria")?.value||"";
   const nombre=document.getElementById("programacionNombre")?.value.trim()||"";
@@ -5077,8 +5077,16 @@ window.guardarProgramacionTesteos=function(){
   const item={id:existente?.id||"testeo_"+fecha.replace(/-/g,"")+"_"+Date.now().toString(36),fecha,categoria,nombre,area,estado,notas,actualizadoPor:usuarioGuardado,actualizadoEn:new Date().toISOString()};
   const siguiente=[...lista.filter(registro=>registro.id!==item.id),item].sort((a,b)=>a.fecha.localeCompare(b.fecha));
   if(!escribirJSONTesteos(CLAVE_PROGRAMACION_TESTEOS,siguiente)){aviso.style.display="block";aviso.textContent="No se pudo guardar la programación en este dispositivo.";return;}
+  let sincronizada=false;
+  if(nubeActiva&&db){
+    try{
+      const referencia=doc(db,"torito_testeos_torito","__programacion__"+normalizarCategoriaTesteos(categoria)+"_"+item.id);
+      await setDoc(referencia,{...item,tipo:"programacion_testeos",categoria,division:categoria});
+      sincronizada=true;
+    }catch(error){console.warn("Programación conservada localmente; no se confirmó en Firestore.",error);}
+  }
   const vinculado=guardarProgramacionCalendarioCompatible(item);
-  aviso.style.display="block";aviso.textContent=vinculado?"Programación guardada y reflejada en Calendario.":"Programación guardada; no se pudo actualizar la vista local de Calendario.";
+  aviso.style.display="block";aviso.textContent=(sincronizada?"Programación sincronizada en la nube":"Programación guardada localmente")+(vinculado?" y reflejada en Calendario.":". No se pudo actualizar la vista local de Calendario.");
   document.getElementById("programacionNombre").value="";
   document.getElementById("programacionNotas").value="";
   renderizarProgramacionTesteos();
@@ -5148,7 +5156,7 @@ function actualizarSelectorProtocolosTesteos(){
     document.getElementById("protocoloCriterio").value=prueba.criterio||"ninguno";
   }
 }
-window.guardarProtocoloTesteos=function(){
+window.guardarProtocoloTesteos=async function(){
   const division=document.getElementById("protocoloCategoria").value;
   const id=document.getElementById("protocoloPrueba").value;
   const prueba=columnasActuales.find(col=>col.id===id);
@@ -5159,10 +5167,19 @@ window.guardarProtocoloTesteos=function(){
   const protocolos=obtenerProtocolosTesteos();
   protocolos[claveProtocoloTesteos(division,id)]={categoria:division,pruebaId:id,nombre:prueba.label,unidad,criterio,actualizadoPor:usuarioGuardado,actualizadoEn:new Date().toISOString()};
   if(!escribirJSONTesteos(CLAVE_PROTOCOLos_TESTEOS,protocolos)){alert("No se pudo guardar el protocolo local.");return;}
+  let sincronizado=false;
+  if(nubeActiva&&db){
+    try{
+      const referencia=doc(db,"torito_testeos_torito","__protocolo__"+normalizarCategoriaTesteos(division)+"_"+id);
+      await setDoc(referencia,{...protocolos[claveProtocoloTesteos(division,id)],tipo:"protocolo_testeos",categoria:division,division});
+      sincronizado=true;
+    }catch(error){console.warn("Protocolo conservado localmente; no se confirmó en Firestore.",error);}
+  }
   if(normalizarCategoriaTesteos(division)===normalizarCategoriaTesteos(document.getElementById("selectDivision").value)){
     prueba.unidad=unidad;prueba.criterio=criterio;programarGuardadoNube();
   }
   renderizarProtocolosTesteos();
+  if(!sincronizado&&nubeActiva)alert("El protocolo quedó guardado en este dispositivo, pero no se confirmó en la nube.");
 };
 function renderizarProtocolosTesteos(){
   const contenedor=document.getElementById("listaProtocolos");
@@ -5171,6 +5188,38 @@ function renderizarProtocolosTesteos(){
   contenedor.innerHTML=protocolos.length?protocolos.map(item=>'<article class="testeos-item"><div><strong>'+escapeHTML(item.nombre)+'</strong><small>'+escapeHTML(item.categoria)+' · Unidad: '+escapeHTML(item.unidad)+' · Criterio: '+escapeHTML(item.criterio)+'</small></div><span class="testeos-badge">Protocolo</span></article>').join(""):'<div class="lista-sin-jugadoras">Todavía no hay protocolos personalizados. Se usan unidades predeterminadas.</div>';
 }
 
+
+
+async function cargarMetadatosTesteosNube(){
+  if(!nubeActiva||!db)return;
+  try{
+    const referencia=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+    const snap=referencia?await getDocs(referencia):null;
+    if(!snap)return;
+    const programaciones=new Map(obtenerProgramacionesTesteos().map(item=>[item.id,item]));
+    const protocolos=obtenerProtocolosTesteos();
+    snap.forEach(documento=>{
+      const data=documento.data()||{};
+      if(data.tipo==="programacion_testeos"&&data.id&&puedeVerCategoriaTesteos(data.categoria)){
+        const anterior=programaciones.get(data.id);
+        if(!anterior||String(data.actualizadoEn||"")>=String(anterior.actualizadoEn||""))programaciones.set(data.id,data);
+      }
+      if(data.tipo==="protocolo_testeos"&&data.pruebaId&&puedeVerCategoriaTesteos(data.categoria)){
+        const key=claveProtocoloTesteos(data.categoria,data.pruebaId);
+        const anterior=protocolos[key];
+        if(!anterior||String(data.actualizadoEn||"")>=String(anterior.actualizadoEn||""))protocolos[key]=data;
+      }
+    });
+    const lista=[...programaciones.values()].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+    escribirJSONTesteos(CLAVE_PROGRAMACION_TESTEOS,lista);
+    escribirJSONTesteos(CLAVE_PROTOCOLos_TESTEOS,protocolos);
+    lista.forEach(guardarProgramacionCalendarioCompatible);
+    renderizarProgramacionTesteos();
+    renderizarProtocolosTesteos();
+  }catch(error){
+    console.warn("No se pudieron actualizar programación y protocolos desde Firestore; se mantienen las copias locales.",error);
+  }
+}
 
 /* =====================================================
    VALIDACIÓN DE CALIDAD DE PLANILLAS
@@ -5308,6 +5357,7 @@ window.addEventListener("DOMContentLoaded",()=>{
   const categoriaProgramacion=document.getElementById("programacionCategoria");
   if(categoriaProgramacion)categoriaProgramacion.value=document.getElementById("selectDivision").value;
   renderizarProgramacionTesteos();
+  cargarMetadatosTesteosNube();
 
   const categoriaTest=document.getElementById("categoriaTest");
   if(categoriaTest){
