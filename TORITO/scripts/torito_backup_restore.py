@@ -115,7 +115,7 @@ class FirestoreREST:
         url_path = quote(collection_path, safe="/")
         while True:
             separator = "&" if "?" in self.root else "?"
-            url = f"{self.root}/{url_path}?pageSize=1000"
+            url = f"{self.root}/{url_path}?pageSize=1000&showMissing=true"
             if self.read_time:
                 url += "&readTime=" + quote(self.read_time, safe="")
             if token:
@@ -139,7 +139,9 @@ class FirestoreREST:
                     continue
                 visited.add(collection_path)
                 for document in self.list_documents(collection_path):
-                    yield collection_path, document
+                    document_exists = bool(document.get("createTime") or document.get("updateTime") or "fields" in document)
+                    if document_exists:
+                        yield collection_path, document
                     document_name = document.get("name", "")
                     if document_name:
                         stack.append((document_name, collection_path + "/" + document_name.rsplit("/", 1)[-1]))
