@@ -142,6 +142,11 @@ test("Liana no puede mover un documento de Primera a Sub 14", async () => {
   await assertFails(updateDoc(ref, { categoria: "Sub 14" }));
 });
 
+test("el historial de tiempos no permite borrado fisico aunque el usuario sea admin", async () => {
+  const db = env.authenticatedContext("admin-uid").firestore();
+  await assertFails(deleteDoc(doc(db, "torito_tiemposRendimiento", "tiempo-primera")));
+});
+
 test("Liana no puede borrar registros porque puedeEliminar es false", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertFails(deleteDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
