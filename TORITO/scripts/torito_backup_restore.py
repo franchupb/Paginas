@@ -170,7 +170,7 @@ def storage_inventory(bucket: str, gcloud: Gcloud) -> list[dict]:
     result: list[dict] = []
     token = ""
     while True:
-        query = "?maxResults=1000&fields=items(name,size,md5Hash,crc32c),nextPageToken"
+        query = "?maxResults=1000&fields=items(name,size,generation,md5Hash,crc32c),nextPageToken"
         if token:
             query += "&pageToken=" + quote(token, safe="")
         url = f"https://storage.googleapis.com/storage/v1/b/{quote(bucket, safe='')}/o{query}"
