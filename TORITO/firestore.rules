@@ -380,8 +380,7 @@ service cloud.firestore {
         canCreateCategoryDocument(id);
       allow update: if activeUser() && staffCanManageLive(profileData()) &&
         canUpdateCategoryDocument(id) && syncRevisionTransition();
-      allow delete: if activeUser() && staffCanManageLive(profileData()) &&
-        canDeleteCategoryDocument(resource.data);
+      allow delete: if false; // El historial usa tombstones; no permitir borrado físico.
     }
 
     match /torito_biblioteca_ejercicios/{id} {
