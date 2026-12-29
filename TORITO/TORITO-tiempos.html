@@ -556,7 +556,8 @@ function normalizarRegistro(r,i=0){
         planificacion:r.planificacion&&typeof r.planificacion==="object"?{...r.planificacion}:null,
         creadoEn:r.creadoEn||"",
         actualizadoEn:r.actualizadoEn||"",
-        _syncRevision:Number.isInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0
+        _syncRevision:Number.isInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0,
+        eliminado:r.eliminado===true
     };
 }
 function cargarRegistros(){
