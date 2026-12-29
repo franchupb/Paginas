@@ -136,7 +136,7 @@ test("Liana puede leer y actualizar la planificación de Primera", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   const ref = doc(db, "torito_planificacion_categoriasTORITO", "primera");
   await assertSucceeds(getDoc(ref));
-  await assertSucceeds(updateDoc(ref, { datos: { semana1: { sesiones: [] } } }));
+  await assertSucceeds(updateDoc(ref, { datos: { semana1: { sesiones: [] } }, _syncRevision: 1 }));
 });
 
 test("Liana no puede mover un documento de Primera a Sub 14", async () => {
@@ -193,7 +193,7 @@ test("coordinadora conserva el permiso de edición predeterminado del sistema", 
   const db = env.authenticatedContext("coordinator-default-uid").firestore();
   await assertSucceeds(updateDoc(
     doc(db, "torito_planificacion_categoriasTORITO", "primera"),
-    { datos: { semana2: { sesiones: [] } } }
+    { datos: { semana2: { sesiones: [] } }, _syncRevision: 2 }
   ));
 });
 
@@ -404,8 +404,7 @@ test("planificación exige revisión global incremental en el servidor", async (
   const admin = env.authenticatedContext("admin-uid").firestore();
   const ref = doc(admin, "torito_planificacion_categoriasTORITO", "primera");
   await assertFails(updateDoc(ref, { datos: { semanaNueva: {} } }));
-  await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: {} }, _syncRevision: 1 }));
-  await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 2 } }, _syncRevision: 1 }));
-  await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 3 } }, _syncRevision: 3 }));
-  await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: { valor: 4 } }, _syncRevision: 2 }));
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: {} }, _syncRevision: 2 }));
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 2 } }, _syncRevision: 4 }));
+  await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: { valor: 3 } }, _syncRevision: 3 }));
 });
