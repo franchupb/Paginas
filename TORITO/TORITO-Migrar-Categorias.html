@@ -24,6 +24,7 @@
     <div id="identity" class="muted">Verificando sesión y permisos…</div>
     <div class="actions">
       <button id="scan" disabled>Analizar colecciones</button>
+      <button id="backup" class="secondary" disabled>Descargar respaldo</button>
       <button id="apply" class="secondary" disabled>Aplicar migración segura</button>
     </div>
     <div id="status" class="status">Esperando validación del perfil.</div>
@@ -70,6 +71,7 @@ let total = 0;
 let yaOk = 0;
 let respaldoListo = false;
 let documentosRespaldo = [];
+let backupPayload = null;
 
 function normalizarCategoria(valor) {
   const s = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
@@ -107,8 +109,8 @@ function revisarDocumento(nombre, id, data) {
   return { conflicto: true, detalle: nombre + "/" + id + " · no se pudo identificar una categoría" };
 }
 async function analizar() {
-  cambios = []; conflictos = []; total = 0; yaOk = 0; documentosRespaldo = []; respaldoListo = false;
-  $("apply").disabled = true;
+  cambios = []; conflictos = []; total = 0; yaOk = 0; documentosRespaldo = []; respaldoListo = false; backupPayload = null;
+  $("backup").disabled = true; $("apply").disabled = true;
   estado("Leyendo colecciones por páginas…");
   for (const nombre of COLECCIONES) {
     const ref = collection(db, nombre);
@@ -139,16 +141,11 @@ async function analizar() {
   $("conflictList").innerHTML = conflictos.length
     ? conflictos.map(x => '<div class="row warn">' + x.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") + '</div>').join("")
     : '<div class="row">No se detectaron conflictos.</div>';
-  // Descargar respaldo completo de las colecciones raíz revisadas antes de habilitar cambios.
-  const backup = { proyecto: "torito-56078", creadoEn: new Date().toISOString(), alcance: "Colecciones raíz enumeradas en esta herramienta; no incluye subcolecciones.", colecciones: COLECCIONES, documentos: documentosRespaldo };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url; link.download = "TORITO-respaldo-categorias-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
-  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-  respaldoListo = true;
-  $("apply").disabled = cambios.length === 0;
-  estado("Análisis terminado. Se descargó un respaldo de " + documentosRespaldo.length + " documentos. " + cambios.length + " cambios candidatos y " + conflictos.length + " conflictos. Verificá que el archivo se haya descargado antes de aplicar.", conflictos.length ? "" : "ok");
+  // El respaldo se descarga con un botón explícito para evitar bloqueos del navegador.
+  backupPayload = { proyecto: "torito-56078", creadoEn: new Date().toISOString(), alcance: "Colecciones raíz enumeradas en esta herramienta; no incluye subcolecciones.", colecciones: COLECCIONES, documentos: documentosRespaldo };
+  $("backup").disabled = false;
+  $("apply").disabled = true;
+  estado("Análisis terminado: " + documentosRespaldo.length + " documentos respaldables, " + cambios.length + " cambios candidatos y " + conflictos.length + " conflictos. Descargá el respaldo para habilitar la aplicación.", conflictos.length ? "" : "ok");
 }
 async function aplicar() {
   if (!autorizado || !respaldoListo || !cambios.length) return;
@@ -176,7 +173,7 @@ async function aplicar() {
       estado("Aplicando con verificación individual: " + aplicados + " aplicados · " + omitidos + " ya actualizados…");
     }
     estado("Migración terminada: " + aplicados + " cambios aplicados y " + omitidos + " omitidos. Volvé a analizar para verificar.", "ok");
-    cambios = []; respaldoListo = false; $("scan").disabled = false;
+    cambios = []; respaldoListo = false; backupPayload = null; $("backup").disabled = true; $("scan").disabled = false;
   } catch (error) {
     console.error("Migración de categorías:", error);
     estado("Se detuvo después de " + aplicados + " cambios confirmados. El respaldo descargado permite recuperar el estado anterior. Error: " + (error?.message || error), "error");
@@ -187,6 +184,16 @@ $("scan").addEventListener("click", () => analizar().catch(error => {
   console.error(error);
   estado("No se pudo analizar Firestore: " + (error?.message || error), "error");
 }));
+$("backup").addEventListener("click", () => {
+  if (!backupPayload) return;
+  const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = "TORITO-respaldo-categorias-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  respaldoListo = true; $("apply").disabled = cambios.length === 0;
+  estado("Respaldo solicitado. Conservá el JSON descargado antes de aplicar la migración.", "ok");
+});
 $("apply").addEventListener("click", () => aplicar());
 const stop = await observarSesionTORITO(async user => {
   autorizado = false;
