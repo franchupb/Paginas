@@ -247,8 +247,8 @@ $("fullBackupManifest").addEventListener("change", async event => {
       manifest.verification?.firestoreFileHashCalculated === true &&
       manifest.verification?.storageObjectNamesAndSizesMatched === true &&
       manifest.verification?.storageObjectChecksumsMatched === true &&
-      age >= 0 && age <= 24 * 60 * 60 * 1000;
-    if (!valid) throw new Error("El manifiesto no es válido, no corresponde a TORITO o tiene más de 24 horas. Volvé a ejecutar el respaldo integral.");
+      age >= 0 && age <= 60 * 60 * 1000;
+    if (!valid) throw new Error("El manifiesto no es válido, no corresponde a TORITO o tiene más de una hora. Volvé a ejecutar el respaldo integral.");
     respaldoCompleto = manifest;
     respaldoListo = true;
     $("apply").disabled = !cambios.length || conflictos.length > 0;
