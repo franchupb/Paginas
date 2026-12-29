@@ -340,7 +340,8 @@ service cloud.firestore {
     }
     match /torito_tiempos_live/{sessionId} {
       allow get: if liveSessionCanBeRead(sessionId, resource.data);
-      allow list: if false;
+      allow list: if activeUser() && staffCanManageLive(profileData()) &&
+        (adminProfile(profileData()) || profileHasCategory(profileData(), resource.data.get('categoria', '')));
       allow create: if activeUser() && staffCanManageLive(profileData()) &&
         categoryFieldsWritable(profileData(), request.resource.data) &&
         liveSessionSafeData(request.resource.data) && request.resource.data.get('_syncRevision', 0) == 1;
@@ -357,7 +358,7 @@ service cloud.firestore {
             profileData().get('jugadoraId', '') == jugadoraId ||
           staffCanManageLive(profileData())
         );
-        allow list: if false;
+        allow list: if activeUser() && staffCanManageLive(profileData()) && liveSessionCategoryAllowed(sessionId);
         allow create: if activeUser() && staffCanManageLive(profileData()) &&
           liveSessionCategoryAllowed(sessionId) &&
           livePlayerSafeData(sessionId, jugadoraId, request.resource.data) && request.resource.data.get('_syncRevision', 0) == 1;
