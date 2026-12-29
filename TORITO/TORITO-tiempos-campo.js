@@ -241,9 +241,10 @@ function group(){
    const saved=await save("grupal",players,blocks,dist,rest,wall,dateNow(),[],areaName,sessionCategory,planReference);
    await sync("closed",iso(dateNow()));
    const missing=states.filter(s=>!s.series.some(x=>Number.isFinite(x.timeSeconds))).length;
+   const incomplete=states.filter(s=>seriesDone(s)<count).length;
    const errors=saved.errors||[];
-   status.textContent="Sesión grupal finalizada · "+saved.length+"/"+players.length+" registros guardados · "+missing+" jugadora(s) sin tiempos · "+errors.length+" error(es) de sincronización.";
-   if(out)out.innerHTML='<div class="campo-resultado"><span>Registros guardados</span><strong>'+saved.length+'/'+players.length+'</strong></div><div class="campo-resultado"><span>Sin tiempos registrados</span><strong>'+missing+'</strong></div><div class="campo-resultado"><span>Errores de sincronización</span><strong>'+errors.length+'</strong></div>'+(errors.length?'<p class="aviso-formulario">'+errors.map(e=>esc(e.jugadora)+': '+esc(e.message)).join('<br>')+'</p>':'');
+   status.textContent="Sesión grupal finalizada · "+saved.length+"/"+players.length+" registros guardados · "+missing+" sin tiempos · "+incomplete+" con series incompletas · "+errors.length+" error(es) de sincronización.";
+   if(out)out.innerHTML='<div class="campo-resultado"><span>Registros guardados</span><strong>'+saved.length+'/'+players.length+'</strong></div><div class="campo-resultado"><span>Jugadoras sin tiempos</span><strong>'+missing+'</strong></div><div class="campo-resultado"><span>Jugadoras con series incompletas</span><strong>'+incomplete+'</strong></div><div class="campo-resultado"><span>Errores de sincronización</span><strong>'+errors.length+'</strong></div>'+(errors.length?'<p class="aviso-formulario">'+errors.map(e=>esc(e.jugadora)+': '+esc(e.message)).join('<br>')+'</p>':'');
    window.mostrarToastTiempos?.("Se guardaron "+saved.length+" registros individuales.");
    try{localStorage.removeItem(storageKey);}catch(_){}
    states.forEach(s=>{if(s.state!=="finished")s.state="finished";});
