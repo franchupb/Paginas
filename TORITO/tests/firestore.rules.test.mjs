@@ -26,7 +26,7 @@ before(async () => {
     await setDoc(doc(db, "usuarios", "liana-uid"), {
       activo: true, usuario: "liana", rol: "coordinadora",
       categorias: ["Primera"], puedeEditar: true,
-      puedeEliminar: false, puedeGestionarUsuarios: false
+      puedeEliminar: true, puedeGestionarUsuarios: true
     });
     await setDoc(doc(db, "usuarios", "coordinator-default-uid"), {
       activo: true, usuario: "coordinador", rol: "coordinadora",
@@ -150,9 +150,10 @@ test("el historial de tiempos no permite borrado fisico aunque el usuario sea ad
   await assertFails(deleteDoc(doc(db, "torito_tiemposRendimiento", "tiempo-primera")));
 });
 
-test("Liana no puede borrar registros porque puedeEliminar es false", async () => {
+test("Liana coordinadora puede borrar registros de Primera cuando tiene permiso explícito", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
-  await assertFails(deleteDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertSucceeds(deleteDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertFails(deleteDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
 });
 
 test("un usuario no puede elevar su propio perfil a administrador", async () => {
@@ -169,7 +170,7 @@ test("una cuenta inactiva y una sesión anónima no pueden leer datos", async ()
   await assertFails(getDocs(collection(anonymousDb, "torito_jugadoras")));
 });
 
-test("Liana no puede leer el perfil privado de otro usuario", async () => {
+test("Liana no puede leer perfiles privados de otros usuarios sin permiso de gestión", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertFails(getDoc(doc(db, "usuarios", "admin-uid")));
 });
