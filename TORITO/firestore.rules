@@ -94,12 +94,11 @@ service cloud.firestore {
     }
     function categoryFieldsWritable(p, data) {
       let admin = adminProfile(p);
-      let categories = p.get('categorias', []);
       let categoria = data is map ? data.get('categoria', null) : null;
       let division = data is map ? data.get('division', null) : null;
       let hasDivision = division is string && division != '';
-      return admin || (data is map && categories is list &&
-        categoria is string && categoria in categories &&
+      return admin || (data is map && categoria is string &&
+        profileHasCategory(p, categoria) &&
         (!hasDivision || canonicalCategory(categoria) == canonicalCategory(division)));
     }
     function categoryIdCategory(id) {
@@ -141,21 +140,18 @@ service cloud.firestore {
           request.resource.data.get('division', null) == resource.data.get('division', null));
     }
     function listCategoryAllowed(p, data) {
-      let categories = p.get('categorias', []);
       return activeProfile(p) && (
         adminProfile(p) ||
-        (data is map && categories is list &&
-          data.get('categoria', '') is string && data.get('categoria', '') in categories)
+        (data is map && profileHasCategory(p, data.get('categoria', '')))
       );
     }
     function getCategoryAllowed(p, id, data) {
-      let categories = p.get('categorias', []);
       return activeProfile(p) && (
         adminProfile(p) ||
-        (data is map && categories is list &&
-          data.categoria is string && data.categoria in categories) ||
-        (!hasCategoryField(data) && categories is list &&
-          categoryIdCategory(id) in categories)
+        (data is map && hasCategoryField(data) &&
+          profileHasCategory(p, data.get('categoria', ''))) ||
+        (!hasCategoryField(data) &&
+          profileHasCategory(p, categoryIdCategory(id)))
       );
     }
     function createCategoryAllowed(p, id, data) {
