@@ -1561,18 +1561,20 @@ window.TORITO_LIVE_TIMING_API = {
 // ======================================
 
 window.eliminarRegistroTiemposNube = async function(id, revisionEsperada = 0) {
-    if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") {
-        throw new Error("Tu perfil no tiene permiso para eliminar registros.");
-    }
-    const referencia=doc(db,"torito_tiemposRendimiento",String(id));
-    await runTransaction(db,async transaccion=>{
-        const actual=await transaccion.get(referencia);
-        if(!actual.exists())return;
-        const registro=actual.data()||{};
-        if(!puedeVerRegistroTiempos(registro))throw new Error("No podés eliminar un registro de otra categoría.");
-        const revisionRemota=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
-        if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
-        transaccion.delete(referencia);
+    if (permisosIniciales.puedeEliminar !== true && permisosIniciales.rol !== "admin") throw new Error("Tu perfil no tiene permiso para eliminar registros.");
+    const referencia = doc(db, "torito_tiemposRendimiento", String(id));
+    await runTransaction(db, async transaccion => {
+        const actual = await transaccion.get(referencia);
+        if (!actual.exists()) return;
+        const registro = actual.data() || {};
+        if (!puedeVerRegistroTiempos(registro)) throw new Error("No podés eliminar un registro de otra categoría.");
+        if (registro.eliminado === true) return;
+        const revisionRemota = Number.isInteger(registro._syncRevision) && registro._syncRevision >= 0 ? registro._syncRevision : 0;
+        if (revisionRemota !== revisionEsperada) throw new Error("El registro cambió desde otro dispositivo. Se canceló la eliminación para conservar la versión más reciente.");
+        const ahora = new Date().toISOString();
+        // Tombstone: conserva el ID y la revisión para impedir que una copia
+        // local vieja vuelva a crear un registro eliminado.
+        transaccion.set(referencia, { ...registro, eliminado: true, eliminadoEn: ahora, actualizadoEn: ahora, updatedAt: ahora, _syncRevision: revisionRemota + 1 }, { merge: true });
     });
 };
 
