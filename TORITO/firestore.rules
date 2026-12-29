@@ -247,9 +247,10 @@ service cloud.firestore {
     match /torito_jugadoras/{id} {
       // Las transacciones leen primero el ID nuevo. Permitir comprobar que todavía no existe no expone documentos de otras categorías.
       // El plantel contiene datos personales: las cuentas de jugadora no consultan el listado completo.
-      allow get: if staffCanReadPrivateRecords(profileData()) &&
+      allow get: if (staffCanReadPrivateRecords(profileData()) &&
         (canGetCategoryDocument(id, resource.data) ||
-        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id))));
+        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id)))) ||
+        (playerProfile(profileData()) && profileData().get('jugadoraId', '') == id && canGetCategoryDocument(id, resource.data));
       allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
@@ -436,8 +437,9 @@ service cloud.firestore {
     match /torito_planificacion_categoriasTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
       allow list: if canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
+      allow create: if canCreateCategoryDocument(id) && request.resource.data.get('_syncRevision', 0) == 1;
+      // La revisión global del documento impide que dos clientes escriban sobre la misma copia antigua.
+      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_gimnasio_categoriasTORITO/{id} {
