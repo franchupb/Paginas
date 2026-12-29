@@ -18,7 +18,7 @@
     <div class="eyebrow">TORITO · ADMINISTRACIÓN DE DATOS</div>
     <h1>Normalizar categorías de Firestore</h1>
     <p class="muted">Esta herramienta agrega el campo canónico <b>categoria</b> a documentos históricos que solo tienen <b>division</b>. No elimina ni reemplaza campos, no borra documentos y no cambia los datos deportivos. Los documentos con campos contradictorios quedan apartados para revisión manual.</p>
-    <p class="small warn"><b>Respaldo obligatorio:</b> antes de migrar, ejecutá <code>scripts/torito_backup_restore.py backup</code>. Ese proceso recorre todas las colecciones y subcolecciones de Firestore y copia todos los objetos del bucket de Storage al disco local. La migración no se habilita con el JSON parcial de esta pantalla: exige cargar el archivo <code>backup-verification.json</code> generado por el respaldo integral.</p>
+    <p class="small warn"><b>Respaldo obligatorio:</b> antes de migrar, usá <code>TORITO-Respaldo-Local.html</code> con la sesión de Fran. Guarda los documentos y archivos de Storage en una carpeta local, calcula hashes SHA-256 y genera <code>backup-verification.json</code>. No usa Google Cloud CLI ni exportaciones administradas. Pausá las escrituras durante todo el proceso; la exportación del navegador no es una instantánea transaccional.</p>
     <p class="small">Ejecutar como administrador. Analizá, resolvé todos los conflictos, cargá la verificación integral reciente y recién entonces aplicá. La migración solo modifica los documentos identificados en las colecciones que enumera esta herramienta.</p>
   </header>
   <section class="panel">
@@ -181,18 +181,23 @@ $("fullBackupManifest").addEventListener("change", async event => {
     const manifest = JSON.parse(await file.text());
     const createdAt = Date.parse(manifest.createdAt || "");
     const age = Date.now() - createdAt;
+    const browserExport = manifest.method === "firebase-web-sdk-local-folder" &&
+      manifest.snapshotMode === "writes-paused-by-operator" &&
+      manifest.verification?.firestoreCollectionsExported === true &&
+      manifest.verification?.storageObjectsDownloaded === true &&
+      manifest.verification?.localSha256Calculated === true &&
+      Array.isArray(manifest.verification?.files) && manifest.verification.files.length > 0 &&
+      Array.isArray(manifest.storage?.inventory) && manifest.storage.inventory.length === manifest.storage.objects &&
+      manifest.storage.inventory.every(item => typeof item.sha256 === "string" && item.sha256.length === 64);
     const valid = manifest.type === "torito_full_backup_verified" &&
       manifest.project === "torito-56078" &&
       Number.isSafeInteger(manifest.firestore?.documents) && manifest.firestore.documents > 0 &&
       Number.isSafeInteger(manifest.firestore?.collectionsAndSubcollections) && manifest.firestore.collectionsAndSubcollections > 0 &&
       typeof manifest.firestore?.readTime === "string" && manifest.firestore.readTime.length > 0 &&
       Number.isSafeInteger(manifest.storage?.objects) && manifest.storage.objects >= 0 &&
-      typeof manifest.bucket === "string" && manifest.bucket.length > 0 &&
-      manifest.verification?.firestoreFileHashCalculated === true &&
-      manifest.verification?.storageObjectNamesAndSizesMatched === true &&
-      manifest.verification?.storageObjectChecksumsMatched === true &&
+      typeof manifest.bucket === "string" && manifest.bucket.length > 0 && browserExport &&
       age >= 0 && age <= 60 * 60 * 1000;
-    if (!valid) throw new Error("El manifiesto no es válido, no corresponde a TORITO o tiene más de una hora. Volvé a ejecutar el respaldo integral.");
+    if (!valid) throw new Error("El manifiesto no corresponde a una exportación local verificada de TORITO, está incompleto o tiene más de una hora. Repetí el respaldo con TORITO-Respaldo-Local.html.");
     respaldoCompleto = manifest;
     respaldoListo = true;
     $("apply").disabled = !cambios.length || conflictos.length > 0;
