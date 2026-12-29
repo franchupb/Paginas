@@ -241,6 +241,7 @@ $("fullBackupManifest").addEventListener("change", async event => {
       manifest.project === "torito-56078" &&
       Number.isSafeInteger(manifest.firestore?.documents) && manifest.firestore.documents > 0 &&
       Number.isSafeInteger(manifest.firestore?.collectionsAndSubcollections) && manifest.firestore.collectionsAndSubcollections > 0 &&
+      typeof manifest.firestore?.readTime === "string" && manifest.firestore.readTime.length > 0 &&
       Number.isSafeInteger(manifest.storage?.objects) && manifest.storage.objects >= 0 &&
       typeof manifest.bucket === "string" && manifest.bucket.length > 0 &&
       manifest.verification?.firestoreFileHashCalculated === true &&
