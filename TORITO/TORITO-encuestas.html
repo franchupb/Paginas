@@ -1390,6 +1390,7 @@ const rolPerfilTORITO = (localStorage.getItem("rolTORITO") || "").trim().toLower
 const esFran = rolPerfilTORITO === "admin";
 const esToto = ["editor", "cuerpo_tecnico", "coordinadora"].includes(rolPerfilTORITO);
 const esBianca = rolPerfilTORITO === "jugadora";
+let permisosEncuestasActuales=window.TORITO_PERMISOS||null;
 
 document.getElementById("nombreUsuario").textContent = usuarioGuardado;
 document.getElementById("avatarUsuario").textContent = usuarioGuardado.charAt(0).toUpperCase();
@@ -1982,6 +1983,164 @@ function enviarRespuestaEncuesta(event) {
 function cerrarModal(id) {
   document.getElementById(id).classList.remove("activo");
 }
+
+
+/* =====================================================
+   GESTIÓN AMPLIADA · VÍNCULOS, PLANTILLAS, HISTORIAL Y PRIVACIDAD
+   Conserva las claves legadas; los campos nuevos son opcionales.
+===================================================== */
+const CLAVE_PLANTILLAS_ENCUESTAS="torito_plantillasEncuestas_v1";
+const CLAVE_HISTORIAL_ENCUESTAS="torito_historialRespuestasEncuestas_v1";
+function permisoGestionEncuestas(){
+  const p=permisosEncuestasActuales;
+  return p ? p.puedeEditar!==false && p.rol!=="jugadora" : (esFran||esToto);
+}
+function permisoLecturaSeguimientoEncuestas(){
+  const p=permisosEncuestasActuales;
+  return !p||p.rol!=="jugadora";
+}
+function categoriaPermitidaEncuestas(division){
+  const p=permisosEncuestasActuales;
+  return !p||p.rol==="admin"||(Array.isArray(p.categorias)&&p.categorias.includes(division));
+}
+function leerColeccionEncuestas(clave,alternativa){
+  try{const v=JSON.parse(localStorage.getItem(clave)||"null");return v??alternativa;}
+  catch(error){console.warn("Encuestas: no se pudo leer "+clave,error);return alternativa;}
+}
+function guardarColeccionEncuestas(clave,valor){
+  try{localStorage.setItem(clave,JSON.stringify(valor));return true;}
+  catch(error){console.error("Encuestas: no se pudo guardar "+clave,error);return false;}
+}
+function escaparEncuestas(valor){
+  return String(valor??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function obtenerPlantillasEncuestas(){
+  const lista=leerColeccionEncuestas(CLAVE_PLANTILLAS_ENCUESTAS,[]);
+  return Array.isArray(lista)?lista.filter(x=>x&&x.id&&x.nombre):[];
+}
+function refrescarSelectorPlantillasEncuestas(){
+  const select=document.getElementById("selectPlantillaEncuesta");if(!select)return;
+  const valor=select.value;
+  const plantillas=obtenerPlantillasEncuestas();
+  select.innerHTML='<option value="">Sin plantilla</option>'+plantillas.map(p=>'<option value="'+escaparEncuestas(p.id)+'">'+escaparEncuestas(p.nombre)+' · '+escaparEncuestas(p.tipo)+'</option>').join("");
+  if(plantillas.some(p=>p.id===valor))select.value=valor;
+}
+window.guardarPlantillaDesdeFormulario=function(){
+  if(!permisoGestionEncuestas()){alert("No tenés permisos para administrar plantillas.");return;}
+  const nombre=prompt("Nombre para esta plantilla:");
+  if(!nombre||!nombre.trim())return;
+  const tipo=document.getElementById("tipoEncuestaCrear").value;
+  const pregunta=document.getElementById("preguntaCrear").value.trim();
+  const privacidad=document.getElementById("privacidadEncuestaCrear").value;
+  if(!pregunta){alert("Escribí una indicación antes de guardar la plantilla.");return;}
+  const lista=obtenerPlantillasEncuestas();
+  lista.push({id:"plantilla_"+Date.now().toString(36),nombre:nombre.trim(),tipo,pregunta,privacidad,creadaEn:new Date().toISOString(),creadaPor:usuarioGuardado});
+  if(!guardarColeccionEncuestas(CLAVE_PLANTILLAS_ENCUESTAS,lista)){alert("No se pudo guardar la plantilla en este dispositivo.");return;}
+  refrescarSelectorPlantillasEncuestas();
+  alert("Plantilla guardada en este dispositivo.");
+};
+window.usarPlantillaEncuesta=function(){
+  const plantilla=obtenerPlantillasEncuestas().find(p=>p.id===document.getElementById("selectPlantillaEncuesta")?.value);
+  if(!plantilla)return;
+  document.getElementById("tipoEncuestaCrear").value=plantilla.tipo;
+  document.getElementById("preguntaCrear").value=plantilla.pregunta;
+  document.getElementById("privacidadEncuestaCrear").value=plantilla.privacidad||"identificada";
+};
+function encontrarEncuestaPorId(id){
+  const estructura=obtenerEstructuraEncuestas();
+  for(const [division,dias] of Object.entries(estructura)){
+    for(const dia of (Array.isArray(dias)?dias:[])){
+      const encuesta=(dia.encuestas||[]).find(e=>e.id===id);
+      if(encuesta)return {division,dia,encuesta};
+    }
+  }
+  return null;
+}
+function actividadUrlEncuesta(dia){
+  const actividad=dia?.actividad;
+  if(actividad?.tipo==="partido"&&actividad.id)return "TORITO-Partidos.html?partidoId="+encodeURIComponent(actividad.id);
+  const fecha=actividad?.fecha||dia?.iso||"";
+  return "TORITO-calendario.html"+(fecha?"?fecha="+encodeURIComponent(fecha):"");
+}
+function migrarHistorialEncuestasLegado(){
+  const marker="torito_encuestas_historial_legado_v1";
+  if(localStorage.getItem(marker)==="1")return;
+  const historial=leerColeccionEncuestas(CLAVE_HISTORIAL_ENCUESTAS,[]);
+  const respuestas=obtenerRespuestas(),estructura=obtenerEstructuraEncuestas(),metadatos=new Map();
+  Object.entries(estructura).forEach(([division,dias])=>(Array.isArray(dias)?dias:[]).forEach(dia=>(dia.encuestas||[]).forEach(enc=>metadatos.set(enc.id,{division,dia,enc}))));
+  Object.entries(respuestas||{}).forEach(([encuestaId,registro])=>{
+    const meta=metadatos.get(encuestaId);if(!meta||!registro||typeof registro!=="object")return;
+    Object.entries(registro).forEach(([respondente,respuesta])=>{
+      if(respondente==="__anonimas"||!respuesta||typeof respuesta!=="object")return;
+      historial.push({id:"legado_"+encuestaId+"_"+respondente,encuestaId,division:meta.division,pregunta:meta.enc.pregunta,tipo:meta.enc.tipo,privacidad:"identificada",fecha:respuesta.fecha||meta.dia.iso||"",respondente,legado:true});
+    });
+    (Array.isArray(registro.__anonimas)?registro.__anonimas:[]).forEach((respuesta,index)=>{
+      historial.push({id:"legado_anon_"+encuestaId+"_"+index,encuestaId,division:meta.division,pregunta:meta.enc.pregunta,tipo:meta.enc.tipo,privacidad:"anonima",fecha:respuesta.fecha||meta.dia.iso||"",legado:true});
+    });
+  });
+  if(guardarColeccionEncuestas(CLAVE_HISTORIAL_ENCUESTAS,historial.slice(-2000))){
+    try{localStorage.setItem(marker,"1");}catch(error){console.warn("No se pudo marcar la migración del historial legado.",error);}
+  }
+}
+function actualizarPanelSeguimientoEncuestas(division,dias,respuestas){
+  const panel=document.getElementById("panelSeguimientoEncuestas");
+  if(!panel)return;
+  if(!permisoLecturaSeguimientoEncuestas()||!categoriaPermitidaEncuestas(division)){panel.hidden=true;return;}
+  panel.hidden=false;
+  const resumen=document.getElementById("resumenSeguimientoEncuestas"),historial=document.getElementById("historialEncuestas");
+  const jugadoras=obtenerJugadorasDivision(division).map(j=>j.nombreCompleto||j.nombre||[j.nombres,j.apellido].filter(Boolean).join(" ")||j.usuario||j.id||"").filter(Boolean);
+  let total=0,respondidas=0,pendientes=0,anonimas=0;const items=[];
+  (dias||[]).forEach(dia=>(dia.encuestas||[]).forEach(enc=>{
+    total++;const privacidad=enc.privacidad==="anonima"?"anonima":"identificada",registro=(respuestas||{})[enc.id]||{};
+    const nombres=Object.keys(registro).filter(k=>k!=="__anonimas"),anon=Array.isArray(registro.__anonimas)?registro.__anonimas.length:0,cantidad=nombres.length+anon;
+    respondidas+=cantidad;anonimas+=anon;
+    if(privacidad==="identificada")pendientes+=Math.max(0,jugadoras.length-nombres.length);
+    items.push({enc,dia,privacidad,cantidad,pendientes:privacidad==="identificada"?Math.max(0,jugadoras.length-nombres.length):null});
+  }));
+  resumen.innerHTML='<div class="encuesta-seguimiento-grid"><div class="encuesta-seguimiento-item"><strong>'+total+'</strong><small>Encuestas publicadas</small></div><div class="encuesta-seguimiento-item"><strong>'+respondidas+'</strong><small>Respuestas registradas</small></div><div class="encuesta-seguimiento-item"><strong>'+pendientes+'</strong><small>Pendientes · encuestas identificadas</small></div><div class="encuesta-seguimiento-item"><strong>'+anonimas+'</strong><small>Respuestas anónimas</small></div></div>';
+  migrarHistorialEncuestasLegado();
+  const eventos=leerColeccionEncuestas(CLAVE_HISTORIAL_ENCUESTAS,[]).filter(h=>h.division===division).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0,40);
+  const estado=items.map(({enc,dia,privacidad,cantidad,pendientes})=>{
+    const pct=privacidad==="identificada"&&jugadoras.length?Math.round((cantidad/jugadoras.length)*100):null;
+    return '<article class="encuesta-historial-item"><strong>'+escaparEncuestas(enc.pregunta)+'</strong><small>'+escaparEncuestas(dia.fechaStr||dia.iso||"")+' · '+escaparEncuestas(enc.tipo)+' · '+(privacidad==="anonima"?"Anónima":"Identificada")+'</small><div class="encuesta-seguimiento-grid"><div><b>'+cantidad+'</b> respuestas</div><div>'+(pendientes===null?"Pendientes: no identificables":pendientes+" pendientes")+'</div></div>'+(pct===null?"":'<div class="encuesta-progreso"><span style="width:'+pct+'%"></span></div>')+'</article>';
+  }).join("");
+  const eventosHtml=eventos.map(h=>'<article class="encuesta-historial-item"><strong>'+escaparEncuestas(h.pregunta||"Encuesta")+'</strong><small>'+escaparEncuestas(h.fecha?new Date(h.fecha).toLocaleString("es-AR"):"Fecha no disponible")+' · '+(h.privacidad==="anonima"?"Respuesta anónima":"Respuesta identificada"+(h.respondente?" · "+escaparEncuestas(h.respondente):""))+'</small></article>').join("");
+  historial.innerHTML='<h4>Estado por encuesta</h4><div class="encuesta-historial-lista">'+(estado||'<p>No hay encuestas publicadas.</p>')+'</div><h4 style="margin-top:20px">Historial reciente</h4><div class="encuesta-historial-lista">'+(eventosHtml||'<p>Todavía no hay respuestas registradas en el historial.</p>')+'</div>';
+}
+function decorarTarjetasEncuestas(division,dias){
+  const columnas=[...document.querySelectorAll("#semanaGrid .dia-columna")];
+  (dias||[]).forEach((dia,i)=>{
+    const columna=columnas[i];if(!columna)return;
+    const enlace=document.createElement("a");enlace.className="encuesta-actividad-link";enlace.href=actividadUrlEncuesta(dia);
+    enlace.textContent=dia.actividad?((dia.actividad.tipo==="partido"?"⚽ Partido vinculado: ":"🏋️ Entrenamiento vinculado: ")+(dia.actividad.titulo||dia.actividad.id||"Ver actividad")):"Abrir día en Calendario";
+    columna.insertBefore(enlace,columna.children[2]||null);
+    (dia.encuestas||[]).forEach(enc=>{
+      const card=[...columna.querySelectorAll(".encuesta-card")].find(el=>el.textContent.includes(enc.pregunta));if(!card)return;
+      const privacidad=document.createElement("span");privacidad.className="encuesta-privacidad";privacidad.textContent=(enc.privacidad||"identificada")==="anonima"?"Anónima":"Identificada";
+      card.querySelector(".encuesta-card-header")?.appendChild(privacidad);
+    });
+  });
+}
+const renderizarCalendarioSemanaBase=renderizarCalendarioSemana;
+window.renderizarCalendarioSemana=function(){
+  renderizarCalendarioSemanaBase();
+  const division=document.getElementById("filtroDivisionEncuesta")?.value||"";
+  if(!categoriaPermitidaEncuestas(division)){document.getElementById("semanaGrid").innerHTML='<div class="sin-dias">No tenés acceso a esta categoría.</div>';return;}
+  const dias=obtenerEstructuraEncuestas()[division]||[];
+  decorarTarjetasEncuestas(division,dias);
+  actualizarPanelSeguimientoEncuestas(division,dias,obtenerRespuestas());
+};
+window.TORITO_PERMISOS_READY?.then(permisos=>{
+  permisosEncuestasActuales=permisos||null;
+  const filtro=document.getElementById("filtroDivisionEncuesta");
+  if(permisos?.rol==="jugadora"){
+    const categoria=permisos.categorias?.[0];
+    if(categoria&&Array.from(filtro.options).some(op=>op.value===categoria))filtro.value=categoria;
+    document.getElementById("panelSeguimientoEncuestas").hidden=true;
+  }
+  if(permisos?.puedeEditar===false||permisos?.rol==="jugadora")document.getElementById("contenedorBtnAgregarDia").hidden=true;
+  renderizarCalendarioSemana();
+}).catch(error=>console.warn("Encuestas: no se pudo confirmar el permiso de lectura.",error));
 
 // Inicializar al cargar
 window.addEventListener("DOMContentLoaded", () => {
