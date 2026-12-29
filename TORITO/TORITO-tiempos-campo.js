@@ -45,7 +45,7 @@ async function save(mode,players,blocks,dist,rest,start,end,track=[],area="VELOC
  for(const p of players){
   const times=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);if(!times.length)continue;
   const r={id:uid(),jugadoraId:p.id,jugadora:p.name,categoria:category,division:category,fecha:new Date(start).toLocaleDateString("en-CA"),areaFuncional:area||"VELOCIDAD",exigenciaMetros:dist,pasadas:times,fc10Pasadas:times.map(()=>null),observaciones:"Captura "+mode+" · descanso "+rest+" s.",creadoEn:new Date(start).toISOString(),actualizadoEn:new Date().toISOString(),updatedAt:new Date().toISOString(),_syncRevision:0,modoCaptura:"campo_"+mode,sesionId:window.__campoSession,distanciaMetros:dist,descansoSegundos:rest,inicioSesion:new Date(start).toISOString(),finSesion:new Date(end).toISOString(),bloques:blocks.map((b,i)=>({numero:i+1,tiempo:b.times[p.id]??null,inicio:b.start||null,fin:b.fin[p.id]||null})),...(planificacion?{planificacion}:{ }),...(track.length?{gpsTrack:track.slice(0,120)}:{})};
-  try{await window.guardarRegistroTiemposNube(r);saved.push(r);}catch(error){errors.push({jugadora:p.name,message:error?.message||String(error)});}
+  try{await window.guardarRegistroTiemposNube(r);saved.push(r);}catch(error){try{if(typeof window.guardarRegistroTiemposLocalPendiente==="function")window.guardarRegistroTiemposLocalPendiente(r);}catch(localError){console.error("No se pudo conservar la captura local:",localError);}errors.push({jugadora:p.name,message:error?.message||String(error)});}
  }
  saved.errors=errors;return saved;
 }
