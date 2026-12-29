@@ -22,7 +22,7 @@ class BackupVerificationTests(unittest.TestCase):
         docs.write_text(json.dumps(document) + "\n", encoding="utf-8")
         object_file = root / "storage" / "objects" / "torito-videos" / "Primera" / "video.mp4"
         object_file.write_bytes(b"video-test")
-        inventory = [{"name": "torito-56078.appspot.com/torito-videos/Primera/video.mp4", "size": 10}]
+        inventory = [{"name": "torito-56078.appspot.com/torito-videos/Primera/video.mp4", "size": 10, "md5Hash": "qy67bKDu7GO0K7Rbqrffcw==", "crc32c": None}]
         inventory_path = root / "storage" / "inventory.json"
         inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
         manifest = {
