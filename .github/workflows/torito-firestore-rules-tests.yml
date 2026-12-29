@@ -31,6 +31,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate backup tool and run local verification tests
+        working-directory: TORITO
+        run: |
+          python -m py_compile scripts/torito_backup_restore.py
+          python -m unittest discover -s tests -p "test_backup_restore.py"
 
       - name: Set up Java for Firestore Emulator
         uses: actions/setup-java@v4
