@@ -116,7 +116,7 @@
     if (!perfilActivo || !configActiva) return;
     const nombre = configActiva.nombre;
     const rolOriginal = normalizar(perfilActivo?.rol || perfilActivo?.tipo || "");
-    const rolTexto = (rolOriginal === "coordinadora" || rolOriginal === "coordinador")
+    const rolTexto = normalizar(configActiva.usuario || "") === "liana" ? "Coordinadora" : (rolOriginal === "coordinadora" || rolOriginal === "coordinador")
       ? "Coordinadora"
       : ({
           admin: "Administrador",
@@ -357,6 +357,18 @@
   function aplicarAccesosPagina() {
     if (!configActiva) return;
     const pagina = paginaActual();
+    const paginaVideoAnalisis = "torito-video-analisis.html";
+    if (configActiva.rol !== "admin") {
+      document.querySelectorAll("a[href]").forEach(enlace => {
+        const archivo = (enlace.getAttribute("href") || "").split(/[?#]/)[0].split("/").pop().toLowerCase();
+        if (archivo === paginaVideoAnalisis) enlace.remove();
+      });
+      if (pagina === paginaVideoAnalisis) {
+        accesoPaginaDenegado = true;
+        mostrarErrorInicializacion(new Error("Vídeo Análisis está reservado a administradores."), "Acceso restringido", "La sección Vídeo Análisis está disponible únicamente para administradores.", { href: INICIO_URL, texto: "Volver al inicio" });
+        return false;
+      }
+    }
     if (Array.isArray(configActiva.paginasPermitidas) && !configActiva.paginasPermitidas.some(x => String(x).split(/[?#]/)[0].split("/").pop().toLowerCase() === pagina)) {
       accesoPaginaDenegado = true;
       mostrarErrorInicializacion(new Error("El perfil no tiene acceso a esta sección."), "Acceso restringido", "Tu perfil de TORITO no tiene permiso para entrar en esta página.", { href: INICIO_URL, texto: "Volver al inicio" });
@@ -538,6 +550,16 @@
               puedeEliminar: permiso("puedeEliminar", rol === "admin"),
               paginasPermitidas: paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null
             };
+          }
+
+          // Liana usa el mismo perfil funcional que una coordinadora: edición habilitada,
+          // sin eliminación ni administración de usuarios. Conserva las categorías de Firestore.
+          if (base && normalizar(identidad) === "liana") {
+            base.rol = "editor";
+            base.puedeEditar = true;
+            base.puedeEliminar = false;
+            base.puedeGestionarUsuarios = false;
+            base.paginasPermitidas = null;
           }
 
           if (!base || perfil.activo !== true) {
