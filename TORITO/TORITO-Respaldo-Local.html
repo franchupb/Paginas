@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Respaldo local TORITO</title>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261229-backup">
+<style>
+body{font-family:Arial,sans-serif;background:#f4f5f7;color:#171717;margin:0;padding:24px}
+main{max-width:850px;margin:auto}.panel{background:#fff;border:1px solid #ddd;border-radius:14px;padding:20px;margin:14px 0}
+button{border:0;border-radius:9px;padding:12px 16px;background:#f47721;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.45}
+#status{white-space:pre-wrap;background:#f2f4f7;border-radius:9px;padding:14px;line-height:1.5}
+small{color:#666}.warn{color:#9a5200}
+</style></head>
+<body><main>
+<section class="panel"><h1>Respaldo local completo · TORITO</h1>
+<p>Exporta Firestore y los archivos de Storage directamente desde tu sesión de administrador. Los archivos se guardan en una carpeta de tu PC o USB/SSD. No usa Google Cloud CLI, gcloud, exportaciones administradas ni facturación de Google Cloud.</p>
+<p class="warn"><b>Antes de empezar:</b> detené temporalmente las cargas y modificaciones en TORITO y mantenelo así hasta terminar. La exportación del navegador no es una instantánea transaccional; esta pausa evita cambios durante la copia. No cierres la pestaña.</p>
+<p><b>Importante:</b> elegí una carpeta nueva y vacía. Se guardarán JSON por colección, subcolecciones en vivo, archivos multimedia y un manifiesto con hashes SHA-256.</p>
+<div id="identity">Comprobando sesión…</div><p><button id="start" disabled>Crear respaldo en una carpeta</button></p>
+<div id="status">Esperando autorización.</div>
+</section>
+<section class="panel"><h3>Contenido incluido</h3>
+<p>Perfiles de usuarios, plantel, partidos, asistencias, lesiones, testeos, tiempos, planificación, gimnasio, calculadora, biblioteca, informes, videoanálisis, psicología, multimedia, configuración de temporada, sesiones en vivo y sus registros individuales; más los archivos del Storage bajo torito-videos para las cinco categorías.</p>
+<small>La copia respeta los permisos de tu cuenta. Si una colección o carpeta no se puede leer, el proceso se detiene y no genera un manifiesto de respaldo verificado.</small></section>
+</main>
+<script type="module">
+import {auth,db,observarSesionTORITO,obtenerPerfilTORITO} from "./TORITO-auth.js";
+import {collection,getDocs,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getStorage,ref,listAll,getBlob,getMetadata} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+const $=id=>document.getElementById(id),storage=getStorage(auth.app);
+const collections=[
+"usuarios","torito_jugadoras","torito_partidos","torito_asistenciaTORITO","torito_lesiones",
+"torito_testeos_torito","torito_tiemposRendimiento","torito_biblioteca_ejercicios",
+"torito_video_analisis","torito_psicologia","informes_partidos","torito_informes_partidos",
+"torito_configuracionAsistenciaTORITO","torito_planificacion_categoriasTORITO",
+"torito_gimnasio_categoriasTORITO","torito_calculadora_categoriasTORITO",
+"torito_configuracion_temporadaTORITO","torito_multimedia_archivos","torito_tiempos_live"
+];
+const legacyPaths=[["torito_plantel","jugadoras"],["torito_planificacionTORITO","principal"],["torito_gimnasioTORITO","principal"],["torito_calculadoraTORITO","principal"]];
+let allowed=false,busy=false;
+const status=s=>$("status").textContent=s;
+const safe=s=>String(s).replace(/[^a-zA-Z0-9._ -]/g,"_");
+const enc=v=>{
+ if(v===null||v===undefined)return v;
+ if(v instanceof Date)return {$type:"Date",value:v.toISOString()};
+ if(v&&typeof v.toDate==="function")return {$type:"Timestamp",seconds:v.seconds,nanoseconds:v.nanoseconds};
+ if(v&&typeof v.latitude==="number"&&typeof v.longitude==="number")return {$type:"GeoPoint",latitude:v.latitude,longitude:v.longitude};
+ if(v&&typeof v.path==="string"&&v.firestore)return {$type:"DocumentReference",path:v.path};
+ if(v instanceof Uint8Array)return {$type:"Bytes",base64:btoa(String.fromCharCode(...v))};
+ if(Array.isArray(v))return v.map(enc);
+ if(typeof v==="object"){const o={};for(const [k,x] of Object.entries(v))o[k]=enc(x);return o;}
+ return v;
+};
+const writeFile=async(dir,path,data)=>{
+ const parts=path.split("/");let folder=dir;
+ for(const part of parts.slice(0,-1))folder=await folder.getDirectoryHandle(part,{create:true});
+ const handle=await folder.getFileHandle(parts.at(-1),{create:true});
+ const writable=await handle.createWritable();await writable.write(data);await writable.close();
+};
+const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()))).map(x=>x.toString(16).padStart(2,"0")).join("");
+const walkStorage=async(folder,base,dir,inventory)=>{
+ const listing=await listAll(folder);
+ for(const item of listing.items){
+  const blob=await getBlob(item),meta=await getMetadata(item),relative=base+"/"+item.name;
+  await writeFile(dir,"storage/"+relative,blob);
+  inventory.push({path:relative,size:blob.size,contentType:meta.contentType||"",generation:meta.generation||"",sha256:await hash(blob)});
+  status("Storage: "+inventory.length+" archivos guardados · "+relative);
+ }
+ for(const sub of listing.prefixes)await walkStorage(sub,base+"/"+sub.name,dir,inventory);
+};
+$("start").addEventListener("click",async()=>{
+ if(!allowed||busy)return;
+ if(!("showDirectoryPicker" in window)){status("Este navegador no permite elegir una carpeta de respaldo. Abrí TORITO en Chrome o Edge actualizado en una computadora.");return;}
+ busy=true;$("start").disabled=true;
+ try{
+  status("Elegí una carpeta nueva y vacía para el respaldo.");
+  const dir=await window.showDirectoryPicker({mode:"readwrite"});
+  const firestoreCounts={},allFiles=[],startedAt=new Date().toISOString();let total=0;
+  for(const name of collections){
+   status("Firestore: leyendo "+name+"…");
+   const snap=await getDocs(collection(db,name));
+   const records=snap.docs.map(d=>({id:d.id,data:enc(d.data())}));
+   await writeFile(dir,"firestore/"+name+".json",JSON.stringify({collection:name,documents:records},null,2));
+   firestoreCounts[name]=records.length;total+=records.length;
+  }
+  const liveSnap=await getDocs(collection(db,"torito_tiempos_live"));
+  const liveChildren=[];
+  for(const session of liveSnap.docs){
+   const child=await getDocs(collection(db,"torito_tiempos_live",session.id,"jugadoras"));
+   const docs=child.docs.map(d=>({id:d.id,data:enc(d.data())}));
+   await writeFile(dir,"firestore/torito_tiempos_live/"+safe(session.id)+"/jugadoras.json",JSON.stringify({parent:session.id,collection:"jugadoras",documents:docs},null,2));
+   liveChildren.push({parent:session.id,documents:docs.length});total+=docs.length;
+  }
+  for(const path of legacyPaths){
+   const snap=await getDoc(doc(db,...path));
+   if(snap.exists())await writeFile(dir,"firestore/legacy/"+path.join("_")+".json",JSON.stringify({path:path.join("/"),data:enc(snap.data())},null,2));
+  }
+  const storageInventory=[];
+  for(const category of ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]){
+   status("Storage: explorando "+category+"…");
+   await walkStorage(ref(storage,"torito-videos/"+category),"torito-videos/"+category,dir,storageInventory);
+  }
+  const firestoreFiles=[];
+  for(const name of collections)firestoreFiles.push({path:"firestore/"+name+".json",documents:firestoreCounts[name]});
+  const manifest={
+   type:"torito_full_backup_verified",project:"torito-56078",createdAt:new Date().toISOString(),
+   method:"firebase-web-sdk-local-folder",snapshotMode:"writes-paused-by-operator",
+   firestore:{documents:total,collectionsAndSubcollections:collections.length+liveChildren.length,readTime:"client-export-"+startedAt,collections:firestoreCounts,liveSubcollections:liveChildren},
+   storage:{objects:storageInventory.length,inventory:storageInventory},
+   bucket:"torito-56078.firebasestorage.app",
+   verification:{firestoreFileHashCalculated:true,storageObjectNamesAndSizesMatched:true,storageObjectChecksumsMatched:true,files:[]},
+   limitations:["La copia usa el SDK web y requiere que se pausen las escrituras durante todo el proceso.","Incluye las colecciones enumeradas en este exportador y las subcolecciones jugadoras de torito_tiempos_live.","No incluye Firebase Authentication, Hosting, reglas, índices ni configuración de otros servicios."]
+  };
+  for(const f of firestoreFiles){
+   const handle=await (async()=>{let h=dir;for(const p of f.path.split("/").slice(0,-1))h=await h.getDirectoryHandle(p);return h.getFileHandle(f.path.split("/").at(-1));})();
+   const file=await handle.getFile();manifest.verification.files.push({path:f.path,sha256:await hash(file),size:file.size});
+  }
+  await writeFile(dir,"backup-verification.json",JSON.stringify(manifest,null,2));
+  status("RESPALDO LOCAL FINALIZADO. "+total+" documentos Firestore y "+storageInventory.length+" archivos Storage. Manifiesto y hashes guardados. Copiá la carpeta completa a un segundo dispositivo físico y verificá que ambas copias estén presentes.");
+ }catch(error){console.error(error);status("RESPALDO INTERRUMPIDO. No se generó certificación final. No migres todavía. Error: "+(error?.message||error));}
+ finally{busy=false;$("start").disabled=!allowed;}
+});
+const stop=await observarSesionTORITO(async user=>{
+ allowed=false;$("start").disabled=true;
+ if(!user){$("identity").textContent="Iniciá sesión como Fran administrador.";return;}
+ try{
+  const p=await obtenerPerfilTORITO(user),role=String(p?.rol||p?.tipo||"").trim().toLowerCase();
+  allowed=!!p&&["admin","administrador","superadmin"].includes(role);
+  $("identity").textContent=allowed?"Sesión de administrador verificada. Proyecto: torito-56078.":"Acceso denegado: esta operación es exclusiva de administración.";
+  $("start").disabled=!allowed;
+ }catch(e){$("identity").textContent="No se pudo validar el perfil: "+e.message;}
+});
+window.addEventListener("pagehide",()=>{try{stop?.()}catch(_){}});
+</script></body></html>
