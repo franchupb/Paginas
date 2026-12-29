@@ -189,7 +189,7 @@ $("fullBackupManifest").addEventListener("change", async event => {
       Array.isArray(manifest.verification?.files) && manifest.verification.files.length > 0 &&
       Array.isArray(manifest.storage?.inventory) && manifest.storage.inventory.length === manifest.storage.objects &&
       manifest.storage.inventory.every(item => typeof item.sha256 === "string" && item.sha256.length === 64);
-    const valid = manifest.type === "torito_full_backup_verified" &&
+    const valid = manifest.type === "torito_browser_backup_verified" &&
       manifest.project === "torito-56078" &&
       Number.isSafeInteger(manifest.firestore?.documents) && manifest.firestore.documents > 0 &&
       Number.isSafeInteger(manifest.firestore?.collectionsAndSubcollections) && manifest.firestore.collectionsAndSubcollections > 0 &&
@@ -201,9 +201,9 @@ $("fullBackupManifest").addEventListener("change", async event => {
     respaldoCompleto = manifest;
     respaldoListo = true;
     $("apply").disabled = !cambios.length || conflictos.length > 0;
-    estado("Respaldo integral reconocido: " + manifest.firestore.documents + " documentos Firestore y " + manifest.storage.objects + " objetos Storage. Conservá la carpeta completa en dos ubicaciones; la habilitación depende además de que no haya conflictos.", conflictos.length ? "error" : "ok");
+    estado("Respaldo local reconocido: " + manifest.firestore.documents + " documentos Firestore y " + manifest.storage.objects + " objetos Storage. Conservá la carpeta completa en dos ubicaciones; la habilitación depende además de que no haya conflictos.", conflictos.length ? "error" : "ok");
   } catch (error) {
-    estado("No se aceptó el respaldo: " + (error?.message || error), "error");
+    estado("No se aceptó el respaldo local: " + (error?.message || error), "error");
   }
 });
 $("apply").addEventListener("click", () => aplicar());
