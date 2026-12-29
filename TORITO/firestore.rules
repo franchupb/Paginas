@@ -58,6 +58,9 @@ service cloud.firestore {
       let role = p.get('rol', p.get('tipo', ''));
       return role is string && role.lower().trim() in ['jugadora', 'jugador'];
     }
+    function staffCanReadPrivateRecords(p) {
+      return activeProfile(p) && !playerProfile(p);
+    }
     function staffCanManageLive(p) {
       return activeProfile(p) && !playerProfile(p) &&
         (adminProfile(p) || canEditProfile(p));
@@ -243,9 +246,11 @@ service cloud.firestore {
     }
     match /torito_jugadoras/{id} {
       // Las transacciones leen primero el ID nuevo. Permitir comprobar que todavía no existe no expone documentos de otras categorías.
-      allow get: if canGetCategoryDocument(id, resource.data) ||
-        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id)));
-      allow list: if canListCategoryDocument(resource.data);
+      // El plantel contiene datos personales: las cuentas de jugadora no consultan el listado completo.
+      allow get: if staffCanReadPrivateRecords(profileData()) &&
+        (canGetCategoryDocument(id, resource.data) ||
+        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id))));
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
@@ -258,8 +263,9 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_asistenciaTORITO/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
+      // La asistencia es información individual: solo cuerpo técnico y administración.
+      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
@@ -272,16 +278,19 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
+      // Expedientes de salud: nunca accesibles desde cuentas de jugadora.
+      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_testeos_torito/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data) ||
-        (activeUser() && !exists(/databases/$(database)/documents/torito_testeos_torito/$(id)));
-      allow list: if canListCategoryDocument(resource.data);
+      // Resultados individuales de evaluación: acceso exclusivo del cuerpo técnico.
+      allow get: if staffCanReadPrivateRecords(profileData()) &&
+        (canGetCategoryDocument(id, resource.data) ||
+        (activeUser() && !exists(/databases/$(database)/documents/torito_testeos_torito/$(id))));
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
@@ -405,8 +414,9 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_psicologia/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
+      // Información psicológica: solo personal autorizado, nunca cuentas de jugadora.
+      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
       allow delete: if canDeleteCategoryDocument(resource.data);
