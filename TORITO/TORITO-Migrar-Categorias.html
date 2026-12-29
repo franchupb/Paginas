@@ -18,7 +18,8 @@
     <div class="eyebrow">TORITO · ADMINISTRACIÓN DE DATOS</div>
     <h1>Normalizar categorías de Firestore</h1>
     <p class="muted">Esta herramienta agrega el campo canónico <b>categoria</b> a documentos históricos que solo tienen <b>division</b>. No elimina ni reemplaza campos, no borra documentos y no cambia los datos deportivos. Los documentos con campos contradictorios quedan apartados para revisión manual.</p>
-    <p class="small">Ejecutar una sola vez como administrador antes de usar las nuevas reglas por categoría. Primero analiza; después permite aplicar únicamente los cambios seguros.</p>
+    <p class="small warn"><b>Alcance del respaldo:</b> incluye todos los documentos de las 16 colecciones raíz que esta migración puede modificar. No es una exportación completa de Firestore: no incluye subcolecciones, sesiones en vivo, configuraciones globales, perfiles de usuario ni archivos de Storage. No existe restauración automática desde este JSON; conservá el archivo para recuperación controlada.</p>
+    <p class="small">Ejecutar como administrador. Primero analiza; después descarga y verificá el JSON. La aplicación queda bloqueada si hay conflictos pendientes y solo modifica los documentos raíz identificados en las 16 colecciones enumeradas.</p>
   </header>
   <section class="panel">
     <div id="identity" class="muted">Verificando sesión y permisos…</div>
@@ -142,14 +143,15 @@ async function analizar() {
     ? conflictos.map(x => '<div class="row warn">' + x.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") + '</div>').join("")
     : '<div class="row">No se detectaron conflictos.</div>';
   // El respaldo se descarga con un botón explícito para evitar bloqueos del navegador.
-  backupPayload = { proyecto: "torito-56078", creadoEn: new Date().toISOString(), alcance: "Colecciones raíz enumeradas en esta herramienta; no incluye subcolecciones.", colecciones: COLECCIONES, documentos: documentosRespaldo };
+  const documentosPorColeccion = Object.fromEntries(COLECCIONES.map(nombre => [nombre, documentosRespaldo.filter(item => item.coleccion === nombre).length]));
+  backupPayload = { proyecto: "torito-56078", creadoEn: new Date().toISOString(), tipo: "respaldo_pre_migracion_parcial", alcance: "Todos los documentos raíz leídos de las 16 colecciones que esta migración puede modificar. No incluye subcolecciones, sesiones en vivo, configuraciones globales, perfiles de usuario ni Storage. No incorpora restaurador automático.", colecciones: COLECCIONES, documentosPorColeccion, totalDocumentos: documentosRespaldo.length, cambiosCandidatos: cambios, conflictosDetectados: conflictos, documentos: documentosRespaldo };
   $("backup").disabled = false;
   $("apply").disabled = true;
-  estado("Análisis terminado: " + documentosRespaldo.length + " documentos respaldables, " + cambios.length + " cambios candidatos y " + conflictos.length + " conflictos. Descargá el respaldo para habilitar la aplicación.", conflictos.length ? "" : "ok");
+  estado("Análisis terminado: " + documentosRespaldo.length + " documentos incluidos en el respaldo parcial, " + cambios.length + " cambios candidatos y " + conflictos.length + " conflictos. Descargá y verificá el JSON. " + (conflictos.length ? "Resolvé todos los conflictos y volvé a analizar; la migración está bloqueada." : "La migración podrá habilitarse después de verificar el archivo descargado."), conflictos.length ? "error" : "ok");
 }
 async function aplicar() {
-  if (!autorizado || !respaldoListo || !cambios.length) return;
-  if (!confirm("Se verificará nuevamente cada documento y se agregará/normalizará categoria solo si no cambió desde el análisis. El respaldo JSON debe estar descargado. ¿Continuar?")) return;
+  if (!autorizado || !respaldoListo || !cambios.length || conflictos.length) return;
+  if (!confirm("Antes de continuar, verificá que el archivo TORITO-respaldo-categorias-*.json esté realmente descargado y sea legible. Es un respaldo parcial de las 16 colecciones modificables, no una copia completa de Firestore ni un restaurador automático. Se volverá a validar cada documento y solo se cambiará categoria (y _syncRevision en las colecciones protegidas). ¿Confirmás que verificaste el archivo y querés continuar?")) return;
   $("apply").disabled = true; $("scan").disabled = true;
   let aplicados = 0, omitidos = 0;
   try {
@@ -197,8 +199,8 @@ $("backup").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = url; link.download = "TORITO-respaldo-categorias-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-  respaldoListo = true; $("apply").disabled = cambios.length === 0;
-  estado("Respaldo solicitado. Conservá el JSON descargado antes de aplicar la migración.", "ok");
+  respaldoListo = true; $("apply").disabled = cambios.length === 0 || conflictos.length > 0;
+  estado(conflictos.length ? "Descarga iniciada. Verificá y conservá el JSON; la migración sigue bloqueada hasta resolver todos los conflictos y volver a analizar." : "Descarga iniciada. Abrí la carpeta de descargas y verificá que el JSON exista y no esté vacío antes de aplicar.", conflictos.length ? "error" : "ok");
 });
 $("apply").addEventListener("click", () => aplicar());
 const stop = await observarSesionTORITO(async user => {
