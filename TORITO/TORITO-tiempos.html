@@ -1259,6 +1259,7 @@ import {
     setDoc,
     deleteDoc,
     getDoc,
+    getDocs,
     runTransaction,
     query,
     where,
@@ -1555,12 +1556,27 @@ window.TORITO_LIVE_TIMING_API = {
         });
         return result;
     },
+    async listActiveSessions(category) {
+        if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede buscar sesiones.");
+        const normalized = String(category || "");
+        if (!categoriasPermitidasTiempos.includes(normalized)) throw new Error("No tenés permiso para consultar esa categoría.");
+        const snap = await getDocs(query(collection(db, "torito_tiempos_live"), where("categoria", "==", normalized)));
+        return snap.docs.map(d => d.data() || {}).filter(x => x.estado !== "closed")
+            .sort((a, b) => (Date.parse(b.actualizadoEn || b.inicioSesion || "") || 0) - (Date.parse(a.actualizadoEn || a.inicioSesion || "") || 0));
+    },
     async loadSession(sessionId, playerIds) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede recuperar sesiones.");
         const parentSnap = await getDoc(doc(db, "torito_tiempos_live", String(sessionId)));
         if (!parentSnap.exists()) return null;
-        const snapshots = await Promise.all((playerIds || []).map(id => getDoc(doc(db, "torito_tiempos_live", String(sessionId), "jugadoras", String(id)))));
-        return { parent: parentSnap.data() || {}, players: snapshots.filter(s => s.exists()).map(s => s.data() || {}) };
+        let players = [];
+        if (Array.isArray(playerIds) && playerIds.length) {
+            const snapshots = await Promise.all(playerIds.map(id => getDoc(doc(db, "torito_tiempos_live", String(sessionId), "jugadoras", String(id)))));
+            players = snapshots.filter(x => x.exists()).map(x => x.data() || {});
+        } else {
+            const snapshot = await getDocs(collection(db, "torito_tiempos_live", String(sessionId), "jugadoras"));
+            players = snapshot.docs.map(x => x.data() || {});
+        }
+        return { parent: parentSnap.data() || {}, players };
     },
     async loadActivePlan(category) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede cargar la planificación.");
