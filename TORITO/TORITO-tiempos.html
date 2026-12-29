@@ -557,7 +557,8 @@ function normalizarRegistro(r,i=0){
         creadoEn:r.creadoEn||"",
         actualizadoEn:r.actualizadoEn||"",
         _syncRevision:Number.isInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0,
-        eliminado:r.eliminado===true
+        eliminado:r.eliminado===true,
+        _soloLocal:r._soloLocal===true
     };
 }
 function cargarRegistros(){
@@ -863,7 +864,7 @@ function renderizarTabla(){
         const st=estadisticas(r);
         const categoriaRegistro=categoriaDeJugadora(r.jugadora,r)||categoria;
         return `<tr>
-            <td><span class="jugadora-tabla-nombre">${escaparHTML(r.jugadora)}</span><span class="jugadora-tabla-categoria">${escaparHTML(categoriaRegistro)} · ${fechaBonita(r.fecha)}</span></td>
+            <td><span class="jugadora-tabla-nombre">${escaparHTML(r.jugadora)}</span><span class="jugadora-tabla-categoria">${escaparHTML(categoriaRegistro)} · ${fechaBonita(r.fecha)}${r._soloLocal?" · SOLO EN ESTE DISPOSITIVO":""}</span></td>
             <td><span class="area-tabla-nombre"><span class="badge ${claseArea(r.areaFuncional)}">${escaparHTML(r.areaFuncional)}</span></span><span class="area-tabla-distancia">${r.exigenciaMetros} metros por pasada · ${st.cantidad} pasadas</span></td>
             <td><span class="celda-mejor">${numero(st.mejor)} s</span></td>
             <td><span class="celda-promedio">${numero(st.promedio)} s</span></td>
