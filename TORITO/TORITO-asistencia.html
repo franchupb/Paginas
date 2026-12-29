@@ -2935,6 +2935,9 @@ async function guardarDiasEntrenamiento() {
   const tarea = anterior.catch(() => {}).then(async () => {
     const revisionNueva = await runTransaction(db, async transaccion => {
       const snapshot = await transaccion.get(referencia);
+      if (!snapshot.exists() && Number(revisionEsperada || 0) > 0) {
+        throw new Error("El documento de asistencia ya no existe en la nube y esta copia está desactualizada. No se recreó para evitar recuperar datos eliminados.");
+      }
       const remoto = snapshot.exists() ? snapshot.data() || {} : {};
       const categoriaRemota = remoto.categoria || remoto.division || "";
       if (snapshot.exists() && normalizarCategoria(categoriaRemota) !== normalizarCategoria(categoria)) {
