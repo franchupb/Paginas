@@ -103,7 +103,9 @@ class FirestoreREST:
     def request(self, url: str, body: dict | None = None) -> dict:
         payload = None if body is None else json.dumps(body).encode("utf-8")
         req = Request(url, data=payload, method="GET" if body is None else "POST")
-        if not self.emulator:
+        if self.emulator:
+            req.add_header("Authorization", "Bearer owner")
+        else:
             req.add_header("Authorization", "Bearer " + self.gcloud.token())
         if payload is not None:
             req.add_header("Content-Type", "application/json")
