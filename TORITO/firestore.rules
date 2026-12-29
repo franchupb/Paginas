@@ -322,7 +322,7 @@ service cloud.firestore {
         'sessionId', 'categoria', 'estado', 'modo', 'modoVista', 'bloqueActual', 'totalBloques',
         'distanciaMetros', 'metrosPorPasada', 'areaFuncional', 'descansoSegundos',
         'seriesTotal', 'inicioSesion', 'finSesion', 'blockStartedAt', 'elapsedMs',
-        'actualizadoEn', 'updatedAt', 'version'
+        'actualizadoEn', 'updatedAt', 'version', 'planificacion', '_syncRevision'
       ]);
     }
     function livePlayerSafeData(sessionId, jugadoraId, data) {
@@ -333,7 +333,7 @@ service cloud.firestore {
         'bloques', 'series', 'tiemposPorBloque', 'elapsedMs', 'blockStartedAt',
         'startedAt', 'finishedAt', 'restUntil', 'bloqueFinalizado', 'gpsRelativo',
         'areaFuncional', 'metrosPorPasada', 'inicioSesion', 'finSesion',
-        'actualizadoEn', 'updatedAt'
+        'actualizadoEn', 'updatedAt', '_syncRevision'
       ]) && data.get('sessionId', sessionId) == sessionId &&
         data.get('jugadoraId', '') == jugadoraId &&
         data.get('categoria', '') == session.get('categoria', '');
@@ -343,11 +343,11 @@ service cloud.firestore {
       allow list: if false;
       allow create: if activeUser() && staffCanManageLive(profileData()) &&
         categoryFieldsWritable(profileData(), request.resource.data) &&
-        liveSessionSafeData(request.resource.data);
+        liveSessionSafeData(request.resource.data) && request.resource.data.get('_syncRevision', 0) == 1;
       allow update: if activeUser() && staffCanManageLive(profileData()) &&
         categoryFieldsWritable(profileData(), resource.data) &&
         categoryFieldsWritable(profileData(), request.resource.data) &&
-        categoryUnchanged() && liveSessionSafeData(request.resource.data);
+        categoryUnchanged() && liveSessionSafeData(request.resource.data) && syncRevisionTransition();
       allow delete: if isAdmin();
 
       match /jugadoras/{jugadoraId} {
@@ -358,9 +358,12 @@ service cloud.firestore {
           staffCanManageLive(profileData())
         );
         allow list: if false;
-        allow create, update: if activeUser() && staffCanManageLive(profileData()) &&
+        allow create: if activeUser() && staffCanManageLive(profileData()) &&
           liveSessionCategoryAllowed(sessionId) &&
-          livePlayerSafeData(sessionId, jugadoraId, request.resource.data);
+          livePlayerSafeData(sessionId, jugadoraId, request.resource.data) && request.resource.data.get('_syncRevision', 0) == 1;
+        allow update: if activeUser() && staffCanManageLive(profileData()) &&
+          liveSessionCategoryAllowed(sessionId) &&
+          livePlayerSafeData(sessionId, jugadoraId, request.resource.data) && syncRevisionTransition();
         allow delete: if isAdmin();
       }
     }
@@ -375,7 +378,7 @@ service cloud.firestore {
       allow create: if activeUser() && staffCanManageLive(profileData()) &&
         canCreateCategoryDocument(id);
       allow update: if activeUser() && staffCanManageLive(profileData()) &&
-        canUpdateCategoryDocument(id);
+        canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if activeUser() && staffCanManageLive(profileData()) &&
         canDeleteCategoryDocument(resource.data);
     }
