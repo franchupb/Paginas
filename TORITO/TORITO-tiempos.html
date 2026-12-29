@@ -1418,6 +1418,20 @@ window.guardarRegistroTiemposNube = async function(registro) {
     return guardarTiempoConRevision(registro);
 };
 
+// Conserva capturas que no pudieron llegar a Firestore por falta de conexión.
+// Quedan marcadas como locales y jamás se suben automáticamente al reconectar.
+window.guardarRegistroTiemposLocalPendiente = function(registro) {
+    exigirEdicionTiempos(registro);
+    const pendiente = normalizarRegistro({ ...registro, _soloLocal: true });
+    if (!pendiente) throw new Error("No se pudo preparar la copia local del registro.");
+    const indice = datasetRendimiento.findIndex(x => String(x.id) === String(pendiente.id));
+    if (indice >= 0) datasetRendimiento[indice] = pendiente;
+    else datasetRendimiento.push(pendiente);
+    if (!guardarRegistros()) throw new Error("El navegador no pudo conservar la copia local.");
+    actualizarTodo();
+    return pendiente;
+};
+
 // ======================================
 // TIEMPOS EN VIVO · DOCUMENTOS INDIVIDUALES
 // El padre no almacena nombres, IDs ni resultados de otras jugadoras.
