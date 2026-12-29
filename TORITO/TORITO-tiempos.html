@@ -1432,125 +1432,165 @@ function gpsRelativo(track) {
 window.TORITO_LIVE_TIMING_API = {
     async start(payload) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede iniciar una sesión.");
-        const sessionId=String(payload.sessionId||"");
+        const sessionId = String(payload.sessionId || "");
         if (!sessionId || !payload.categoria || !Array.isArray(payload.players) || !payload.players.length) throw new Error("Faltan datos para abrir la sesión en vivo.");
-        const updated=new Date().toISOString();
-        const parent={
-            sessionId,categoria:payload.categoria,estado:payload.initialState||"running",modo:payload.mode||"grupal",modoVista:payload.mode==="grupal"?"en_vivo":"privado",
-            bloqueActual:1,totalBloques:Number(payload.totalBlocks)||1,
-            distanciaMetros:Number(payload.distance)||0,metrosPorPasada:Number(payload.distance)||0,
-            areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
-            descansoSegundos:Number(payload.rest)||0,seriesTotal:Number(payload.totalBlocks)||1,
-            inicioSesion:payload.startedAt||updated,planificacion:payload.planificacion||null,actualizadoEn:updated,updatedAt:serverTimestamp(),version:2
+        const updated = new Date().toISOString();
+        const parentRef = doc(db, "torito_tiempos_live", sessionId);
+        const playerRefs = payload.players.map(p => doc(db, "torito_tiempos_live", sessionId, "jugadoras", String(p.id)));
+        const parent = {
+            sessionId, categoria: payload.categoria, estado: payload.initialState || "running",
+            modo: payload.mode || "grupal", modoVista: payload.mode === "grupal" ? "en_vivo" : "privado",
+            bloqueActual: 1, totalBloques: Number(payload.totalBlocks) || 1,
+            distanciaMetros: Number(payload.distance) || 0, metrosPorPasada: Number(payload.distance) || 0,
+            areaFuncional: String(payload.areaFuncional || "VELOCIDAD"), descansoSegundos: Number(payload.rest) || 0,
+            seriesTotal: Number(payload.totalBlocks) || 1, inicioSesion: payload.startedAt || updated,
+            planificacion: payload.planificacion || null, actualizadoEn: updated, updatedAt: serverTimestamp(),
+            version: 2, _syncRevision: 1
         };
-        await setDoc(doc(db,"torito_tiempos_live",sessionId),parent);
-        await Promise.all(payload.players.map(player=>setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
-            sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
-            categoria:payload.categoria,estado:payload.initialState||"running",estadoIndividual:payload.initialState==="ready"?"waiting":"running",
-            bloqueActual:1,serieActual:0,totalBloques:Number(payload.totalBlocks)||1,totalSeries:Number(payload.totalBlocks)||1,
-            bloques:[],series:[],tiemposPorBloque:[],elapsedMs:0,blockStartedAt:null,startedAt:null,
-            restUntil:null,bloqueFinalizado:false,gpsRelativo:[],areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
-            metrosPorPasada:Number(payload.distance)||0,inicioSesion:payload.startedAt||updated,
-            actualizadoEn:updated,updatedAt:serverTimestamp()
-        })));
-        return sessionId;
+        const children = payload.players.map(p => ({
+            sessionId, jugadoraId: String(p.id), nombre: String(p.name || ""), posicion: String(p.position || ""),
+            categoria: payload.categoria, estado: payload.initialState || "running",
+            estadoIndividual: payload.initialState === "ready" ? "waiting" : "running",
+            bloqueActual: 1, serieActual: 0, totalBloques: Number(payload.totalBlocks) || 1,
+            totalSeries: Number(payload.totalBlocks) || 1, bloques: [], series: [], tiemposPorBloque: [],
+            elapsedMs: 0, blockStartedAt: null, startedAt: null, restUntil: null, bloqueFinalizado: false,
+            gpsRelativo: [], areaFuncional: String(payload.areaFuncional || "VELOCIDAD"),
+            metrosPorPasada: Number(payload.distance) || 0, inicioSesion: payload.startedAt || updated,
+            actualizadoEn: updated, updatedAt: serverTimestamp(), _syncRevision: 1
+        }));
+        await runTransaction(db, async tx => {
+            const parentSnap = await tx.get(parentRef);
+            if (parentSnap.exists()) throw new Error("El código de sesión ya existe. Creá otra sesión para no sobrescribir datos.");
+            const childSnaps = [];
+            for (const ref of playerRefs) childSnaps.push(await tx.get(ref));
+            if (childSnaps.some(x => x.exists())) throw new Error("La sesión ya contiene datos. No se sobrescribió ningún documento.");
+            tx.set(parentRef, parent);
+            playerRefs.forEach((ref, n) => tx.set(ref, children[n]));
+        });
+        return { sessionRevision: 1, playerRevisions: Object.fromEntries(payload.players.map(p => [String(p.id), 1])) };
     },
     async update(payload) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede actualizar la sesión en vivo.");
-        const sessionId=String(payload.sessionId||"");
-        if (!sessionId || !Array.isArray(payload.players)) throw new Error("Sesión en vivo incompleta.");
-        const updated=new Date().toISOString();
-        await setDoc(doc(db,"torito_tiempos_live",sessionId),{
-            sessionId,estado:String(payload.state||"running"),bloqueActual:Number(payload.blockIndex)||1,
-            totalBloques:Number(payload.totalBlocks)||1,blockStartedAt:payload.blockStartedAt||null,
-            elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
-            metrosPorPasada:Number(payload.distance)||0,distanciaMetros:Number(payload.distance)||0,
-            descansoSegundos:Number(payload.rest)||0,seriesTotal:Number(payload.seriesTotal||payload.totalBlocks)||1,
-            actualizadoEn:updated,updatedAt:serverTimestamp(),
-            ...(payload.closedAt?{finSesion:payload.closedAt}:{})
-        },{merge:true});
-        const playerStates=Array.isArray(payload.playerStates)?payload.playerStates:null;
-        await Promise.all(payload.players.map(player=>{
-            const state=playerStates?.find(x=>String(x.id)===String(player.id));
-            if(state){
-                const series=(Array.isArray(state.series)?state.series:[]).map((item,index)=>({
-                    numero:Number(item.number)||index+1,
-                    tiempoSegundos:Number.isFinite(Number(item.timeSeconds))?Number(item.timeSeconds):null,
-                    inicio:item.startedAt||null,fin:item.finishedAt||null
+        const sessionId = String(payload.sessionId || "");
+        if (!sessionId || !Array.isArray(payload.players) || !payload.players.length) throw new Error("Sesión en vivo incompleta.");
+        const updated = new Date().toISOString();
+        const parentRef = doc(db, "torito_tiempos_live", sessionId);
+        const playerRefs = payload.players.map(p => doc(db, "torito_tiempos_live", sessionId, "jugadoras", String(p.id)));
+        const parentData = {
+            sessionId, estado: String(payload.state || "running"), bloqueActual: Number(payload.blockIndex) || 1,
+            totalBloques: Number(payload.totalBlocks) || 1, blockStartedAt: payload.blockStartedAt || null,
+            elapsedMs: Math.max(0, Number(payload.elapsedMs) || 0), areaFuncional: String(payload.areaFuncional || "VELOCIDAD"),
+            metrosPorPasada: Number(payload.distance) || 0, distanciaMetros: Number(payload.distance) || 0,
+            descansoSegundos: Number(payload.rest) || 0, seriesTotal: Number(payload.seriesTotal || payload.totalBlocks) || 1,
+            actualizadoEn: updated, updatedAt: serverTimestamp(), ...(payload.closedAt ? { finSesion: payload.closedAt } : {})
+        };
+        const playerStates = Array.isArray(payload.playerStates) ? payload.playerStates : [];
+        const children = payload.players.map(player => {
+            const state = playerStates.find(x => String(x.id) === String(player.id));
+            let blocks, stateName, currentSeries, series;
+            if (state) {
+                series = (Array.isArray(state.series) ? state.series : []).map((item, index) => ({
+                    numero: Number(item.number) || index + 1,
+                    tiempoSegundos: Number.isFinite(Number(item.timeSeconds)) ? Number(item.timeSeconds) : null,
+                    inicio: item.startedAt || null, fin: item.finishedAt || null
                 }));
-                const current=state.series?.[Math.max(0,(Number(state.currentSeries)||1)-1)]||null;
-                const running=state.state==="running";
-                const elapsed=running&&current?.startedAt?Math.max(0,Date.now()-Date.parse(current.startedAt)):0;
-                return setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
-                    sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
-                    categoria:payload.categoria,estado:String(payload.state||"running"),
-                    estadoIndividual:payload.state==="closed"?"finished":String(state.state||"waiting"),bloqueActual:Number(state.currentSeries)||0,
-                    serieActual:Number(state.currentSeries)||0,totalBloques:Number(payload.totalBlocks)||1,
-                    totalSeries:Number(payload.seriesTotal||payload.totalBlocks)||1,
-                    series:state.series||[],bloques:series,tiemposPorBloque:series.map(x=>x.tiempoSegundos),
-                    elapsedMs:elapsed,blockStartedAt:running?current.startedAt:null,startedAt:running?current.startedAt:null,
-                    restUntil:state.restUntil||null,finishedAt:state.finishedAt||null,
-                    bloqueFinalizado:payload.state==="closed"||state.state==="finished",gpsRelativo:[],
-                    areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),metrosPorPasada:Number(payload.distance)||0,
-                    inicioSesion:payload.startedAt||null,finSesion:payload.closedAt||null,
-                    actualizadoEn:updated,updatedAt:serverTimestamp()
-                },{merge:true});
+                const current = state.series?.[Math.max(0, (Number(state.currentSeries) || 1) - 1)] || null;
+                const running = state.state === "running";
+                const elapsed = running && current?.startedAt ? Math.max(0, Date.now() - Date.parse(current.startedAt)) : 0;
+                return {
+                    sessionId, jugadoraId: String(player.id), nombre: String(player.name || ""), posicion: String(player.position || ""),
+                    categoria: payload.categoria, estado: String(payload.state || "running"),
+                    estadoIndividual: payload.state === "closed" ? "finished" : String(state.state || "waiting"),
+                    bloqueActual: Number(state.currentSeries) || 0, serieActual: Number(state.currentSeries) || 0,
+                    totalBloques: Number(payload.totalBlocks) || 1, totalSeries: Number(payload.seriesTotal || payload.totalBlocks) || 1,
+                    series: state.series || [], bloques: series, tiemposPorBloque: series.map(x => x.tiempoSegundos),
+                    elapsedMs: elapsed, blockStartedAt: running ? current.startedAt : null,
+                    startedAt: running ? current.startedAt : null, restUntil: state.restUntil || null,
+                    finishedAt: state.finishedAt || null, bloqueFinalizado: payload.state === "closed" || state.state === "finished",
+                    gpsRelativo: [], areaFuncional: String(payload.areaFuncional || "VELOCIDAD"),
+                    metrosPorPasada: Number(payload.distance) || 0, inicioSesion: payload.startedAt || null,
+                    finSesion: payload.closedAt || null, actualizadoEn: updated, updatedAt: serverTimestamp()
+                };
             }
-            const blocks=(payload.blocks||[]).map((block,index)=>({
-                numero:index+1,tiempoSegundos:Number.isFinite(block.times?.[player.id])?block.times[player.id]:null,
-                inicio:block.start||null,fin:block.fin?.[player.id]||null
+            blocks = (payload.blocks || []).map((block, index) => ({
+                numero: index + 1, tiempoSegundos: Number.isFinite(block.times?.[player.id]) ? block.times[player.id] : null,
+                inicio: block.start || null, fin: block.fin?.[player.id] || null
             }));
-            const current=blocks[Math.max(0,(Number(payload.blockIndex)||1)-1)];
-            return setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
-                sessionId,jugadoraId:String(player.id),nombre:String(player.name||""),posicion:String(player.position||""),
-                estado:String(payload.state||"running"),estadoIndividual:String(payload.state||"running"),
-                bloqueActual:Number(payload.blockIndex)||1,serieActual:Number(payload.blockIndex)||1,
-                totalBloques:Number(payload.totalBlocks)||1,bloques,series:[],tiemposPorBloque:blocks.map(b=>b.tiempoSegundos),
-                elapsedMs:Math.max(0,Number(payload.elapsedMs)||0),blockStartedAt:payload.blockStartedAt||null,
-                startedAt:payload.blockStartedAt||null,restUntil:null,bloqueFinalizado:Number.isFinite(current?.tiempoSegundos),
-                gpsRelativo:gpsRelativo(payload.gpsTrack||[]),inicioSesion:payload.startedAt||null,
-                finSesion:payload.closedAt||null,actualizadoEn:updated,updatedAt:serverTimestamp()
-            },{merge:true});
-        }));
-        return true;
+            const current = blocks[Math.max(0, (Number(payload.blockIndex) || 1) - 1)];
+            return {
+                sessionId, jugadoraId: String(player.id), nombre: String(player.name || ""), posicion: String(player.position || ""),
+                categoria: payload.categoria, estado: String(payload.state || "running"), estadoIndividual: String(payload.state || "running"),
+                bloqueActual: Number(payload.blockIndex) || 1, serieActual: Number(payload.blockIndex) || 1,
+                totalBloques: Number(payload.totalBlocks) || 1, bloques, series: [], tiemposPorBloque: blocks.map(x => x.tiempoSegundos),
+                elapsedMs: Math.max(0, Number(payload.elapsedMs) || 0), blockStartedAt: payload.blockStartedAt || null,
+                startedAt: payload.blockStartedAt || null, restUntil: null, bloqueFinalizado: Number.isFinite(current?.tiempoSegundos),
+                gpsRelativo: gpsRelativo(payload.gpsTrack || []), inicioSesion: payload.startedAt || null,
+                finSesion: payload.closedAt || null, actualizadoEn: updated, updatedAt: serverTimestamp()
+            };
+        });
+        let result;
+        await runTransaction(db, async tx => {
+            const parentSnap = await tx.get(parentRef);
+            if (!parentSnap.exists()) throw new Error("La sesión ya no existe. No se recreó automáticamente.");
+            const parentRemote = parentSnap.data() || {};
+            const remoteParentRev = Number.isInteger(parentRemote._syncRevision) ? parentRemote._syncRevision : 0;
+            const expectedParentRev = Number.isInteger(payload._syncRevision) ? payload._syncRevision : 0;
+            if (remoteParentRev !== expectedParentRev) throw new Error("Otra sesión/dispositivo modificó estos datos. Se canceló la escritura para evitar sobrescribir cambios; recuperá la sesión actualizada.");
+            if (normalizarCategoriaTiemposPermiso(parentRemote.categoria) !== normalizarCategoriaTiemposPermiso(payload.categoria)) throw new Error("La categoría de la sesión cambió. Se canceló la actualización.");
+            const childSnaps = [];
+            for (const ref of playerRefs) childSnaps.push(await tx.get(ref));
+            const playerRevisions = {};
+            childSnaps.forEach((snap, n) => {
+                const id = String(payload.players[n].id);
+                const remoteRev = snap.exists() && Number.isInteger(snap.data()?._syncRevision) ? snap.data()._syncRevision : 0;
+                const expectedRev = Number.isInteger(payload.playerRevisions?.[id]) ? payload.playerRevisions[id] : 0;
+                if (remoteRev !== expectedRev) throw new Error("Los datos de una jugadora cambiaron desde otro dispositivo. Recuperá la sesión antes de continuar.");
+                playerRevisions[id] = remoteRev + 1;
+            });
+            const sessionRevision = remoteParentRev + 1;
+            tx.set(parentRef, { ...parentData, _syncRevision: sessionRevision }, { merge: true });
+            playerRefs.forEach((ref, n) => tx.set(ref, { ...children[n], _syncRevision: playerRevisions[String(payload.players[n].id)] }, { merge: true }));
+            result = { sessionRevision, playerRevisions };
+        });
+        return result;
     },
     async loadSession(sessionId, playerIds) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede recuperar sesiones.");
-        const parentSnap=await getDoc(doc(db,"torito_tiempos_live",String(sessionId)));
-        if(!parentSnap.exists())return null;
-        const snapshots=await Promise.all((playerIds||[]).map(id=>getDoc(doc(db,"torito_tiempos_live",String(sessionId),"jugadoras",String(id)))));
-        return {parent:parentSnap.data()||{},players:snapshots.filter(s=>s.exists()).map(s=>s.data()||{})};
+        const parentSnap = await getDoc(doc(db, "torito_tiempos_live", String(sessionId)));
+        if (!parentSnap.exists()) return null;
+        const snapshots = await Promise.all((playerIds || []).map(id => getDoc(doc(db, "torito_tiempos_live", String(sessionId), "jugadoras", String(id)))));
+        return { parent: parentSnap.data() || {}, players: snapshots.filter(s => s.exists()).map(s => s.data() || {}) };
     },
     async loadActivePlan(category) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede cargar la planificación.");
-        const normalized=String(category||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-        if(!categoriasPermitidasTiempos.includes(normalized))throw new Error("No tenés permiso para consultar esa categoría.");
-        const snapshot=await getDoc(doc(db,"torito_planificacion_categoriasTORITO",normalized));
-        if(!snapshot.exists())return null;
-        const data=snapshot.data()||{};
-        if(normalizarCategoriaTiemposPermiso(data.categoria||data.category)!==normalized)throw new Error("La planificación no coincide con la categoría seleccionada.");
-        const weeks=data.datos&&typeof data.datos==="object"?Object.values(data.datos):[];
-        const today=new Date(),mondayIndex=(today.getDay()+6)%7;
-        const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-        const todayKey=dateKey(today);
-        for(const week of weeks){
-            if(!week||week.guardada!==true||!week.fechaInicio||!Array.isArray(week.sesiones))continue;
-            const monday=new Date(String(week.fechaInicio).slice(0,10)+"T00:00:00");
-            if(Number.isNaN(monday.getTime()))continue;
-            const sessionDate=new Date(monday);sessionDate.setDate(sessionDate.getDate()+mondayIndex);
-            if(dateKey(sessionDate)!==todayKey)continue;
-            const session=week.sesiones.find(s=>s&&s.activa!==false&&String(s.intensidad||"").toLowerCase()!=="partido"&&String(s.intensidad||"").toLowerCase()!=="suspendido");
-            if(!session)continue;
-            const text=[session.fisico||"",...(session.fisicoBloques||[]).map(b=>b?.tipo||" "+(b?.contenido||""))].join(" ");
-            const areas=[["POTENCIA ANAEROBICA",/potencia anaer[oó]b/i],["TOLERANCIA ANAEROBICA",/tolerancia anaer[oó]b/i],["RESISTENCIA ANAEROBICA",/resistencia anaer[oó]b/i],["VO2 MÀX",/vo2/i],["SUPERAEROBICO",/superaer[oó]b/i],["SUBAEROBICO",/subaer[oó]b/i],["VELOCIDAD",/velocidad/i],["REGENERATIVO",/regenerativo/i]];
-            const area=areas.find(x=>x[1].test(text))?.[0]||"VELOCIDAD";
-            const volume=String(session.volumenMetros||"");
-            const volumeMatch=volume.match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/i);
-            const meters=volumeMatch?Number(volumeMatch[1].replace(",", "."))*Number(volumeMatch[2].replace(",", ".")):Number(volume.replace(/[^0-9.,]/g,"").replace(",","."));
-            const restMatch=text.match(/descanso\s*[:=]?\s*(\d{1,4})\s*(?:s|seg)?/i);
-            const seriesMatch=text.match(/(?:series|pasadas|repeticiones)\s*[:=]?\s*(\d{1,2})/i);
-            const series=seriesMatch?Number(seriesMatch[1]):volumeMatch?Number(volumeMatch[1].replace(",", ".")):null;
-            return {area,distance:Number.isFinite(meters)&&meters>0?meters:0,rest:restMatch?Number(restMatch[1]):null,series,sessionDate:todayKey,planificacion:{categoria:normalized,fecha:todayKey,fechaInicio:String(week.fechaInicio||""),semana:String(week.semana||week.numero||""),actividad:text.slice(0,500),sessionIndex:week.sesiones.indexOf(session)}};
+        const normalized = String(category || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!categoriasPermitidasTiempos.includes(normalized)) throw new Error("No tenés permiso para consultar esa categoría.");
+        const snapshot = await getDoc(doc(db, "torito_planificacion_categoriasTORITO", normalized));
+        if (!snapshot.exists()) return null;
+        const data = snapshot.data() || {};
+        if (normalizarCategoriaTiemposPermiso(data.categoria || data.category) !== normalized) throw new Error("La planificación no coincide con la categoría seleccionada.");
+        const weeks = data.datos && typeof data.datos === "object" ? Object.values(data.datos) : [];
+        const today = new Date(), mondayIndex = (today.getDay() + 6) % 7;
+        const dateKey = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+        const todayKey = dateKey(today);
+        for (const week of weeks) {
+            if (!week || week.guardada !== true || !week.fechaInicio || !Array.isArray(week.sesiones)) continue;
+            const monday = new Date(String(week.fechaInicio).slice(0, 10) + "T00:00:00");
+            if (Number.isNaN(monday.getTime())) continue;
+            const sessionDate = new Date(monday); sessionDate.setDate(sessionDate.getDate() + mondayIndex);
+            if (dateKey(sessionDate) !== todayKey) continue;
+            const session = week.sesiones.find(x => x && x.activa !== false && String(x.intensidad || "").toLowerCase() !== "partido" && String(x.intensidad || "").toLowerCase() !== "suspendido");
+            if (!session) continue;
+            const text = [session.fisico || "", ...(session.fisicoBloques || []).map(x => x?.tipo || " " + (x?.contenido || ""))].join(" ");
+            const areas = [["POTENCIA ANAEROBICA", /potencia anaer[oó]b/i], ["TOLERANCIA ANAEROBICA", /tolerancia anaer[oó]b/i], ["RESISTENCIA ANAEROBICA", /resistencia anaer[oó]b/i], ["VO2 MÀX", /vo2/i], ["SUPERAEROBICO", /superaer[oó]b/i], ["SUBAEROBICO", /subaer[oó]b/i], ["VELOCIDAD", /velocidad/i], ["REGENERATIVO", /regenerativo/i]];
+            const area = areas.find(x => x[1].test(text))?.[0] || "VELOCIDAD";
+            const volume = String(session.volumenMetros || "");
+            const volumeMatch = volume.match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/i);
+            const meters = volumeMatch ? Number(volumeMatch[1].replace(",", ".")) * Number(volumeMatch[2].replace(",", ".")) : Number(volume.replace(/[^0-9.,]/g, "").replace(",", "."));
+            const restMatch = text.match(/descanso\s*[:=]?\s*(\d{1,4})\s*(?:s|seg)?/i);
+            const seriesMatch = text.match(/(?:series|pasadas|repeticiones)\s*[:=]?\s*(\d{1,2})/i);
+            const series = seriesMatch ? Number(seriesMatch[1]) : volumeMatch ? Number(volumeMatch[1].replace(",", ".")) : null;
+            return { area, distance: Number.isFinite(meters) && meters > 0 ? meters : 0, rest: restMatch ? Number(restMatch[1]) : null, series, sessionDate: todayKey, planificacion: { categoria: normalized, fecha: todayKey, fechaInicio: String(week.fechaInicio || ""), semana: String(week.semana || week.numero || ""), actividad: text.slice(0, 500), sessionIndex: week.sesiones.indexOf(session) } };
         }
         return null;
     }
