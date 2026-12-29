@@ -62,7 +62,12 @@ class Gcloud:
 class FirestoreREST:
     def __init__(self, project: str, gcloud: Gcloud) -> None:
         self.project = project
-        self.root = API_ROOT.format(project, quote(DATABASE, safe="()"))
+        self.emulator_host = os.environ.get("FIRESTORE_EMULATOR_HOST", "").strip()
+        self.emulator = bool(self.emulator_host)
+        if self.emulator:
+            self.root = f"http://{self.emulator_host}/v1/projects/{project}/databases/(default)/documents"
+        else:
+            self.root = API_ROOT.format(project, quote(DATABASE, safe="()"))
         self.gcloud = gcloud
         self.read_time = ""
 
@@ -76,7 +81,8 @@ class FirestoreREST:
     def request(self, url: str, body: dict | None = None) -> dict:
         payload = None if body is None else json.dumps(body).encode("utf-8")
         req = Request(url, data=payload, method="GET" if body is None else "POST")
-        req.add_header("Authorization", "Bearer " + self.gcloud.token())
+        if not self.emulator:
+            req.add_header("Authorization", "Bearer " + self.gcloud.token())
         if payload is not None:
             req.add_header("Content-Type", "application/json")
         try:
