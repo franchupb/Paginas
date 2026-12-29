@@ -6,7 +6,7 @@
 - Todos los documentos de la base Firestore \`(default)\`, recorriendo colecciones raíz y subcolecciones recursivamente.
 - Todos los objetos del bucket predeterminado de Firebase Storage, incluyendo rutas y archivos multimedia.
 
-El respaldo incluye un manifiesto con SHA-256 del volcado Firestore y del inventario Storage. También compara los nombres y tamaños de cada objeto remoto con la copia local. Si hay objetos faltantes o diferentes, no genera \`backup-verification.json\` y la herramienta de migración no lo acepta.
+El respaldo fija un `readTime` de Firestore para recorrer una misma instantánea lógica y guarda un manifiesto con SHA-256 del volcado y del inventario Storage. Compara nombres, generaciones, tamaños y checksums MD5/CRC32C de cada objeto remoto con la copia local. Si Firestore supera la ventana de lectura consistente o Storage cambia durante la copia, el proceso aborta sin certificar el respaldo. Si hay objetos faltantes o diferentes, no genera \`backup-verification.json\` y la herramienta de migración no lo acepta.
 
 No utiliza \`gcloud firestore export\`; no requiere activar billing ni configurar un bucket de exportación. Sí requiere Google Cloud CLI, permisos IAM adecuados y las operaciones normales de lectura/descarga pueden tener cargos según el volumen y el plan del proyecto. No incluye usuarios de Firebase Authentication, Hosting ni configuración de otros servicios: las reglas y el código quedan versionados en Git.
 
@@ -68,7 +68,7 @@ La restauración real requiere \`--confirm-restore\` y una confirmación escrita
 
 ## Límites de esta validación
 
-- La copia local verifica que todos los documentos visibles a la cuenta IAM fueron recorridos, y que los objetos del bucket coinciden por nombre y tamaño. No reemplaza una restauración de ensayo en un proyecto aislado.
+- La copia local verifica que todos los documentos visibles a la cuenta IAM fueron recorridos en el mismo `readTime`, y que los objetos del bucket coinciden por nombre, generación, tamaño y checksum. No reemplaza una restauración de ensayo en un proyecto aislado. Mantené la aplicación sin escrituras/cargas mientras corre el respaldo para evitar cambios en Storage.
 - El script no migra datos por sí mismo; la migración de categorías sigue siendo una acción explícita en la herramienta web.
 - No ejecutar \`restore --confirm-restore\` contra producción como prueba. La restauración real se reserva para recuperación.
 - No desplegar reglas nuevas hasta completar el respaldo, la migración, el análisis final y las pruebas de acceso con Fran y Liana.
