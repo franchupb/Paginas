@@ -2839,6 +2839,8 @@ function renderizarResumenInicio() {
     if(!todos.length){const v=document.createElement("div");v.className="inicio-vacio";v.textContent="No hay actividades recientes guardadas en el calendario local.";reciente.appendChild(v)}
   }
 }
+window.renderizarResumenInicio = renderizarResumenInicio;
+window.addEventListener("torito:planificacion-actualizada", renderizarResumenInicio);
 
 /* Inicializar la página */
 
@@ -2951,6 +2953,7 @@ window.actividadesPlanificacionNube = {};
         }
       });
       window.actividadesPlanificacionNube = construirActividades(datos);
+      window.dispatchEvent(new Event("torito:planificacion-actualizada"));
       if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
     };
     // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
