@@ -433,6 +433,20 @@ main{padding:20px 10px 28px}
         <div class="ayuda-campo" id="resumenTabla" style="margin-top:12px;line-height:1.7"></div>
     </section>
 
+    <section class="panel" id="panelHistorialIndividual" aria-labelledby="tituloHistorialIndividual">
+      <div class="panel-cabecera"><div><h3 id="tituloHistorialIndividual">Historial y comparación personal</h3><p>Seguimiento cronológico de cada jugadora y comparación entre evaluaciones de la misma área y distancia.</p></div><span class="badge badge-naranja">EVOLUCIÓN INDIVIDUAL</span></div>
+      <div class="filtros-registros">
+        <div class="filtro-item"><label for="historialJugadora">Jugadora</label><select id="historialJugadora"><option value="">Seleccioná una jugadora</option></select></div>
+        <div class="filtro-item"><label for="historialArea">Área</label><select id="historialArea"><option value="TODAS">Todas las áreas</option></select></div>
+        <div class="filtro-item"><label for="historialComparar">Comparar con evaluación anterior</label><select id="historialComparar"><option value="anterior">Última vs. anterior comparable</option><option value="todas">Mostrar evolución completa</option></select></div>
+        <div class="filtro-item filtro-limpiar"><label>&nbsp;</label><button class="btn btn-secondary" id="historialActualizar" type="button">Actualizar historial</button></div>
+      </div>
+      <div id="historialResumen" class="comparativa-area-grid"><div class="comparativa-vacia">Seleccioná una jugadora para consultar su evolución.</div></div>
+      <div id="historialGrafico" style="margin-top:14px"></div>
+      <div class="tabla-contenedor" style="margin-top:14px"><table class="tabla-rendimiento"><thead><tr><th>Fecha</th><th>Área</th><th>Distancia</th><th>Mejor tiempo</th><th>Promedio</th><th>Variación</th><th>Informe</th></tr></thead><tbody id="historialTabla"><tr><td colspan="7" class="tabla-vacia">Todavía no hay una jugadora seleccionada.</td></tr></tbody></table></div>
+      <p class="ayuda-campo" id="historialEstado" role="status" style="margin-top:10px">Los registros se comparan solo cuando coinciden el área y la distancia. Una variación no equivale por sí sola a una valoración integral del rendimiento.</p>
+    </section>
+
     <section class="panel panel-comparativa-general" aria-labelledby="tituloComparativaGeneral"><div class="panel-cabecera"><div><h3 id="tituloComparativaGeneral">Comparativa general por área</h3><p>Resumen de las evaluaciones de la categoría seleccionada. Se completa únicamente con datos reales guardados.</p></div><span class="badge-cantidad" id="cantidadAreasComparativa">0 áreas con datos</span></div><div class="comparativa-area-grid" id="comparativaGeneralAreas"></div></section>
     </div>
 </main>
@@ -849,7 +863,7 @@ function renderizarTabla(){
             <td><span class="celda-mejor">${numero(st.mejor)} s</span></td>
             <td><span class="celda-promedio">${numero(st.promedio)} s</span></td>
             <td><span class="celda-fc">${st.fcMedia==null?"—":Math.round(st.fcMedia)+" ppm"}</span></td>
-            <td><div class="acciones-fila"><button class="btn btn-secondary btn-small" type="button" data-accion="ver" data-id="${escaparHTML(r.id)}">Ver gráficos</button><button class="btn btn-secondary btn-small" type="button" data-accion="editar" data-id="${escaparHTML(r.id)}">Editar</button><button class="btn btn-danger btn-small" type="button" data-accion="eliminar" data-id="${escaparHTML(r.id)}" aria-label="Eliminar registro">×</button></div></td>
+            <td><div class="acciones-fila"><button class="btn btn-secondary btn-small" type="button" data-accion="ver" data-id="${escaparHTML(r.id)}">Ver gráficos</button><button class="btn btn-secondary btn-small" type="button" data-accion="informe" data-id="${escaparHTML(r.id)}">Informe individual</button><button class="btn btn-secondary btn-small" type="button" data-accion="editar" data-id="${escaparHTML(r.id)}">Editar</button><button class="btn btn-danger btn-small" type="button" data-accion="eliminar" data-id="${escaparHTML(r.id)}" aria-label="Eliminar registro">×</button></div></td>
         </tr>`;
     }).join("");
     $("resumenTabla").textContent=`Mostrando ${datos.length} ${datos.length===1?"registro":"registros"} de ${escaparHTML(categoria)}.`;
