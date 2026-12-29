@@ -764,6 +764,32 @@ a {
     padding: 15px;
   }
 }
+
+/* Gestión ampliada de encuestas: seguimiento, privacidad y plantillas */
+.panel-gestion-encuestas{margin-top:22px}
+.panel-gestion-encuestas h3{margin:0 0 14px;font-size:18px}
+.encuesta-seguimiento-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.encuesta-seguimiento-item{padding:12px;border:1px solid var(--borde);border-radius:10px;background:#f8fafc}
+.encuesta-seguimiento-item strong{display:block;font-size:20px}
+.encuesta-seguimiento-item small{color:var(--gris-texto);font-size:11px}
+.encuesta-historial-lista{display:grid;gap:8px;margin-top:14px}
+.encuesta-historial-item{padding:11px 13px;border:1px solid var(--borde);border-radius:9px;background:#fff;font-size:12px}
+.encuesta-historial-item small{display:block;margin-top:4px;color:var(--gris-texto)}
+.encuesta-privacidad{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:6px;background:#eef2ff;color:#3730a3;font-size:10px;font-weight:800}
+.encuesta-actividad-link{display:inline-flex;align-items:center;gap:5px;color:var(--naranja-oscuro);font-size:11px;font-weight:800}
+.encuesta-progreso{height:7px;overflow:hidden;border-radius:99px;background:#e8ebf0}
+.encuesta-progreso span{display:block;height:100%;background:var(--verde);border-radius:99px}
+@media(max-width:760px){.panel-gestion-encuestas{padding:16px}.encuesta-historial-item{overflow-wrap:anywhere}}
+html[data-torito-tema="oscuro"] .panel-gestion-encuestas,
+html[data-torito-tema="oscuro"] .encuesta-seguimiento-item,
+html[data-torito-tema="oscuro"] .encuesta-historial-item{background:var(--bg-surface,#182330);color:var(--text-primary,#edf2f7);border-color:var(--border-subtle,#344252)}
+html[data-torito-tema="oscuro"] .encuesta-seguimiento-item small,
+html[data-torito-tema="oscuro"] .encuesta-historial-item small{color:var(--text-secondary,#aeb8c5)}
+html[data-torito-tema="oscuro"] .panel-gestion-encuestas h3{color:var(--text-primary,#edf2f7)}
+html[data-torito-tema="oscuro"] .form-group input,
+html[data-torito-tema="oscuro"] .form-group select,
+html[data-torito-tema="oscuro"] .form-group textarea{background:var(--bg-canvas,#111a24);color:var(--text-primary,#edf2f7);border-color:var(--border-subtle,#344252)}
+
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -892,6 +918,11 @@ a {
     <div id="panelResultadosTecnicoContainer">
       <!-- Se carga dinámicamente si es DT / Admin -->
     </div>
+    <section class="panel panel-gestion-encuestas" id="panelSeguimientoEncuestas" hidden>
+      <h3>Seguimiento e historial de participación</h3>
+      <div id="resumenSeguimientoEncuestas"></div>
+      <div id="historialEncuestas"></div>
+    </section>
   </main>
 </div>
 
@@ -921,6 +952,22 @@ a {
         <input type="date" id="inputFechaDia" required>
       </div>
 
+      <div class="form-group">
+        <label for="selectVinculoActividad">Vincular con una actividad existente</label>
+        <select id="selectVinculoActividad">
+          <option value="ninguna">Sin vínculo específico</option>
+          <option value="entrenamiento">Entrenamiento</option>
+          <option value="partido">Partido</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="inputActividadTitulo">Nombre o referencia de la actividad</label>
+        <input type="text" id="inputActividadTitulo" maxlength="120" placeholder="Ej.: Entrenamiento semanal o partido vs. rival">
+      </div>
+      <div class="form-group">
+        <label for="inputActividadId">ID de actividad (opcional)</label>
+        <input type="text" id="inputActividadId" maxlength="120" placeholder="ID del partido o actividad, si existe">
+      </div>
       <div class="form-group">
         <label for="selectTipoDia">Tipo de Actividad del Día</label>
         <select id="selectTipoDia" required>
@@ -958,6 +1005,19 @@ a {
         </select>
       </div>
 
+      <div class="form-group">
+        <label for="privacidadEncuestaCrear">Privacidad de las respuestas</label>
+        <select id="privacidadEncuestaCrear">
+          <option value="identificada">Identificada · seguimiento individual por el cuerpo técnico</option>
+          <option value="anonima">Anónima · solo participación y resultados agregados</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="selectPlantillaEncuesta">Plantilla reutilizable</label>
+        <select id="selectPlantillaEncuesta"><option value="">Sin plantilla</option></select>
+        <button type="button" class="btn-secundario" onclick="usarPlantillaEncuesta()">Aplicar plantilla</button>
+        <button type="button" class="btn-secundario" onclick="guardarPlantillaDesdeFormulario()">Guardar como plantilla</button>
+      </div>
       <div class="form-group">
         <label for="preguntaCrear">Título / Indicación de la Encuesta</label>
         <input type="text" id="preguntaCrear" required placeholder="Ej: Control diario de bienestar">
