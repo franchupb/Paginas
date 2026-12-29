@@ -161,8 +161,8 @@ def storage_inventory(bucket: str, gcloud: Gcloud) -> list[dict]:
         raise BackupError("gcloud no devolvió un inventario JSON válido de Storage.") from exc
     result = []
     for item in values:
-        name = item.get("name")
-        if not name:
+        name = str(item.get("name") or "").removeprefix("gs://")
+        if not name or name.endswith("/"):
             continue
         result.append({"name": name, "size": int(item.get("size", 0))})
     return sorted(result, key=lambda x: x["name"])
@@ -198,8 +198,9 @@ def do_backup(args) -> None:
     inventory_path = destination / "storage" / "inventory.json"
     inventory_path.write_text(json.dumps(inventory, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Storage: {len(inventory)} objetos inventariados. Descargando…")
-    gcloud.run(["storage", "rsync", "--recursive", f"gs://{bucket}", str(destination / "storage" / "objects")], capture=True)
     local_objects = destination / "storage" / "objects"
+    local_objects.mkdir(parents=True, exist_ok=True)
+    gcloud.run(["storage", "rsync", "--recursive", f"gs://{bucket}", str(local_objects)], capture=True)
     local_files = {p.relative_to(local_objects).as_posix(): p.stat().st_size
                    for p in local_objects.rglob("*") if p.is_file()} if local_objects.exists() else {}
     expected = {x["name"].split("/", 1)[1]: x["size"] for x in inventory
