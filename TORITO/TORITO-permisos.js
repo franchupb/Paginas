@@ -552,13 +552,14 @@
             };
           }
 
-          // Liana usa el mismo perfil funcional que una coordinadora: edición habilitada,
-          // sin eliminación ni administración de usuarios. Conserva las categorías de Firestore.
+          // Liana es coordinadora con los permisos definidos en Firestore.
+          // No se elevan sus categorías: conserva exclusivamente las asignadas al perfil.
+          // Los permisos de edición, eliminación y gestión se leen de sus campos explícitos.
           if (base && normalizar(identidad) === "liana") {
-            base.rol = "editor";
-            base.puedeEditar = true;
-            base.puedeEliminar = false;
-            base.puedeGestionarUsuarios = false;
+            base.rol = "editor"; // Rol interno de interfaz; el perfil de Firestore sigue siendo "coordinadora".
+            base.puedeEditar = permiso("puedeEditar", true);
+            base.puedeEliminar = permiso("puedeEliminar", false);
+            base.puedeGestionarUsuarios = permiso("puedeGestionarUsuarios", false);
             base.paginasPermitidas = null;
           }
 
