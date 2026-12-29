@@ -290,22 +290,29 @@ function group(){
  });
  async function restore(){
   try{
-   const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
-   if(!saved?.sessionId||!Array.isArray(saved.playerIds)||!saved.category)return;
-   const allowed=window.TORITO_PERMISOS?.rol==="admin"||(window.TORITO_PERMISOS?.categorias||[]).includes(saved.category);
+   const saved=JSON.parse(localStorage.getItem(storageKey)||"null")||{};
+   const targetCategory=saved.category||cat();
+   if(!targetCategory)return;
+   const allowed=window.TORITO_PERMISOS?.rol==="admin"||(window.TORITO_PERMISOS?.categorias||[]).includes(targetCategory);
    if(!allowed)return;
-   if(cat()!==saved.category){
+   if(cat()!==targetCategory){
     const selector=$("selectorCategoriaGlobal");
-    if(selector&&Array.from(selector.options).some(o=>o.value===saved.category)){
-     selector.value=saved.category;selector.dispatchEvent(new Event("change",{bubbles:true}));
+    if(selector&&Array.from(selector.options).some(o=>o.value===targetCategory)){
+     selector.value=targetCategory;selector.dispatchEvent(new Event("change",{bubbles:true}));
     }
    }
-   if(cat()!==saved.category)return;
+   if(cat()!==targetCategory)return;
    if(!window.TORITO_LIVE_TIMING_API?.loadSession)return;
-   const data=await window.TORITO_LIVE_TIMING_API.loadSession(saved.sessionId,saved.playerIds);
+   let targetSession=saved.sessionId||"";
+   if(!targetSession&&window.TORITO_LIVE_TIMING_API.listActiveSessions){
+    const active=await window.TORITO_LIVE_TIMING_API.listActiveSessions(targetCategory);
+    targetSession=active[0]?.sessionId||"";
+   }
+   if(!targetSession)return;
+   const data=await window.TORITO_LIVE_TIMING_API.loadSession(targetSession,Array.isArray(saved.playerIds)?saved.playerIds:null);
    if(!data?.parent||data.parent.estado==="closed")return;
    const parent=data.parent;
-   sessionId=saved.sessionId;sessionCategory=parent.categoria||saved.category;planReference=parent.planificacion||saved.planificacion||null;
+   sessionId=targetSession;sessionCategory=parent.categoria||targetCategory;planReference=parent.planificacion||saved.planificacion||null;
    sessionRevision=Number(parent._syncRevision)||0;
    playerRevisions=Object.fromEntries(data.players.map(x=>[String(x.jugadoraId),Number(x._syncRevision)||0]));
    window.__campoSession=sessionId;wall=Date.parse(parent.inicioSesion)||dateNow();
@@ -315,9 +322,9 @@ function group(){
    $("campoBloquesGrupal").value=count;$("campoDescansoGrupal").value=rest;$("campoDistanciaGrupal").value=dist;
    players=data.players.map(x=>({id:x.jugadoraId,name:x.nombre,position:x.posicion||""}));
    states=data.players.map(x=>({id:x.jugadoraId,name:x.nombre,position:x.posicion||"",state:x.estadoIndividual||"waiting",currentSeries:Number(x.serieActual)||0,series:Array.isArray(x.series)?x.series:[],restUntil:x.restUntil||null,finishedAt:x.finishedAt||null}));
-   created=true;ended=false;firstPassStarted=states.some(s=>s.currentSeries>0);
+   created=true;ended=false;firstPassStarted=states.some(x=>x.currentSeries>0);
    create.disabled=true;start.disabled=firstPassStarted;end.disabled=false;showCode();render();persistLocal();
-   status.textContent="Sesión grupal recuperada desde la nube · "+players.length+" jugadoras.";
+   status.textContent="Sesión grupal recuperada desde Firestore · "+players.length+" jugadoras · sincronización protegida por revisiones.";
    if(tickTimer)clearInterval(tickTimer);tickTimer=setInterval(()=>{tick().catch(()=>{});},200);
   }catch(e){status.textContent="No se pudo recuperar la sesión anterior: "+e.message;}
  }
