@@ -62,7 +62,7 @@ La restauración real requiere `--confirm-restore` y una confirmación escrita. 
 3. Publicar una vista previa de Hosting, no producción.
 4. Iniciar sesión como Fran en `TORITO-Migrar-Categorias.html`.
 5. Analizar las colecciones y resolver todos los conflictos.
-6. Cargar el archivo `backup-verification.json` de un respaldo de menos de 24 horas. La herramienta rechaza el JSON parcial antiguo.
+6. Cargar el archivo `backup-verification.json` de un respaldo de menos de una hora. La herramienta rechaza el JSON parcial antiguo.
 7. Aplicar la migración. Cada documento se vuelve a leer dentro de una transacción; si cambió desde el análisis, la migración se detiene.
 8. Volver a analizar. El resultado esperado es cero cambios candidatos y cero conflictos.
 9. Guardar el informe final junto con la carpeta del respaldo.
