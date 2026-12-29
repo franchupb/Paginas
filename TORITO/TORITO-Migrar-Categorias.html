@@ -107,7 +107,7 @@ function revisarDocumento(nombre, id, data) {
   if (actual && legacy && actual !== legacy) return { conflicto: true, detalle: nombre + "/" + id + " · categoria=" + actual + " · division=" + legacy };
   if (actual) {
     if (String(data.categoria) !== actual) {
-      if (["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre) && data._syncRevision != null && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
+      if (["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre) && Object.prototype.hasOwnProperty.call(data, "_syncRevision") && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
         return { conflicto: true, detalle: nombre + "/" + id + " · revisión _syncRevision inválida; requiere revisión manual" };
       }
       return { cambio: { nombre, id, categoria: actual, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
@@ -115,7 +115,7 @@ function revisarDocumento(nombre, id, data) {
     return { ok: true };
   }
   if (inferida) {
-    if (["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre) && data._syncRevision != null && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
+    if (["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre) && Object.prototype.hasOwnProperty.call(data, "_syncRevision") && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
       return { conflicto: true, detalle: nombre + "/" + id + " · revisión _syncRevision inválida; requiere revisión manual" };
     }
     return { cambio: { nombre, id, categoria: inferida, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
@@ -233,6 +233,7 @@ $("fullBackupManifest").addEventListener("change", async event => {
       typeof manifest.bucket === "string" && manifest.bucket.length > 0 &&
       manifest.verification?.firestoreFileHashCalculated === true &&
       manifest.verification?.storageObjectNamesAndSizesMatched === true &&
+      manifest.verification?.storageObjectChecksumsMatched === true &&
       age >= 0 && age <= 24 * 60 * 60 * 1000;
     if (!valid) throw new Error("El manifiesto no es válido, no corresponde a TORITO o tiene más de 24 horas. Volvé a ejecutar el respaldo integral.");
     respaldoCompleto = manifest;
