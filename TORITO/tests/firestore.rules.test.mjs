@@ -136,7 +136,7 @@ test("Liana puede leer y actualizar la planificación de Primera", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   const ref = doc(db, "torito_planificacion_categoriasTORITO", "primera");
   await assertSucceeds(getDoc(ref));
-  await assertSucceeds(updateDoc(ref, { datos: { semana1: { sesiones: [] } } }));
+  await assertSucceeds(updateDoc(ref, { datos: { semana1: { sesiones: [] } }, _syncRevision: 1 }));
 });
 
 test("Liana no puede mover un documento de Primera a Sub 14", async () => {
@@ -193,7 +193,7 @@ test("coordinadora conserva el permiso de edición predeterminado del sistema", 
   const db = env.authenticatedContext("coordinator-default-uid").firestore();
   await assertSucceeds(updateDoc(
     doc(db, "torito_planificacion_categoriasTORITO", "primera"),
-    { datos: { semana2: { sesiones: [] } } }
+    { datos: { semana2: { sesiones: [] } }, _syncRevision: 2 }
   ));
 });
 
@@ -382,4 +382,29 @@ test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio"
   assert.equal(summary.estado, "closed");
   assert.equal(summary.nombre, "Jugadora Primera");
   await assertFails(getDoc(doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
+});
+
+test("las jugadoras no pueden leer datos privados de otras jugadoras ni listados de la categoría", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
+  await assertFails(getDocs(collection(db, "torito_jugadoras")));
+  await assertFails(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-primera")));
+  await assertFails(getDocs(collection(db, "torito_asistenciaTORITO")));
+  await assertFails(getDoc(doc(db, "torito_lesiones", "lesion-primera")));
+  await assertFails(getDocs(collection(db, "torito_lesiones")));
+  await assertFails(getDoc(doc(db, "torito_testeos_torito", "Primera_2026-12")));
+  await assertFails(getDocs(collection(db, "torito_testeos_torito")));
+  await assertFails(getDoc(doc(db, "torito_psicologia", "psico-primera")));
+  await assertFails(getDocs(collection(db, "torito_psicologia")));
+});
+
+
+test("planificación exige revisión global incremental en el servidor", async () => {
+  const admin = env.authenticatedContext("admin-uid").firestore();
+  const ref = doc(admin, "torito_planificacion_categoriasTORITO", "primera");
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: {} } }));
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: {} }, _syncRevision: 2 }));
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 2 } }, _syncRevision: 4 }));
+  await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: { valor: 3 } }, _syncRevision: 3 }));
 });

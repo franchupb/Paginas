@@ -18,14 +18,16 @@
     <div class="eyebrow">TORITO · ADMINISTRACIÓN DE DATOS</div>
     <h1>Normalizar categorías de Firestore</h1>
     <p class="muted">Esta herramienta agrega el campo canónico <b>categoria</b> a documentos históricos que solo tienen <b>division</b>. No elimina ni reemplaza campos, no borra documentos y no cambia los datos deportivos. Los documentos con campos contradictorios quedan apartados para revisión manual.</p>
-    <p class="small warn"><b>Alcance del respaldo:</b> incluye todos los documentos de las 16 colecciones raíz que esta migración puede modificar. No es una exportación completa de Firestore: no incluye subcolecciones, sesiones en vivo, configuraciones globales, perfiles de usuario ni archivos de Storage. No existe restauración automática desde este JSON; conservá el archivo para recuperación controlada.</p>
-    <p class="small">Ejecutar como administrador. Primero analiza; después descarga y verificá el JSON. La aplicación queda bloqueada si hay conflictos pendientes y solo modifica los documentos raíz identificados en las 16 colecciones enumeradas.</p>
+    <p class="small warn"><b>Respaldo obligatorio:</b> antes de migrar, usá <code>TORITO-Respaldo-Local.html</code> con la sesión de Fran. Guarda los documentos y archivos de Storage en una carpeta local, calcula hashes SHA-256 y genera <code>backup-verification.json</code>. No usa Google Cloud CLI ni exportaciones administradas. Pausá las escrituras durante todo el proceso; la exportación del navegador no es una instantánea transaccional.</p>
+    <p class="small">Ejecutar como administrador. Analizá, resolvé todos los conflictos, cargá la verificación integral reciente y recién entonces aplicá. La migración solo modifica los documentos identificados en las colecciones que enumera esta herramienta.</p>
   </header>
   <section class="panel">
     <div id="identity" class="muted">Verificando sesión y permisos…</div>
     <div class="actions">
       <button id="scan" disabled>Analizar colecciones</button>
-      <button id="backup" class="secondary" disabled>Descargar respaldo</button>
+      <button id="backup" class="secondary" disabled>Descargar respaldo parcial de análisis</button>
+      <label class="small" for="fullBackupManifest">Verificación del respaldo integral:</label>
+      <input id="fullBackupManifest" type="file" accept="application/json,.json">
       <button id="apply" class="secondary" disabled>Aplicar migración segura</button>
     </div>
     <div id="status" class="status">Esperando validación del perfil.</div>
@@ -45,6 +47,7 @@
 <script type="module">
 import { auth, db, observarSesionTORITO, obtenerPerfilTORITO } from "./TORITO-auth.js";
 import { collection, doc, getDocs, query, orderBy, documentId, limit, startAfter, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { revisarDocumento, COLECCIONES_REVISION } from "./scripts/torito-migration.js";
 
 const COLECCIONES = [
   "torito_jugadoras",
@@ -71,46 +74,15 @@ let conflictos = [];
 let total = 0;
 let yaOk = 0;
 let respaldoListo = false;
+let respaldoCompleto = null;
 let documentosRespaldo = [];
 let backupPayload = null;
 
-function normalizarCategoria(valor) {
-  const s = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
-  const m = s.match(/^(?:sub\s*)?(10|12|14|16)$/);
-  if (m) return "Sub " + m[1];
-  if (s === "primera") return "Primera";
-  return "";
-}
-function inferirDesdeId(id) {
-  let s = String(id || "");
-  try { s = decodeURIComponent(s); } catch (_) {}
-  s = s.replace(/^__biblioteca__/, "");
-  const prefijo = s.match(/^(Sub[ _]*10|Sub[ _]*12|Sub[ _]*14|Sub[ _]*16|Primera)(?:_|$)/i);
-  if (prefijo) return normalizarCategoria(prefijo[1]);
-  const simple = normalizarCategoria(s);
-  if (simple) return simple;
-  const asistencia = s.match(/diasEntrenamientoSemanaTORITO_(sub\s*10|sub\s*12|sub\s*14|sub\s*16|primera)$/i);
-  return asistencia ? normalizarCategoria(asistencia[1]) : "";
-}
-function estado(texto, tipo="") {
-  $("status").textContent = texto;
-  $("status").className = "status" + (tipo ? " " + tipo : "");
-}
-function revisarDocumento(nombre, id, data) {
-  if (String(data.categoria || "").trim().toLowerCase() === "todas") return { ok: true };
-  const actual = normalizarCategoria(data.categoria);
-  const legacy = normalizarCategoria(data.division || data.categoría || data.category || data.divisionNombre);
-  const inferida = actual || legacy || inferirDesdeId(id);
-  if (actual && legacy && actual !== legacy) return { conflicto: true, detalle: nombre + "/" + id + " · categoria=" + actual + " · division=" + legacy };
-  if (actual) {
-    if (String(data.categoria) !== actual) return { cambio: { nombre, id, categoria: actual, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
-    return { ok: true };
-  }
-  if (inferida) return { cambio: { nombre, id, categoria: inferida, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
-  return { conflicto: true, detalle: nombre + "/" + id + " · no se pudo identificar una categoría" };
-}
+
 async function analizar() {
-  cambios = []; conflictos = []; total = 0; yaOk = 0; documentosRespaldo = []; respaldoListo = false; backupPayload = null;
+  cambios = []; conflictos = []; total = 0; yaOk = 0; documentosRespaldo = []; respaldoListo = false; respaldoCompleto = null; backupPayload = null;
+  $("fullBackupManifest").value = "";
+  $("apply").disabled = true;
   $("backup").disabled = true; $("apply").disabled = true;
   estado("Leyendo colecciones por páginas…");
   for (const nombre of COLECCIONES) {
@@ -151,7 +123,7 @@ async function analizar() {
 }
 async function aplicar() {
   if (!autorizado || !respaldoListo || !cambios.length || conflictos.length) return;
-  if (!confirm("Antes de continuar, verificá que el archivo TORITO-respaldo-categorias-*.json esté realmente descargado y sea legible. Es un respaldo parcial de las 16 colecciones modificables, no una copia completa de Firestore ni un restaurador automático. Se volverá a validar cada documento y solo se cambiará categoria (y _syncRevision en las colecciones protegidas). ¿Confirmás que verificaste el archivo y querés continuar?")) return;
+  if (!respaldoCompleto || !confirm("Se validó un respaldo integral reciente de Firestore y Storage (" + respaldoCompleto.firestore.documents + " documentos y " + respaldoCompleto.storage.objects + " objetos). Confirmá que conservaste la carpeta completa en dos ubicaciones físicas distintas. La migración volverá a validar cada documento y solo agregará/corregirá categoria y la revisión técnica correspondiente. ¿Confirmás que querés continuar?")) return;
   $("apply").disabled = true; $("scan").disabled = true;
   let aplicados = 0, omitidos = 0;
   try {
@@ -168,9 +140,8 @@ async function aplicar() {
         const original = item.original || {};
         const actual = { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null };
         if (Object.keys(actual).some(key => actual[key] !== original[key])) throw new Error(item.nombre + "/" + item.id + " cambió desde el análisis. Se detuvo la migración.");
-        const revisionCollections = ["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento"];
         const cambios = { categoria: item.categoria };
-        if (revisionCollections.includes(item.nombre)) {
+        if (COLECCIONES_REVISION.includes(item.nombre)) {
           const revision = Number.isInteger(data._syncRevision) && data._syncRevision >= 0 ? data._syncRevision : 0;
           cambios._syncRevision = revision + 1;
         }
@@ -184,7 +155,7 @@ async function aplicar() {
     cambios = []; respaldoListo = false; backupPayload = null; $("backup").disabled = true; $("scan").disabled = false;
   } catch (error) {
     console.error("Migración de categorías:", error);
-    estado("Se detuvo después de " + aplicados + " cambios confirmados. El respaldo descargado permite recuperar el estado anterior. Error: " + (error?.message || error), "error");
+    estado("Se detuvo después de " + aplicados + " cambios confirmados. Conservá el respaldo integral local para una restauración controlada. Error: " + (error?.message || error), "error");
     $("scan").disabled = false;
   }
 }
@@ -199,8 +170,41 @@ $("backup").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = url; link.download = "TORITO-respaldo-categorias-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-  respaldoListo = true; $("apply").disabled = cambios.length === 0 || conflictos.length > 0;
-  estado(conflictos.length ? "Descarga iniciada. Verificá y conservá el JSON; la migración sigue bloqueada hasta resolver todos los conflictos y volver a analizar." : "Descarga iniciada. Abrí la carpeta de descargas y verificá que el JSON exista y no esté vacío antes de aplicar.", conflictos.length ? "error" : "ok");
+  respaldoListo = false; respaldoCompleto = null; $("apply").disabled = true;
+  estado("Descarga del respaldo parcial de análisis iniciada. Este archivo NO habilita la migración. Ejecutá el respaldo integral Firestore + Storage y cargá su backup-verification.json.", "error");
+});
+$("fullBackupManifest").addEventListener("change", async event => {
+  respaldoListo = false; respaldoCompleto = null; $("apply").disabled = true;
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    const manifest = JSON.parse(await file.text());
+    const createdAt = Date.parse(manifest.createdAt || "");
+    const age = Date.now() - createdAt;
+    const browserExport = manifest.method === "firebase-web-sdk-local-folder" &&
+      manifest.snapshotMode === "writes-paused-by-operator" &&
+      manifest.verification?.firestoreCollectionsExported === true &&
+      manifest.verification?.storageObjectsDownloaded === true &&
+      manifest.verification?.localSha256Calculated === true &&
+      Array.isArray(manifest.verification?.files) && manifest.verification.files.length > 0 &&
+      Array.isArray(manifest.storage?.inventory) && manifest.storage.inventory.length === manifest.storage.objects &&
+      manifest.storage.inventory.every(item => typeof item.sha256 === "string" && item.sha256.length === 64);
+    const valid = manifest.type === "torito_browser_backup_verified" &&
+      manifest.project === "torito-56078" &&
+      Number.isSafeInteger(manifest.firestore?.documents) && manifest.firestore.documents > 0 &&
+      Number.isSafeInteger(manifest.firestore?.collectionsAndSubcollections) && manifest.firestore.collectionsAndSubcollections > 0 &&
+      typeof manifest.firestore?.readTime === "string" && manifest.firestore.readTime.length > 0 &&
+      Number.isSafeInteger(manifest.storage?.objects) && manifest.storage.objects >= 0 &&
+      typeof manifest.bucket === "string" && manifest.bucket.length > 0 && browserExport &&
+      age >= 0 && age <= 60 * 60 * 1000;
+    if (!valid) throw new Error("El manifiesto no corresponde a una exportación local verificada de TORITO, está incompleto o tiene más de una hora. Repetí el respaldo con TORITO-Respaldo-Local.html.");
+    respaldoCompleto = manifest;
+    respaldoListo = true;
+    $("apply").disabled = !cambios.length || conflictos.length > 0;
+    estado("Respaldo local reconocido: " + manifest.firestore.documents + " documentos Firestore y " + manifest.storage.objects + " objetos Storage. Conservá la carpeta completa en dos ubicaciones; la habilitación depende además de que no haya conflictos.", conflictos.length ? "error" : "ok");
+  } catch (error) {
+    estado("No se aceptó el respaldo local: " + (error?.message || error), "error");
+  }
 });
 $("apply").addEventListener("click", () => aplicar());
 const stop = await observarSesionTORITO(async user => {

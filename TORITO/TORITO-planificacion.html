@@ -2864,11 +2864,12 @@ window.firebasePlanificacionReady = (async () => {
           const datosActuales = normalizarSemanasPlanificacion(actual.data()?.datos);
           if (Object.keys(datosActuales).length) return "existente";
         }
+        const revisionDocumento = siguienteRevisionDocumentoPlanificacion(actual);
         const documento = {
           categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid,
           updatedAt: new Date().toISOString(), datos: semanas,
           migradoDesde: "torito_planificacionTORITO/principal",
-          actualizado: serverTimestamp(), versionEstructura: 2
+          actualizado: serverTimestamp(), versionEstructura: 2, _syncRevision: revisionDocumento
         };
         medirDocumentoPlanificacionSeguro(documento);
         transaccion.set(destino, documento);
@@ -2962,6 +2963,14 @@ window.firebasePlanificacionReady = (async () => {
     });
   };
 
+  function siguienteRevisionDocumentoPlanificacion(snapshot) {
+    if (!snapshot.exists()) return 1;
+    const datos = snapshot.data() || {};
+    if (!Object.prototype.hasOwnProperty.call(datos, "_syncRevision")) return 1;
+    if (!Number.isSafeInteger(datos._syncRevision) || datos._syncRevision < 0) throw new Error("La revisión general de Planificación está dañada. Se bloqueó el guardado para revisión manual.");
+    return datos._syncRevision + 1;
+  }
+
   window.guardarPlanificacionEnNube = (categoria, claveSemana, registro) => {
     try { exigirCategoriaPlanificacion(categoria); } catch (error) { return Promise.reject(error); }
     if (!categoria || !claveSemana || !registro || typeof registro !== "object") return Promise.reject(new Error("Faltan datos de categoría o semana para sincronizar."));
@@ -2983,6 +2992,7 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      const revisionDocumento = siguienteRevisionDocumentoPlanificacion(actual);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
         throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
       }
@@ -3008,7 +3018,7 @@ window.firebasePlanificacionReady = (async () => {
       if (remoto && (!marcaRemota || !marcaNueva)) throw new Error("Conflicto de microciclo legado: falta una fecha verificable. Se conservó la copia local.");
       if (remoto && marcaNueva <= marcaRemota) throw new Error("Existe una versión igual o más reciente en la nube. Se conservó la copia local.");
       const datos = { ...semanas, [claveSemana]: { ...copia, _syncRevision: revision + 1 } };
-      const documento = { categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid, updatedAt: new Date().toISOString(), datos, versionEstructura: 2, actualizado: serverTimestamp() };
+      const documento = { categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid, updatedAt: new Date().toISOString(), datos, versionEstructura: 2, _syncRevision: revisionDocumento, actualizado: serverTimestamp() };
       medirDocumentoPlanificacionSeguro(documento);
       transaccion.set(destino, documento);
       return true;
@@ -3039,6 +3049,7 @@ window.firebasePlanificacionReady = (async () => {
     });
     colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      const revisionDocumento = siguienteRevisionDocumentoPlanificacion(actual);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
         throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
       }
@@ -3057,7 +3068,7 @@ window.firebasePlanificacionReady = (async () => {
       }
       if (Object.prototype.hasOwnProperty.call(semanas, claveSemana)) return false;
       const registroRestaurado = { ...copia, _syncRevision: Number.isSafeInteger(Number(copia?._syncRevision)) && Number(copia._syncRevision) >= 0 ? Number(copia._syncRevision) : 0 };
-      const documento = { categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid, updatedAt: new Date().toISOString(), datos: { ...semanas, [claveSemana]: registroRestaurado }, versionEstructura: 2, actualizado: serverTimestamp() };
+      const documento = { categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid, updatedAt: new Date().toISOString(), datos: { ...semanas, [claveSemana]: registroRestaurado }, versionEstructura: 2, _syncRevision: revisionDocumento, actualizado: serverTimestamp() };
       medirDocumentoPlanificacionSeguro(documento);
       transaccion.set(destino, documento);
       return true;
@@ -3075,6 +3086,7 @@ window.firebasePlanificacionReady = (async () => {
     const destino = referenciaCategoriaPlanificacion(categoria);
     colaGuardado = colaGuardado.catch(error => { console.warn("TORITO Planificación: una escritura previa falló; se continúa la cola.", error); }).then(() => runTransaction(db, async transaccion => {
       const actual = await transaccion.get(destino);
+      const revisionDocumento = siguienteRevisionDocumentoPlanificacion(actual);
       if (!actual.exists() && window.TORITO_PERMISOS?.rol !== "admin") {
         throw new Error("La categoría todavía no fue migrada por administración. No se guardó para evitar omitir semanas históricas.");
       }
@@ -3099,7 +3111,7 @@ window.firebasePlanificacionReady = (async () => {
         if (revision !== esperada) throw new Error("No se eliminó " + clave + ": otro dispositivo la modificó. Recargá y revisá nuevamente.");
       }
       const datos = { ...semanas }; lista.forEach(clave => delete datos[clave]);
-      transaccion.set(destino, { categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid, updatedAt: new Date().toISOString(), datos, versionEstructura: 2, actualizado: serverTimestamp() });
+      transaccion.set(destino, { categoria, category: categoria, clubId: "TORITO", userId: auth.currentUser.uid, updatedAt: new Date().toISOString(), datos, versionEstructura: 2, _syncRevision: revisionDocumento, actualizado: serverTimestamp() });
       return true;
     }));
     return colaGuardado.then(resultado => { if (resultado) lista.forEach(clave => revisionesMicrocicloLeidas.delete(claveRevisionMicrociclo(categoria, clave))); return resultado; });
