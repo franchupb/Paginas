@@ -1396,7 +1396,7 @@ document.getElementById("avatarUsuario").textContent = usuarioGuardado.charAt(0)
 document.getElementById("rolUsuario").textContent = esFran ? "Administrador" : esToto ? "Cuerpo técnico" : esBianca ? "Jugadora · Sub 14" : "Club Torito";
 
 // Mostrar botón para agregar día a DT o Admin
-if (esFran || esToto) {
+if (permisoGestionEncuestas()) {
   document.getElementById("contenedorBtnAgregarDia").innerHTML = `
     <button class="btn-principal" onclick="abrirModalAgregarDia()">+ Agregar Día a la Semana</button>
   `;
@@ -1480,7 +1480,7 @@ function renderizarCalendarioSemana() {
     let columna = document.createElement("div");
     columna.className = "dia-columna";
 
-    let btnEliminarDiaHtml = (esFran || esToto) ? `<button class="btn-eliminar-dia" title="Eliminar día completo" onclick="eliminarDiaSemana('${division}', '${dia.id}')">&times;</button>` : '';
+    let btnEliminarDiaHtml = permisoGestionEncuestas() ? `<button class="btn-eliminar-dia" title="Eliminar día completo" onclick="eliminarDiaSemana('${division}', '${dia.id}')">&times;</button>` : '';
 
     let header = document.createElement("div");
     header.className = "dia-header";
@@ -1529,7 +1529,7 @@ function renderizarCalendarioSemana() {
       columna.appendChild(card);
     });
 
-    if (esFran || esToto) {
+    if (permisoGestionEncuestas()) {
       let btnAgregar = document.createElement("button");
       btnAgregar.className = "btn-agregar-en-dia";
       btnAgregar.textContent = "+ Agregar encuesta";
