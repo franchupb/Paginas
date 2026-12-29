@@ -1559,9 +1559,10 @@ window.TORITO_LIVE_TIMING_API = {
     },
     async listActiveSessions(category) {
         if (permisosIniciales.rol === "jugadora" || permisosIniciales.puedeEditar !== true) throw new Error("Solo el cuerpo técnico puede buscar sesiones.");
-        const normalized = String(category || "");
+        const requested = String(category || "");
+        const normalized = normalizarCategoriaTiemposPermiso(requested);
         if (!categoriasPermitidasTiempos.includes(normalized)) throw new Error("No tenés permiso para consultar esa categoría.");
-        const snap = await getDocs(query(collection(db, "torito_tiempos_live"), where("categoria", "==", normalized)));
+        const snap = await getDocs(query(collection(db, "torito_tiempos_live"), where("categoria", "==", requested)));
         return snap.docs.map(d => d.data() || {}).filter(x => x.estado !== "closed")
             .sort((a, b) => (Date.parse(b.actualizadoEn || b.inicioSesion || "") || 0) - (Date.parse(a.actualizadoEn || a.inicioSesion || "") || 0));
     },
