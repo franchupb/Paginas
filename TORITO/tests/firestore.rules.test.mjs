@@ -383,3 +383,17 @@ test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio"
   assert.equal(summary.nombre, "Jugadora Primera");
   await assertFails(getDoc(doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra")));
 });
+
+test("las jugadoras no pueden leer datos privados de otras jugadoras ni listados de la categoría", async () => {
+  const db = env.authenticatedContext("player-uid").firestore();
+  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertFails(getDocs(collection(db, "torito_jugadoras")));
+  await assertFails(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-primera")));
+  await assertFails(getDocs(collection(db, "torito_asistenciaTORITO")));
+  await assertFails(getDoc(doc(db, "torito_lesiones", "lesion-primera")));
+  await assertFails(getDocs(collection(db, "torito_lesiones")));
+  await assertFails(getDoc(doc(db, "torito_testeos_torito", "Primera_2026-12")));
+  await assertFails(getDocs(collection(db, "torito_testeos_torito")));
+  await assertFails(getDoc(doc(db, "torito_psicologia", "psico-primera")));
+  await assertFails(getDocs(collection(db, "torito_psicologia")));
+});
