@@ -24,7 +24,7 @@
 .mm-button.primary{background:var(--mm-accent);border-color:var(--mm-accent);color:#fff}
 .mm-button:disabled{opacity:.5;cursor:not-allowed}
 .mm-field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:750;color:var(--mm-muted);margin:10px 0}
-.mm-field input,.mm-field select,.mm-search{width:100%;min-height:40px;padding:10px 12px;border:1px solid var(--mm-border);border-radius:9px;background:var(--mm-card);color:var(--mm-text);font:inherit}
+.mm-field input,.mm-field select,.mm-field textarea,.mm-search{width:100%;min-height:40px;padding:10px 12px;border:1px solid var(--mm-border);border-radius:9px;background:var(--mm-card);color:var(--mm-text);font:inherit}
 .mm-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .mm-destination{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--mm-border);border-radius:10px;padding:11px;font-size:12px;font-weight:750}
 .mm-destination input{accent-color:var(--mm-accent);margin-top:2px}
@@ -35,7 +35,7 @@
 .mm-tab{border:1px solid var(--mm-border);border-radius:999px;padding:9px 14px;background:var(--mm-card);color:var(--mm-text);font-weight:750;cursor:pointer}
 .mm-tab.active{background:var(--mm-accent);border-color:var(--mm-accent);color:#fff}
 .mm-explorer{margin-top:14px}
-.mm-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) minmax(140px,220px) auto;gap:9px;margin:12px 0}
+.mm-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin:12px 0}
 .mm-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .mm-file{display:flex;flex-direction:column;gap:8px;border:1px solid var(--mm-border);border-radius:12px;padding:12px;background:var(--mm-card);min-width:0}
 .mm-file-top{display:flex;align-items:center;gap:9px;min-width:0}
@@ -59,7 +59,7 @@
 @media(max-width:600px){.mm-destinations{grid-template-columns:1fr}.mm-toolbar{grid-template-columns:1fr}.mm-main{padding-top:18px}}
 html[data-torito-tema="oscuro"] body{--mm-bg:#10151d;--mm-card:#171f2a;--mm-text:#e8edf5;--mm-muted:#aab6c6;--mm-border:#344153;--mm-soft:#3b2b20}
 html[data-torito-tema="oscuro"] .mm-note{background:#392e19;color:#f5d28a}
-html[data-torito-tema="oscuro"] .mm-file-icon{background:#49301f;color:#ffc18e}
+html[data-torito-tema="oscuro"] .mm-file-icon{background:#49301f;color:#ffc18e}\nhtml[data-torito-tema="oscuro"] .mm-field textarea{background:var(--mm-card);color:var(--mm-text);border-color:var(--mm-border)}\n.mm-tags{display:flex;gap:5px;flex-wrap:wrap}.mm-tag{font-size:10px;padding:4px 7px;border-radius:999px;background:var(--mm-soft);color:var(--mm-text)}.mm-file-meta{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
@@ -82,6 +82,15 @@ html[data-torito-tema="oscuro"] .mm-file-icon{background:#49301f;color:#ffc18e}
 <p class="mm-help">Elegí uno o varios archivos y uno o ambos destinos. La nube TORITO guarda la ficha y las referencias; el archivo binario se copia al USB/SSD.</p>
 <label class="mm-field">Archivos<input id="mmUploadFiles" type="file" multiple accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.odt,.ods,.zip"></label>
 <label class="mm-field">División asociada<select id="mmCategory"></select></label>
+<label class="mm-field">Actividad<select id="mmActivity"><option value="">Sin actividad específica</option><option>Entrenamiento</option><option>Partido</option><option>Gimnasio</option><option>Evaluación</option><option>Reunión</option><option>Otro</option></select></label>
+<div class="mm-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0">
+<label class="mm-field">Jugadoras (nombres o IDs)<input id="mmPlayers" placeholder="Separá cada referencia con coma"></label>
+<label class="mm-field">Ejercicios (nombres o IDs)<input id="mmExercises" placeholder="Separá cada referencia con coma"></label>
+<label class="mm-field">Entrenamientos (fecha, nombre o ID)<input id="mmTrainings" placeholder="Separá cada referencia con coma"></label>
+<label class="mm-field">Partidos (rival, fecha o ID)<input id="mmMatches" placeholder="Separá cada referencia con coma"></label>
+</div>
+<label class="mm-field">Colección<input id="mmCollection" list="mmCollectionOptions" placeholder="Ej.: Pretemporada 2027"><datalist id="mmCollectionOptions"></datalist></label>
+<label class="mm-field">Comentario técnico<textarea id="mmTechnicalComment" rows="2" placeholder="Contexto, consigna o corrección técnica…"></textarea></label>
 <div class="mm-destinations">
 <label class="mm-destination"><input id="mmSaveCloud" type="checkbox" checked><span>Nube TORITO<small>Ficha, categoría y referencias en Firestore; no almacena el archivo pesado.</small></span></label>
 <label class="mm-destination"><input id="mmSaveUsb" type="checkbox"><span>USB / SSD<small>Copia física en la carpeta correspondiente del dispositivo.</small></span></label>
@@ -107,9 +116,14 @@ html[data-torito-tema="oscuro"] .mm-file-icon{background:#49301f;color:#ffc18e}
 <button class="mm-tab" data-source="usb" type="button" role="tab" aria-selected="false">USB / SSD</button>
 </div>
 <div class="mm-toolbar">
-<input class="mm-search" id="mmSearch" type="search" placeholder="Buscar por nombre…">
+<input class="mm-search" id="mmSearch" type="search" placeholder="Buscar nombre, etiquetas o comentario…">
 <select class="mm-search" id="mmType"><option value="">Todos los tipos</option><option value="image">Imágenes</option><option value="video">Videos</option><option value="audio">Audio</option><option value="pdf">PDF</option><option value="document">Documentos</option></select>
 <button class="mm-button" id="mmRefresh" type="button">Actualizar lista</button>
+<input class="mm-search" id="mmDateFrom" type="date" aria-label="Desde">
+<input class="mm-search" id="mmDateTo" type="date" aria-label="Hasta">
+<select class="mm-search" id="mmFilterCategory"><option value="">Todas las divisiones</option></select>
+<select class="mm-search" id="mmFilterActivity"><option value="">Todas las actividades</option><option>Entrenamiento</option><option>Partido</option><option>Gimnasio</option><option>Evaluación</option><option>Reunión</option><option>Otro</option></select>
+<select class="mm-search" id="mmFilterCollection"><option value="">Todas las colecciones</option></select>
 </div>
 <div class="mm-breadcrumb" id="mmBreadcrumb"></div>
 <div class="mm-files" id="mmFiles"><div class="mm-empty">Cargando archivos…</div></div>
