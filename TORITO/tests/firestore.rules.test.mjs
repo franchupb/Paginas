@@ -397,3 +397,14 @@ test("las jugadoras no pueden leer datos privados de otras jugadoras ni listados
   await assertFails(getDoc(doc(db, "torito_psicologia", "psico-primera")));
   await assertFails(getDocs(collection(db, "torito_psicologia")));
 });
+
+
+test("planificación exige revisión global incremental en el servidor", async () => {
+  const admin = env.authenticatedContext("admin-uid").firestore();
+  const ref = doc(admin, "torito_planificacion_categoriasTORITO", "primera");
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: {} } }));
+  await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: {} }, _syncRevision: 1 }));
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 2 } }, _syncRevision: 1 }));
+  await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 3 } }, _syncRevision: 3 }));
+  await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: { valor: 4 } }, _syncRevision: 2 }));
+});
