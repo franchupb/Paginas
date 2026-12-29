@@ -1424,6 +1424,34 @@ const actual = normalizarArchivo(ARCHIVO_ACTUAL);
     sidebar.appendChild(bloque);
   });
 
+  // La navegación se ajusta al permiso real del perfil, no solo al nombre de usuario.
+  // Para jugadoras se conserva la lista de páginas permitidas por TORITO-permisos.js.
+  function aplicarRestriccionesNavegacion(perfil) {
+    if (perfil?.rol !== "jugadora") return;
+    const permitidas = new Set([
+      "torito-pagina principal.html",
+      "torito-jugadoras.html",
+      "torito-asistencia.html",
+      "torito-calendario.html",
+      "torito-gimnasio.html",
+      "torito-partidos.html",
+      "torito-testeos.html",
+      "torito-tiempos.html",
+      "torito-pruebas.html",
+      "torito-encuestas.html",
+      "torito-estadisticas.html"
+    ]);
+    sidebar.querySelectorAll(".submenu a").forEach(link => {
+      const destino = decodeURIComponent((link.getAttribute("href") || "").split("?")[0]).toLowerCase();
+      if (!permitidas.has(destino)) link.remove();
+    });
+    sidebar.querySelectorAll(".grupo-menu").forEach(grupo => {
+      if (!grupo.querySelector(".submenu a")) grupo.remove();
+    });
+  }
+  if (window.TORITO_PERMISOS) aplicarRestriccionesNavegacion(window.TORITO_PERMISOS);
+  window.addEventListener("torito-permisos-listos", event => aplicarRestriccionesNavegacion(event.detail), { once: true });
+
   // Configuración y reinicio de temporada: solo visible para administradores.
   function aplicarVisibilidadConfiguracion(perfil) {
     if (perfil?.rol === "admin") return;
