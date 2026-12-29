@@ -168,7 +168,7 @@ async function aplicar() {
         const original = item.original || {};
         const actual = { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null };
         if (Object.keys(actual).some(key => actual[key] !== original[key])) throw new Error(item.nombre + "/" + item.id + " cambió desde el análisis. Se detuvo la migración.");
-        const revisionCollections = ["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento"];
+        const revisionCollections = ["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"];
         const cambios = { categoria: item.categoria };
         if (revisionCollections.includes(item.nombre)) {
           const revision = Number.isInteger(data._syncRevision) && data._syncRevision >= 0 ? data._syncRevision : 0;
