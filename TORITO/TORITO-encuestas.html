@@ -765,6 +765,10 @@ a {
   }
 }
 
+
+.nota-almacenamiento-encuestas{margin:0 0 14px;color:var(--gris-texto);font-size:11px;line-height:1.45}
+html[data-torito-tema="oscuro"] .nota-almacenamiento-encuestas{color:var(--text-secondary,#aeb8c5)}
+
 /* Gestión ampliada de encuestas: seguimiento, privacidad y plantillas */
 .panel-gestion-encuestas{margin-top:22px}
 .panel-gestion-encuestas h3{margin:0 0 14px;font-size:18px}
@@ -920,6 +924,7 @@ html[data-torito-tema="oscuro"] .form-group textarea{background:var(--bg-canvas,
     </div>
     <section class="panel panel-gestion-encuestas" id="panelSeguimientoEncuestas" hidden>
       <h3>Seguimiento e historial de participación</h3>
+      <p class="nota-almacenamiento-encuestas">Los datos de este módulo se conservan en el almacenamiento local del navegador. Los permisos por rol y categoría filtran la interfaz, pero no reemplazan reglas de seguridad del servidor.</p>
       <div id="resumenSeguimientoEncuestas"></div>
       <div id="historialEncuestas"></div>
     </section>
@@ -1520,7 +1525,7 @@ function renderizarCalendarioSemana() {
       card.className = "encuesta-card";
 
       let yaRespondida = (respuestas[enc.id] && respuestas[enc.id][usuarioGuardado]) || (enc.privacidad==="anonima" && encuestasAnonimasRespondidasSesion.has(enc.id));
-      let btnBorrarEncHtml = (esFran || esToto) ? `<button class="btn-eliminar-encuesta" title="Eliminar encuesta" onclick="eliminarEncuesta('${division}', '${dia.id}', '${enc.id}')">&times;</button>` : '';
+      let btnBorrarEncHtml = permisoGestionEncuestas() ? `<button class="btn-eliminar-encuesta" title="Eliminar encuesta" onclick="eliminarEncuesta('${division}', '${dia.id}', '${enc.id}')">&times;</button>` : '';
 
       card.innerHTML = `
         <div class="encuesta-card-header">
@@ -1548,7 +1553,7 @@ function renderizarCalendarioSemana() {
   });
 
   // Si es técnico o administrador, renderizar el panel de estadísticas consolidadas
-  if (esFran || esToto) {
+  if (permisoLecturaSeguimientoEncuestas() && categoriaPermitidaEncuestas(division)) {
     renderizarPanelTecnico(division, diasDivision, respuestas);
   } else {
     document.getElementById("panelResultadosTecnicoContainer").innerHTML = "";
@@ -1973,11 +1978,11 @@ function enviarRespuestaEncuesta(event) {
   if(privacidad==="anonima"){
     if(!Array.isArray(respuestas[encuestaActivaId].__anonimas))respuestas[encuestaActivaId].__anonimas=[];
     respuestas[encuestaActivaId].__anonimas.push({...datosRespuesta});
-    encuestasAnonimasRespondidasSesion.add(encuestaActivaId);
   }else{
     respuestas[encuestaActivaId][usuarioGuardado]=datosRespuesta;
   }
   if(!guardarRespuestas(respuestas)){alert("No se pudo guardar la respuesta en este dispositivo.");return;}
+  if(privacidad==="anonima")encuestasAnonimasRespondidasSesion.add(encuestaActivaId);
   const historial=leerColeccionEncuestas(CLAVE_HISTORIAL_ENCUESTAS,[]);
   historial.push({
     id:"respuesta_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),
