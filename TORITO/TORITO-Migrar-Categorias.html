@@ -102,10 +102,10 @@ function revisarDocumento(nombre, id, data) {
   const inferida = actual || legacy || inferirDesdeId(id);
   if (actual && legacy && actual !== legacy) return { conflicto: true, detalle: nombre + "/" + id + " · categoria=" + actual + " · division=" + legacy };
   if (actual) {
-    if (String(data.categoria) !== actual) return { cambio: { nombre, id, categoria: actual, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null } } };
+    if (String(data.categoria) !== actual) return { cambio: { nombre, id, categoria: actual, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
     return { ok: true };
   }
-  if (inferida) return { cambio: { nombre, id, categoria: inferida, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null } } };
+  if (inferida) return { cambio: { nombre, id, categoria: inferida, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
   return { conflicto: true, detalle: nombre + "/" + id + " · no se pudo identificar una categoría" };
 }
 async function analizar() {
@@ -164,9 +164,15 @@ async function aplicar() {
         if (!current.cambio) return "omitido";
         if (current.cambio.categoria !== item.categoria) throw new Error(item.nombre + "/" + item.id + " cambió de categoría después del análisis.");
         const original = item.original || {};
-        const actual = { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null };
+        const actual = { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null };
         if (Object.keys(actual).some(key => actual[key] !== original[key])) throw new Error(item.nombre + "/" + item.id + " cambió desde el análisis. Se detuvo la migración.");
-        tx.update(referencia, { categoria: item.categoria });
+        const revisionCollections = ["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento"];
+        const cambios = { categoria: item.categoria };
+        if (revisionCollections.includes(item.nombre)) {
+          const revision = Number.isInteger(data._syncRevision) && data._syncRevision >= 0 ? data._syncRevision : 0;
+          cambios._syncRevision = revision + 1;
+        }
+        tx.update(referencia, cambios);
         return "aplicado";
       });
       if (resultado === "aplicado") aplicados++; else omitidos++;
