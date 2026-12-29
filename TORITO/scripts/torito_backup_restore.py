@@ -163,7 +163,7 @@ class FirestoreREST:
                     continue
                 visited.add(collection_path)
                 for document in self.list_documents(collection_path):
-                    document_exists = bool(document.get("createTime") or document.get("updateTime") or "fields" in document)
+                    document_exists = bool(document.get("createTime") or document.get("updateTime"))
                     if document_exists:
                         yield collection_path, document
                     document_name = document.get("name", "")
