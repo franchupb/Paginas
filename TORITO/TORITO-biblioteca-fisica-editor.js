@@ -70,19 +70,19 @@ function drawObject(ctx,o) {
   else if(o.type==="ball"){ctx.beginPath();ctx.arc(0,0,w/2,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-w*.25,-h*.1);ctx.lineTo(0,-h*.28);ctx.lineTo(w*.24,-h*.08);ctx.lineTo(w*.12,h*.22);ctx.lineTo(-w*.17,h*.2);ctx.closePath();ctx.stroke()}
   ctx.restore();
 }
-function renderPhysicalBoard(target,backgroundOverride,objectsOverride) {
+function renderPhysicalBoard(target,backgroundOverride,objectsOverride,paperMode=false) {
   const canvas=target||cv,ctx=canvas.getContext("2d");
   if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  if(typeof drawBoardBackground==="function"&&drawBoardBackground(ctx,"fisica",backgroundOverride)){/* fondo cargado */}else{ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}
-  if(canvas===cv){
+  if(typeof drawBoardBackground==="function"&&drawBoardBackground(ctx,"fisica",backgroundOverride)){/* Se conserva íntegramente la imagen de fondo del usuario. */}else{ctx.fillStyle=canvas===cv&&!paperMode?"#111a25":"#ffffff";ctx.fillRect(0,0,W,H)}
+  if(canvas===cv&&!paperMode){
     // Cuadrícula fina de 100 × 100 unidades y líneas principales cada 10.
     ctx.save();ctx.lineWidth=1;
-    for(let i=0;i<=100;i++){const x=i*W/100,y=i*H/100;ctx.strokeStyle=i%10===0?"#d8dee8":"#edf0f4";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    for(let i=0;i<=100;i++){const x=i*W/100,y=i*H/100;ctx.strokeStyle=i%10===0?"#40536a":"#26364a";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
     ctx.restore();
   }
   (objectsOverride||boards.fisica||[]).forEach(o=>drawObject(ctx,o));
-  if(canvas===cv){
+  if(canvas===cv&&!paperMode){
     selected().forEach(o=>{const b=selectedBounds(o);ctx.save();ctx.strokeStyle="#f47721";ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(b.x-5,b.y-5,b.w+10,b.h+10);ctx.setLineDash([]);ctx.fillStyle="#fff";ctx.strokeStyle="#f47721";ctx.fillRect(b.x+b.w-5,b.y+b.h-5,10,10);ctx.strokeRect(b.x+b.w-5,b.y+b.h-5,10,10);ctx.restore()});
     if(guides.length){ctx.save();ctx.strokeStyle="#0ea5e9";ctx.lineWidth=1;ctx.setLineDash([5,5]);guides.forEach(g=>{ctx.beginPath();if(g.axis==="x"){ctx.moveTo(g.value,0);ctx.lineTo(g.value,H)}else{ctx.moveTo(0,g.value);ctx.lineTo(W,g.value)}ctx.stroke()});ctx.restore()}
   }
@@ -203,10 +203,16 @@ window.addEventListener("keydown",e=>{
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){e.preventDefault();addAction("duplicate")}
  else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();addAction("delete")}
 });
+window.TORITO_RENDER_FISICA=renderPhysicalBoard;
 const originalSetTab=window.setTab;
-if(typeof originalSetTab==="function")window.setTab=function(name){originalSetTab(name);if(name==="fisica")requestAnimationFrame(renderPhysicalBoard)};
+if(typeof originalSetTab==="function")window.setTab=function(name){originalSetTab(name);if(name==="fisica")requestAnimationFrame(()=>{renderPhysicalBoard();cv.dispatchEvent(new Event("torito-board-visible"))})};
+const boardHost=cv.parentElement;
+if("ResizeObserver" in window&&boardHost){const boardObserver=new ResizeObserver(()=>{if(!$p("view-fisica")?.hidden)renderPhysicalBoard()});boardObserver.observe(boardHost)}
 const oldReset=window.resetForm;if(typeof oldReset==="function")window.resetForm=function(k){oldReset(k);if(k==="fisica"){setSelection([]);renderPhysicalBoard()}};
 const oldEdit=window.editRecord;if(typeof oldEdit==="function")window.editRecord=function(r){oldEdit(r);if(r?.areaKey==="fisica"){setSelection([]);renderPhysicalBoard()}};
 chooseTool("select");
 renderPhysicalBoard();
+// La interfaz trabaja sobre fondo oscuro; la impresión física conserva papel blanco.
+window.addEventListener("beforeprint",()=>renderPhysicalBoard(cv,undefined,undefined,true));
+window.addEventListener("afterprint",()=>renderPhysicalBoard());
 })();
