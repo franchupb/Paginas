@@ -44,6 +44,27 @@ class FirestoreRestoreRoundTripTests(unittest.TestCase):
         self.assertEqual(restored_root["fields"]["revision"]["integerValue"], "1")
         self.assertEqual(restored_child["fields"]["nombre"]["stringValue"], "registro original")
 
+    def test_walk_finds_subcollection_under_missing_parent(self):
+        class NoAuth:
+            def token(self):
+                return ""
+
+        project = "torito-walk-test"
+        firestore = MODULE.FirestoreREST(project, NoAuth())
+        parent_name = f"projects/{project}/databases/(default)/documents/backup_walk_test/parent"
+        child_name = parent_name + "/items/child-1"
+        firestore.request(firestore.root + ":commit", {
+            "writes": [
+                {"update": {"name": parent_name, "fields": {"marker": {"stringValue": "parent"}}}},
+                {"update": {"name": child_name, "fields": {"value": {"stringValue": "retained"}}}}
+            ]
+        })
+        firestore.request(firestore.root + ":commit", {"writes": [{"delete": parent_name}]})
+        firestore.read_time = ""
+        found = [(path, document["name"]) for path, document in firestore.walk()]
+        self.assertIn(("backup_walk_test/parent/items", child_name), found)
+        self.assertNotIn(("backup_walk_test", parent_name), found)
+
 
 if __name__ == "__main__":
     unittest.main()
