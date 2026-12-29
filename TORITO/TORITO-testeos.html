@@ -4178,6 +4178,11 @@ window.guardarPlanillaEnBiblioteca=async function(){
     return;
   }
 
+  const validacion=validarPlanillaTesteos(false);
+  if(validacion.duplicados||validacion.unidades){
+    estado.textContent="Corregí los duplicados y las unidades antes de guardar la evaluación.";
+    cambiarPestana("protocolos");validarPlanillaTesteos(true);return;
+  }
   const clave=obtenerClavePlanilla(division,periodo);
   const ahora=new Date().toISOString();
 
@@ -5160,6 +5165,121 @@ function renderizarProtocolosTesteos(){
   const protocolos=Object.values(obtenerProtocolosTesteos()).filter(item=>puedeVerCategoriaTesteos(item.categoria));
   contenedor.innerHTML=protocolos.length?protocolos.map(item=>'<article class="testeos-item"><div><strong>'+escapeHTML(item.nombre)+'</strong><small>'+escapeHTML(item.categoria)+' · Unidad: '+escapeHTML(item.unidad)+' · Criterio: '+escapeHTML(item.criterio)+'</small></div><span class="testeos-badge">Protocolo</span></article>').join(""):'<div class="lista-sin-jugadoras">Todavía no hay protocolos personalizados. Se usan unidades predeterminadas.</div>';
 }
+
+
+/* =====================================================
+   VALIDACIÓN DE CALIDAD DE PLANILLAS
+===================================================== */
+function validarPlanillaTesteos(mostrar=true){
+  const errores={faltantes:[],duplicados:[],unidades:[]};
+  const division=document.getElementById("selectDivision")?.value||"";
+  const protocolos=obtenerProtocolosTesteos();
+  const ids=new Map(),nombres=new Map(),jugadoras=new Map();
+  (columnasActuales||[]).filter(col=>!col.esCalculadoIMC&&!col.esComp).forEach(col=>{
+    const id=String(col.id||"");
+    const claveNombre=normalizar((col.grupo||"")+"::"+(col.label||""));
+    if(ids.has(id))errores.duplicados.push("ID de prueba repetido: "+id);
+    else ids.set(id,true);
+    if(nombres.has(claveNombre))errores.duplicados.push("Prueba repetida: "+(col.grupo||"")+" · "+(col.label||id));
+    else nombres.set(claveNombre,true);
+  });
+  (jugadorasDivision||[]).forEach(nombre=>{
+    const clave=normalizar(nombre);
+    if(jugadoras.has(clave))errores.duplicados.push("Jugadora duplicada en el plantel: "+nombre);
+    else jugadoras.set(clave,true);
+  });
+  (columnasActuales||[]).filter(col=>!col.esCalculadoIMC&&!col.esComp).forEach(col=>{
+    const protocolo=protocolos[claveProtocoloTesteos(division,col.id)];
+    const unidad=protocolo?.unidad||col.unidad||unidadPredeterminadaTesteos(col);
+    const cantidad=obtenerCantidadIntentos(col);
+    (jugadorasDivision||[]).forEach(nombre=>{
+      for(let intento=1;intento<=cantidad;intento++){
+        const valor=obtenerValorIntento(valoresActuales,nombre,col,intento);
+        if(!valorCargado(valor)){
+          errores.faltantes.push(nombre+" · "+col.label+" · "+(cantidad>1?"Intento "+intento:"Resultado"));
+          continue;
+        }
+        const texto=String(valor).trim();
+        if(unidad==="texto"||col.grupo==="POSTURAL"||col.esCalculadoIMC)continue;
+        const coincidencia=texto.match(/^[-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+)\s*([a-zA-Z%°/²]+)?$/);
+        if(!coincidencia){
+          errores.unidades.push(nombre+" · "+col.label+": valor no numérico para unidad "+unidad);
+          continue;
+        }
+        const sufijo=(coincidencia[1]||"").toLowerCase();
+        if(sufijo){
+          const aliases={seg:"s",segundo:"s",segundos:"s",sec:"s",secs:"s",metros:"m",metro:"m",centimetros:"cm",centimetro:"cm",kgs:"kg",kilogramos:"kg",kilogramo:"kg",repeticiones:"reps",rep:"reps",reps:"reps",porcentaje:"%"};
+          const unidadLeida=aliases[sufijo]||sufijo;
+          if(unidadLeida!==unidad.toLowerCase())errores.unidades.push(nombre+" · "+col.label+": se ingresó "+unidadLeida+" y el protocolo exige "+unidad);
+        }
+      }
+    });
+  });
+  const resultado={faltantes:errores.faltantes.length,duplicados:errores.duplicados.length,unidades:errores.unidades.length,detalle:errores};
+  if(mostrar){
+    const contenedor=document.getElementById("resultadoValidacionTesteos");
+    if(contenedor){
+      const total=resultado.faltantes+resultado.duplicados+resultado.unidades;
+      const detalle=[...errores.duplicados,...errores.unidades,...errores.faltantes.slice(0,12)];
+      contenedor.innerHTML='<div class="testeos-validacion"><div><strong>'+resultado.faltantes+'</strong><small>Resultados faltantes</small></div><div><strong>'+resultado.duplicados+'</strong><small>Duplicados</small></div><div><strong>'+resultado.unidades+'</strong><small>Unidades incorrectas</small></div></div><div class="'+(resultado.duplicados||resultado.unidades?"testeos-aviso":"ayuda-editor")+'">'+(total?'Se encontraron incidencias. '+(resultado.faltantes?'Los faltantes se informan pero no bloquean el guardado parcial.':''):'No se detectaron faltantes, duplicados ni unidades incompatibles.')+(detalle.length?'<ul>'+detalle.slice(0,20).map(item=>'<li>'+escapeHTML(item)+'</li>').join("")+'</ul>':"")+'</div>';
+    }
+  }
+  return resultado;
+}
+
+/* =====================================================
+   INFORME CONSOLIDADO DE TEMPORADA
+===================================================== */
+window.generarInformeTemporadaTesteos=function(){
+  const desde=document.getElementById("temporadaDesde").value;
+  const hasta=document.getElementById("temporadaHasta").value;
+  const categoria=document.getElementById("temporadaCategoria").value;
+  if(desde&&hasta&&desde>hasta){alert("La fecha inicial no puede ser posterior a la fecha final.");return;}
+  const mapa=new Map();
+  const incorporar=item=>{
+    if(!item||!Array.isArray(item.columnas)||!item.valores)return;
+    if(!puedeVerCategoriaTesteos(item.division))return;
+    if(categoria&&normalizarCategoriaTesteos(categoria)!==normalizarCategoriaTesteos(item.division))return;
+    const marca=item.fechaGuardado||item.ultimaActualizacion||"";
+    const fecha=String(marca).slice(0,10);
+    if(desde&&fecha&&fecha<desde)return;
+    if(hasta&&fecha&&fecha>hasta)return;
+    const clave=item.clave||obtenerClavePlanilla(item.division,item.mes||"");
+    const anterior=mapa.get(clave);
+    const anteriorFecha=anterior?.fechaGuardado||anterior?.ultimaActualizacion||"";
+    if(!anterior||String(marca)>=String(anteriorFecha))mapa.set(clave,{...item,clave});
+  };
+  (planillasOperativas||[]).forEach(incorporar);
+  (planillasBiblioteca||[]).forEach(incorporar);
+  const planillas=[...mapa.values()];
+  const resultados=new Map();
+  let totalRegistros=0,planteles=new Set();
+  planillas.forEach(item=>{
+    (item.jugadoras||Object.keys(item.valores||{})).forEach(nombre=>planteles.add(item.division+"::"+nombre));
+    (item.columnas||[]).filter(col=>!col.esComp&&!col.esCalculadoIMC).forEach(col=>{
+      const key=normalizarCategoriaTesteos(item.division)+"::"+col.id;
+      if(!resultados.has(key))resultados.set(key,{categoria:item.division,grupo:col.grupo||"Otros",nombre:col.label||col.id,criterio:col.criterio||"ninguno",unidad:col.unidad||unidadPredeterminadaTesteos(col),valores:[],jugadoras:new Set(),planillas:0});
+      const resumen=resultados.get(key);resumen.planillas++;
+      const nombres=item.jugadoras||Object.keys(item.valores||{});
+      nombres.forEach(nombre=>{
+        const cantidad=obtenerCantidadIntentos(col);
+        const valores=Array.from({length:cantidad},(_,i)=>numero(obtenerValorIntento(item.valores||{},nombre,col,i+1))).filter(n=>n!==null);
+        if(!valores.length)return;
+        const mejor=resumen.criterio==="menor"?Math.min(...valores):Math.max(...valores);
+        resumen.valores.push(mejor);resumen.jugadoras.add(nombre);totalRegistros+=valores.length;
+      });
+    });
+  });
+  const ordenados=[...resultados.values()].sort((a,b)=>normalizar(a.categoria).localeCompare(normalizar(b.categoria))||normalizar(a.grupo).localeCompare(normalizar(b.grupo))||normalizar(a.nombre).localeCompare(normalizar(b.nombre)));
+  const contenedor=document.getElementById("informeTemporadaTesteos");
+  if(!planillas.length){contenedor.innerHTML='<div class="lista-sin-jugadoras">No hay planillas guardadas dentro del período y las categorías seleccionadas.</div>';return;}
+  const filas=ordenados.map(item=>{
+    const promedio=item.valores.length?item.valores.reduce((a,b)=>a+b,0)/item.valores.length:null;
+    const mejor=item.valores.length?(item.criterio==="menor"?Math.min(...item.valores):Math.max(...item.valores)):null;
+    return '<tr><td>'+escapeHTML(item.categoria)+'</td><td>'+escapeHTML(item.grupo+" · "+item.nombre)+'</td><td>'+item.planillas+'</td><td>'+item.jugadoras.size+'</td><td>'+(promedio===null?"—":escapeHTML(formatear(promedio))+" "+escapeHTML(item.unidad))+'</td><td>'+(mejor===null?"—":escapeHTML(formatear(mejor))+" "+escapeHTML(item.unidad))+'</td></tr>';
+  }).join("");
+  contenedor.innerHTML='<div class="testeos-validacion"><div><strong>'+planillas.length+'</strong><small>Planillas consolidadas</small></div><div><strong>'+planteles.size+'</strong><small>Registros de jugadoras/categoría</small></div><div><strong>'+totalRegistros+'</strong><small>Mediciones numéricas</small></div></div><div class="testeos-tabla-wrap" style="margin-top:12px"><table class="testeos-tabla"><thead><tr><th>Categoría</th><th>Prueba</th><th>Planillas</th><th>Jugadoras</th><th>Promedio de mejores</th><th>Mejor resultado</th></tr></thead><tbody>'+filas+'</tbody></table></div><div class="ayuda-editor">Período: '+escapeHTML(desde||"inicio del historial")+' a '+escapeHTML(hasta||"último registro")+'. El informe consolida la mejor medición de cada jugadora por planilla, respetando el criterio mayor/menor configurado. No modifica los históricos.</div>';
+};
 
 /* =====================================================
    INICIALIZACIÓN
