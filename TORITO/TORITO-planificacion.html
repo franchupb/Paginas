@@ -3131,7 +3131,7 @@ window.firebasePlanificacionReady = (async () => {
     exigirCategoriaLecturaPlanificacion(categoria);
     const consulta = query(
       collection(db, "torito_testeos_torito"),
-      where("division", "==", categoria)
+      where("categoria", "==", categoria)
     );
     const snapshot = await getDocs(consulta);
     return snapshot.docs.map(documento => documento.data());
