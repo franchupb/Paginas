@@ -72,11 +72,33 @@ class FirestoreREST:
         self.read_time = ""
 
     def establish_snapshot(self) -> str:
-        data = self.request(self.root + "/usuarios?pageSize=1")
-        self.read_time = data.get("readTime", "")
+        responses = self.request_stream(self.root + ":runQuery", {
+            "structuredQuery": {"from": [{"collectionId": "usuarios"}], "limit": 1}
+        })
+        self.read_time = next((item.get("readTime", "") for item in responses if item.get("readTime")), "")
         if not self.read_time:
             raise BackupError("Firestore no devolvió readTime; se cancela para evitar un respaldo sin snapshot consistente.")
         return self.read_time
+
+    def request_stream(self, url: str, body: dict) -> list[dict]:
+        payload = json.dumps(body).encode("utf-8")
+        req = Request(url, data=payload, method="POST")
+        if not self.emulator:
+            req.add_header("Authorization", "Bearer " + self.gcloud.token())
+        req.add_header("Content-Type", "application/json")
+        try:
+            with urlopen(req, timeout=120) as response:
+                raw = response.read().decode("utf-8")
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")
+            raise BackupError(f"Firestore API respondió HTTP {exc.code}: {detail[:1500]}") from exc
+        except (URLError, TimeoutError) as exc:
+            raise BackupError(f"No se pudo conectar con Firestore: {exc}") from exc
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, list) else [parsed]
+        except json.JSONDecodeError:
+            return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
     def request(self, url: str, body: dict | None = None) -> dict:
         payload = None if body is None else json.dumps(body).encode("utf-8")
