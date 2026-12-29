@@ -31,13 +31,20 @@ class BackupVerificationTests(unittest.TestCase):
             "bucket": "torito-56078.appspot.com",
             "firestore": {
                 "documents": 1, "collectionsAndSubcollections": 1,
+                "counts": {"torito_jugadoras": 1},
                 "file": "firestore/documents.jsonl",
                 "sha256": MODULE.sha256_file(docs)
             },
             "storage": {
-                "objects": 1, "inventory": "storage/inventory.json",
+                "objects": 1, "totalBytes": 10,
+                "inventory": "storage/inventory.json",
                 "inventorySha256": MODULE.sha256_file(inventory_path),
                 "localObjectsDirectory": "storage/objects"
+            },
+            "verification": {
+                "firestoreFileHashCalculated": True,
+                "storageObjectNamesAndSizesMatched": True,
+                "storageObjectChecksumsMatched": True
             }
         }
         (root / "backup-verification.json").write_text(json.dumps(manifest), encoding="utf-8")
