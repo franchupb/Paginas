@@ -247,10 +247,12 @@ service cloud.firestore {
     match /torito_jugadoras/{id} {
       // Las transacciones leen primero el ID nuevo. Permitir comprobar que todavía no existe no expone documentos de otras categorías.
       // El plantel contiene datos personales: las cuentas de jugadora no consultan el listado completo.
-      allow get: if (staffCanReadPrivateRecords(profileData()) &&
+      allow get: if staffCanReadPrivateRecords(profileData()) &&
         (canGetCategoryDocument(id, resource.data) ||
-        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id)))) ||
-        (playerProfile(profileData()) && profileData().get('jugadoraId', '') == id && canGetCategoryDocument(id, resource.data));
+        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id))));
+      allow get: if playerProfile(profileData()) &&
+        profileData().get('jugadoraId', '') == id &&
+        canGetCategoryDocument(id, resource.data);
       allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
