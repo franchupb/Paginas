@@ -46,6 +46,9 @@ before(async () => {
     await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra"), {
       sessionId: "live-session-1", jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", categoria: "Primera", tiemposPorBloque: [13.2], _syncRevision: 1
     });
+    await setDoc(doc(db, "torito_tiempos_live", "live-session-revision-test"), {
+      categoria: "Primera", estado: "running", modoVista: "en_vivo", bloqueActual: 1, totalBloques: 2, _syncRevision: 1
+    });
     await setDoc(doc(db, "usuarios", "inactivo-uid"), {
       activo: false, usuario: "inactivo", rol: "editor",
       categorias: ["Primera"], puedeEditar: true
@@ -299,6 +302,21 @@ test("Fran administrador puede consultar todas las divisiones del índice multim
   assert.equal(snap.size, 3);
 });
 
+
+test("el cuerpo técnico puede recuperar sesiones y jugadoras de su categoría", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const sessions = await assertSucceeds(getDocs(query(collection(db, "torito_tiempos_live"), where("categoria", "==", "Primera"))));
+  assert.equal(sessions.size, 2);
+  const players = await assertSucceeds(getDocs(collection(db, "torito_tiempos_live", "live-session-1", "jugadoras")));
+  assert.equal(players.size, 2);
+});
+
+test("una revisión obsoleta no puede sobrescribir una sesión desde otro dispositivo", async () => {
+  const db = env.authenticatedContext("liana-uid").firestore();
+  const ref = doc(db, "torito_tiempos_live", "live-session-revision-test");
+  await assertSucceeds(updateDoc(ref, { estado: "paused", _syncRevision: 2 }));
+  await assertFails(updateDoc(ref, { estado: "running", _syncRevision: 2 }));
+});
 
 test("la jugadora solo puede leer su propio documento de tiempos en vivo", async () => {
   const db = env.authenticatedContext("player-uid").firestore();
