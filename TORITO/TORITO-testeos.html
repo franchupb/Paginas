@@ -1900,6 +1900,35 @@ a{text-decoration:none;color:inherit}
     max-height:none;
   }
 }
+
+/* =====================================================
+   PROGRAMACIÓN, PROTOCOLOS Y CONTROL DE CALIDAD
+===================================================== */
+.testeos-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.testeos-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;align-items:end}
+.testeos-campo label{display:block;margin-bottom:5px;color:#777;font-size:9px;font-weight:900}
+.testeos-campo input,.testeos-campo select,.testeos-campo textarea{width:100%;min-height:37px;padding:8px 10px;border:1px solid #e1e4e8;border-radius:7px;background:#fff;color:#292929;font-size:10px}
+.testeos-campo textarea{min-height:72px;resize:vertical}
+.testeos-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.testeos-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e6e8eb;border-radius:9px;background:#fff}
+.testeos-item strong{display:block;font-size:10px}
+.testeos-item small{display:block;margin-top:4px;color:#888;font-size:8px;line-height:1.45}
+.testeos-badge{display:inline-flex;padding:4px 7px;border-radius:20px;background:#eef2f6;color:#526174;font-size:8px;font-weight:900}
+.testeos-aviso{margin-top:10px;padding:10px;border-radius:8px;background:#fff7e8;color:#875a12;font-size:9px;line-height:1.5}
+.testeos-validacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+.testeos-validacion>div{padding:10px;border:1px solid #e6e8eb;border-radius:8px;background:#fafbfc}
+.testeos-validacion strong{display:block;font-size:17px}
+.testeos-validacion small{display:block;margin-top:3px;color:#888;font-size:8px}
+.testeos-tabla-wrap{width:100%;overflow-x:auto}
+.testeos-tabla{width:100%;border-collapse:collapse;font-size:9px}
+.testeos-tabla th,.testeos-tabla td{padding:9px;text-align:left;border-bottom:1px solid #eceef0;white-space:nowrap}
+.testeos-tabla th{background:#f7f8fa;color:#777;font-size:8px;text-transform:uppercase}
+.testeos-acciones{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:760px){.testeos-extra-grid{grid-template-columns:1fr}.testeos-item{align-items:flex-start;flex-direction:column}}
+html[data-torito-tema="oscuro"] body :is(.testeos-item,.testeos-validacion>div,.testeos-tabla th,.testeos-tabla td,.testeos-campo input,.testeos-campo select,.testeos-campo textarea){background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body :is(.testeos-campo label,.testeos-item small,.testeos-validacion small,.testeos-tabla th){color:var(--text-secondary)!important}
+html[data-torito-tema="oscuro"] body .testeos-aviso{background:#3a3020!important;color:#f0d49a!important}
+
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -2159,11 +2188,64 @@ a{text-decoration:none;color:inherit}
       <button class="pestana" id="btnTabBiblioteca" onclick="cambiarPestana('biblioteca')">
         Biblioteca Test
       </button>
+      <button class="pestana" id="btnTabProgramacion" onclick="cambiarPestana('programacion')">Programación</button>
+      <button class="pestana" id="btnTabProtocolos" onclick="cambiarPestana('protocolos')">Protocolos e informe</button>
     </div>
 
     <!-- =================================================
          PESTAÑA CARGA
     ================================================== -->
+
+    
+    <section class="vista" id="vistaProgramacion">
+      <section class="panel">
+        <div class="cabecera-panel"><div><span class="kicker">CALENDARIO DE EVALUACIONES</span><h3>Programar un testeo</h3><p>La fecha también se refleja en el Calendario clásico de TORITO.</p></div></div>
+        <div class="testeos-form-grid">
+          <div class="testeos-campo"><label for="programacionFecha">Fecha</label><input id="programacionFecha" type="date"></div>
+          <div class="testeos-campo"><label for="programacionCategoria">Categoría</label><select id="programacionCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+          <div class="testeos-campo"><label for="programacionNombre">Evaluación</label><input id="programacionNombre" maxlength="100" placeholder="Ej. Evaluación inicial"></div>
+          <div class="testeos-campo"><label for="programacionArea">Área</label><select id="programacionArea"><option value="integral">Integral</option><option value="saltos">Saltos</option><option value="velocidad">Velocidad</option><option value="agilidad">Agilidad</option><option value="resistencia">Resistencia</option><option value="indices">Índices</option><option value="postural">Postural</option></select></div>
+          <div class="testeos-campo"><label for="programacionEstado">Estado</label><select id="programacionEstado"><option value="programada">Programada</option><option value="realizada">Realizada</option><option value="reprogramada">Reprogramada</option><option value="cancelada">Cancelada</option></select></div>
+          <button class="btn-principal" type="button" onclick="guardarProgramacionTesteos()">Guardar programación</button>
+        </div>
+        <div class="testeos-campo" style="margin-top:10px"><label for="programacionNotas">Observaciones</label><textarea id="programacionNotas" placeholder="Objetivo, lugar o indicaciones"></textarea></div>
+        <div id="estadoProgramacion" class="testeos-aviso" style="display:none"></div>
+      </section>
+      <section class="panel">
+        <div class="cabecera-panel"><div><h3>Evaluaciones programadas</h3><p>Listado por fecha y categoría. Podés abrir el día en Calendario o cargar la planilla.</p></div><span class="testeos-badge" id="contadorProgramacion">0</span></div>
+        <div class="testeos-lista" id="listaProgramacion"><div class="lista-sin-jugadoras">Todavía no hay evaluaciones programadas.</div></div>
+      </section>
+    </section>
+
+    <section class="vista" id="vistaProtocolos">
+      <div class="testeos-extra-grid">
+        <section class="panel">
+          <div class="cabecera-panel"><div><span class="kicker">ESTÁNDARES DE MEDICIÓN</span><h3>Protocolos y unidades</h3><p>Definí la unidad y el criterio válido para cada prueba de la categoría.</p></div></div>
+          <div class="testeos-form-grid">
+            <div class="testeos-campo"><label for="protocoloCategoria">Categoría</label><select id="protocoloCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+            <div class="testeos-campo"><label for="protocoloPrueba">Prueba</label><select id="protocoloPrueba"></select></div>
+            <div class="testeos-campo"><label for="protocoloUnidad">Unidad</label><select id="protocoloUnidad"><option value="s">Segundos (s)</option><option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option><option value="kg">Kilogramos (kg)</option><option value="reps">Repeticiones</option><option value="nivel">Nivel</option><option value="puntos">Puntos</option><option value="%">Porcentaje (%)</option><option value="texto">Texto / cualitativo</option></select></div>
+            <div class="testeos-campo"><label for="protocoloCriterio">Criterio</label><select id="protocoloCriterio"><option value="mayor">Mayor es mejor</option><option value="menor">Menor es mejor</option><option value="ninguno">Sin comparación</option></select></div>
+            <button class="btn-principal" type="button" onclick="guardarProtocoloTesteos()">Guardar protocolo</button>
+          </div>
+          <div id="listaProtocolos" class="testeos-lista"></div>
+        </section>
+        <section class="panel">
+          <div class="cabecera-panel"><div><span class="kicker">CONTROL DE CALIDAD</span><h3>Validar planilla actual</h3><p>Detecta faltantes, duplicados e incompatibilidad de unidades antes de cerrar la evaluación.</p></div></div>
+          <button class="btn-principal" type="button" onclick="validarPlanillaTesteos(true)">Validar resultados</button>
+          <div id="resultadoValidacionTesteos"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="cabecera-panel"><div><span class="kicker">CIERRE DE TEMPORADA</span><h3>Informe de temporada</h3><p>Consolida planillas conservadas y resultados por categoría, prueba y jugadora.</p></div><button class="btn-principal" type="button" onclick="generarInformeTemporadaTesteos()">Generar informe</button></div>
+        <div class="testeos-form-grid">
+          <div class="testeos-campo"><label for="temporadaDesde">Desde</label><input id="temporadaDesde" type="date"></div>
+          <div class="testeos-campo"><label for="temporadaHasta">Hasta</label><input id="temporadaHasta" type="date"></div>
+          <div class="testeos-campo"><label for="temporadaCategoria">Categoría</label><select id="temporadaCategoria"><option value="">Todas las permitidas</option><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+        </div>
+        <div id="informeTemporadaTesteos" style="margin-top:14px"></div>
+      </section>
+    </section>
 
     <section class="vista activa" id="vistaCarga">
 
