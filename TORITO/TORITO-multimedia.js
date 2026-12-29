@@ -9,6 +9,12 @@ const formatBytes=value=>{const n=Number(value)||0;if(n<1024)return n+" B";const
 const formatDate=value=>{try{const d=value?.toDate?value.toDate():new Date(value);return Number.isNaN(d.getTime())?"Fecha no disponible":d.toLocaleString("es-AR");}catch(_){return "Fecha no disponible";}};
 const fileIcon=file=>{const mime=String(file.mimeType||file.type||"").toLowerCase();if(mime.startsWith("image/"))return "▧";if(mime.startsWith("video/"))return "▶";if(mime.startsWith("audio/"))return "♫";if(mime==="application/pdf")return "PDF";return "▤";};
 const typeMatches=(file,filter)=>{if(!filter)return true;const mime=String(file.mimeType||file.type||"").toLowerCase();if(filter==="image")return mime.startsWith("image/");if(filter==="video")return mime.startsWith("video/");if(filter==="audio")return mime.startsWith("audio/");if(filter==="pdf")return mime==="application/pdf"||/\.pdf$/i.test(file.name||"");return !/^(image|video|audio)\//.test(mime)&&mime!=="application/pdf"&&!/\.pdf$/i.test(file.name||"");};
+const splitRefs=value=>String(value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,30);
+const fileDate=file=>{const value=file.createdAt||file.modifiedTime||file.lastModified||null;const d=value?.toDate?value.toDate():new Date(value||0);return Number.isNaN(d.getTime())?null:d;};
+const fileTags=file=>["jugadoras","ejercicios","entrenamientos","partidos"].flatMap(key=>(Array.isArray(file[key])?file[key]:[]).map(String));
+const searchableText=file=>[file.name,file.nombre,file.categoria,file.actividad,file.coleccion,file.comentarioTecnico,...fileTags(file)].join(" ").toLowerCase();
+function fillAdvancedFilters(){const categories=profile?.rol==="admin"?DIVISIONS:(profile?.categorias||[]).filter(x=>DIVISIONS.includes(x));$("mmFilterCategory").innerHTML='<option value="">Todas las divisiones</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");}
+function refreshCollections(){const values=[...new Set(cloudFiles.map(x=>String(x.coleccion||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));$("mmCollectionOptions").innerHTML=values.map(x=>'<option value="'+esc(x)+'"></option>').join("");$("mmFilterCollection").innerHTML='<option value="">Todas las colecciones</option>'+values.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");}
 
 let profile=null,source="cloud",cloudFiles=[],usbFiles=[],objectUrl=null,uploading=false;
 function setStatus(id,message,kind="info"){const el=$(id);if(el){el.textContent=message;el.dataset.kind=kind;}}
@@ -33,8 +39,8 @@ async function loadCloud(){
       if(!categories.length){cloudFiles=[];renderFiles();setStatus("mmListStatus","Tu perfil no tiene divisiones habilitadas para consultar multimedia.","warn");return;}
       snap=await getDocs(query(ref,where("categoria","in",categories)));
     }
-    cloudFiles=snap.docs.map(d=>({id:d.id,...d.data(),source:"cloud"})).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
-    renderFiles();setStatus("mmListStatus",cloudFiles.length+" archivo(s) indexado(s) en la nube TORITO.","ok");
+    cloudFiles=snap.docs.map(d=>({id:d.id,...d.data(),source:"cloud"})).sort((a,b)=>(fileDate(b)?.getTime()||0)-(fileDate(a)?.getTime()||0));
+    refreshCollections();renderFiles();setStatus("mmListStatus",cloudFiles.length+" archivo(s) indexado(s) en la nube TORITO.","ok");
   }catch(error){
     cloudFiles=[];renderFiles();setStatus("mmListStatus","No se pudo consultar el índice de multimedia en Firestore. Revisá las reglas y la conexión. "+(error.message||error),"error");
   }
@@ -55,18 +61,25 @@ function renderBreadcrumb(){
 function renderFiles(){
   renderBreadcrumb();
   const queryText=$("mmSearch").value.trim().toLowerCase(),filter=$("mmType").value;
-  const items=currentItems().filter(file=>(String(file.name||file.nombre||"").toLowerCase().includes(queryText))&&typeMatches(file,filter));
+  const from=$("mmDateFrom").value?new Date($("mmDateFrom").value+"T00:00:00"):null;
+  const to=$("mmDateTo").value?new Date($("mmDateTo").value+"T23:59:59.999"):null;
+  const category=$("mmFilterCategory").value,activity=$("mmFilterActivity").value,collection=$("mmFilterCollection").value;
+  const items=currentItems().filter(file=>{const date=fileDate(file),text=searchableText(file);return (!queryText||text.includes(queryText))&&typeMatches(file,filter)&&(!from||(date&&date>=from))&&(!to||(date&&date<=to))&&(!category||file.categoria===category)&&(!activity||file.actividad===activity)&&(!collection||file.coleccion===collection);});
   const container=$("mmFiles");
   if(!items.length){container.innerHTML='<div class="mm-empty">No hay archivos para mostrar con estos filtros.</div>';return;}
   container.innerHTML=items.map((file,index)=>{
     const name=file.name||file.nombre||"Archivo sin nombre";
     const meta=source==="cloud"?(String(file.categoria||"Sin división")+" · "+String((file.destinosCompletados||file.destinos||[]).join(", ")||"Solo índice de nube")+" · "+formatDate(file.createdAt)):
       (formatBytes(file.size)+" · "+formatDate(file.modifiedTime||file.lastModified));
-    const action='<button type="button" data-open-file="'+index+'">Previsualizar</button>';
-    return '<article class="mm-file"><div class="mm-file-top"><div class="mm-file-icon">'+fileIcon(file)+'</div><div class="mm-file-name">'+esc(name)+'</div></div><div class="mm-file-meta">'+esc(meta)+'</div><div class="mm-file-actions">'+action+'</div></article>';
+    const action='<button type="button" data-open-file="'+index+'">Previsualizar</button>'+(source==="cloud"&&profile?.puedeEditar!==false?'<button type="button" data-edit-comment="'+index+'">Comentario técnico</button>':'');
+    const tags=[...fileTags(file).slice(0,8),file.actividad,file.coleccion].filter(Boolean).map(x=>'<span class="mm-tag">'+esc(x)+'</span>').join("");
+    const storage=source==="cloud"?'Nube: '+(file.estado||"índice")+' · USB: '+(file.usbPath?"vinculado":"no vinculado"):(file.path||"USB/SSD");
+    return '<article class="mm-file"><div class="mm-file-top"><div class="mm-file-icon">'+fileIcon(file)+'</div><div class="mm-file-name">'+esc(name)+'</div></div><div class="mm-file-meta">'+esc(meta)+'<br>'+esc(storage)+'</div><div class="mm-tags">'+tags+'</div>'+(file.comentarioTecnico?'<div class="mm-file-meta">Nota técnica: '+esc(file.comentarioTecnico)+'</div>':'')+'<div class="mm-file-actions">'+action+'</div></article>';
   }).join("");
   container.querySelectorAll("[data-open-file]").forEach(button=>button.addEventListener("click",()=>openItem(items[Number(button.dataset.openFile)])));
+  container.querySelectorAll("[data-edit-comment]").forEach(button=>button.addEventListener("click",()=>editTechnicalComment(items[Number(button.dataset.editComment)])));
 }
+async function editTechnicalComment(file){const next=window.prompt("Comentario técnico (se guarda en la ficha de nube):",String(file.comentarioTecnico||""));if(next===null)return;try{await updateDoc(doc(db,COLLECTION,file.id),{comentarioTecnico:next.trim().slice(0,1200),comentarioActualizadoEn:new Date().toISOString(),comentarioActualizadoPor:profile?.usuario||profile?.nombre||"usuario"});file.comentarioTecnico=next.trim();renderFiles();setStatus("mmListStatus","Comentario técnico actualizado en la nube.","ok");}catch(error){setStatus("mmListStatus","No se pudo guardar el comentario: "+(error.message||error),"error");}}
 function closePreview(){
   $("mmPreview").hidden=true;$("mmPreviewBody").innerHTML="";
   if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
@@ -89,7 +102,7 @@ async function openItem(file){
   }catch(error){setStatus("mmListStatus",error.message||"No se pudo abrir el archivo.","error");}
 }
 async function saveOneFile(file,category,destinations){
-  const record={nombre:file.name,mimeType:file.type||"application/octet-stream",size:file.size||0,categoria:category,destinos:destinations,createdAt:new Date().toISOString(),estado:"procesando",createdBy:profile?.usuario||profile?.nombre||"usuario"};
+  const record={nombre:file.name,mimeType:file.type||"application/octet-stream",size:file.size||0,categoria:category,actividad:$("mmActivity").value||"",jugadoras:splitRefs($("mmPlayers").value),ejercicios:splitRefs($("mmExercises").value),entrenamientos:splitRefs($("mmTrainings").value),partidos:splitRefs($("mmMatches").value),coleccion:$("mmCollection").value.trim().slice(0,100),comentarioTecnico:$("mmTechnicalComment").value.trim().slice(0,1200),destinos:destinations,createdAt:new Date().toISOString(),estado:"procesando",createdBy:profile?.usuario||profile?.nombre||"usuario"};
   let cloudRef=null,usbPath="",usbCode="";const errors=[];
   if(destinations.includes("cloud")){
     try{cloudRef=await addDoc(collection(db,COLLECTION),record);}
@@ -97,7 +110,8 @@ async function saveOneFile(file,category,destinations){
   }
   if(destinations.includes("usb")){
     try{
-      const result=await window.TORITO_USB_GLOBAL.addFiles([file],file.name,"multimedia:"+category);
+      const refs=[...record.jugadoras,...record.ejercicios,...record.entrenamientos,...record.partidos].join(" | ");
+      const result=await window.TORITO_USB_GLOBAL.addFiles([file],file.name,"multimedia:"+category+(record.actividad?":"+record.actividad:"")+(refs?":"+refs:""));
       const stored=result?.files?.[0];usbPath=stored?stored.folder+"/"+stored.storedAs:"";
       usbCode=result?.code||"";
     }catch(error){errors.push("USB: "+(error.message||error));}
@@ -154,7 +168,7 @@ $("mmClearUpload").addEventListener("click",()=>{$("mmUploadFiles").value="";set
 $("mmConnectUsb").addEventListener("click",async()=>{try{await window.TORITO_USB_GLOBAL?.connect?.();renderUsbStatus();await loadUsb();}catch(error){setStatus("mmUsbStatus",error.message||"No se pudo conectar el USB.","error");}});
 $("mmRefreshUsb").addEventListener("click",async()=>{renderUsbStatus();await loadUsb();});
 $("mmRefresh").addEventListener("click",()=>{if(source==="cloud")loadCloud();else loadUsb();});
-$("mmSearch").addEventListener("input",renderFiles);$("mmType").addEventListener("change",renderFiles);
+["mmSearch","mmType","mmDateFrom","mmDateTo","mmFilterCategory","mmFilterActivity","mmFilterCollection"].forEach(id=>$(id).addEventListener(id==="mmSearch"?"input":"change",renderFiles));
 document.querySelectorAll(".mm-tab").forEach(button=>button.addEventListener("click",()=>changeSource(button.dataset.source)));
 $("mmPreviewClose").addEventListener("click",closePreview);
 $("mmPreview").addEventListener("click",event=>{if(event.target===$("mmPreview"))closePreview();});
@@ -165,7 +179,7 @@ async function init(){
     profile=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
     if(!profile){document.querySelector(".mm-main").innerHTML='<section class="mm-card"><h2>Acceso restringido</h2><p>No se pudo validar tu perfil de TORITO.</p><a href="TORITO-Pagina Principal.html">Volver al inicio</a></section>';return;}
     if(profile.rol==="jugadora"){document.querySelector(".mm-main").innerHTML='<section class="mm-card"><h2>Acceso restringido</h2><p>Multimedia está disponible para el personal autorizado del club.</p><a href="TORITO-Pagina Principal.html">Volver al inicio</a></section>';return;}
-    fillCategories();renderUsbStatus();
+    fillCategories();fillAdvancedFilters();renderUsbStatus();
     if(profile.puedeEditar===false){
       const uploadCard=$("mmUploadCard");
       if(uploadCard)uploadCard.hidden=true;
