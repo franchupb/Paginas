@@ -62,6 +62,7 @@ const walkStorage=async(folder,base,dir,inventory)=>{
  const listing=await listAll(folder);
  for(const item of listing.items){
   const blob=await getBlob(item),meta=await getMetadata(item),relative=base+"/"+item.name;
+  if(Number(meta.size)!==blob.size)throw new Error("Tamaño descargado distinto al informado por Storage: "+relative);
   await writeFile(dir,"storage/"+relative,blob);
   inventory.push({path:relative,size:blob.size,contentType:meta.contentType||"",generation:meta.generation||"",sha256:await hash(blob)});
   status("Storage: "+inventory.length+" archivos guardados · "+relative);
@@ -108,7 +109,7 @@ $("start").addEventListener("click",async()=>{
    firestore:{documents:total,collectionsAndSubcollections:collections.length+liveChildren.length,readTime:"client-export-"+startedAt,collections:firestoreCounts,liveSubcollections:liveChildren},
    storage:{objects:storageInventory.length,inventory:storageInventory},
    bucket:"torito-56078.firebasestorage.app",
-   verification:{firestoreFileHashCalculated:true,storageObjectNamesAndSizesMatched:true,storageObjectChecksumsMatched:true,files:[]},
+   verification:{firestoreFileHashCalculated:true,firestoreCollectionsExported:true,storageObjectsDownloaded:true,localSha256Calculated:true,files:[]},
    limitations:["La copia usa el SDK web y requiere que se pausen las escrituras durante todo el proceso.","Incluye las colecciones enumeradas en este exportador y las subcolecciones jugadoras de torito_tiempos_live.","No incluye Firebase Authentication, Hosting, reglas, índices ni configuración de otros servicios."]
   };
   for(const f of firestoreFiles){
