@@ -2224,7 +2224,7 @@ html[data-torito-tema="oscuro"] body .testeos-aviso{background:#3a3020!important
           <div class="testeos-form-grid">
             <div class="testeos-campo"><label for="protocoloCategoria">Categoría</label><select id="protocoloCategoria" disabled><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
             <div class="testeos-campo"><label for="protocoloPrueba">Prueba</label><select id="protocoloPrueba"></select></div>
-            <div class="testeos-campo"><label for="protocoloUnidad">Unidad</label><select id="protocoloUnidad"><option value="s">Segundos (s)</option><option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option><option value="kg">Kilogramos (kg)</option><option value="reps">Repeticiones</option><option value="nivel">Nivel</option><option value="puntos">Puntos</option><option value="%">Porcentaje (%)</option><option value="texto">Texto / cualitativo</option></select></div>
+            <div class="testeos-campo"><label for="protocoloUnidad">Unidad</label><select id="protocoloUnidad"><option value="s">Segundos (s)</option><option value="m">Metros (m)</option><option value="m/s">Metros por segundo (m/s)</option><option value="ml/kg/min">VO₂ relativo (ml/kg/min)</option><option value="kg/m²">Kilogramos por metro cuadrado (kg/m²)</option><option value="cm">Centímetros (cm)</option><option value="kg">Kilogramos (kg)</option><option value="reps">Repeticiones</option><option value="nivel">Nivel</option><option value="puntos">Puntos</option><option value="%">Porcentaje (%)</option><option value="texto">Texto / cualitativo</option></select></div>
             <div class="testeos-campo"><label for="protocoloCriterio">Criterio</label><select id="protocoloCriterio"><option value="mayor">Mayor es mejor</option><option value="menor">Menor es mejor</option><option value="ninguno">Sin comparación</option></select></div>
             <button class="btn-principal" type="button" onclick="guardarProtocoloTesteos()">Guardar protocolo</button>
           </div>
@@ -4957,7 +4957,7 @@ function renderizarStatsIndividual(){
 
     return `
       <section class="stats-bloque">
-        <h4>${escapeHTML(item.prueba.grupo)} · ${escapeHTML(item.prueba.label)}</h4>
+        <h4>${escapeHTML(item.prueba.grupo)} · ${escapeHTML(item.prueba.label)} · ${escapeHTML(item.prueba.unidad||unidadPredeterminadaTesteos(item.prueba))}</h4>
         <p>${item.registros.length} planillas guardadas con resultados. Cada columna representa la misma medición a través de distintos períodos.</p>
         <div class="tabla-stats-wrap">
           <table class="tabla-stats">
@@ -5025,7 +5025,7 @@ window.cambiarFiltroPlanilla=function(){
    PROGRAMACIÓN DE TESTEOS Y VÍNCULO CON CALENDARIO
 ===================================================== */
 const CLAVE_PROGRAMACION_TESTEOS="torito_testeos_programacion_v1";
-const CLAVE_PROTOCOLos_TESTEOS="torito_testeos_protocolos_v1";
+const CLAVE_PROTOCOLOS_TESTEOS="torito_testeos_protocolos_v1";
 function leerJSONTesteos(clave,alternativa){
   try{const valor=JSON.parse(localStorage.getItem(clave)||"null");return valor??alternativa;}
   catch(error){console.warn("No se pudo leer "+clave,error);return alternativa;}
@@ -5131,7 +5131,7 @@ function renderizarProgramacionTesteos(){
    PROTOCOLOS DE MEDICIÓN: UNIDAD Y CRITERIO
 ===================================================== */
 function obtenerProtocolosTesteos(){
-  const datos=leerJSONTesteos(CLAVE_PROTOCOLos_TESTEOS,{});
+  const datos=leerJSONTesteos(CLAVE_PROTOCOLOS_TESTEOS,{});
   return datos&&typeof datos==="object"&&!Array.isArray(datos)?datos:{};
 }
 function claveProtocoloTesteos(categoria,id){
@@ -5141,9 +5141,9 @@ function unidadPredeterminadaTesteos(prueba){
   const id=normalizar((prueba?.id||"")+" "+(prueba?.label||"")+" "+(prueba?.grupo||""));
   if(/peso|masa|kg/.test(id))return "kg";
   if(/altura|estatura|salto|cm/.test(id))return "cm";
+  if(/vo2|nivel/.test(id))return "nivel";
   if(/vel|30|15-15|illinois|tiempo|seg/.test(id))return "s";
   if(/repet|reps/.test(id))return "reps";
-  if(/vo2|nivel/.test(id))return "nivel";
   if(/imc/.test(id))return "texto";
   return "texto";
 }
@@ -5177,7 +5177,7 @@ window.guardarProtocoloTesteos=async function(){
   const criterio=document.getElementById("protocoloCriterio").value;
   const protocolos=obtenerProtocolosTesteos();
   protocolos[claveProtocoloTesteos(division,id)]={categoria:division,pruebaId:id,nombre:prueba.label,unidad,criterio,actualizadoPor:usuarioGuardado,actualizadoEn:new Date().toISOString()};
-  if(!escribirJSONTesteos(CLAVE_PROTOCOLos_TESTEOS,protocolos)){alert("No se pudo guardar el protocolo local.");return;}
+  if(!escribirJSONTesteos(CLAVE_PROTOCOLOS_TESTEOS,protocolos)){alert("No se pudo guardar el protocolo local.");return;}
   let sincronizado=false;
   if(nubeActiva&&db){
     try{
@@ -5223,7 +5223,7 @@ async function cargarMetadatosTesteosNube(){
     });
     const lista=[...programaciones.values()].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
     escribirJSONTesteos(CLAVE_PROGRAMACION_TESTEOS,lista);
-    escribirJSONTesteos(CLAVE_PROTOCOLos_TESTEOS,protocolos);
+    escribirJSONTesteos(CLAVE_PROTOCOLOS_TESTEOS,protocolos);
     lista.forEach(guardarProgramacionCalendarioCompatible);
     renderizarProgramacionTesteos();
     renderizarProtocolosTesteos();
