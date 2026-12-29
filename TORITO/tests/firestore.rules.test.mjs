@@ -38,13 +38,13 @@ before(async () => {
       categorias: ["Primera"], puedeEditar: false, puedeEliminar: false
     });
     await setDoc(doc(db, "torito_tiempos_live", "live-session-1"), {
-      categoria: "Primera", estado: "running", bloqueActual: 1, totalBloques: 3
+      categoria: "Primera", estado: "running", modoVista: "en_vivo", bloqueActual: 1, totalBloques: 3, _syncRevision: 1
     });
     await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
-      jugadoraId: "jugadora-primera", nombre: "Jugadora Primera", categoria: "Primera", tiemposPorBloque: [12.4]
+      sessionId: "live-session-1", jugadoraId: "jugadora-primera", nombre: "Jugadora Primera", categoria: "Primera", tiemposPorBloque: [12.4], _syncRevision: 1
     });
     await setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-otra"), {
-      jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", categoria: "Primera", tiemposPorBloque: [13.2]
+      sessionId: "live-session-1", jugadoraId: "jugadora-otra", nombre: "Otra Jugadora", categoria: "Primera", tiemposPorBloque: [13.2], _syncRevision: 1
     });
     await setDoc(doc(db, "usuarios", "inactivo-uid"), {
       activo: false, usuario: "inactivo", rol: "editor",
@@ -321,7 +321,7 @@ test("el documento padre en vivo rechaza listas o datos de otras jugadoras", asy
 test("el cuerpo técnico puede actualizar documentos individuales de su categoría", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   await assertSucceeds(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
-    estado: "paused", tiemposPorBloque: [12.4, 12.8]
+    estado: "paused", tiemposPorBloque: [12.4, 12.8], _syncRevision: 2
   }, { merge: true }));
   await assertFails(setDoc(doc(db, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera"), {
     jugadoraId: "jugadora-otra", categoria: "Primera", nombre: "Otra"
@@ -336,25 +336,25 @@ test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio"
   const ownCoach = doc(coach, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera");
   const ownPlayer = doc(player, "torito_tiempos_live", "live-session-1", "jugadoras", "jugadora-primera");
 
-  await assertSucceeds(updateDoc(parent, { estado: "running", bloqueActual: 1, blockStartedAt: "2026-12-27T12:00:00.000Z" }));
-  await assertSucceeds(setDoc(ownCoach, { estado: "running", bloqueActual: 1, elapsedMs: 0, blockStartedAt: "2026-12-27T12:00:00.000Z" }, { merge: true }));
+  await assertSucceeds(updateDoc(parent, { estado: "running", bloqueActual: 1, blockStartedAt: "2026-12-27T12:00:00.000Z", _syncRevision: 2 }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "running", bloqueActual: 1, elapsedMs: 0, blockStartedAt: "2026-12-27T12:00:00.000Z", _syncRevision: 3 }, { merge: true }));
   assert.equal((await assertSucceeds(getDoc(ownPlayer))).data().estado, "running");
 
-  await assertSucceeds(updateDoc(parent, { estado: "paused", blockStartedAt: null, elapsedMs: 4500 }));
-  await assertSucceeds(setDoc(ownCoach, { estado: "paused", blockStartedAt: null, elapsedMs: 4500 }, { merge: true }));
+  await assertSucceeds(updateDoc(parent, { estado: "paused", blockStartedAt: null, elapsedMs: 4500, _syncRevision: 3 }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "paused", blockStartedAt: null, elapsedMs: 4500, _syncRevision: 4 }, { merge: true }));
   assert.equal((await assertSucceeds(getDoc(ownPlayer))).data().elapsedMs, 4500);
 
-  await assertSucceeds(updateDoc(parent, { estado: "rest", bloqueActual: 2, blockStartedAt: null }));
+  await assertSucceeds(updateDoc(parent, { estado: "rest", bloqueActual: 2, blockStartedAt: null, _syncRevision: 4 }));
   await assertSucceeds(setDoc(ownCoach, {
     estado: "rest", bloqueActual: 2, elapsedMs: 0, bloqueFinalizado: false,
     bloques: [{ numero: 1, tiempoSegundos: 4.5, inicio: "2026-12-27T12:00:00.000Z", fin: "2026-12-27T12:00:04.500Z" }],
-    tiemposPorBloque: [4.5]
+    tiemposPorBloque: [4.5], _syncRevision: 5
   }, { merge: true }));
   const afterBlock = (await assertSucceeds(getDoc(ownPlayer))).data();
   assert.equal(afterBlock.tiemposPorBloque[0], 4.5);
 
-  await assertSucceeds(updateDoc(parent, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z" }));
-  await assertSucceeds(setDoc(ownCoach, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z" }, { merge: true }));
+  await assertSucceeds(updateDoc(parent, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z", _syncRevision: 5 }));
+  await assertSucceeds(setDoc(ownCoach, { estado: "closed", finSesion: "2026-12-27T12:01:00.000Z", _syncRevision: 6 }, { merge: true }));
   const summary = (await assertSucceeds(getDoc(ownPlayer))).data();
   assert.equal(summary.estado, "closed");
   assert.equal(summary.nombre, "Jugadora Primera");
