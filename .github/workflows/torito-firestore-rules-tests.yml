@@ -46,6 +46,10 @@ jobs:
           python -m py_compile scripts/torito_backup_restore.py
           python -m unittest discover -s tests -p "test_backup_restore.py"
 
+      - name: Test category migration classifier
+        working-directory: TORITO
+        run: node --test tests/test_migration.mjs
+
       - name: Set up Java for Firestore Emulator
         uses: actions/setup-java@v4
         with:
