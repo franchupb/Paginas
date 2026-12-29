@@ -101,23 +101,35 @@ function estado(texto, tipo="") {
 }
 function revisarDocumento(nombre, id, data) {
   if (String(data.categoria || "").trim().toLowerCase() === "todas") return { ok: true };
-  const actual = normalizarCategoria(data.categoria);
-  const legacy = normalizarCategoria(data.division || data.categoría || data.category || data.divisionNombre);
+  const rawCategoria = data.categoria;
+  const actual = normalizarCategoria(rawCategoria);
+  const aliasRaw = [data.division, data.categoría, data.category, data.divisionNombre]
+    .filter(valor => valor != null && String(valor).trim() !== "");
+  const aliasNorm = aliasRaw.map(normalizarCategoria);
+  if (rawCategoria != null && String(rawCategoria).trim() !== "" && !actual) {
+    return { conflicto: true, detalle: nombre + "/" + id + " · categoria no reconocida: " + String(rawCategoria) };
+  }
+  if (aliasNorm.some(valor => !valor)) {
+    return { conflicto: true, detalle: nombre + "/" + id + " · campo legado de categoría no reconocido" };
+  }
+  const categoriasDeclaradas = [actual, ...aliasNorm].filter(Boolean);
+  if (new Set(categoriasDeclaradas).size > 1) {
+    return { conflicto: true, detalle: nombre + "/" + id + " · campos de categoría contradictorios: " + categoriasDeclaradas.join(" / ") };
+  }
+  const legacy = aliasNorm[0] || "";
   const inferida = actual || legacy || inferirDesdeId(id);
-  if (actual && legacy && actual !== legacy) return { conflicto: true, detalle: nombre + "/" + id + " · categoria=" + actual + " · division=" + legacy };
+  const revisionRequerida = ["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre);
+  const revisionPresente = Object.prototype.hasOwnProperty.call(data, "_syncRevision");
+  if (inferida && revisionRequerida && revisionPresente && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
+    return { conflicto: true, detalle: nombre + "/" + id + " · revisión _syncRevision inválida; requiere revisión manual" };
+  }
   if (actual) {
     if (String(data.categoria) !== actual) {
-      if (["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre) && Object.prototype.hasOwnProperty.call(data, "_syncRevision") && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
-        return { conflicto: true, detalle: nombre + "/" + id + " · revisión _syncRevision inválida; requiere revisión manual" };
-      }
       return { cambio: { nombre, id, categoria: actual, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
     }
     return { ok: true };
   }
   if (inferida) {
-    if (["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento", "torito_planificacion_categoriasTORITO"].includes(nombre) && Object.prototype.hasOwnProperty.call(data, "_syncRevision") && (!Number.isSafeInteger(data._syncRevision) || data._syncRevision < 0)) {
-      return { conflicto: true, detalle: nombre + "/" + id + " · revisión _syncRevision inválida; requiere revisión manual" };
-    }
     return { cambio: { nombre, id, categoria: inferida, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
   }
   return { conflicto: true, detalle: nombre + "/" + id + " · no se pudo identificar una categoría" };
