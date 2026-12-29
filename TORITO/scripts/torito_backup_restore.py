@@ -178,7 +178,7 @@ def storage_inventory(bucket: str, gcloud: Gcloud) -> list[dict]:
     result: list[dict] = []
     token = ""
     while True:
-        query = "?maxResults=1000&fields=items(name,size,generation,md5Hash,crc32c),nextPageToken"
+        query = "?maxResults=1000&fields=items(name,size,generation,md5Hash,crc32c,contentType,cacheControl,contentDisposition,contentEncoding,contentLanguage,customTime,metadata,temporaryHold,eventBasedHold),nextPageToken"
         if token:
             query += "&pageToken=" + quote(token, safe="")
         url = f"https://storage.googleapis.com/storage/v1/b/{quote(bucket, safe='')}/o{query}"
@@ -198,7 +198,16 @@ def storage_inventory(bucket: str, gcloud: Gcloud) -> list[dict]:
                 "size": int(item.get("size", 0)),
                 "generation": item.get("generation"),
                 "md5Hash": item.get("md5Hash"),
-                "crc32c": item.get("crc32c")
+                "crc32c": item.get("crc32c"),
+                "contentType": item.get("contentType"),
+                "cacheControl": item.get("cacheControl"),
+                "contentDisposition": item.get("contentDisposition"),
+                "contentEncoding": item.get("contentEncoding"),
+                "contentLanguage": item.get("contentLanguage"),
+                "customTime": item.get("customTime"),
+                "metadata": item.get("metadata"),
+                "temporaryHold": item.get("temporaryHold"),
+                "eventBasedHold": item.get("eventBasedHold")
             })
         token = data.get("nextPageToken", "")
         if not token:
@@ -248,6 +257,39 @@ def verify_storage_objects(objects_dir: Path, inventory: list[dict]) -> None:
             raise BackupError(f"MD5 incorrecto en la copia local de Storage: {name}")
         if item.get("crc32c") and sums["crc32c"] != item["crc32c"]:
             raise BackupError(f"CRC32C incorrecto en la copia local de Storage: {name}")
+
+
+def restore_storage_metadata(bucket: str, gcloud: Gcloud, inventory: list[dict]) -> None:
+    current = {item["name"].split("/", 1)[1]: item for item in storage_inventory(bucket, gcloud)}
+    fields = [
+        "contentType", "cacheControl", "contentDisposition", "contentEncoding",
+        "contentLanguage", "customTime", "metadata", "temporaryHold", "eventBasedHold"
+    ]
+    for original in inventory:
+        object_name = original["name"].split("/", 1)[1]
+        live = current.get(object_name)
+        if not live or not live.get("generation"):
+            raise BackupError(f"No se pudo localizar el objeto restaurado para reponer sus metadatos: {object_name}")
+        body = {field: original.get(field) for field in fields}
+        url = (
+            f"https://storage.googleapis.com/storage/v1/b/{quote(bucket, safe='')}/o/"
+            f"{quote(object_name, safe='')}?ifGenerationMatch={quote(str(live['generation']), safe='')}"
+        )
+        req = Request(url, data=json.dumps(body).encode("utf-8"), method="PATCH")
+        req.add_header("Authorization", "Bearer " + gcloud.token())
+        req.add_header("Content-Type", "application/json")
+        try:
+            with urlopen(req, timeout=120) as response:
+                response.read()
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")
+            raise BackupError(f"No se pudieron restaurar metadatos de Storage para {object_name}: HTTP {exc.code} {detail[:900]}") from exc
+    restored = {item["name"].split("/", 1)[1]: item for item in storage_inventory(bucket, gcloud)}
+    for original in inventory:
+        object_name = original["name"].split("/", 1)[1]
+        live = restored.get(object_name, {})
+        if any(live.get(field) != original.get(field) for field in fields):
+            raise BackupError(f"Los metadatos de Storage no coinciden tras la restauración: {object_name}")
 
 
 def do_backup(args) -> None:
@@ -414,7 +456,9 @@ def do_restore(args) -> None:
     print(f"Firestore: {restored} documentos restaurados/reescritos.")
     objects_dir = folder / manifest["storage"]["localObjectsDirectory"]
     gcloud.run(["storage", "rsync", "--recursive", str(objects_dir), f"gs://{manifest['bucket']}"])
-    print("Storage: sincronización de respaldo finalizada (sin borrar objetos adicionales).")
+    inventory_items = json.loads((folder / manifest["storage"]["inventory"]).read_text(encoding="utf-8"))
+    restore_storage_metadata(manifest["bucket"], gcloud, inventory_items)
+    print("Storage: archivos y metadatos restaurados (sin borrar objetos adicionales).")
     print("Restauración finalizada. Revisá la aplicación antes de reanudar operaciones.")
 
 
