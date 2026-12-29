@@ -1567,8 +1567,9 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
     (dia.encuestas || []).forEach(enc => {
       hayEncuestas = true;
       const respEncuesta = respuestas[enc.id] || {};
-      const nombresRespondieron = Object.keys(respEncuesta);
-      const cantidadRespuestas = nombresRespondieron.length;
+      const nombresRespondieron = Object.keys(respEncuesta).filter(nombre=>nombre!=="__anonimas");
+      const respuestasAnonimas = Array.isArray(respEncuesta.__anonimas)?respEncuesta.__anonimas:[];
+      const cantidadRespuestas = nombresRespondieron.length + respuestasAnonimas.length;
 
       let sumSueno = 0, sumCansancio = 0, sumMusculatura = 0, sumEstres = 0;
       let countBienestar = 0;
@@ -1576,8 +1577,12 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
       let countCancha = 0, countGym = 0, countPartido = 0;
       let jugadorasConMolestia = [];
 
-      nombresRespondieron.forEach(nombre => {
-        let r = respEncuesta[nombre];
+      const respuestasAnalizables=[
+        ...nombresRespondieron.map(nombre=>({nombre,respuesta:respEncuesta[nombre]})),
+        ...respuestasAnonimas.map((respuesta,index)=>({nombre:"Respuesta anónima "+(index+1),respuesta}))
+      ];
+      respuestasAnalizables.forEach(({nombre,respuesta}) => {
+        let r = respuesta;
         
         let s = Number(r.sueno || r.ppSueno || 0);
         let c = Number(r.cansancio || r.ppCansancio || 0);
@@ -1620,7 +1625,7 @@ function renderizarPanelTecnico(division, diasDivision, respuestas) {
           <div class="stats-grid">
             <div class="stat-item">
               <strong>Respuestas</strong>
-              ${cantidadRespuestas} / ${totalJugadoras} jugadoras
+              ${cantidadRespuestas} / ${totalJugadoras} jugadoras · ${respuestasAnonimas.length} anónimas
             </div>
             <div class="stat-item">
               <strong>Promedios (1-5)</strong>
@@ -1728,8 +1733,10 @@ function eliminarDiaSemana(division, diaId) {
    GESTIÓN MANUAL DE ENCUESTAS (DT / ADMIN)
 ===================================================== */
 function abrirModalAgregarEncuesta(diaId) {
+  if(!permisoGestionEncuestas()){alert("No tenés permisos para crear encuestas.");return;}
   document.getElementById("inputDiaId").value = diaId;
   document.getElementById("formAgregarEncuesta").reset();
+  refrescarSelectorPlantillasEncuestas();
   document.getElementById("modalAgregarEncuesta").classList.add("activo");
 }
 
@@ -1946,17 +1953,30 @@ function enviarRespuestaEncuesta(event) {
     };
   }
 
-  let respuestas = obtenerRespuestas();
-  if (!respuestas[encuestaActivaId]) {
-    respuestas[encuestaActivaId] = {};
+  const encontrada=encontrarEncuestaPorId(encuestaActivaId);
+  if(!encontrada){alert("No se encontró la encuesta activa. No se guardó la respuesta.");return;}
+  const privacidad=encontrada.encuesta.privacidad==="anonima"?"anonima":"identificada";
+  let respuestas=obtenerRespuestas();
+  if(!respuestas[encuestaActivaId])respuestas[encuestaActivaId]={};
+  if(privacidad==="anonima"){
+    if(!Array.isArray(respuestas[encuestaActivaId].__anonimas))respuestas[encuestaActivaId].__anonimas=[];
+    respuestas[encuestaActivaId].__anonimas.push({...datosRespuesta});
+  }else{
+    respuestas[encuestaActivaId][usuarioGuardado]=datosRespuesta;
   }
-
-  respuestas[encuestaActivaId][usuarioGuardado] = datosRespuesta;
-
-  guardarRespuestas(respuestas);
+  if(!guardarRespuestas(respuestas)){alert("No se pudo guardar la respuesta en este dispositivo.");return;}
+  const historial=leerColeccionEncuestas(CLAVE_HISTORIAL_ENCUESTAS,[]);
+  historial.push({
+    id:"respuesta_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),
+    encuestaId:encuestaActivaId,division:encontrada.division,
+    pregunta:encontrada.encuesta.pregunta,tipo:encontrada.encuesta.tipo,
+    privacidad,fecha:datosRespuesta.fecha||new Date().toISOString(),
+    ...(privacidad==="identificada"?{respondente:usuarioGuardado}:{})
+  });
+  guardarColeccionEncuestas(CLAVE_HISTORIAL_ENCUESTAS,historial.slice(-2000));
   cerrarModal("modalResponderEncuesta");
   renderizarCalendarioSemana();
-  alert("¡Respuesta registrada con éxito!");
+  alert(privacidad==="anonima"?"¡Respuesta anónima registrada! No se guardó tu nombre junto a la respuesta.":"¡Respuesta registrada con éxito!");
 }
 
 function cerrarModal(id) {
