@@ -221,7 +221,8 @@ function group(){
    if(!players.length)throw new Error("Seleccioná al menos una jugadora.");
    sessionCategory=cat();count=num("campoBloquesGrupal",1,30,1);rest=num("campoDescansoGrupal",0,1800,60);
    dist=num("campoDistanciaGrupal",1,10000,500);areaName=area?.value||"VELOCIDAD";
-   wall=dateNow();sessionId=sessionCode();planReference=null;ended=false;created=false;firstPassStarted=false;
+   if(planReference?.categoria&&planReference.categoria!==String(cat()).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""))planReference=null;
+   wall=dateNow();sessionId=sessionCode();ended=false;created=false;firstPassStarted=false;
    states=players.map(p=>({id:p.id,name:p.name,position:(window.TORITO_TIEMPOS_REPORT_API?.getPlayerMeta?.(p.id,p.name)||{}).posicion||"",state:"waiting",currentSeries:0,series:[],restUntil:null,finishedAt:null}));
    await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,areaFuncional:areaName,startedAt:iso(wall),initialState:"ready",planificacion:planReference,players:playerPayload(players)});
    created=true;window.__campoSession=sessionId;persistLocal();showCode();
