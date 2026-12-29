@@ -2222,7 +2222,7 @@ html[data-torito-tema="oscuro"] body .testeos-aviso{background:#3a3020!important
         <section class="panel">
           <div class="cabecera-panel"><div><span class="kicker">ESTÁNDARES DE MEDICIÓN</span><h3>Protocolos y unidades</h3><p>Definí la unidad y el criterio válido para cada prueba de la categoría.</p></div></div>
           <div class="testeos-form-grid">
-            <div class="testeos-campo"><label for="protocoloCategoria">Categoría</label><select id="protocoloCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+            <div class="testeos-campo"><label for="protocoloCategoria">Categoría</label><select id="protocoloCategoria" disabled><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
             <div class="testeos-campo"><label for="protocoloPrueba">Prueba</label><select id="protocoloPrueba"></select></div>
             <div class="testeos-campo"><label for="protocoloUnidad">Unidad</label><select id="protocoloUnidad"><option value="s">Segundos (s)</option><option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option><option value="kg">Kilogramos (kg)</option><option value="reps">Repeticiones</option><option value="nivel">Nivel</option><option value="puntos">Puntos</option><option value="%">Porcentaje (%)</option><option value="texto">Texto / cualitativo</option></select></div>
             <div class="testeos-campo"><label for="protocoloCriterio">Criterio</label><select id="protocoloCriterio"><option value="mayor">Mayor es mejor</option><option value="menor">Menor es mejor</option><option value="ninguno">Sin comparación</option></select></div>
@@ -3589,7 +3589,7 @@ function renderizarEditor(){
     <div class="editor-prueba-info">
       <div>
         <strong>${escapeHTML(prueba.label)}</strong>
-        <small>${cantidadIntentos} ${cantidadIntentos===1?"intento configurado":"intentos configurados"} · ${escapeHTML(grupoSeleccionado)}</small>
+        <small>${cantidadIntentos} ${cantidadIntentos===1?"intento configurado":"intentos configurados"} · ${escapeHTML(grupoSeleccionado)} · Unidad: ${escapeHTML(prueba.unidad||unidadPredeterminadaTesteos(prueba))}</small>
       </div>
       <div class="progreso-prueba">
         ${intentosCargados}/${intentosPosibles} intentos
@@ -5012,7 +5012,10 @@ window.cambiarFiltroPlanilla=function(){
     return Promise.resolve();
   }
 
-  promesaCargaPlanilla=cargarDatosPlanilla(division,periodo);
+  promesaCargaPlanilla=cargarDatosPlanilla(division,periodo).then(()=>{
+    if(typeof actualizarSelectorProtocolosTesteos==="function")actualizarSelectorProtocolosTesteos();
+    if(typeof renderizarProtocolosTesteos==="function")renderizarProtocolosTesteos();
+  });
 
   return promesaCargaPlanilla;
 };
@@ -5065,7 +5068,7 @@ window.guardarProgramacionTesteos=function(){
   const estado=document.getElementById("programacionEstado")?.value||"programada";
   const notas=document.getElementById("programacionNotas")?.value.trim()||"";
   const aviso=document.getElementById("estadoProgramacion");
-  try{exigirEdicionTesteos(categoria);}catch(error){aviso.style.display="block";aviso.textContent=error.message;return;}
+  if(!puedeEditar||permisosTesteos?.activo===false||!puedeVerCategoriaTesteos(categoria)){aviso.style.display="block";aviso.textContent="No tenés permiso para programar evaluaciones en esta categoría.";return;}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||Number.isNaN(new Date(fecha+"T12:00:00").getTime())||!nombre){
     aviso.style.display="block";aviso.textContent="Completá una fecha válida y el nombre de la evaluación.";return;
   }
@@ -5128,7 +5131,9 @@ function unidadPredeterminadaTesteos(prueba){
 function actualizarSelectorProtocolosTesteos(){
   const select=document.getElementById("protocoloPrueba");
   if(!select)return;
-  const division=document.getElementById("protocoloCategoria")?.value||document.getElementById("selectDivision")?.value||"";
+  const division=document.getElementById("selectDivision")?.value||"";
+  const categoriaProtocolo=document.getElementById("protocoloCategoria");
+  if(categoriaProtocolo)categoriaProtocolo.value=division;
   const anteriores=select.value;
   const columnas=columnasActuales||[];
   select.innerHTML=columnas.filter(col=>!col.esComp).map(col=>'<option value="'+escapeHTML(col.id)+'">'+escapeHTML((col.grupo||"")+" · "+(col.label||col.id))+'</option>').join("");
@@ -5258,7 +5263,7 @@ window.generarInformeTemporadaTesteos=function(){
     (item.jugadoras||Object.keys(item.valores||{})).forEach(nombre=>planteles.add(item.division+"::"+nombre));
     (item.columnas||[]).filter(col=>!col.esComp&&!col.esCalculadoIMC).forEach(col=>{
       const key=normalizarCategoriaTesteos(item.division)+"::"+col.id;
-      if(!resultados.has(key))resultados.set(key,{categoria:item.division,grupo:col.grupo||"Otros",nombre:col.label||col.id,criterio:col.criterio||"ninguno",unidad:col.unidad||unidadPredeterminadaTesteos(col),valores:[],jugadoras:new Set(),planillas:0});
+      if(!resultados.has(key))resultados.set(key,{categoria:item.division,grupo:col.grupo||"Otros",nombre:col.label||col.id,criterio:col.criterio||"ninguno",unidad:obtenerProtocolosTesteos()[claveProtocoloTesteos(item.division,col.id)]?.unidad||col.unidad||unidadPredeterminadaTesteos(col),valores:[],jugadoras:new Set(),planillas:0});
       const resumen=resultados.get(key);resumen.planillas++;
       const nombres=item.jugadoras||Object.keys(item.valores||{});
       nombres.forEach(nombre=>{
@@ -5298,6 +5303,11 @@ window.addEventListener("DOMContentLoaded",()=>{
   }
 
   cambiarFiltroPlanilla();
+  const fechaProgramacion=document.getElementById("programacionFecha");
+  if(fechaProgramacion&&!fechaProgramacion.value)fechaProgramacion.value=new Date().toISOString().slice(0,10);
+  const categoriaProgramacion=document.getElementById("programacionCategoria");
+  if(categoriaProgramacion)categoriaProgramacion.value=document.getElementById("selectDivision").value;
+  renderizarProgramacionTesteos();
 
   const categoriaTest=document.getElementById("categoriaTest");
   if(categoriaTest){
