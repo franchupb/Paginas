@@ -168,7 +168,11 @@ class FirestoreREST:
                         yield collection_path, document
                     document_name = document.get("name", "")
                     if document_name:
-                        stack.append((document_name, collection_path + "/" + document_name.rsplit("/", 1)[-1]))
+                        resource_prefix = f"projects/{self.project}/databases/{DATABASE}/documents/"
+                        if not document_name.startswith(resource_prefix):
+                            raise BackupError(f"Firestore devolvió un nombre de documento inesperado: {document_name}")
+                        document_parent_url = self.root + "/" + document_name[len(resource_prefix):]
+                        stack.append((document_parent_url, collection_path + "/" + document_name.rsplit("/", 1)[-1]))
 
 
 def sha256_file(path: Path) -> str:
