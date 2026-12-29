@@ -5047,11 +5047,11 @@ function guardarProgramacionCalendarioCompatible(item){
   if(!actividades[categoria]||typeof actividades[categoria]!=="object")actividades[categoria]={};
   const anterior=actividades[categoria][item.fecha];
   const actividad=anterior&&typeof anterior==="object"?{...anterior}:typeof anterior==="string"?{texto:anterior}:{};
-  const marca="[TESTEO TORITO] "+item.nombre;
-  const lineas=String(actividad.texto||actividad.descripcion||"").split("\n").filter(Boolean);
+  const programadasMismoDia=obtenerProgramacionesTesteos().filter(registro=>registro.fecha===item.fecha&&normalizarCategoriaTesteos(registro.categoria)===normalizarCategoriaTesteos(item.categoria));
+  const lineas=String(actividad.texto||actividad.descripcion||"").split("\\n").filter(Boolean);
   const sinMarca=lineas.filter(linea=>!linea.startsWith("[TESTEO TORITO] "));
-  sinMarca.push(marca+" · "+item.estado);
-  actividad.texto=sinMarca.join("\n");
+  programadasMismoDia.forEach(registro=>sinMarca.push("[TESTEO TORITO] "+registro.nombre+" · "+registro.estado));
+  actividad.texto=sinMarca.join("\\n");
   actividad.estado=actividad.estado||"libre";
   actividad.imagen=actividad.imagen||"";
   actividad.origenTesteosTORITO=true;
