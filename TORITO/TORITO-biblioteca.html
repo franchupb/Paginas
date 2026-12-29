@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><title>TORITO</title>
-<script src="TORITO-permisos.js?v=20261226-perf1"></script>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><title>Biblioteca de ejercicios | TORITO</title>
+<script src="TORITO-permisos.js?v=20261227-integral1"></script>
 <style>
 :root{--accent:#171717;--dark:#f47721;--soft:#fff0e6;--ink:#171717;--muted:#747474;--line:#e8e8e8;--bg:#f7f8fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,Helvetica,sans-serif}.contenedor{display:flex;min-height:calc(100vh - 84px)}main.main{min-width:0;flex:1;padding:28px clamp(14px,3vw,36px) 45px}.page-heading{margin:0 0 20px}.tabs{display:flex;gap:8px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:18px;overflow:auto}.tab{border:0;background:transparent;color:#555;border-radius:9px;padding:12px 17px;font:700 13px Arial;white-space:nowrap;cursor:pointer}.tab.active{background:var(--accent);color:white}.tabview[hidden]{display:none!important}.workspace{display:grid;grid-template-columns:minmax(290px,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #00000006}.panel h3{margin:0 0 7px;font-size:16px}.muted{color:var(--muted);font-size:12px;line-height:1.55;margin:0 0 17px}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label,.filters label{display:flex;flex-direction:column;gap:7px;color:#555;font-size:11px;font-weight:800}.form input,.form select,.form textarea,.filters input,.filters select{width:100%;min-height:40px;padding:10px;border:1px solid #dfe1e5;border-radius:9px;background:#fff;color:#222;font:13px Arial,sans-serif}.form textarea{resize:vertical;line-height:1.5}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{min-height:38px;padding:9px 13px;border:1px solid transparent;border-radius:9px;font:700 12px Arial,sans-serif;cursor:pointer}.primary{background:var(--accent);color:#fff}.light{background:#fff;border-color:var(--line);color:#333}.danger{background:#fff4f4;border-color:#efcccc;color:#a12626}.small{min-height:31px;padding:6px 9px;font-size:11px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.filters input{grid-column:1/-1}.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.count{font-size:11px;font-weight:800;color:var(--muted)}.item{padding:15px 0;border-top:1px solid #f0f0f0;display:flex;gap:12px;align-items:flex-start}.item-main{min-width:0;flex:1}.item-main strong{font-size:13px}.item-main p{font-size:12px;line-height:1.5;color:#666;white-space:pre-wrap;margin:6px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{padding:5px 7px;border-radius:6px;background:var(--soft);color:var(--dark);font-size:10px;font-weight:800}.item-actions{display:flex;gap:5px;flex-wrap:wrap}.empty{padding:30px 14px;text-align:center;color:var(--muted);border:1px dashed #d9dce1;border-radius:12px;font-size:12px;line-height:1.6}.detail{margin-top:15px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fafafa}.detail h3{margin:0 0 10px}.detail dl{display:grid;grid-template-columns:145px 1fr;gap:8px 12px;font-size:12px}.detail dt{font-weight:800;color:#777}.detail dd{margin:0;white-space:pre-wrap;line-height:1.5} .board-angle-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;padding:10px;border:1px solid #e9ebef;border-radius:10px;background:#fafbfc}.board-angle-control label{font-size:11px;font-weight:800;color:#444}.board-angle-control select,.board-angle-control input{min-height:34px;border:1px solid #d9dde3;border-radius:7px;padding:6px 9px;background:#fff;color:#333}.board-angle-control input{width:90px}.board-angle-control small{flex-basis:100%;color:#777;font-size:10px}.board-tools{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tool{background:#fff;border:1px solid #dfe1e5;border-radius:8px;padding:8px 10px;font:700 11px Arial;cursor:pointer}.tool.active{background:var(--soft);border-color:var(--accent);color:var(--dark)}.board-wrap{width:100%;overflow:auto;border:1px solid #d8e1d7;border-radius:12px;background:#e9f2e7}.physical-board-wrap{border:1px solid #dfe3e8!important;background:#fff!important;box-shadow:none!important}.physical-board-wrap .board{background:#fff;cursor:crosshair}.board{display:block;width:100%;min-width:520px;height:auto;touch-action:none;cursor:crosshair}.board-help{font-size:11px;color:#777;line-height:1.5;margin:8px 0 0}.board-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.toast{position:fixed;right:18px;bottom:18px;padding:12px 16px;border-radius:10px;background:#222;color:#fff;font-size:12px;z-index:500}.toast[hidden]{display:none}.library-layout{display:grid;grid-template-columns:1fr;gap:18px}.preview{width:100%;max-width:360px;border:1px solid var(--line);border-radius:10px;margin-top:12px}.section-note{padding:12px 14px;background:#fafafa;border:1px solid var(--line);border-radius:10px;color:#666;font-size:12px;line-height:1.5;margin-bottom:14px}@media(max-width:1000px){.workspace{grid-template-columns:1fr}}@media(max-width:760px){main.main{padding:18px 13px 30px}.form{grid-template-columns:1fr}.full{grid-column:auto}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.item{flex-wrap:wrap}.item-actions{width:100%}.detail dl{grid-template-columns:1fr}.detail dd{margin-bottom:8px}.panel{padding:15px}}
 
@@ -15,7 +15,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 .hero-circle{width:135px;height:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff70;border-radius:50%;transform:rotate(-9deg);color:#fff}
 .hero-circle span{font-size:9px;letter-spacing:3px}.hero-circle strong{font-size:34px;line-height:1.05;letter-spacing:2px}.hero-circle small{margin-top:5px;font-size:8px;letter-spacing:1.6px}
 .hero-tag{position:absolute;bottom:4px;right:-8px;padding:8px 11px;border-radius:4px;background:#fff;color:#f47721;font-size:9px;font-weight:900;letter-spacing:1px}
-.tabs{position:sticky;top:88px;z-index:20;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px;margin:0 0 20px;border:1px solid #e5e7eb;border-radius:14px;background:#ffffffed;box-shadow:0 7px 20px #11111108;backdrop-filter:blur(12px)}
+.tabs{position:sticky;top:88px;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px;margin:0 0 20px;border:1px solid #e5e7eb;border-radius:14px;background:#ffffffed;box-shadow:0 7px 20px #11111108;backdrop-filter:blur(12px)}
 .tab{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 14px;border:1px solid transparent;border-radius:9px;color:#60646d;font-size:12px;transition:.18s ease}
 .tab:before{content:attr(data-step);display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#f0f1f3;color:#777;font-size:9px;font-weight:900}
 .tab:hover{background:#f7f7f8;color:#222}.tab.active{background:#171717;color:#fff;box-shadow:0 5px 13px #17171738}.tab.active:before{background:#ffffff26;color:#fff}
@@ -114,7 +114,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 }
 
 /* Biblioteca de ejercicios guardados */
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;isolation:isolate}.tabs .tab{position:relative;z-index:1;min-width:0;pointer-events:auto;touch-action:manipulation}.tabview[hidden]{display:none!important}.board{touch-action:none;user-select:none;-webkit-user-select:none}
 .saved-library{max-width:1500px;margin:0 auto}.saved-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;margin-bottom:16px;border-radius:18px;background:linear-gradient(115deg,var(--dark),var(--accent));color:#fff;box-shadow:0 12px 28px #00000012}.saved-hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff20;border-radius:50%;right:110px;top:-160px;box-shadow:0 0 0 32px #ffffff08,0 0 0 64px #ffffff06}.saved-hero-copy{position:relative;z-index:1;max-width:720px}.saved-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;opacity:.78}.saved-hero h2{font-size:clamp(25px,3vw,36px);margin:9px 0 8px;letter-spacing:-.7px}.saved-hero p{margin:0;max-width:650px;font-size:13px;line-height:1.6;color:#ffffffd9}.saved-total{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-width:145px;padding:14px 17px;border:1px solid #ffffff38;border-radius:14px;background:#ffffff17;backdrop-filter:blur(8px)}.saved-total strong{font-size:34px;line-height:1}.saved-total span{font-size:11px;line-height:1.35;font-weight:700}.saved-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.saved-summary-card{display:flex;align-items:center;gap:12px;padding:15px 17px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #00000004}.saved-summary-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--dark);font-size:19px}.saved-summary-card strong{display:block;font-size:20px;line-height:1.1}.saved-summary-card small{display:block;margin-top:4px;color:var(--muted);font-size:11px}.saved-panel{padding:21px}.saved-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.saved-panel-heading h3{margin:0 0 5px;font-size:18px}.saved-panel-heading .muted{margin:0}.saved-filters{display:grid;grid-template-columns:minmax(200px,2fr) repeat(2,minmax(130px,1fr));gap:10px;align-items:end;margin:16px 0 13px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafafa}.saved-filters label{display:flex;flex-direction:column;gap:6px;color:#666;font-size:11px;font-weight:800}.saved-filters label>span{display:block}.saved-filters input[type=search],.saved-filters select{width:100%;min-height:39px;padding:9px 11px;border:1px solid #dfe1e5;border-radius:8px;background:#fff;color:#222;font:12px Arial,sans-serif}.saved-fav-filter{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;font-weight:700!important}.saved-fav-filter input{accent-color:var(--accent)}.saved-results-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 1px 12px}.saved-results-line #count{font-size:11px;font-weight:900;color:var(--dark)}.saved-results-hint{font-size:10px;color:#929292}.saved-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.saved-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;transition:border-color .18s,transform .18s,box-shadow .18s}.saved-card:hover{border-color:#c9cdd4;transform:translateY(-2px);box-shadow:0 8px 20px #00000008}.saved-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.saved-card h4{margin:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.saved-card p{margin:9px 0 12px;color:#666;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.saved-card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}.saved-card-tags span{padding:5px 8px;border-radius:6px;background:var(--soft);color:var(--dark);font-size:9px;font-weight:800}.saved-card-area{font-size:9px;font-weight:900;letter-spacing:.6px;color:#888;text-transform:uppercase;margin-bottom:7px}.saved-card-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:11px;border-top:1px solid #f0f0f0}.saved-card-actions .btn{min-height:30px;padding:6px 9px}.saved-card .saved-star{border:0;background:transparent;color:#d39a22;font-size:18px;line-height:1;cursor:default}.saved-card .preview{display:block;width:100%;max-width:none;max-height:145px;object-fit:contain;margin:0 0 12px;background:#fafafa;border-radius:8px}.saved-panel .detail{margin-top:16px}.saved-empty{grid-column:1/-1;padding:36px 18px;text-align:center;border:1px dashed #d5d9df;border-radius:13px;background:#fcfcfd;color:#777}.saved-empty strong{display:block;margin-bottom:6px;color:#333;font-size:14px}.saved-empty span{font-size:12px;line-height:1.5}@media(max-width:900px){.saved-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.saved-filters .saved-search{grid-column:1/-1}}@media(max-width:650px){.tabs{grid-template-columns:repeat(3,minmax(150px,1fr))!important}.saved-hero{align-items:flex-start;padding:23px 20px}.saved-total{min-width:0;padding:10px 12px}.saved-total strong{font-size:27px}.saved-summary{gap:7px}.saved-summary-card{gap:7px;padding:11px 9px}.saved-summary-icon{width:31px;height:31px;font-size:15px}.saved-summary-card strong{font-size:17px}.saved-summary-card small{font-size:9px}.saved-grid{grid-template-columns:1fr}.saved-panel{padding:15px}.saved-panel-heading{align-items:flex-start}.saved-panel-heading .btn{white-space:nowrap}.saved-results-hint{display:none}}@media(max-width:420px){.saved-hero{display:block}.saved-total{display:inline-flex;margin-top:16px}.saved-filters{grid-template-columns:1fr}.saved-filters .saved-search{grid-column:auto}.saved-summary-card{flex-direction:column;align-items:flex-start}}
 
 
@@ -176,7 +176,35 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 @media(max-width:1000px){.phys-editor-toolbar{grid-template-columns:1fr}}
 @media(max-width:760px){.phys-tool-group{padding:11px}.phys-tool-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.phys-editor .tool{min-height:36px;padding:7px 5px;font-size:10px}.physical-board-wrap .board{min-width:0}}
 @media(max-width:420px){.phys-tool-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.form select{min-height:43px}.saved-filters{grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,1fr))}.saved-card-tags span:last-child{background:#fff0e6;color:#b94f0a}@media(max-width:760px){.saved-filters{grid-template-columns:1fr}}</style>
+.form select{min-height:43px}.saved-filters{grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,1fr))}.saved-card-tags span:last-child{background:#fff0e6;color:#b94f0a}@media(max-width:760px){.saved-filters{grid-template-columns:1fr}}
+/* Biblioteca · superficies coherentes con el tema global oscuro.
+   Solo interfaz: cancha, datos de pizarra y exportaciones conservan sus estilos. */
+@media screen{
+ html[data-torito-tema="oscuro"] body main.main{background:transparent!important;color:var(--text-primary)!important}
+ html[data-torito-tema="oscuro"] body :is(.tabs,.tabview,.workspace,.library-layout,.panel,.saved-panel,.saved-summary,.saved-filters,.saved-search,.saved-results-line,.saved-empty,.saved-card,.saved-summary-card,.detail,.section-note,.empty,.board-tools,.tactical-toolbox,.tool-group,.phys-editor-toolbar,.phys-tool-group,.phys-properties,.phys-editor-actions,.physical-board-controls,.pitch-choices,.tactical-actions,.physical-background-actions,.board-angle-control,.board-help,.player-color-control,.board-color,.favorite-filter,#bibliotecaUsbSync,#bibliotecaConflictosUI){
+  background-color:var(--bg-surface)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;box-shadow:none!important
+ }
+ html[data-torito-tema="oscuro"] body :is(.tab,.tool,.btn.light,.pitch-choice,.phys-editor-actions button,.phys-tool-group .tool,.tactical-toolbox .tool,.physical-background-actions button,.tactical-actions button,.board-actions button,.player-color-control,.board-color,.favorite-filter){
+  background:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important
+ }
+ html[data-torito-tema="oscuro"] body :is(.tab.active,.tool.active,.pitch-choice.active,.phys-editor .tool.active,.tactical-toolbox .tool.active){
+  background:var(--accent-soft)!important;color:#ffd0ad!important;border-color:var(--accent)!important
+ }
+ html[data-torito-tema="oscuro"] body :is(.form label,.filters label,.head h3,.panel h3,.detail dt,.board-angle-control label,.pitch-choices>span,.tactical-tools-heading>span,.tool-group-label,.phys-tool-group>strong,.phys-properties label){color:var(--text-primary)!important}
+ html[data-torito-tema="oscuro"] body :is(.form input,.form select,.form textarea,.filters input,.filters select,#bibliotecaUsbBackupSelect){
+  background:var(--bg-canvas)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;color-scheme:dark
+ }
+ html[data-torito-tema="oscuro"] body :is(.muted,.item-main p,.detail dd,.board-help,.phys-editor-status,.form-save-status,.saved-results-hint,.saved-card-area,.count,.item-main small){color:var(--text-secondary)!important}
+ html[data-torito-tema="oscuro"] body .item{border-color:var(--border-subtle)!important}
+ html[data-torito-tema="oscuro"] body :is(.saved-card-tags span,.chips span,.count){background:var(--accent-soft)!important;color:#ffd0ad!important}
+ /* Cancha táctica verde y su contenido quedan intactos. */
+ html[data-torito-tema="oscuro"] body .board-wrap:not(.physical-board-wrap),html[data-torito-tema="oscuro"] body .tactical-board-panel .board-wrap{background:#397b4b!important;border-color:#b9d9bd!important}
+ html[data-torito-tema="oscuro"] body .tactical-board-panel .board{background:transparent!important}
+ /* El tablero físico es un lienzo, no una tarjeta de interfaz. */
+ html[data-torito-tema="oscuro"] body .physical-board-wrap{background-color:var(--bg-canvas)!important}
+}
+
+</style>
 
 <link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./torito-apple-touch-icon.png">
@@ -187,9 +215,10 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-integral1">
 </head><body>
-<header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="TORITO - Logo.png" alt="Escudo TORITO"><div class="textos-club"><h1>TORITO</h1><p>Preparación física · Desarrollo técnico</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">TORITO</span></span></button></header>
+<header class="barra-superior"><button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="true">☰</button><div class="identidad-club"><img class="logo-club" src="./TORITO%20-%20Logo.png" alt="Escudo TORITO"><div class="textos-club"><h1>TORITO</h1><p>Preparación física · Desarrollo técnico</p></div></div><button class="perfil" id="botonPerfil" type="button" aria-label="Ver perfil de usuario"><span class="avatar" id="avatarUsuario">U</span><span class="informacion-perfil"><span class="nombre-perfil" id="nombreUsuario">Usuario</span><span class="rol-perfil" id="rolUsuario">TORITO</span></span></button></header>
 <div class="fondo-sidebar" id="fondoSidebar"></div><div class="contenedor"><aside class="sidebar" id="sidebar"></aside><main class="main">
 <div class="selector-categoria" hidden><label for="selectorCategoria">Categoría</label><select id="selectorCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
 <section class="page-heading hero-library"><div class="hero-copy"><span class="hero-kicker">CENTRO DE ENTRENAMIENTO · TORITO</span><h2>Diseñá. Entrená.<br><em>Mejorá.</em></h2><p>Un espacio de trabajo para planificar tareas, construir ejercicios visuales y organizar el conocimiento del cuerpo técnico.</p><div class="hero-meta"><span class="sync-status" id="syncState" data-state="local">Guardado local</span><span><b>01</b> Crear tareas</span><span><b>02</b> Representar</span><span><b>03</b> Guardar y reutilizar</span></div></div><div class="hero-mark"><div class="hero-circle"><span>TRAINING</span><strong>LAB</strong><small>TORITO</small></div><div class="hero-tag">CUERPO TÉCNICO</div></div></section>
@@ -215,7 +244,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
   <label><input type="checkbox" id="physSnap" checked>Ajustar a cuadrícula</label><label><input type="checkbox" id="physGuides" checked>Guías inteligentes</label>
  </div>
 </div>
-<div class="board-actions physical-background-actions"><button class="btn light small" type="button" data-load-background="fisica">＋ Cargar imagen</button><input type="file" id="background-file-fisica" accept="image/*" hidden><button class="btn light small" type="button" data-clear-background="fisica" hidden>Quitar imagen</button><span class="board-help">La imagen queda como fondo y podés dibujar encima.</span></div><div class="board-wrap physical-board-wrap"><canvas class="board" id="board-fisica" width="900" height="520" aria-label="Lienzo blanco para diseñar ejercicios de preparación física"></canvas></div></section></div></section>
+<div class="board-actions physical-background-actions"><button class="btn light small" type="button" data-load-background="fisica">＋ Cargar imagen</button><input type="file" id="background-file-fisica" accept="image/*" hidden><button class="btn light small" type="button" data-clear-background="fisica" hidden>Quitar imagen</button><span class="board-help">La imagen queda como fondo y podés dibujar encima.</span></div><div class="board-wrap physical-board-wrap"><canvas class="board" id="board-fisica" width="900" height="520" aria-label="Espacio oscuro de diseño de ejercicios de preparación física"></canvas></div></section></div></section>
 <section class="tabview" id="view-biblioteca" hidden>
  <div class="saved-library">
   <div class="saved-summary">
@@ -223,6 +252,7 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
    <div class="saved-summary-card"><span class="saved-summary-icon">⌁</span><div><strong id="savedFisica">0</strong><small>Preparación Física</small></div></div>
    <div class="saved-summary-card"><span class="saved-summary-icon">★</span><div><strong id="savedFav">0</strong><small>Favoritos</small></div></div>
   </div>
+  <div id="usbMediaManager"></div>
   <section class="panel saved-panel">
    <div class="saved-panel-heading"><div><h3>Todos los ejercicios</h3><p class="muted">Filtrá por área, categoría o nombre para encontrar una tarea rápidamente.</p></div><button class="btn primary" type="button" data-tab="tactico">＋ Crear ejercicio</button></div>
    <div class="saved-filters">
@@ -232,7 +262,15 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
     <label class="saved-fav-filter"><input id="soloFavoritos" type="checkbox"><span>Mostrar solo favoritos</span></label>
    </div>
    <div class="saved-results-line"><span id="count">0 ejercicios</span><span class="saved-results-hint">Las nuevas tareas aparecerán automáticamente acá.</span></div>
-   <div id="lista" class="saved-grid"></div>
+   <section id="bibliotecaUsbSync" class="panel" style="margin:14px 0;background:#fbfcfd;border-color:#dfe3e8">
+    <div class="head"><h3>Copias entre nube y USB/SSD</h3><span class="count">RESPALDO</span></div>
+    <p class="muted">Guardá una copia de los ejercicios que ya están en la nube en el pendrive, o recuperá ejercicios desde un respaldo del pendrive hacia la nube. La importación agrega los que faltan y no pisa ejercicios existentes.</p>
+    <div class="actions"><button type="button" class="btn primary" id="bibliotecaExportUsb">Guardar biblioteca en USB/SSD</button><button type="button" class="btn light" id="bibliotecaScanUsb">Buscar respaldos en USB/SSD</button></div>
+    <div class="form" style="margin-top:12px"><label class="full">Respaldo disponible en el USB/SSD<select id="bibliotecaUsbBackupSelect"><option value="">Primero buscá respaldos</option></select></label></div>
+    <div class="actions" style="margin-top:10px"><button type="button" class="btn light" id="bibliotecaImportUsb" disabled>Recuperar ejercicios a la nube</button></div>
+    <p id="bibliotecaUsbSyncStatus" class="form-save-status" role="status" aria-live="polite"></p>
+   </section>
+   <div id="bibliotecaConflictosUI" class="panel" hidden style="margin:14px 0;border-color:#e6c98b;background:#fffdf7"><div class="head"><h3>Conflictos entre dispositivos</h3><span id="bibliotecaConflictosCount" class="count">0</span></div><p class="muted">Se conservaron ambas versiones. Elegí cuál usar; no se reemplaza nada sin tu confirmación.</p><div id="bibliotecaConflictosList"></div></div><div id="lista" class="saved-grid"></div>
    <div id="detalle"></div>
   </section>
  </div>
@@ -243,7 +281,17 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="torito_biblioteca_ejercicios_v1";
+const PENDING_KEY=KEY+"_pendientes";
+const CONFLICT_KEY=KEY+"_conflictos";
+let latestCloudRecords=new Map();
+function leerConflictosBiblioteca(){try{const v=JSON.parse(localStorage.getItem(CONFLICT_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+function guardarConflictosBiblioteca(v){try{localStorage.setItem(CONFLICT_KEY,JSON.stringify(v));return true}catch(e){console.error("No se pudieron guardar los conflictos:",e);return false}}
+function registrarConflictoBiblioteca(id,local,remoto){if(!remoto||!local)return;const v=leerConflictosBiblioteca();v[String(id)]={local:JSON.parse(JSON.stringify(local)),nube:JSON.parse(JSON.stringify(remoto)),detectadoEn:new Date().toISOString()};guardarConflictosBiblioteca(v);renderConflictosBibliotecaUI()}
 const CLUB="TORITO";
+function leerPendientesBiblioteca(){try{const v=JSON.parse(localStorage.getItem(PENDING_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+function guardarPendientesBiblioteca(v){try{localStorage.setItem(PENDING_KEY,JSON.stringify(v));return true}catch(e){console.error("No se pudo guardar la cola local de Biblioteca:",e);return false}}
+function marcarPendienteBiblioteca(id,operacion,registro){const pendientes=leerPendientesBiblioteca();pendientes[String(id)]={operacion,registro:registro?JSON.parse(JSON.stringify(registro)):null,actualizadoEn:new Date().toISOString()};if(!guardarPendientesBiblioteca(pendientes))throw new Error("No se pudo proteger el cambio pendiente en este dispositivo. Liberá espacio antes de continuar.")}
+function limpiarPendienteBiblioteca(id){const pendientes=leerPendientesBiblioteca();delete pendientes[String(id)];guardarPendientesBiblioteca(pendientes)}
 let registros=[],toastTimer,cloudReady=false,cloudError=false,boardPreviewSequence=0;
 const boards={tactico:[],fisica:[]},history={tactico:[],fisica:[]},future={tactico:[],fisica:[]},tools={tactico:"player",fisica:"move"},colors={tactico:"#ffdf42",fisica:"#ffdf42"},drag={};
 const boardBackgroundData={tactico:"",fisica:""},boardBackgroundImages={tactico:null,fisica:null};
@@ -256,29 +304,102 @@ document.querySelectorAll("[data-clear-background]").forEach(btn=>btn.addEventLi
 ["tactico","fisica"].forEach(kind=>$("background-file-"+kind)?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=await comprimirImagenFondo(file);await cargarImagenFondo(kind,data);aviso("Imagen cargada. Se guardará junto con el ejercicio cuando pulses Guardar.")}catch(error){aviso(error.message||"No se pudo cargar la imagen.")}finally{e.target.value=""}}));
 const canEdit=()=>!!window.TORITO_PERMISOS?.puedeEditar;
 const canDelete=()=>!!window.TORITO_PERMISOS?.puedeEliminar;
-const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
+const normalizarCategoriaBiblioteca=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
 const categoriaCanonicaBiblioteca=v=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(v))||String(v||"").trim();
+function puedeGestionarCategoriaBiblioteca(categoria){
+ const p=window.TORITO_PERMISOS;
+ if(!p||p.puedeEditar!==true)return false;
+ const canonica=categoriaCanonicaBiblioteca(categoria);
+ if(p.rol==="admin")return ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].includes(canonica);
+ return Array.isArray(p.categorias)&&p.categorias.some(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(canonica));
+}
 function aviso(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
-function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Guardado local",sync:"Sincronizando…",ok:"Sincronizado",error:"Sin conexión · modo local"}[state]||state)}
+function setSyncState(state){const el=$("syncState");if(!el)return;el.dataset.state=state;el.textContent=({local:"Pendiente de sincronizar",sync:"Sincronizando…",ok:"Guardado en nube",error:"Error de permisos/red"}[state]||state)}
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(registros));return true}catch(e){console.error(e);aviso("No hay espacio disponible para guardar en este dispositivo.");return false}}
 async function saveRecord(r){
- if(!persistLocal())return false;
- if(!window.__clubModuleCloud){
-  cloudError=true;setSyncState("error");
-  aviso("Firebase todavía no está conectado. El ejercicio no se guardó; recargá la página y volvé a intentarlo.");
-  return false;
- }
+ if(!puedeGestionarCategoriaBiblioteca(r?.categoria)){aviso("Tu perfil no puede modificar ejercicios de esta categoría.");return false}
+ try{if(window.__clubModuleCloud?.prepare)r=window.__clubModuleCloud.prepare(r)}catch(error){aviso("No se pudo validar la sesión: "+(error?.message||error));return false}
+ const id=String(r.id),indice=registros.findIndex(x=>String(x.id)===id);
+ if(indice>=0)registros[indice]={...r};else registros.unshift({...r});
+ try{marcarPendienteBiblioteca(id,"upsert",r)}catch(e){aviso(e.message);return false}
+ if(!persistLocal()){aviso("El cambio quedó en memoria, pero no se pudo crear la copia local. No cierres esta página hasta resolverlo.");return false}
+ if(!window.__clubModuleCloud){cloudError=true;setSyncState("local");aviso("El ejercicio quedó protegido en este dispositivo, pendiente de sincronización con Firebase.");return "local"}
  setSyncState("sync");
- try{await window.__clubModuleCloud.save(r);cloudError=false;setSyncState("ok");return true}
- catch(e){
-  console.error("Error guardando en Firestore:",e);cloudError=true;setSyncState("error");
-  const detail=e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
-  aviso("No se pudo guardar en la nube: "+detail);return false;
+ try{
+  const resultado=await window.__clubModuleCloud.save(r);
+  if(Number.isFinite(resultado?.revision)){
+   r._syncRevision=resultado.revision;
+   const pos=registros.findIndex(x=>String(x.id)===id);
+   if(pos>=0)registros[pos]._syncRevision=resultado.revision;
+   persistLocal();
+  }
+  limpiarPendienteBiblioteca(id);cloudError=false;setSyncState("ok");return true
+ }catch(e){
+  console.error("Error guardando en Firestore:",e);if(e?.code==="torito/conflict"){const remoto=latestCloudRecords.get(id);if(remoto)registrarConflictoBiblioteca(id,r,remoto)}cloudError=true;setSyncState("local");
+  const detail=e?.code==="torito/conflict"
+   ?"Este ejercicio cambió desde otro dispositivo. Conservé tu versión local y no sobrescribí la versión de la nube. Compará ambas antes de volver a guardar."
+   :e?.code==="permission-denied"?"Firebase rechazó el permiso de escritura. Revisá el rol y las reglas de Firestore.":(e?.message||"Error desconocido al guardar en la nube.");
+  aviso("El cambio se conservó localmente, pero no se sincronizó: "+detail);return "local";
  }
 }
-async function removeRecord(id){if(window.__clubModuleCloud){setSyncState("sync");try{await window.__clubModuleCloud.remove(id);setSyncState("ok");return true}catch(e){console.error(e);setSyncState("error");return false}}return true}
-function setTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tabview").forEach(v=>v.hidden=v.id!=="view-"+name);if(name==="biblioteca"){render();$("detalle").innerHTML="";return}requestAnimationFrame(()=>boardDraw(name))}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));document.querySelectorAll("[data-tab]").forEach(b=>{if(!b.classList.contains("tab"))b.addEventListener("click",()=>setTab(b.dataset.tab))});
+async function removeRecord(id,revisionEsperada=0){
+ const registro=registros.find(x=>String(x.id)===String(id));
+ if(!registro||!puedeGestionarCategoriaBiblioteca(registro.categoria)||!window.TORITO_PERMISOS?.puedeEliminar){aviso("Tu perfil no tiene permiso para eliminar este ejercicio.");return false}
+ if(!window.__clubModuleCloud){setSyncState("error");aviso("No se puede eliminar sin conexión con Firebase. El ejercicio se conserva.");return false}
+ try{
+  marcarPendienteBiblioteca(id,"delete",null);setSyncState("sync");
+  await window.__clubModuleCloud.remove(id,Number.isSafeInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0,registro.categoria);
+  // Confirmado el borrado remoto: quitar tambien la copia local antes de
+  // liberar la marca pendiente. Asi el siguiente snapshot no recupera
+  // el registro huerfano como si fuera un ejercicio local pendiente.
+  registros=registros.filter(x=>String(x.id)!==String(id));
+  if(!persistLocal()){
+   setSyncState("error");
+   aviso("El borrado se confirmo en la nube, pero no se pudo actualizar la copia local. Se conserva la marca pendiente para evitar recuperar el ejercicio.");
+   return false;
+  }
+  limpiarPendienteBiblioteca(id);render();setSyncState("ok");return true
+ }catch(e){
+  console.error("No se pudo eliminar el ejercicio:",e);if(e?.code==="torito/conflict"){const remoto=latestCloudRecords.get(String(id)),local=registros.find(x=>String(x.id)===String(id));if(remoto&&local)registrarConflictoBiblioteca(id,local,remoto)}limpiarPendienteBiblioteca(id);setSyncState("error");
+  aviso(e?.code==="torito/conflict"?"El ejercicio cambió desde otro dispositivo. No se eliminó ninguna versión; actualizá la ficha y volvé a revisar.":"No se confirmó el borrado en la nube. El ejercicio se conserva.");
+  return false
+ }
+}
+function setTab(name){
+ if(!["tactico","fisica","biblioteca"].includes(name))return false;
+ document.querySelectorAll(".tabs [data-tab]").forEach(b=>{
+  const active=b.dataset.tab===name;
+  b.classList.toggle("active",active);
+  b.setAttribute("aria-pressed",active?"true":"false");
+ });
+ document.querySelectorAll(".tabview").forEach(v=>{
+  const active=v.id==="view-"+name;
+  v.hidden=!active;
+  v.setAttribute("aria-hidden",active?"false":"true");
+ });
+ if(name==="biblioteca"){
+  render();
+  $("detalle").innerHTML="";
+  return true;
+ }
+ requestAnimationFrame(()=>{
+  const canvas=$("board-"+name);
+  if(!canvas)return;
+  boardDraw(name);
+  if(name==="fisica")window.TORITO_RENDER_FISICA?.();
+ });
+ return true;
+}
+window.setTab=setTab;
+// Eventos directos en las tres pestañas y en "Crear ejercicio".
+// No se cancela la propagación global: otros controles conservan sus eventos.
+document.querySelectorAll(".tabs [data-tab], .saved-panel-heading [data-tab]").forEach(button=>{
+ button.addEventListener("click",e=>{
+  e.preventDefault();
+  window.setTab(button.dataset.tab);
+  if(button.dataset.tab==="tactico")$("form-tactico")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+ });
+});
 function boardDraw(kind,target,backgroundOverride,objectsOverride){
  const cv=target||$("board-"+kind);if(!cv)return;
  if(cv.width!==900)cv.width=900;
@@ -348,7 +469,7 @@ function updateToolUI(w){w.querySelectorAll(".tool").forEach(b=>b.classList.togg
  cv.addEventListener("pointerdown",e=>{
   if(!canEdit())return;
   const p=point(cv,e),tool=tools[k];
-  if(cv.setPointerCapture){try{cv.setPointerCapture(e.pointerId)}catch(err){}}
+  if(cv.setPointerCapture){try{cv.setPointerCapture(e.pointerId)}catch(err){console.warn("TORITO Biblioteca: no se pudo capturar el puntero del lienzo.",err)}}
   if(tool==="select"){
    const index=hit(k,p);if(index<0){if(!e.shiftKey){selectedObjects[k]=[];boardDraw(k)}return}
    const obj=boards[k][index],chosen=selectedObjects[k].slice(),already=chosen.includes(obj);
@@ -406,12 +527,14 @@ document.querySelectorAll("[data-board]").forEach(w=>w.addEventListener("click",
 const playerColor=$("playerColor");if(playerColor)playerColor.addEventListener("input",()=>{colors.tactico=playerColor.value});
 document.querySelectorAll("[data-board-action]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.kind,action=b.dataset.boardAction;if(action==="erase"){tools[k]="erase";const w=document.querySelector(`[data-board="${k}"]`);if(w)updateToolUI(w)}else if(action==="copy")copySelected(k);else if(action==="paste")pasteSelected(k);else if(action==="undo"){undo(k);selectedObjects[k]=[]}else if(action==="redo"){redo(k);selectedObjects[k]=[]}else if(action==="clear"){if(!boards[k].length)return;checkpoint(k);boards[k]=[];selectedObjects[k]=[];boardDraw(k)}else if(action==="download")downloadBoard(k)}));
 window.addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey)return;const active=document.activeElement;if(active&&["INPUT","TEXTAREA","SELECT"].includes(active.tagName))return;if($("view-fisica")?.hidden)return;if(e.key.toLowerCase()==="c"&&selectedObjects.fisica.length){e.preventDefault();copySelected("fisica")}else if(e.key.toLowerCase()==="v"&&clipboard.fisica.length){e.preventDefault();pasteSelected("fisica")}});
-function downloadBoard(k){const cv=$("board-"+k);if(!cv)return;const link=document.createElement("a");link.download=(k==="fisica"?"preparacion-fisica":"tecnico-tactico")+"-torito.png";link.href=cv.toDataURL("image/png");link.click()}
+function downloadBoard(k){const source=$("board-"+k);if(!source)return;const exportCanvas=document.createElement("canvas");exportCanvas.width=900;exportCanvas.height=520;boardDraw(k,exportCanvas);const link=document.createElement("a");link.download=(k==="fisica"?"preparacion-fisica":"tecnico-tactico")+"-torito.png";link.href=exportCanvas.toDataURL("image/png");link.click()}
 document.querySelectorAll("[data-board-color]").forEach(s=>s.addEventListener("change",()=>{colors[s.dataset.boardColor]=s.value}));
 function formData(kind){const g=id=>$(id+"-"+kind)?.value.trim()||"";const prev=registros.find(x=>String(x.id)===String(g("id")))||{};const tactical=kind==="tactico";const categoria=categoriaCanonicaBiblioteca($("selectorCategoria")?.value||prev.categoria||"");if(!tactical)return {...prev,id:g("id")||"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,9),nombre:g("nombre"),categoria,area:"Preparación Física",areaKey:"fisica",subcategoria:g("subcategoria"),duracion:g("duracion"),objetivo:g("objetivo"),desarrollo:g("objetivo"),boardData:boards.fisica.map(x=>({...x})),boardBackground:boardBackgroundData.fisica||"",favorito:!!prev.favorito,creadoEn:prev.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()};return {...prev,id:g("id")||"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,9),nombre:g("nombre"),categoria,area:"Técnico - Táctico",areaKey:kind,subcategoria:g("subcategoria"),organizacion:g("organizacion"),espacio:g("espacio"),duracion:prev.duracion||"",intensidad:g("intensidad"),materiales:g("materiales"),objetivo:g("objetivo"),desarrollo:g("objetivo"),variantes:g("variantes"),boardData:boards[kind].map(x=>({...x})),boardBackground:boardBackgroundData[kind]||"",favorito:!!prev.favorito,creadoEn:prev.creadoEn||new Date().toISOString(),actualizadoEn:new Date().toISOString()}}
 function resetForm(k){$("form-"+k).reset();$("id-"+k).value="";boards[k]=[];history[k]=[];future[k]=[];boardBackgroundData[k]="";boardBackgroundImages[k]=null;actualizarControlesFondo(k);boardDraw(k);$("guardar-"+k).textContent=k==="tactico"?"Guardar tarea":"Guardar ejercicio"}
 function editRecord(r){if(!canEdit()){aviso("Tu perfil tiene permiso de consulta.");return}const k=r.areaKey==="fisica"?"fisica":"tactico";setTab(k);if(k==="fisica"){$("nombre-fisica").value=r.nombre||"";$("subcategoria-fisica").value=r.subcategoria||"";$("objetivo-fisica").value=r.objetivo||r.desarrollo||"";$("duracion-fisica").value=r.duracion||""}else{$("subcategoria-tactico").value=r.subcategoria||"";["nombre","categoria","area","organizacion","espacio","duracion","materiales","objetivo","desarrollo","variantes"].forEach(f=>{const el=$(f+"-"+k);if(el)el.value=r[f]||""})}$("id-"+k).value=r.id;boards[k]=Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[];history[k]=[];future[k]=[];boardBackgroundData[k]="";boardBackgroundImages[k]=null;actualizarControlesFondo(k);if(r.boardBackground)cargarImagenFondo(k,r.boardBackground).catch(error=>{console.warn("No se pudo recuperar la imagen de fondo:",error);aviso("El ejercicio se abrió, pero no se pudo cargar su imagen de fondo.")});boardDraw(k);$("guardar-"+k).textContent="Guardar cambios";$("form-"+k).scrollIntoView({behavior:"smooth",block:"start"})}
 const guardadosEnCurso=new Set();
+let permisosBibliotecaErrorFinal=false;
+let temporizadorPermisosBiblioteca=null;
 function actualizarEstadoPermisosBiblioteca(){
  const p=window.TORITO_PERMISOS;
  ["tactico","fisica"].forEach(k=>{
@@ -419,7 +542,9 @@ function actualizarEstadoPermisosBiblioteca(){
   if(!btn)return;
   if(!p){
    btn.disabled=true;
-   if(estado)estado.textContent="Verificando tu sesión y tus permisos…";
+   if(estado)estado.textContent=permisosBibliotecaErrorFinal
+    ?"No se pudieron verificar los permisos. Revisá tu conexión y recargá la página."
+    :"Verificando tu sesión y tus permisos…";
   }else if(!p.puedeEditar){
    btn.disabled=true;
    if(estado)estado.textContent="Tu perfil tiene permiso de consulta. No puede crear ni editar ejercicios.";
@@ -429,8 +554,26 @@ function actualizarEstadoPermisosBiblioteca(){
   }
  });
 }
-window.addEventListener("torito-permisos-listos",actualizarEstadoPermisosBiblioteca);
+function finalizarVerificacionPermisosBiblioteca(permisos){
+ if(temporizadorPermisosBiblioteca){clearTimeout(temporizadorPermisosBiblioteca);temporizadorPermisosBiblioteca=null;}
+ permisosBibliotecaErrorFinal=!permisos&&!window.TORITO_PERMISOS;
+ actualizarEstadoPermisosBiblioteca();
+}
+window.addEventListener("torito-permisos-listos",()=>finalizarVerificacionPermisosBiblioteca(window.TORITO_PERMISOS));
 actualizarEstadoPermisosBiblioteca();
+const permisosBibliotecaReady=window.TORITO_PERMISOS_READY;
+if(permisosBibliotecaReady&&typeof permisosBibliotecaReady.then==="function"){
+ permisosBibliotecaReady.then(finalizarVerificacionPermisosBiblioteca).catch(error=>{
+  console.error("TORITO Biblioteca: no se pudo finalizar la validación de permisos.",error);
+  finalizarVerificacionPermisosBiblioteca(null);
+ });
+}
+temporizadorPermisosBiblioteca=setTimeout(()=>{
+ if(!window.TORITO_PERMISOS){
+  permisosBibliotecaErrorFinal=true;
+  actualizarEstadoPermisosBiblioteca();
+ }
+},12000);
 async function submitExercise(k,e){
  e.preventDefault();
  const btn=$("guardar-"+k),estado=$("estado-guardado-"+k);
@@ -475,7 +618,7 @@ async function submitExercise(k,e){
   render();
   resetForm(k);
   setTab("biblioteca");
-  aviso("Ejercicio guardado y sincronizado correctamente.");
+  aviso(saved==="local"?"Ejercicio guardado en este dispositivo. Quedó pendiente la sincronización con Firebase.":"Ejercicio guardado y sincronizado correctamente.");
  }catch(error){
   console.error("TORITO biblioteca: error inesperado al guardar el ejercicio:",error);
   aviso("Ocurrió un error al guardar: "+(error?.message||"error inesperado")+". Revisá la consola si vuelve a suceder.");
@@ -500,18 +643,192 @@ function actualizarFiltroSubcategorias(){const area=$("filtroArea")?.value||"",s
  const tactico=registros.filter(r=>r.areaKey!=="fisica").length,fisica=registros.filter(r=>r.areaKey==="fisica").length,favoritos=registros.filter(r=>r.favorito).length;
  const totalEl=$("savedTotal");if(totalEl)totalEl.textContent=registros.length;$("savedTactico").textContent=tactico;$("savedFisica").textContent=fisica;$("savedFav").textContent=favoritos;
  $("count").textContent=rows.length+" de "+registros.length+" ejercicios";
- $("lista").innerHTML=rows.length?rows.map(r=>'<article class="saved-card"><div class="saved-card-top"><div><div class="saved-card-area">'+(r.areaKey==="fisica"?"PREPARACIÓN FÍSICA":"TÉCNICO · TÁCTICO")+'</div><h4>'+esc(r.nombre)+'</h4></div>'+(r.favorito?'<span class="saved-star" title="Favorito">★</span>':'')+'</div><p>'+esc(r.objetivo||r.desarrollo||"Sin objetivo detallado")+'</p><div class="saved-card-tags"><span>'+esc(r.categoria||"Todas las categorías")+'</span>'+(r.duracion?'<span>'+esc(r.duracion)+'</span>':'')+(r.area?'<span>'+esc(r.area)+'</span>':'')+'<span>'+esc(r.subcategoria||"Sin clasificar")+'</span>'+'</div>'+((Array.isArray(r.boardData)&&r.boardData.length)||r.boardBackground?makeBoardPreview(r):'')+'<div class="saved-card-actions"><button class="btn light small" data-action="view" data-id="'+esc(r.id)+'">Ver ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar</button><button class="btn light small" data-action="duplicate" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Duplicar</button><button class="btn danger small" data-action="delete" data-id="'+esc(r.id)+'" '+(!canDelete()?'hidden':'')+'>Eliminar</button></div></article>').join(""):'<div class="saved-empty"><strong>'+(registros.length?"No encontramos ejercicios con esos filtros":"Todavía no hay ejercicios guardados")+'</strong><span>'+(registros.length?"Probá modificar la búsqueda o los filtros.":"Cuando guardes una tarea desde Técnico - Táctico o Preparación Física, va a aparecer automáticamente en esta biblioteca.")+'</span></div>';
+ $("lista").innerHTML=rows.length?rows.map(r=>'<article class="saved-card"><div class="saved-card-top"><div><div class="saved-card-area">'+(r.areaKey==="fisica"?"PREPARACIÓN FÍSICA":"TÉCNICO · TÁCTICO")+'</div><h4>'+esc(r.nombre)+'</h4></div>'+(r.favorito?'<span class="saved-star" title="Favorito">★</span>':'')+'</div><p>'+esc(r.objetivo||r.desarrollo||"Sin objetivo detallado")+'</p><div class="saved-card-tags"><span>'+esc(r.categoria||"Todas las categorías")+'</span>'+(r.duracion?'<span>'+esc(r.duracion)+'</span>':'')+(r.area?'<span>'+esc(r.area)+'</span>':'')+'<span>'+esc(r.subcategoria||"Sin clasificar")+'</span>'+'</div>'+((Array.isArray(r.boardData)&&r.boardData.length)||r.boardBackground?makeBoardPreview(r):'')+'<div class="saved-card-actions"><button class="btn light small" data-action="view" data-id="'+esc(r.id)+'">Ver ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar</button><button class="btn light small" data-action="usb-export" data-id="'+esc(r.id)+'">Guardar en USB</button><button class="btn light small" data-action="duplicate" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Duplicar</button><button class="btn danger small" data-action="delete" data-id="'+esc(r.id)+'" '+(!canDelete()?'hidden':'')+'>Eliminar</button></div></article>').join(""):'<div class="saved-empty"><strong>'+(registros.length?"No encontramos ejercicios con esos filtros":"Todavía no hay ejercicios guardados")+'</strong><span>'+(registros.length?"Probá modificar la búsqueda o los filtros.":"Cuando guardes una tarea desde Técnico - Táctico o Preparación Física, va a aparecer automáticamente en esta biblioteca.")+'</span></div>';
 }
 function makeBoardPreview(r){if((!Array.isArray(r.boardData)||!r.boardData.length)&&!r.boardBackground)return "";const kind=r.areaKey==="fisica"?"fisica":"tactico",canvas=document.createElement("canvas");canvas.width=900;canvas.height=520;boardDraw(kind,canvas,null,Array.isArray(r.boardData)?r.boardData:[]);const id="board-preview-"+(++boardPreviewSequence),initial=canvas.toDataURL("image/png");if(r.boardBackground){const bg=new Image();bg.onload=()=>{boardDraw(kind,canvas,bg,Array.isArray(r.boardData)?r.boardData:[]);const el=$(id);if(el)el.src=canvas.toDataURL("image/png")};bg.onerror=()=>console.warn("No se pudo cargar la imagen de vista previa del ejercicio",r.id);bg.src=r.boardBackground}return '<img class="preview" id="'+id+'" alt="Diseño de '+esc(r.nombre)+'" src="'+initial+'">'}
-function detail(r){const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Jugadoras / organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo y consignas"],["variantes","Variantes / progresiones"]];$("detalle").innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre)+'</h3><button class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+makeBoardPreview(r)+'<div class="actions" style="margin-top:14px"><button class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>'}
-function printRecord(r){const w=window.open("","_blank");if(!w){aviso("Permití las ventanas emergentes para imprimir.");return}const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo"],["variantes","Variantes"]];w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(r.nombre)+'</title><style>body{font:14px Arial;padding:30px;color:#222}h1{color:#171717}h2{font-size:12px;color:#777;text-transform:uppercase}p{white-space:pre-wrap;line-height:1.5}img{max-width:100%;margin-top:15px}</style><h1>'+esc(r.nombre)+'</h1><h2>TORITO · '+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+' · '+esc(r.categoria||"Todas")+'</h2>'+labels.map(([k,l])=>'<h3>'+l+'</h3><p>'+esc(r[k]||"—")+'</p>').join("")+makeBoardPreview(r)+'</html>');w.document.close();w.focus();w.print()}
-$("lista").addEventListener("click",async e=>{const b=e.target.closest("[data-action],[data-close-detail]");if(!b)return;if(b.hasAttribute("data-close-detail")){$("detalle").innerHTML="";return}const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;const action=b.dataset.action;if(action==="view"){detail(r);return}if(action==="edit"){editRecord(r);return}if(action==="print"){printRecord(r);return}if(action==="favorite"){if(!canEdit()){aviso("Tu perfil no tiene permiso para modificar favoritos.");return}r.favorito=!r.favorito;r.actualizadoEn=new Date().toISOString();await saveRecord(r);render();if($("detalle").innerHTML)detail(r);return}if(action==="duplicate"){if(!canEdit())return;const copy={...r,id:"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),nombre:r.nombre+" (copia)",creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString(),favorito:false,boardData:Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[]};registros.unshift(copy);await saveRecord(copy);render();detail(copy);aviso("Se creó una copia independiente del ejercicio.");return}if(action==="delete"){if(!canDelete()){aviso("Tu perfil no tiene permiso para eliminar.");return}if(!confirm("¿Eliminar definitivamente “"+r.nombre+"”?"))return;const backup=registros.slice();registros=registros.filter(x=>String(x.id)!==String(r.id));persistLocal();const ok=await removeRecord(r.id);if(!ok){registros=backup;persistLocal();aviso("No se pudo eliminar de la nube. El ejercicio se conservó.");return}$("detalle").innerHTML="";render();aviso("Ejercicio eliminado.")}});
+function detail(r){
+ const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Jugadoras / organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo y consignas"],["variantes","Variantes / progresiones"]];
+ $("detalle").innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre)+'</h3><button class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+makeBoardPreview(r)+'<div id="usbMediaRecordPanel"></div><div class="actions" style="margin-top:14px"><button class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>';
+ window.TORITO_USB_MEDIA?.renderRecordPanel(r,async next=>{
+  next.actualizadoEn=new Date().toISOString();
+  const saved=await saveRecord(next);
+  if(!saved)return;
+  const index=registros.findIndex(x=>String(x.id)===String(next.id));
+  if(index>=0)registros[index]={...next};else registros.unshift({...next});
+  persistLocal();render();detail(next);
+  aviso("Cambios de referencias multimedia guardados. Los archivos originales siguen en el USB/SSD.");
+  return true;
+ });
+}function printRecord(r){const w=window.open("","_blank");if(!w){aviso("Permití las ventanas emergentes para imprimir.");return}const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo"],["variantes","Variantes"]];w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(r.nombre)+'</title><style>body{font:14px Arial;padding:30px;color:#222}h1{color:#171717}h2{font-size:12px;color:#777;text-transform:uppercase}p{white-space:pre-wrap;line-height:1.5}img{max-width:100%;margin-top:15px}</style>\n<h1>'+esc(r.nombre)+'</h1><h2>TORITO · '+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+' · '+esc(r.categoria||"Todas")+'</h2>'+labels.map(([k,l])=>'<h3>'+l+'</h3><p>'+esc(r[k]||"—")+'</p>').join("")+makeBoardPreview(r)+'</html>');w.document.close();w.focus();w.print()}
+$("lista").addEventListener("click",async e=>{const b=e.target.closest("[data-action],[data-close-detail]");if(!b)return;if(b.hasAttribute("data-close-detail")){$("detalle").innerHTML="";return}const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;if(b.dataset.action==="usb-export"){try{const api=window.TORITO_USB_GLOBAL;if(!api?.writeTextFile)throw new Error("El gestor USB todavía se está cargando.");const safeName=String(r.nombre||"ejercicio").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,48);const fileName=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"_")+"_"+safeName+".json";const result=await api.writeTextFile("01_EJERCICIOS/RESPALDOS_BIBLIOTECA/"+fileName,JSON.stringify({format:"TORITO_BIBLIOTECA_BACKUP",version:1,createdAt:new Date().toISOString(),records:[r]},null,2));aviso("Ejercicio guardado en USB: "+result.path);}catch(error){aviso(error.message||"No se pudo guardar el ejercicio en el USB.");}return;}const action=b.dataset.action;if(action==="view"){detail(r);return}if(action==="edit"){editRecord(r);return}if(action==="print"){printRecord(r);return}if(action==="favorite"){if(!canEdit()){aviso("Tu perfil no tiene permiso para modificar favoritos.");return}r.favorito=!r.favorito;r.actualizadoEn=new Date().toISOString();await saveRecord(r);render();if($("detalle").innerHTML)detail(r);return}if(action==="duplicate"){if(!canEdit())return;const copy={...r,id:"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),_syncRevision:0,nombre:r.nombre+" (copia)",creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString(),favorito:false,boardData:Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[]};registros.unshift(copy);await saveRecord(copy);render();detail(copy);aviso("Se creó una copia independiente del ejercicio.");return}if(action==="delete"){if(!canDelete()){aviso("Tu perfil no tiene permiso para eliminar.");return}if(!confirm("¿Eliminar definitivamente “"+r.nombre+"”?"))return;const backup=registros.slice();registros=registros.filter(x=>String(x.id)!==String(r.id));persistLocal();const ok=await removeRecord(r.id,Number(r._syncRevision)||0);if(!ok){registros=backup;persistLocal();aviso("No se pudo eliminar de la nube. El ejercicio se conservó.");return}$("detalle").innerHTML="";render();aviso("Ejercicio eliminado.")}});
 $("busqueda").addEventListener("input",render);$("filtroArea").addEventListener("change",()=>{actualizarFiltroSubcategorias();render()});$("filtroSubcategoria")?.addEventListener("change",render);["orden","soloFavoritos"].forEach(id=>$(id)?.addEventListener("change",render));actualizarFiltroSubcategorias();
-window.__setClubRecords=list=>{registros=Array.isArray(list)?list.map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")})):[];persistLocal();render();setSyncState("ok")};
+window.__setClubRecords=list=>{
+ const pendientes=leerPendientesBiblioteca(),nube=Array.isArray(list)?list:[],mapa=new Map(nube.map(r=>[String(r.id),{...r}]));
+ Object.entries(pendientes).forEach(([id,p])=>{
+  if(p?.operacion==="delete")mapa.delete(String(id));
+  else if(p?.operacion==="upsert"&&p.registro)mapa.set(String(id),{...p.registro});
+ });
+ registros=[...mapa.values()].map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}));
+ persistLocal();render();renderConflictosBibliotecaUI();
+ const cantidad=Object.keys(pendientes).length;
+ setSyncState(cantidad?"local":"ok");
+ if(cantidad){const estado=$("syncState");if(estado)estado.textContent=cantidad+" cambio(s) local(es) pendiente(s) de sincronizar"}
+};
+function renderConflictosBibliotecaUI(){const panel=$("bibliotecaConflictosUI"),list=$("bibliotecaConflictosList"),count=$("bibliotecaConflictosCount");if(!panel||!list)return;const entries=Object.entries(leerConflictosBiblioteca());panel.hidden=!entries.length;if(count)count.textContent=String(entries.length);list.innerHTML=entries.map(([id,x])=>'<article class="item"><div class="item-main"><strong>'+esc(x.local?.nombre||x.nube?.nombre||id)+'</strong><p>Versión local: '+esc(x.local?.actualizadoEn||"sin fecha")+' · Versión nube: '+esc(x.nube?.actualizadoEn||"sin fecha")+'</p><div class="chips"><span>Local · rev. '+esc(x.local?._syncRevision??0)+'</span><span>Nube · rev. '+esc(x.nube?._syncRevision??0)+'</span></div></div><div class="item-actions"><button class="btn light small" data-biblioteca-conflict="cloud" data-id="'+esc(id)+'">Usar nube</button><button class="btn primary small" data-biblioteca-conflict="local" data-id="'+esc(id)+'">Conservar local</button></div></article>').join("");}
+$("bibliotecaConflictosList")?.addEventListener("click",async e=>{const b=e.target.closest("[data-biblioteca-conflict]");if(!b)return;b.disabled=true;try{if(b.dataset.bibliotecaConflict==="cloud"){if(!window.TORITO_BIBLIOTECA_CONFLICTOS.usarNube(b.dataset.id))throw new Error("No se pudo aplicar la versión de nube.");}else await window.TORITO_BIBLIOTECA_CONFLICTOS.conservarLocal(b.dataset.id);renderConflictosBibliotecaUI();}catch(err){aviso(err.message||"No se pudo resolver el conflicto.");}finally{b.disabled=false;}});
 try{registros=JSON.parse(localStorage.getItem(KEY)||"[]").map(r=>({...r,areaKey:r.areaKey||(String(r.area||"").toLowerCase().includes("preparación")?"fisica":"tactico")}))}catch(e){registros=[]}$("selectorCategoria")?.addEventListener("change",render);
-render();boardDraw("tactico");boardDraw("fisica");
+render();renderConflictosBibliotecaUI();boardDraw("tactico");boardDraw("fisica");
+window.TORITO_BIBLIOTECA_CONFLICTOS={
+ listar:()=>JSON.parse(JSON.stringify(leerConflictosBiblioteca())),
+ usarNube:id=>{const v=leerConflictosBiblioteca(),x=v[String(id)];if(!x)return false;const p=leerPendientesBiblioteca();delete p[String(id)];if(!guardarPendientesBiblioteca(p))return false;const i=registros.findIndex(r=>String(r.id)===String(id));if(i>=0)registros[i]={...x.nube};else registros.unshift({...x.nube});if(!persistLocal())return false;delete v[String(id)];guardarConflictosBiblioteca(v);render();return true},
+ conservarLocal:async id=>{const v=leerConflictosBiblioteca(),x=v[String(id)],remoto=latestCloudRecords.get(String(id));if(!x||!remoto||Number(remoto._syncRevision||0)!==Number(x.nube?._syncRevision||0))throw new Error("La versión de nube cambió; esperá la actualización y compará nuevamente.");const revisionNube=Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;const local={...x.local,_syncRevision:revisionNube};const ok=await saveRecord(local);if(!ok)return false;delete v[String(id)];guardarConflictosBiblioteca(v);return true}
+};
+function categoriasPermitidasRespaldoBiblioteca(){
+ const p=window.TORITO_PERMISOS;
+ if(!p)throw new Error("TORITO todavía está validando tu perfil.");
+ const todas=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+ const norm=v=>normalizarCategoriaBiblioteca(v);
+ return norm(p.rol)==="admin"?todas:(Array.isArray(p.categorias)?p.categorias:[])
+  .map(c=>todas.find(x=>norm(x)===norm(c))).filter(Boolean);
+}
+const todasLasCategoriasBiblioteca=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+function registroPermitidoEnRespaldoBiblioteca(record,permitidas){
+ if(!record||typeof record!=="object")return false;
+ const categoria=todasLasCategoriasBiblioteca.find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(record.categoria));
+ return !!categoria&&permitidas.some(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(categoria));
+}
+window.TORITO_BIBLIOTECA_BACKUP={
+ exportRecords:()=>{const permitidas=categoriasPermitidasRespaldoBiblioteca();const admin=normalizarCategoriaBiblioteca(window.TORITO_PERMISOS?.rol)==="admin";return JSON.parse(JSON.stringify(registros.filter(r=>admin||registroPermitidoEnRespaldoBiblioteca(r,permitidas))))},
+ exportConflicts:()=>{const permitidas=categoriasPermitidasRespaldoBiblioteca(),admin=normalizarCategoriaBiblioteca(window.TORITO_PERMISOS?.rol)==="admin",todos=leerConflictosBiblioteca(),filtrados={};for(const [id,item] of Object.entries(todos)){if(admin||(registroPermitidoEnRespaldoBiblioteca(item?.local,permitidas)&&registroPermitidoEnRespaldoBiblioteca(item?.nube,permitidas)))filtrados[id]=item;}return JSON.parse(JSON.stringify(filtrados))},
+ importConflicts:incoming=>{
+  if(!canEdit())throw new Error("Tu perfil no tiene permiso para restaurar conflictos.");
+  if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw new Error("El respaldo de conflictos no tiene un formato válido.");
+  const entries=Object.entries(incoming);
+  if(entries.length>2000)throw new Error("El respaldo supera el límite de 2.000 conflictos.");
+  let totalBytes=0;
+  try{totalBytes=new TextEncoder().encode(JSON.stringify(incoming)).length}catch(e){throw new Error("El respaldo de conflictos contiene datos no válidos.");}
+  if(totalBytes>15*1024*1024)throw new Error("El respaldo de conflictos supera el límite de 15 MB.");
+  const current=leerConflictosBiblioteca(),result={imported:0,existing:0,invalid:0},permitidas=categoriasPermitidasRespaldoBiblioteca(),admin=normalizarCategoriaBiblioteca(window.TORITO_PERMISOS?.rol)==="admin";
+  for(const [id,item] of entries){
+   const local=item?.local,nube=item?.nube;
+   let itemBytes=0;
+   try{itemBytes=JSON.stringify(item).length}catch(e){result.invalid++;continue}
+   if(!id||id.length>180||["__proto__","prototype","constructor"].includes(id)||!item||typeof item!=="object"||Array.isArray(item)||!local||typeof local!=="object"||Array.isArray(local)||!nube||typeof nube!=="object"||Array.isArray(nube)||itemBytes>8*1024*1024||String(local.id)!==id||String(nube.id)!==id||!registroPermitidoEnRespaldoBiblioteca(local,todasLasCategoriasBiblioteca)||!registroPermitidoEnRespaldoBiblioteca(nube,todasLasCategoriasBiblioteca)||(!admin&&(!registroPermitidoEnRespaldoBiblioteca(local,permitidas)||!registroPermitidoEnRespaldoBiblioteca(nube,permitidas)))){result.invalid++;continue;}
+   if(current[id]){result.existing++;continue;}
+   current[id]={local:JSON.parse(JSON.stringify(local)),nube:JSON.parse(JSON.stringify(nube)),detectadoEn:String(item.detectadoEn||"").slice(0,80)};
+   result.imported++;
+  }
+  if(result.imported&&!guardarConflictosBiblioteca(current))throw new Error("No se pudieron guardar los conflictos recuperados en este dispositivo.");
+  renderConflictosBibliotecaUI();
+  return result;
+ },
+ importRecords:async incoming=>{
+  if(!canEdit())throw new Error("Tu perfil no tiene permiso para importar ejercicios.");
+  if(!Array.isArray(incoming))throw new Error("El respaldo no contiene una lista válida de ejercicios.");
+  if(incoming.length>2000)throw new Error("El respaldo supera el límite seguro de 2.000 ejercicios por importación.");
+  let totalBytes=0;
+  try{totalBytes=new TextEncoder().encode(JSON.stringify(incoming)).length}catch(e){throw new Error("El respaldo contiene datos no válidos o no serializables.");}
+  if(totalBytes>25*1024*1024)throw new Error("El respaldo supera el límite de 25 MB por importación.");
+  const permitidas=categoriasPermitidasRespaldoBiblioteca(),admin=normalizarCategoriaBiblioteca(window.TORITO_PERMISOS?.rol)==="admin";
+  const existing=new Set(registros.map(r=>String(r.id))),result={imported:0,duplicates:0,pending:0,failed:0};
+  for(const raw of incoming){
+   if(!raw||typeof raw!=="object"||Array.isArray(raw)||!raw.id||!String(raw.nombre||"").trim()){result.failed++;continue}
+   const id=String(raw.id),nombre=String(raw.nombre).trim();
+   const categoria=todasLasCategoriasBiblioteca.find(c=>normalizarCategoriaBiblioteca(c)===normalizarCategoriaBiblioteca(raw.categoria));
+   const areaKey=raw.areaKey||(String(raw.area||"").toLowerCase().includes("preparacion")||String(raw.area||"").toLowerCase().includes("preparación")?"fisica":"tactico");
+   const media=raw.mediaFiles===undefined?[]:raw.mediaFiles;
+   let serializado="";
+   try{serializado=JSON.stringify(raw)}catch(e){result.failed++;continue}
+   if(id.length>180||nombre.length>160||!categoria||(!admin&&!registroPermitidoEnRespaldoBiblioteca(raw,permitidas))||!["fisica","tactico"].includes(areaKey)||!Array.isArray(media)||media.length>100||serializado.length>8*1024*1024||!Array.isArray(raw.boardData||[])||(raw.boardData||[]).length>5000||(raw.boardBackground!==undefined&&(typeof raw.boardBackground!=="string"||raw.boardBackground.length>12*1024*1024))){result.failed++;continue}
+   const mediaFiles=[];
+   let mediaInvalida=false;
+   for(const m of media){
+    if(!m||typeof m!=="object"||Array.isArray(m)||typeof m.path!=="string"||!m.path.trim()||m.path.length>1024||m.path.startsWith("/")||/^[a-z]:[\\/]/i.test(m.path)||m.path.split(/[\\/]/).some(part=>part===".."||part==="." )||typeof m.name!=="string"||!m.name.trim()||m.name.length>255){mediaInvalida=true;break}
+    const size=Number(m.size)||0,lastModified=Number(m.lastModified)||0;
+    if(!Number.isFinite(size)||size<0||!Number.isFinite(lastModified)||lastModified<0){mediaInvalida=true;break}
+    mediaFiles.push({path:m.path,name:m.name,type:String(m.type||"").slice(0,120),size,lastModified,source:String(m.source||"usb").slice(0,40)});
+   }
+   if(mediaInvalida){result.failed++;continue}
+   if(existing.has(id)){result.duplicates++;continue}
+   const record={...raw,id,nombre,categoria,areaKey,mediaFiles};
+   const synced=await saveRecord(record);
+   const stillPending=!!leerPendientesBiblioteca()[id];
+   const remains=registros.some(r=>String(r.id)===id);
+   if(!synced&&!stillPending){
+    // saveRecord may have changed only in-memory state before a local persistence failure.
+    // Do not report that record as imported when neither the pending queue nor local copy exists.
+    registros=registros.filter(r=>String(r.id)!==id);
+    persistLocal();
+    result.failed++;
+    continue;
+   }
+   if(remains){existing.add(id);result.imported++;if(!synced&&stillPending)result.pending++}
+   else result.failed++;
+  }
+  render();
+  return result;
+ }
+};
+
+async function bibliotecaUsbExportAll(){
+ const status=$("bibliotecaUsbSyncStatus"),button=$("bibliotecaExportUsb");
+ try{
+  const api=window.TORITO_USB_GLOBAL,bridge=window.TORITO_BIBLIOTECA_BACKUP;
+  if(!api?.writeTextFile||!bridge?.exportRecords)throw new Error("La Biblioteca o el gestor USB todavía se está inicializando.");
+  const records=bridge.exportRecords();if(!records.length)throw new Error("No hay ejercicios habilitados para exportar.");
+  button.disabled=true;if(status)status.textContent="Preparando respaldo de "+records.length+" ejercicios…";
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  const payload={format:"TORITO_BIBLIOTECA_BACKUP",version:1,createdAt:new Date().toISOString(),count:records.length,records};
+  const result=await api.writeTextFile("01_EJERCICIOS/RESPALDOS_BIBLIOTECA/TORITO_BIBLIOTECA_"+stamp+".json",JSON.stringify(payload,null,2));
+  if(status)status.textContent="Respaldo completo: "+records.length+" ejercicios guardados en "+result.path+". La nube no se modificó.";
+  aviso("Biblioteca respaldada en el USB/SSD.");
+ }catch(error){if(status)status.textContent=error.message||"No se pudo crear el respaldo.";aviso(error.message||"No se pudo crear el respaldo.");}
+ finally{button.disabled=false;}
+}
+async function bibliotecaUsbScanBackups(){
+ const status=$("bibliotecaUsbSyncStatus"),select=$("bibliotecaUsbBackupSelect"),button=$("bibliotecaImportUsb");
+ try{
+  const api=window.TORITO_USB_GLOBAL;if(!api?.listFiles)throw new Error("El gestor USB todavía no está listo.");
+  if(status)status.textContent="Buscando respaldos dentro de 01_EJERCICIOS/RESPALDOS_BIBLIOTECA…";
+  const result=await api.listFiles({askPermission:true,maxFiles:5000,maxDepth:8});
+  const backups=(result.files||[]).filter(f=>/^01_EJERCICIOS\/RESPALDOS_BIBLIOTECA\/.+\.json$/i.test(f.path)).sort((a,b)=>Number(b.lastModified||0)-Number(a.lastModified||0));
+  select.innerHTML='<option value="">Seleccioná un respaldo…</option>'+backups.map(f=>'<option value="'+esc(f.path)+'">'+esc(f.name)+' · '+esc(Math.round(f.size/1024))+' KB</option>').join("");
+  button.disabled=!backups.length||!canEdit();
+  if(status)status.textContent=backups.length?backups.length+" respaldo(s) encontrado(s). Elegí uno y recuperalo.":"No se encontraron respaldos de Biblioteca en la carpeta indicada.";
+ }catch(error){button.disabled=true;if(status)status.textContent=error.message||"No se pudo explorar el USB/SSD.";}
+}
+async function bibliotecaUsbImportSelected(){
+ const status=$("bibliotecaUsbSyncStatus"),button=$("bibliotecaImportUsb"),path=$("bibliotecaUsbBackupSelect").value;
+ try{
+  if(!path)throw new Error("Elegí primero un respaldo del USB/SSD.");
+  if(!canEdit())throw new Error("Tu perfil tiene permisos de solo lectura.");
+  const api=window.TORITO_USB_GLOBAL,bridge=window.TORITO_BIBLIOTECA_BACKUP;
+  if(!api?.readTextFile||!bridge?.importRecords)throw new Error("La función de recuperación todavía no está lista.");
+  if(!confirm("Se van a importar los ejercicios que no existan todavía. Los que ya están guardados no se van a sobrescribir. ¿Continuar?"))return;
+  button.disabled=true;if(status)status.textContent="Leyendo respaldo del USB/SSD…";
+  const parsed=JSON.parse(await api.readTextFile(path));
+  if(parsed?.format!=="TORITO_BIBLIOTECA_BACKUP"||!Array.isArray(parsed.records))throw new Error("El archivo elegido no es un respaldo válido de la Biblioteca TORITO.");
+  const result=await bridge.importRecords(parsed.records);
+  if(status)status.textContent="Recuperación terminada · nuevos: "+result.imported+" · ya existentes: "+result.duplicates+" · pendientes de sincronizar: "+result.pending+" · rechazados: "+result.failed+".";
+  aviso("Recuperación desde USB/SSD finalizada.");
+ }catch(error){if(status)status.textContent=error.message||"No se pudo recuperar el respaldo.";aviso(error.message||"No se pudo recuperar el respaldo.");}
+ finally{button.disabled=false;}
+}
+$("bibliotecaExportUsb")?.addEventListener("click",bibliotecaUsbExportAll);
+$("bibliotecaScanUsb")?.addEventListener("click",bibliotecaUsbScanBackups);
+$("bibliotecaImportUsb")?.addEventListener("click",bibliotecaUsbImportSelected);
+$("bibliotecaUsbBackupSelect")?.addEventListener("change",()=>{$("bibliotecaImportUsb").disabled=!$("bibliotecaUsbBackupSelect").value||!canEdit();});
+
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){const k=$("view-fisica").hidden?"tactico":"fisica";e.preventDefault();e.shiftKey?redo(k):undo(k)}if(e.key==="Escape")$("detalle").innerHTML=""});
-function applyPermissions(){const editable=canEdit();document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset]").forEach(el=>{el.disabled=!editable});document.querySelectorAll(".board-tools .tool,.board-actions button,.board-angle-control select,.board-angle-control input").forEach(el=>{el.disabled=!editable});render()}
+function applyPermissions(){
+ const editable=canEdit();
+ document.querySelectorAll(".exercise-form input,.exercise-form select,.exercise-form textarea,.exercise-form button[type=submit],.exercise-form [data-reset],.tactical-toolbox .tool,.phys-tool-buttons .tool,.board-actions button,.board-angle-control select,.board-angle-control input").forEach(el=>{
+  el.disabled=!editable;
+  if(!editable)el.setAttribute("aria-disabled","true");else el.removeAttribute("aria-disabled");
+ });
+ document.querySelectorAll(".tabs [data-tab],.saved-panel-heading [data-tab],#busqueda,#filtroArea,#filtroSubcategoria,#orden,#soloFavoritos").forEach(el=>{el.disabled=false;el.removeAttribute("aria-disabled")});
+ render();
+}
 window.addEventListener("torito-permisos-listos",applyPermissions);setTimeout(applyPermissions,500);
 
 
@@ -520,32 +837,152 @@ $("detalle").addEventListener("click",e=>{const b=e.target.closest("[data-action
 
 <script type="module">
 import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,onSnapshot,doc,setDoc,deleteDoc,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,onSnapshot,doc,runTransaction,deleteDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const cfg={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
-const app=getApps().find(x=>x.options?.projectId===cfg.projectId)||initializeApp(cfg,"torito-biblioteca");
-const db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
+const app=getApps().find(x=>x.name==="torito-auth")||initializeApp(cfg,"torito-auth");
+const auth=getAuth(app),db=getFirestore(app),nombreColeccion="torito_biblioteca_ejercicios";
 let unsubscribeCloud=null;
+const escriturasBiblioteca=new Map();
+function encolarEscrituraBiblioteca(id,trabajo){const anterior=escriturasBiblioteca.get(id)||Promise.resolve();const actual=anterior.catch(error=>{console.warn("TORITO Biblioteca: una escritura anterior falló; se continúa la cola para no bloquear las siguientes.",error)}).then(trabajo);escriturasBiblioteca.set(id,actual);return actual.finally(()=>{if(escriturasBiblioteca.get(id)===actual)escriturasBiblioteca.delete(id)})}
 window.__clubModuleCloud={
- save:r=>{const p=window.TORITO_PERMISOS;const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const esAdmin=norm(p?.rol)==="admin";if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));return setDoc(doc(db,nombreColeccion,String(r.id)),r);},
- remove:id=>{if(!window.TORITO_PERMISOS?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));return deleteDoc(doc(db,nombreColeccion,String(id)));}
+ prepare:r=>{
+  const user=auth.currentUser;if(!user)throw new Error("No hay una sesión de Firebase autenticada.");
+  const updatedAt=new Date().toISOString();
+  return {...r,clubId:"TORITO",userId:user.uid,updatedBy:user.uid,category:r.categoria,updatedAt,actualizadoEn:updatedAt};
+ },
+ save:r=>{
+  const p=window.TORITO_PERMISOS;
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  const esAdmin=norm(p?.rol)==="admin";
+  if(!p?.puedeEditar)return Promise.reject(new Error("Tu perfil no puede editar la biblioteca."));
+  if(!esAdmin&&!(p.categorias||[]).some(c=>norm(c)===norm(r.categoria)))return Promise.reject(new Error("No tenés permiso para guardar ejercicios en la categoría "+r.categoria+"."));
+  let registroNube;try{registroNube=window.__clubModuleCloud.prepare(r)}catch(error){return Promise.reject(error)}
+  return encolarEscrituraBiblioteca(String(r.id),()=>runTransaction(db,async tx=>{
+   const ref=doc(db,nombreColeccion,String(r.id));
+   const snap=await tx.get(ref);
+   const remoto=snap.exists()?snap.data():null;
+   const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase();
+   if(remoto){
+    const categoriaRemota=normalizarCategoria(remoto.categoria);
+    const categoriaSolicitada=normalizarCategoria(r.categoria);
+    if(!categoriaRemota||categoriaRemota!==categoriaSolicitada){
+     const error=new Error("El identificador del ejercicio ya existe en otra categoría o no tiene categoría verificable. No se sobrescribieron sus datos.");
+     error.code="torito/category-conflict";
+     throw error;
+    }
+   }
+   const revisionRemota=Number.isSafeInteger(remoto?._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+   const revisionEsperada=Number.isSafeInteger(r._syncRevision)&&r._syncRevision>=0?r._syncRevision:0;
+   if(revisionRemota!==revisionEsperada){
+    const error=new Error("Conflicto de edición: la versión en la nube cambió.");
+    error.code="torito/conflict";
+    throw error;
+   }
+   const revisionNueva=revisionRemota+1;
+   tx.set(ref,{...registroNube,_syncRevision:revisionNueva,_syncUpdatedAt:serverTimestamp()});
+   return {revision:revisionNueva};
+  }));
+ },
+ remove:(id,revisionEsperada=0,categoriaEsperada="")=>{
+  const permisos=window.TORITO_PERMISOS;
+  if(!permisos?.puedeEliminar)return Promise.reject(new Error("Tu perfil no puede eliminar ejercicios."));
+  return encolarEscrituraBiblioteca(String(id),()=>runTransaction(db,async tx=>{
+   const ref=doc(db,nombreColeccion,String(id));
+   const snap=await tx.get(ref);
+   if(!snap.exists())return {removed:false};
+   const remoto=snap.data()||{};
+   const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+   const esAdmin=norm(permisos.rol)==="admin";
+   if(!esAdmin&&!(permisos.categorias||[]).some(c=>norm(c)===norm(remoto.categoria)))throw new Error("No tenés permiso para eliminar ejercicios de "+String(remoto.categoria||"esta categoría")+".");
+   const categoriaRemota=String(remoto.categoria||"");
+   const categoriaLocal=String(categoriaEsperada||"");
+   if(!categoriaRemota||normalizarCategoriaBiblioteca(categoriaRemota)!==normalizarCategoriaBiblioteca(categoriaLocal))throw new Error("El registro remoto no coincide con la categoría del ejercicio abierto. No se eliminó.");
+   const revisionRemota=Number.isSafeInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+   const revisionLocal=Number.isSafeInteger(revisionEsperada)&&revisionEsperada>=0?revisionEsperada:0;
+   if(revisionRemota!==revisionLocal){
+    const error=new Error("Conflicto de eliminación: la versión en la nube cambió.");
+    error.code="torito/conflict";
+    throw error;
+   }
+   tx.delete(ref);
+   return {removed:true};
+  }));
+ }
 };
+let reintentandoPendientesBiblioteca = false;
+async function reintentarPendientesBiblioteca(){
+ if(reintentandoPendientesBiblioteca||!window.__clubModuleCloud||!window.TORITO_PERMISOS)return;
+ reintentandoPendientesBiblioteca=true;
+ try{
+  const pendientes=leerPendientesBiblioteca();
+  for(const [id,pendiente] of Object.entries(pendientes)){
+   if(pendiente?.operacion!=="upsert"||!pendiente.registro)continue;
+   const registro={...pendiente.registro};
+   if(!puedeGestionarCategoriaBiblioteca(registro.categoria))continue;
+   const remoto=latestCloudRecords.get(String(id));
+   const revisionLocal=Number.isSafeInteger(Number(registro._syncRevision))?Number(registro._syncRevision):0;
+   const revisionRemota=Number.isSafeInteger(Number(remoto?._syncRevision))?Number(remoto._syncRevision):0;
+   if(remoto&&revisionRemota!==revisionLocal){
+    registrarConflictoBiblioteca(id,registro,remoto);
+    continue;
+   }
+   try{
+    const resultado=await window.__clubModuleCloud.save(registro);
+    if(Number.isFinite(resultado?.revision)){
+     registro._syncRevision=resultado.revision;
+     const indice=registros.findIndex(item=>String(item.id)===String(id));
+     if(indice>=0)registros[indice]={...registros[indice],_syncRevision:resultado.revision};
+     const actuales=leerPendientesBiblioteca();
+     if(actuales[id]?.actualizadoEn===pendiente.actualizadoEn){
+      delete actuales[id];
+      guardarPendientesBiblioteca(actuales);
+     }
+     latestCloudRecords.set(String(id),{...registro});
+    }
+   }catch(error){
+    console.warn("TORITO Biblioteca: no se pudo reintentar el ejercicio pendiente "+id+". Se conserva la copia local.",error);
+    setSyncState("local");
+    break;
+   }
+  }
+  persistLocal();
+  render();
+  if(Object.keys(leerPendientesBiblioteca()).length===0)setSyncState("ok");
+ }finally{
+  reintentandoPendientesBiblioteca=false;
+ }
+}
+window.addEventListener("online",()=>{void reintentarPendientesBiblioteca()});
 function iniciarBibliotecaNube(){
  const p=window.TORITO_PERMISOS;if(!p)return;
+ if(!auth.currentUser){const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="Sesión de Firebase no disponible";}console.error("TORITO Biblioteca: no hay auth.currentUser al iniciar la suscripción.");return;}
  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();const permitidas=norm(p.rol)==="admin"?["Sub 10","Sub 12","Sub 14","Sub 16","Primera"]:(p.categorias||[]).map(c=>["Sub 10","Sub 12","Sub 14","Sub 16","Primera"].find(v=>norm(v)===norm(c))).filter(Boolean);
  if(!permitidas.length)return;
  if(unsubscribeCloud)unsubscribeCloud();
  const consulta=query(collection(db,nombreColeccion),where("categoria","in",permitidas));
  unsubscribeCloud=onSnapshot(consulta,snap=>{
   const cloud=snap.docs.map(d=>({id:d.id,...d.data()}));let local=[];
-  try{const permitidasNormalizadas=new Set(permitidas.map(norm));local=JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1")||"[]").filter(r=>permitidasNormalizadas.has(norm(r.categoria))||norm(r.categoria)==="todas")}catch(e){}
-  const mapa=new Map(cloud.map(r=>[String(r.id),r]));local.forEach(r=>{if(!mapa.has(String(r.id)))mapa.set(String(r.id),r)});
+  try{const permitidasNormalizadas=new Set(permitidas.map(norm));local=JSON.parse(localStorage.getItem("torito_biblioteca_ejercicios_v1")||"[]").filter(r=>permitidasNormalizadas.has(norm(r.categoria))||norm(r.categoria)==="todas")}catch(e){console.warn("TORITO Biblioteca: no se pudo leer la copia local durante la sincronización.",e)}
+  latestCloudRecords=new Map(cloud.map(r=>[String(r.id),r]));
+  const idsNube=new Set(cloud.map(r=>String(r.id)));
+  const mapa=new Map(cloud.map(r=>[String(r.id),r]));
+  // Copias locales sin una operación pendiente nunca se restauran automáticamente:
+  // podrían corresponder a ejercicios eliminados o versiones antiguas.
+  const pendientes=leerPendientesBiblioteca();
+  Object.entries(pendientes).forEach(([id,p])=>{const remoto=latestCloudRecords.get(String(id));if(p?.operacion==="upsert"&&remoto&&Number(remoto._syncRevision||0)!==Number(p.registro?._syncRevision||0))registrarConflictoBiblioteca(id,p.registro,remoto)});
+  // Firestore es la fuente de verdad para los registros confirmados.
+  // No reinsertar copias locales sin operación pendiente: podrían ser ejercicios
+  // eliminados desde otro dispositivo y su restauración los resucitaría.
+
   const combinados=[...mapa.values()].map(r=>({...r,categoria:categoriaCanonicaBiblioteca(r.categoria),areaKey:r.areaKey||(normalizarCategoriaBiblioteca(r.area).includes("preparacion")?"fisica":"tactico")}));
   window.__setClubRecords?.(combinados);
-  local.forEach(r=>{if(!cloud.some(x=>String(x.id)===String(r.id)))window.__clubModuleCloud.save(r).catch(console.warn)});
- },e=>{console.error("TORITO biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="No se pudo sincronizar con la nube";}});
+  void reintentarPendientesBiblioteca();
+ },e=>{console.error("TORITO Biblioteca Firestore:",e);const el=document.getElementById("syncState");if(el){el.dataset.state="error";el.textContent="Error de permisos/red · "+(e?.code||e?.message||"Firestore");}});
 }
 window.addEventListener("torito-permisos-listos",iniciarBibliotecaNube,{once:true});
 if(window.TORITO_PERMISOS)iniciarBibliotecaNube();
 </script>
-<script src="TORITO-biblioteca-fisica-editor.js?v=20261129-editor1"></script>
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script></body></html>
+<script src="TORITO-biblioteca-fisica-editor.js?v=20261227-integral1"></script>
+<script src="torito-usb-media.js?v=20261227-integral1"></script>
+<script type="module" src="TORITO-layout.js?v=20261227-integral1"></script></body></html>

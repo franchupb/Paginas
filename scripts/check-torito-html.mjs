@@ -34,6 +34,10 @@ try {
   check(readFileSync(join(folder, "TORITO-auth.js"), "utf8"), true, "TORITO-auth.js");
   check(readFileSync(join(folder, "TORITO-layout.js"), "utf8"), true, "TORITO-layout.js");
   check(readFileSync(join(folder, "TORITO-permisos.js"), "utf8"), false, "TORITO-permisos.js");
+  check(readFileSync(join(folder, "TORITO-tiempos-campo.js"), "utf8"), true, "TORITO-tiempos-campo.js");
+  check(readFileSync(join(folder, "TORITO-tiempos-en-vivo.js"), "utf8"), true, "TORITO-tiempos-en-vivo.js");
+  check(readFileSync(join(folder, "TORITO-tiempos-informes.js"), "utf8"), true, "TORITO-tiempos-informes.js");
+  check(readFileSync(join(folder, "TORITO-tiempos-clasificacion.js"), "utf8"), true, "TORITO-tiempos-clasificacion.js");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

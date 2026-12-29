@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TORITO</title>
+<title>Testeos | TORITO FEMENINO</title>
 
 <style>
 :root{
@@ -1900,6 +1900,35 @@ a{text-decoration:none;color:inherit}
     max-height:none;
   }
 }
+
+/* =====================================================
+   PROGRAMACIÓN, PROTOCOLOS Y CONTROL DE CALIDAD
+===================================================== */
+.testeos-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.testeos-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;align-items:end}
+.testeos-campo label{display:block;margin-bottom:5px;color:#777;font-size:9px;font-weight:900}
+.testeos-campo input,.testeos-campo select,.testeos-campo textarea{width:100%;min-height:37px;padding:8px 10px;border:1px solid #e1e4e8;border-radius:7px;background:#fff;color:#292929;font-size:10px}
+.testeos-campo textarea{min-height:72px;resize:vertical}
+.testeos-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.testeos-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e6e8eb;border-radius:9px;background:#fff}
+.testeos-item strong{display:block;font-size:10px}
+.testeos-item small{display:block;margin-top:4px;color:#888;font-size:8px;line-height:1.45}
+.testeos-badge{display:inline-flex;padding:4px 7px;border-radius:20px;background:#eef2f6;color:#526174;font-size:8px;font-weight:900}
+.testeos-aviso{margin-top:10px;padding:10px;border-radius:8px;background:#fff7e8;color:#875a12;font-size:9px;line-height:1.5}
+.testeos-validacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+.testeos-validacion>div{padding:10px;border:1px solid #e6e8eb;border-radius:8px;background:#fafbfc}
+.testeos-validacion strong{display:block;font-size:17px}
+.testeos-validacion small{display:block;margin-top:3px;color:#888;font-size:8px}
+.testeos-tabla-wrap{width:100%;overflow-x:auto}
+.testeos-tabla{width:100%;border-collapse:collapse;font-size:9px}
+.testeos-tabla th,.testeos-tabla td{padding:9px;text-align:left;border-bottom:1px solid #eceef0;white-space:nowrap}
+.testeos-tabla th{background:#f7f8fa;color:#777;font-size:8px;text-transform:uppercase}
+.testeos-acciones{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:760px){.testeos-extra-grid{grid-template-columns:1fr}.testeos-item{align-items:flex-start;flex-direction:column}}
+html[data-torito-tema="oscuro"] body :is(.testeos-item,.testeos-validacion>div,.testeos-tabla th,.testeos-tabla td,.testeos-campo input,.testeos-campo select,.testeos-campo textarea){background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body :is(.testeos-campo label,.testeos-item small,.testeos-validacion small,.testeos-tabla th){color:var(--text-secondary)!important}
+html[data-torito-tema="oscuro"] body .testeos-aviso{background:#3a3020!important;color:#f0d49a!important}
+
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -1914,6 +1943,7 @@ a{text-decoration:none;color:inherit}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
 
 <body>
@@ -2158,11 +2188,64 @@ a{text-decoration:none;color:inherit}
       <button class="pestana" id="btnTabBiblioteca" onclick="cambiarPestana('biblioteca')">
         Biblioteca Test
       </button>
+      <button class="pestana" id="btnTabProgramacion" onclick="cambiarPestana('programacion')">Programación</button>
+      <button class="pestana" id="btnTabProtocolos" onclick="cambiarPestana('protocolos')">Protocolos e informe</button>
     </div>
 
     <!-- =================================================
          PESTAÑA CARGA
     ================================================== -->
+
+    
+    <section class="vista" id="vistaProgramacion">
+      <section class="panel">
+        <div class="cabecera-panel"><div><span class="kicker">CALENDARIO DE EVALUACIONES</span><h3>Programar un testeo</h3><p>La fecha también se refleja en el Calendario clásico de TORITO.</p></div></div>
+        <div class="testeos-form-grid">
+          <div class="testeos-campo"><label for="programacionFecha">Fecha</label><input id="programacionFecha" type="date"></div>
+          <div class="testeos-campo"><label for="programacionCategoria">Categoría</label><select id="programacionCategoria"><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+          <div class="testeos-campo"><label for="programacionNombre">Evaluación</label><input id="programacionNombre" maxlength="100" placeholder="Ej. Evaluación inicial"></div>
+          <div class="testeos-campo"><label for="programacionArea">Área</label><select id="programacionArea"><option value="integral">Integral</option><option value="saltos">Saltos</option><option value="velocidad">Velocidad</option><option value="agilidad">Agilidad</option><option value="resistencia">Resistencia</option><option value="indices">Índices</option><option value="postural">Postural</option></select></div>
+          <div class="testeos-campo"><label for="programacionEstado">Estado</label><select id="programacionEstado"><option value="programada">Programada</option><option value="realizada">Realizada</option><option value="reprogramada">Reprogramada</option><option value="cancelada">Cancelada</option></select></div>
+          <button class="btn-principal" type="button" onclick="guardarProgramacionTesteos()">Guardar programación</button>
+        </div>
+        <div class="testeos-campo" style="margin-top:10px"><label for="programacionNotas">Observaciones</label><textarea id="programacionNotas" placeholder="Objetivo, lugar o indicaciones"></textarea></div>
+        <div id="estadoProgramacion" class="testeos-aviso" style="display:none"></div>
+      </section>
+      <section class="panel">
+        <div class="cabecera-panel"><div><h3>Evaluaciones programadas</h3><p>Listado por fecha y categoría. Podés abrir el día en Calendario o cargar la planilla.</p></div><span class="testeos-badge" id="contadorProgramacion">0</span></div>
+        <div class="testeos-lista" id="listaProgramacion"><div class="lista-sin-jugadoras">Todavía no hay evaluaciones programadas.</div></div>
+      </section>
+    </section>
+
+    <section class="vista" id="vistaProtocolos">
+      <div class="testeos-extra-grid">
+        <section class="panel">
+          <div class="cabecera-panel"><div><span class="kicker">ESTÁNDARES DE MEDICIÓN</span><h3>Protocolos y unidades</h3><p>Definí la unidad y el criterio válido para cada prueba de la categoría.</p></div></div>
+          <div class="testeos-form-grid">
+            <div class="testeos-campo"><label for="protocoloCategoria">Categoría</label><select id="protocoloCategoria" disabled><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+            <div class="testeos-campo"><label for="protocoloPrueba">Prueba</label><select id="protocoloPrueba"></select></div>
+            <div class="testeos-campo"><label for="protocoloUnidad">Unidad</label><select id="protocoloUnidad"><option value="s">Segundos (s)</option><option value="m">Metros (m)</option><option value="m/s">Metros por segundo (m/s)</option><option value="ml/kg/min">VO₂ relativo (ml/kg/min)</option><option value="kg/m²">Kilogramos por metro cuadrado (kg/m²)</option><option value="cm">Centímetros (cm)</option><option value="kg">Kilogramos (kg)</option><option value="reps">Repeticiones</option><option value="nivel">Nivel</option><option value="puntos">Puntos</option><option value="%">Porcentaje (%)</option><option value="texto">Texto / cualitativo</option></select></div>
+            <div class="testeos-campo"><label for="protocoloCriterio">Criterio</label><select id="protocoloCriterio"><option value="mayor">Mayor es mejor</option><option value="menor">Menor es mejor</option><option value="ninguno">Sin comparación</option></select></div>
+            <button class="btn-principal" type="button" onclick="guardarProtocoloTesteos()">Guardar protocolo</button>
+          </div>
+          <div id="listaProtocolos" class="testeos-lista"></div>
+        </section>
+        <section class="panel">
+          <div class="cabecera-panel"><div><span class="kicker">CONTROL DE CALIDAD</span><h3>Validar planilla actual</h3><p>Detecta faltantes, duplicados e incompatibilidad de unidades antes de cerrar la evaluación.</p></div></div>
+          <button class="btn-principal" type="button" onclick="validarPlanillaTesteos(true)">Validar resultados</button>
+          <div id="resultadoValidacionTesteos"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="cabecera-panel"><div><span class="kicker">CIERRE DE TEMPORADA</span><h3>Informe de temporada</h3><p>Consolida planillas conservadas y resultados por categoría, prueba y jugadora.</p></div><button class="btn-principal" type="button" onclick="generarInformeTemporadaTesteos()">Generar informe</button></div>
+        <div class="testeos-form-grid">
+          <div class="testeos-campo"><label for="temporadaDesde">Desde</label><input id="temporadaDesde" type="date"></div>
+          <div class="testeos-campo"><label for="temporadaHasta">Hasta</label><input id="temporadaHasta" type="date"></div>
+          <div class="testeos-campo"><label for="temporadaCategoria">Categoría</label><select id="temporadaCategoria"><option value="">Todas las permitidas</option><option>Sub 10</option><option>Sub 12</option><option>Sub 14</option><option>Sub 16</option><option>Primera</option></select></div>
+        </div>
+        <div id="informeTemporadaTesteos" style="margin-top:14px"></div>
+      </section>
+    </section>
 
     <section class="vista activa" id="vistaCarga">
 
@@ -2401,9 +2484,13 @@ import {
   doc,
   getDoc,
   setDoc,
+  runTransaction,
   writeBatch,
   collection,
-  getDocs
+  getDocs,
+  query,
+  where,
+  or
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
@@ -2422,10 +2509,13 @@ const firebaseConfig = {
 
 let db=null;
 let nubeActiva=false;
+let permisosTesteos=null;
 
 try{
-  const app=getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app=getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db=getFirestore(app);
+  permisosTesteos=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_READY;
+  if(!permisosTesteos)throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva=true;
 }catch(error){
   console.warn("Modo local:",error);
@@ -2443,6 +2533,26 @@ let esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
 let esBianca=rolTORITO==="jugadora";
 let puedeEditar=localStorage.getItem("puedeEditarTORITO")==="true";
 let puedeGestionarPruebas=false;
+const esAdminTesteos=permisosTesteos?.rol==="admin";
+const categoriasPermitidasTesteos=[...new Set((permisosTesteos?.categorias||[]).map(normalizarCategoriaTesteos).filter(Boolean))];
+function normalizarCategoriaTesteos(valor){
+  return String(valor||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function puedeVerCategoriaTesteos(division){
+  const categoria=normalizarCategoriaTesteos(division);
+  return Boolean(categoria)&&(esAdminTesteos||categoriasPermitidasTesteos.includes(categoria));
+}
+function exigirEdicionTesteos(division){
+  if(permisosTesteos?.activo===false||permisosTesteos?.puedeEditar!==true||!puedeGestionarPruebas||!puedeVerCategoriaTesteos(division)){
+    throw new Error("No tenés permiso para modificar testeos de esta categoría.");
+  }
+}
+function consultaTesteosPorCategoria(referencia,incluirDivision=false){
+  if(esAdminTesteos)return referencia;
+  const originales=(permisosTesteos?.categorias||[]).filter(c=>categoriasPermitidasTesteos.includes(normalizarCategoriaTesteos(c)));
+  if(!originales.length)return null;
+  return query(referencia,where("categoria","in",originales));
+}
 
 // Ocultar la gestión hasta validar el perfil real de Firebase.
 ["accionesTecnico","accionesGestion"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
@@ -2456,6 +2566,7 @@ function aplicarPerfilCentralTesteos(perfil){
   esToto=["editor","cuerpo_tecnico"].includes(rolTORITO);
   esBianca=rolTORITO==="jugadora";
   puedeEditar=perfil.puedeEditar===true;
+  permisosTesteos=perfil;
   puedeGestionarPruebas=perfil.puedeGestionarPruebas===true;
 
   document.getElementById("nombreUsuario").textContent=perfil.nombre||usuarioGuardado||"Usuario";
@@ -2524,6 +2635,45 @@ let datosJugadorasDivision=[];
 let posicionesPorJugadora={};
 
 let timeoutGuardado=null;
+const revisionesPlanillasTesteos=Object.create(null);
+const colasGuardadoPlanillasTesteos=Object.create(null);
+const revisionesBibliotecaTesteos=new Map();
+
+async function guardarPlanillaTesteosConRevision(clave,payload){
+  if(!Number.isInteger(revisionesPlanillasTesteos[clave])){
+    const error=new Error("No hay una versión de nube confirmada. Recargá la planilla antes de sincronizar.");
+    error.code="torito/baseline-missing";
+    throw error;
+  }
+  const anterior=colasGuardadoPlanillasTesteos[clave]||Promise.resolve();
+  const tarea=anterior.catch(()=>{}).then(async()=>{
+    const revisionActual=revisionesPlanillasTesteos[clave];
+    const referencia=doc(db,"torito_testeos_torito",clave);
+    const revisionNueva=await runTransaction(db,async(tx)=>{
+      const snap=await tx.get(referencia);
+      const datos=snap.exists()?snap.data():{};
+      const categoriaRemota=datos.division||datos.categoria||"";
+      if(snap.exists()&&normalizarCategoriaTesteos(categoriaRemota)!==normalizarCategoriaTesteos(payload.division)){
+        const error=new Error("La planilla remota pertenece a otra categoría. Se bloqueó el guardado para evitar mezclar datos.");
+        error.code="torito/category-mismatch";
+        throw error;
+      }
+      const revisionNube=Number.isInteger(datos._syncRevision)&&datos._syncRevision>=0?datos._syncRevision:0;
+      if(revisionNube!==revisionActual){
+        const error=new Error("La planilla cambió en otro dispositivo. Se conservó tu copia local y no se sobrescribió la nube.");
+        error.code="torito/conflict";
+        throw error;
+      }
+      const siguiente=revisionNube+1;
+      tx.set(referencia,{...payload,categoria:payload.categoria||payload.division,_syncRevision:siguiente});
+      return siguiente;
+    });
+    revisionesPlanillasTesteos[clave]=revisionNueva;
+    return revisionNueva;
+  });
+  colasGuardadoPlanillasTesteos[clave]=tarea;
+  return tarea;
+}
 let promesaCargaPlanilla=Promise.resolve();
 let versionCarga=0;
 
@@ -2747,7 +2897,7 @@ window.cambiarPestana=function(tipo){
 
   pestañaActual=tipo;
 
-  const tipos=["carga","stats","biblioteca"];
+  const tipos=["carga","stats","biblioteca","programacion","protocolos"];
 
   tipos.forEach(t=>{
     document.getElementById("vista"+t.charAt(0).toUpperCase()+t.slice(1))
@@ -2755,7 +2905,7 @@ window.cambiarPestana=function(tipo){
 
     const btn=document.getElementById(
       t==="carga"?"btnTabCarga":
-      t==="stats"?"btnTabStats":"btnTabBiblioteca"
+      t==="stats"?"btnTabStats":t==="biblioteca"?"btnTabBiblioteca":t==="programacion"?"btnTabProgramacion":"btnTabProtocolos"
     );
 
     btn.classList.toggle("activa",t===tipo);
@@ -2769,6 +2919,13 @@ window.cambiarPestana=function(tipo){
 
   if(tipo==="biblioteca"){
     renderizarBiblioteca();
+  }
+
+  if(tipo==="programacion")renderizarProgramacionTesteos();
+  if(tipo==="protocolos"){
+    renderizarProtocolosTesteos();
+    actualizarSelectorProtocolosTesteos();
+    validarPlanillaTesteos(false);
   }
 };
 
@@ -2823,13 +2980,18 @@ async function cargarJugadorasPorDivision(division){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"torito_jugadoras"));
+      const consultaPlantel=consultaTesteosPorCategoria(collection(db,"torito_jugadoras"),true);
+      const snap=consultaPlantel?await getDocs(consultaPlantel):null;
 
-      snap.forEach(d=>{
-        listaTotal.push({id:d.id,...d.data()});
+      snap?.forEach(d=>{
+        const registro={id:d.id,...d.data()};
+        if(puedeVerCategoriaTesteos(registro.categoria||registro.division))listaTotal.push(registro);
       });
 
-      if(listaTotal.length===0){
+      // El documento legado contiene el plantel completo en una sola lectura.
+      // Solo administradores pueden usar ese fallback; para perfiles limitados,
+      // una consulta vacía no habilita descargar categorías ajenas.
+      if(listaTotal.length===0&&esAdminTesteos){
         const plantel=await getDoc(doc(db,"torito_plantel","jugadoras"));
 
         if(plantel.exists()&&Array.isArray(plantel.data().lista)){
@@ -2845,13 +3007,14 @@ async function cargarJugadorasPorDivision(division){
     const raw=localStorage.getItem("jugadorasTORITO")||localStorage.getItem("plantelTORITO");
 
     if(raw){
-      try{listaTotal=JSON.parse(raw)}catch(e){}
+      try{const local=JSON.parse(raw);listaTotal=Array.isArray(local)?local.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division)):[]}catch(e){}
     }
   }
 
+  if(!puedeVerCategoriaTesteos(division))return [];
   const categoria=normalizar(division).replace(/\s+/g,"");
 
-  datosJugadorasDivision=listaTotal.filter(j=>{
+  datosJugadorasDivision=listaTotal.filter(j=>puedeVerCategoriaTesteos(j?.categoria||j?.division)).filter(j=>{
     const cat=normalizar(j.categoria||j.division||j.category||"").replace(/\s+/g,"");
     return cat===categoria&&jugadoraEstaActiva(j);
   });
@@ -2909,6 +3072,7 @@ function combinarObjetosSinPerderLocales(local,nube){
 
 async function cargarDatosPlanilla(division,mes){
 
+  if(!puedeVerCategoriaTesteos(division)){throw new Error("No tenés acceso a los testeos de esta categoría.");}
   const version=++versionCarga;
 
   actualizarEstadoNube("guardando","☁️ Sincronizando...");
@@ -2929,11 +3093,13 @@ async function cargarDatosPlanilla(division,mes){
   }
 
   let dataNube={};
+  revisionesPlanillasTesteos[clave]=undefined;
   if(nubeActiva&&db){
     try{
       const snap=await getDoc(doc(db,"torito_testeos_torito",clave));
       if(version!==versionCarga)return;
-      if(snap.exists())dataNube=snap.data()||{};
+      dataNube=snap.exists()?snap.data()||{}:{};
+      revisionesPlanillasTesteos[clave]=Number.isSafeInteger(dataNube._syncRevision)&&dataNube._syncRevision>=0?dataNube._syncRevision:0;
     }catch(error){
       console.warn("Error leyendo Firestore:",error);
     }
@@ -2975,9 +3141,17 @@ async function cargarDatosPlanilla(division,mes){
     JSON.stringify(columnasCombinadas)!==JSON.stringify(dataNube.columnas)||
     JSON.stringify(valoresCombinados)!==JSON.stringify(dataNube.valores||{})
   );
-  if(window.TORITO_PERMISOS?.rol !== "jugadora" && nubeActiva&&db&&necesitaSubir){
-    try{await setDoc(doc(db,"torito_testeos_torito",clave),payloadCombinado);}
-    catch(error){console.error("No se pudieron recuperar los datos locales de testeos:",error);}
+  if(puedeEditar&&puedeGestionarPruebas&&puedeVerCategoriaTesteos(division)&&nubeActiva&&db&&necesitaSubir){
+    try{
+      await guardarPlanillaTesteosConRevision(clave,payloadCombinado);
+    }catch(error){
+      console.error("No se pudieron recuperar los datos locales de testeos:",error);
+      if(error?.code==="torito/conflict"){
+        localStorage.setItem("torito_testeos_torito_conflicto_testeos_"+clave,JSON.stringify({
+          clave,datos:payloadCombinado,detectadoEn:new Date().toISOString(),motivo:error.message
+        }));
+      }
+    }
   }
 
   if(version!==versionCarga)return;
@@ -3007,6 +3181,7 @@ async function cargarDatosPlanilla(division,mes){
 function programarGuardadoNube(){
 
   const division=document.getElementById("selectDivision").value;
+  try{exigirEdicionTesteos(division);}catch(error){actualizarEstadoNube("error","⛔ Sin permiso para esta categoría");console.warn(error);return;}
   const mes=document.getElementById("selectMes").value;
   const clave=obtenerClavePlanilla(division,mes);
 
@@ -3036,11 +3211,21 @@ function programarGuardadoNube(){
   timeoutGuardado=setTimeout(async()=>{
     if(nubeActiva&&db){
       try{
-        await setDoc(doc(db,"torito_testeos_torito",clave),payload);
+        // Revalidar permisos justo antes de escribir: pueden cambiar durante
+        // la espera del debounce o al cambiar de perfil en otro dispositivo.
+        exigirEdicionTesteos(division);
+        await guardarPlanillaTesteosConRevision(clave,payload);
         actualizarEstadoNube("","☁️ Guardado en la nube");
       }catch(error){
         console.error("Error guardando en Firestore:",error);
-        actualizarEstadoNube("error","⚠️ Guardado local");
+        if(error?.code==="torito/conflict"){
+          localStorage.setItem("torito_testeos_torito_conflicto_testeos_"+clave,JSON.stringify({
+            clave,datos:payload,detectadoEn:new Date().toISOString(),motivo:error.message
+          }));
+          actualizarEstadoNube("error","⚠️ Conflicto: copia local conservada; no se sobrescribió la nube");
+        }else{
+          actualizarEstadoNube("error",error?.message||"⚠️ Guardado local");
+        }
       }
     }else{
       actualizarEstadoNube("","💾 Guardado localmente");
@@ -3404,7 +3589,7 @@ function renderizarEditor(){
     <div class="editor-prueba-info">
       <div>
         <strong>${escapeHTML(prueba.label)}</strong>
-        <small>${cantidadIntentos} ${cantidadIntentos===1?"intento configurado":"intentos configurados"} · ${escapeHTML(grupoSeleccionado)}</small>
+        <small>${cantidadIntentos} ${cantidadIntentos===1?"intento configurado":"intentos configurados"} · ${escapeHTML(grupoSeleccionado)} · Unidad: ${escapeHTML(prueba.unidad||unidadPredeterminadaTesteos(prueba))}</small>
       </div>
       <div class="progreso-prueba">
         ${intentosCargados}/${intentosPosibles} intentos
@@ -3738,6 +3923,7 @@ function escribirBibliotecaLocal(datos){
 async function cargarBiblioteca(){
 
   const division=document.getElementById("selectDivision").value;
+  revisionesBibliotecaTesteos.clear();
   const mapa=new Map();
   const operativas=new Map();
 
@@ -3778,16 +3964,20 @@ async function cargarBiblioteca(){
 
   if(nubeActiva&&db){
     try{
-      const snap=await getDocs(collection(db,"torito_testeos_torito"));
+      const consultaBiblioteca=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+      const snap=consultaBiblioteca?await getDocs(consultaBiblioteca):null;
 
-      snap.forEach(d=>{
+      snap?.forEach(d=>{
         const data=d.data();
+        if(!puedeVerCategoriaTesteos(data?.division))return;
 
         if(
           data?.tipo==="biblioteca_testeos"&&
           data.division===division&&
           data.clave
         ){
+          const revisionBiblioteca=Number.isInteger(data._syncRevision)&&data._syncRevision>=0?data._syncRevision:0;
+          revisionesBibliotecaTesteos.set(d.id,revisionBiblioteca);
           mapa.set(data.clave,{...data,idBiblioteca:d.id});
         }else if(data?.tipo!=="biblioteca_testeos"){
           agregarOperativa({...data,clave:data.clave||d.id});
@@ -3898,13 +4088,12 @@ function renderizarBiblioteca(){
 
 window.eliminarPlanillaBiblioteca=async function(indice){
 
-  if(!puedeEditar){
+  const item=planillasBiblioteca[indice];
+  if(!item||!item.clave)return;
+  if(!puedeEditar||!puedeGestionarPruebas||!puedeVerCategoriaTesteos(item.division)){
     alert("No tenés permisos para eliminar evaluaciones.");
     return;
   }
-
-  const item=planillasBiblioteca[indice];
-  if(!item||!item.clave)return;
 
   const clave=item.clave;
   const nombre=item.mes||"este período";
@@ -3967,12 +4156,13 @@ window.eliminarPlanillaBiblioteca=async function(indice){
 
 window.guardarPlanillaEnBiblioteca=async function(){
 
-  if(!puedeEditar)return;
+  if(!puedeEditar||!puedeGestionarPruebas)return;
 
   await promesaCargaPlanilla;
 
   const division=document.getElementById("selectDivision").value;
   const periodo=document.getElementById("selectMes").value.trim();
+  try{exigirEdicionTesteos(division);}catch(error){alert(error.message);return;}
 
   const estado=document.getElementById("estadoGuardarPlanilla");
   const boton=document.getElementById("btnGuardarPlanilla");
@@ -3988,6 +4178,11 @@ window.guardarPlanillaEnBiblioteca=async function(){
     return;
   }
 
+  const validacion=validarPlanillaTesteos(false);
+  if(validacion.duplicados||validacion.unidades){
+    estado.textContent="Corregí los duplicados y las unidades antes de guardar la evaluación.";
+    cambiarPestana("protocolos");validarPlanillaTesteos(true);return;
+  }
   const clave=obtenerClavePlanilla(division,periodo);
   const ahora=new Date().toISOString();
 
@@ -4035,15 +4230,31 @@ window.guardarPlanillaEnBiblioteca=async function(){
 
     if(nubeActiva&&db){
 
-      await setDoc(
-        doc(db,"torito_testeos_torito",clave),
-        payload
-      );
+      // Guardar la planilla operativa con control de revisión transaccional.
+      // Evita que un segundo dispositivo sobrescriba cambios más recientes.
+      await guardarPlanillaTesteosConRevision(clave,payload);
 
-      await setDoc(
-        doc(db,"torito_testeos_torito","__biblioteca__"+clave),
-        snapshot
-      );
+      const idBiblioteca="__biblioteca__"+clave;
+      const referenciaBiblioteca = doc(db,"torito_testeos_torito",idBiblioteca);
+      const revisionEsperadaBiblioteca=revisionesBibliotecaTesteos.get(idBiblioteca)??0;
+      const revisionNuevaBiblioteca=await runTransaction(db,async transaccion=>{
+        const actual=await transaccion.get(referenciaBiblioteca);
+        const remoto=actual.exists()?actual.data()||{}:{};
+        const categoriaRemota=remoto.division||remoto.categoria||"";
+        if(actual.exists()&&normalizarCategoriaTesteos(categoriaRemota)!==normalizarCategoriaTesteos(division)){
+          throw new Error("La entrada de Biblioteca Test ya pertenece a otra categoría. No se sobrescribió.");
+        }
+        const revision=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
+        if(revision!==revisionEsperadaBiblioteca){
+          const error=new Error("La entrada de Biblioteca Test cambió desde otro dispositivo. Se conservó la copia local y no se sobrescribió la nube.");
+          error.code="torito/biblioteca-conflict";
+          throw error;
+        }
+        const siguiente=revision+1;
+        transaccion.set(referenciaBiblioteca,{...snapshot,categoria:snapshot.categoria||snapshot.division||division,_syncRevision:siguiente});
+        return siguiente;
+      });
+      revisionesBibliotecaTesteos.set(idBiblioteca,revisionNuevaBiblioteca);
 
       actualizarEstadoNube("","☁️ Guardado en la nube");
       estado.textContent="Planilla guardada en Biblioteca Test.";
@@ -4746,7 +4957,7 @@ function renderizarStatsIndividual(){
 
     return `
       <section class="stats-bloque">
-        <h4>${escapeHTML(item.prueba.grupo)} · ${escapeHTML(item.prueba.label)}</h4>
+        <h4>${escapeHTML(item.prueba.grupo)} · ${escapeHTML(item.prueba.label)} · ${escapeHTML(item.prueba.unidad||unidadPredeterminadaTesteos(item.prueba))}</h4>
         <p>${item.registros.length} planillas guardadas con resultados. Cada columna representa la misma medición a través de distintos períodos.</p>
         <div class="tabla-stats-wrap">
           <table class="tabla-stats">
@@ -4801,9 +5012,350 @@ window.cambiarFiltroPlanilla=function(){
     return Promise.resolve();
   }
 
-  promesaCargaPlanilla=cargarDatosPlanilla(division,periodo);
+  promesaCargaPlanilla=cargarDatosPlanilla(division,periodo).then(()=>{
+    if(typeof actualizarSelectorProtocolosTesteos==="function")actualizarSelectorProtocolosTesteos();
+    if(typeof renderizarProtocolosTesteos==="function")renderizarProtocolosTesteos();
+  });
 
   return promesaCargaPlanilla;
+};
+
+
+/* =====================================================
+   PROGRAMACIÓN DE TESTEOS Y VÍNCULO CON CALENDARIO
+===================================================== */
+const CLAVE_PROGRAMACION_TESTEOS="torito_testeos_programacion_v1";
+const CLAVE_PROTOCOLOS_TESTEOS="torito_testeos_protocolos_v1";
+function leerJSONTesteos(clave,alternativa){
+  try{const valor=JSON.parse(localStorage.getItem(clave)||"null");return valor??alternativa;}
+  catch(error){console.warn("No se pudo leer "+clave,error);return alternativa;}
+}
+function escribirJSONTesteos(clave,valor){
+  try{localStorage.setItem(clave,JSON.stringify(valor));return true;}
+  catch(error){console.error("No se pudo guardar "+clave,error);return false;}
+}
+function obtenerProgramacionesTesteos(){
+  const lista=leerJSONTesteos(CLAVE_PROGRAMACION_TESTEOS,[]);
+  return Array.isArray(lista)?lista.filter(item=>item&&item.id&&item.fecha):[];
+}
+function guardarProgramacionCalendarioCompatible(item){
+  const clave="actividadesTORITO";
+  let actividades={};
+  try{actividades=JSON.parse(localStorage.getItem(clave)||"{}");}catch(_){}
+  if(!actividades||typeof actividades!=="object"||Array.isArray(actividades))actividades={};
+  const categoria=item.categoria;
+  if(!actividades[categoria]||typeof actividades[categoria]!=="object")actividades[categoria]={};
+  const anterior=actividades[categoria][item.fecha];
+  const actividad=anterior&&typeof anterior==="object"?{...anterior}:typeof anterior==="string"?{texto:anterior}:{};
+  const programadasMismoDia=obtenerProgramacionesTesteos().filter(registro=>registro.fecha===item.fecha&&normalizarCategoriaTesteos(registro.categoria)===normalizarCategoriaTesteos(item.categoria));
+  const lineas=String(actividad.texto||actividad.descripcion||"").split("\n").filter(Boolean);
+  const sinMarca=lineas.filter(linea=>!linea.startsWith("[TESTEO TORITO] "));
+  programadasMismoDia.forEach(registro=>sinMarca.push("[TESTEO TORITO] "+registro.nombre+" · "+registro.estado));
+  actividad.texto=sinMarca.join("\n");
+  actividad.estado=actividad.estado||"libre";
+  actividad.imagen=actividad.imagen||"";
+  actividad.origenTesteosTORITO=true;
+  actividad.fechaTesteosTORITO=item.fecha;
+  actividades[categoria][item.fecha]=actividad;
+  try{localStorage.setItem(clave,JSON.stringify(actividades));return true;}
+  catch(error){console.warn("No se pudo reflejar el testeo en Calendario",error);return false;}
+}
+window.guardarProgramacionTesteos=async function(){
+  const fecha=document.getElementById("programacionFecha")?.value||"";
+  const categoria=document.getElementById("programacionCategoria")?.value||"";
+  const nombre=document.getElementById("programacionNombre")?.value.trim()||"";
+  const area=document.getElementById("programacionArea")?.value||"integral";
+  const estado=document.getElementById("programacionEstado")?.value||"programada";
+  const notas=document.getElementById("programacionNotas")?.value.trim()||"";
+  const aviso=document.getElementById("estadoProgramacion");
+  if(!puedeEditar||permisosTesteos?.activo===false||!puedeVerCategoriaTesteos(categoria)){aviso.style.display="block";aviso.textContent="No tenés permiso para programar evaluaciones en esta categoría.";return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||Number.isNaN(new Date(fecha+"T12:00:00").getTime())||!nombre){
+    aviso.style.display="block";aviso.textContent="Completá una fecha válida y el nombre de la evaluación.";return;
+  }
+  const lista=obtenerProgramacionesTesteos();
+  const existente=lista.find(item=>item.fecha===fecha&&normalizarCategoriaTesteos(item.categoria)===normalizarCategoriaTesteos(categoria)&&normalizar(item.nombre)===normalizar(nombre));
+  const item={id:existente?.id||"testeo_"+fecha.replace(/-/g,"")+"_"+Date.now().toString(36),fecha,categoria,nombre,area,estado,notas,actualizadoPor:usuarioGuardado,actualizadoEn:new Date().toISOString()};
+  const siguiente=[...lista.filter(registro=>registro.id!==item.id),item].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(!escribirJSONTesteos(CLAVE_PROGRAMACION_TESTEOS,siguiente)){aviso.style.display="block";aviso.textContent="No se pudo guardar la programación en este dispositivo.";return;}
+  let sincronizada=false;
+  if(nubeActiva&&db){
+    try{
+      const referencia=doc(db,"torito_testeos_torito","__programacion__"+normalizarCategoriaTesteos(categoria)+"_"+item.id);
+      await setDoc(referencia,{...item,tipo:"programacion_testeos",categoria,division:categoria});
+      sincronizada=true;
+    }catch(error){console.warn("Programación conservada localmente; no se confirmó en Firestore.",error);}
+  }
+  const vinculado=guardarProgramacionCalendarioCompatible(item);
+  aviso.style.display="block";aviso.textContent=(sincronizada?"Programación sincronizada en la nube":"Programación guardada localmente")+(vinculado?" y reflejada en Calendario.":". No se pudo actualizar la vista local de Calendario.");
+  document.getElementById("programacionNombre").value="";
+  document.getElementById("programacionNotas").value="";
+  renderizarProgramacionTesteos();
+};
+window.abrirFechaTesteosEnCalendario=function(fecha,categoria){
+  if(usuarioNormalizado)localStorage.setItem("divisionPreferidaTORITO_"+usuarioNormalizado,categoria);
+  location.href="TORITO-calendario.html?fecha="+encodeURIComponent(fecha);
+};
+window.abrirProgramacionCalendarioPorId=function(idCodificado){
+  const id=decodeURIComponent(String(idCodificado||""));
+  const item=obtenerProgramacionesTesteos().find(registro=>registro.id===id);
+  if(item)window.abrirFechaTesteosEnCalendario(item.fecha,item.categoria);
+};
+window.cargarPlanillaPorProgramacionId=function(idCodificado){
+  const id=decodeURIComponent(String(idCodificado||""));
+  const item=obtenerProgramacionesTesteos().find(registro=>registro.id===id);
+  if(item)window.cargarPlanillaProgramadaTesteos(item.fecha,item.categoria,item.nombre);
+};
+window.cargarPlanillaProgramadaTesteos=function(fecha,categoria,nombre){
+  const division=document.getElementById("selectDivision");
+  const periodo=document.getElementById("selectMes");
+  if(!division||!periodo)return;
+  division.value=categoria;
+  periodo.value=nombre+" · "+fecha;
+  cambiarPestana("carga");
+  cambiarFiltroPlanilla();
+};
+function renderizarProgramacionTesteos(){
+  const contenedor=document.getElementById("listaProgramacion");
+  if(!contenedor)return;
+  const lista=obtenerProgramacionesTesteos().filter(item=>puedeVerCategoriaTesteos(item.categoria));
+  document.getElementById("contadorProgramacion").textContent=String(lista.length);
+  if(!lista.length){contenedor.innerHTML='<div class="lista-sin-jugadoras">No hay evaluaciones programadas para las categorías habilitadas.</div>';return;}
+  contenedor.innerHTML=lista.map(item=>{
+    const fecha=new Date(item.fecha+"T12:00:00").toLocaleDateString("es-AR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+    const idSeguro=encodeURIComponent(String(item.id)).replace(/'/g,"%27");
+    return '<article class="testeos-item"><div><strong>'+escapeHTML(item.nombre)+'</strong><small>'+escapeHTML(item.categoria)+' · '+escapeHTML(fecha)+' · '+escapeHTML(item.area||"Integral")+' · '+escapeHTML(item.estado||"Programada")+(item.notas?"<br>"+escapeHTML(item.notas):"")+'</small></div><div class="testeos-acciones"><button class="btn-secundario" type="button" onclick="abrirProgramacionCalendarioPorId('+'\''+idSeguro+'\''+')">Abrir Calendario</button><button class="btn-secundario" type="button" onclick="cargarPlanillaPorProgramacionId('+'\''+idSeguro+'\''+')">Cargar planilla</button></div></article>';
+  }).join("");
+}
+
+/* =====================================================
+   PROTOCOLOS DE MEDICIÓN: UNIDAD Y CRITERIO
+===================================================== */
+function obtenerProtocolosTesteos(){
+  const datos=leerJSONTesteos(CLAVE_PROTOCOLOS_TESTEOS,{});
+  return datos&&typeof datos==="object"&&!Array.isArray(datos)?datos:{};
+}
+function claveProtocoloTesteos(categoria,id){
+  return normalizarCategoriaTesteos(categoria)+"::"+String(id||"");
+}
+function unidadPredeterminadaTesteos(prueba){
+  const id=normalizar((prueba?.id||"")+" "+(prueba?.label||"")+" "+(prueba?.grupo||""));
+  if(/peso|masa|kg/.test(id))return "kg";
+  if(/altura|estatura|salto|cm/.test(id))return "cm";
+  if(/vo2|nivel/.test(id))return "nivel";
+  if(/vel|30|15-15|illinois|tiempo|seg/.test(id))return "s";
+  if(/repet|reps/.test(id))return "reps";
+  if(/imc/.test(id))return "texto";
+  return "texto";
+}
+function actualizarSelectorProtocolosTesteos(){
+  const select=document.getElementById("protocoloPrueba");
+  if(!select)return;
+  const division=document.getElementById("selectDivision")?.value||"";
+  const categoriaProtocolo=document.getElementById("protocoloCategoria");
+  if(categoriaProtocolo)categoriaProtocolo.value=division;
+  const anteriores=select.value;
+  const columnas=columnasActuales||[];
+  select.innerHTML=columnas.filter(col=>!col.esComp).map(col=>'<option value="'+escapeHTML(col.id)+'">'+escapeHTML((col.grupo||"")+" · "+(col.label||col.id))+'</option>').join("");
+  if(Array.from(select.options).some(op=>op.value===anteriores))select.value=anteriores;
+  const prueba=columnas.find(col=>col.id===select.value);
+  const protocolo=prueba?obtenerProtocolosTesteos()[claveProtocoloTesteos(division,prueba.id)]:null;
+  if(protocolo){
+    document.getElementById("protocoloUnidad").value=protocolo.unidad;
+    document.getElementById("protocoloCriterio").value=protocolo.criterio;
+  }else if(prueba){
+    document.getElementById("protocoloUnidad").value=prueba.unidad||unidadPredeterminadaTesteos(prueba);
+    document.getElementById("protocoloCriterio").value=prueba.criterio||"ninguno";
+  }
+}
+window.guardarProtocoloTesteos=async function(){
+  const division=document.getElementById("protocoloCategoria").value;
+  const id=document.getElementById("protocoloPrueba").value;
+  const prueba=columnasActuales.find(col=>col.id===id);
+  if(!prueba){alert("No hay una prueba seleccionada para configurar.");return;}
+  try{exigirEdicionTesteos(division);}catch(error){alert(error.message);return;}
+  const unidad=document.getElementById("protocoloUnidad").value;
+  const criterio=document.getElementById("protocoloCriterio").value;
+  const protocolos=obtenerProtocolosTesteos();
+  protocolos[claveProtocoloTesteos(division,id)]={categoria:division,pruebaId:id,nombre:prueba.label,unidad,criterio,actualizadoPor:usuarioGuardado,actualizadoEn:new Date().toISOString()};
+  if(!escribirJSONTesteos(CLAVE_PROTOCOLOS_TESTEOS,protocolos)){alert("No se pudo guardar el protocolo local.");return;}
+  let sincronizado=false;
+  if(nubeActiva&&db){
+    try{
+      const referencia=doc(db,"torito_testeos_torito","__protocolo__"+normalizarCategoriaTesteos(division)+"_"+id);
+      await setDoc(referencia,{...protocolos[claveProtocoloTesteos(division,id)],tipo:"protocolo_testeos",categoria:division,division});
+      sincronizado=true;
+    }catch(error){console.warn("Protocolo conservado localmente; no se confirmó en Firestore.",error);}
+  }
+  if(normalizarCategoriaTesteos(division)===normalizarCategoriaTesteos(document.getElementById("selectDivision").value)){
+    prueba.unidad=unidad;prueba.criterio=criterio;programarGuardadoNube();
+  }
+  renderizarProtocolosTesteos();
+  if(!sincronizado&&nubeActiva)alert("El protocolo quedó guardado en este dispositivo, pero no se confirmó en la nube.");
+};
+function renderizarProtocolosTesteos(){
+  const contenedor=document.getElementById("listaProtocolos");
+  if(!contenedor)return;
+  const protocolos=Object.values(obtenerProtocolosTesteos()).filter(item=>puedeVerCategoriaTesteos(item.categoria));
+  contenedor.innerHTML=protocolos.length?protocolos.map(item=>'<article class="testeos-item"><div><strong>'+escapeHTML(item.nombre)+'</strong><small>'+escapeHTML(item.categoria)+' · Unidad: '+escapeHTML(item.unidad)+' · Criterio: '+escapeHTML(item.criterio)+'</small></div><span class="testeos-badge">Protocolo</span></article>').join(""):'<div class="lista-sin-jugadoras">Todavía no hay protocolos personalizados. Se usan unidades predeterminadas.</div>';
+}
+
+
+
+async function cargarMetadatosTesteosNube(){
+  if(!nubeActiva||!db)return;
+  try{
+    const referencia=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+    const snap=referencia?await getDocs(referencia):null;
+    if(!snap)return;
+    const programaciones=new Map(obtenerProgramacionesTesteos().map(item=>[item.id,item]));
+    const protocolos=obtenerProtocolosTesteos();
+    snap.forEach(documento=>{
+      const data=documento.data()||{};
+      if(data.tipo==="programacion_testeos"&&data.id&&puedeVerCategoriaTesteos(data.categoria)){
+        const anterior=programaciones.get(data.id);
+        if(!anterior||String(data.actualizadoEn||"")>=String(anterior.actualizadoEn||""))programaciones.set(data.id,data);
+      }
+      if(data.tipo==="protocolo_testeos"&&data.pruebaId&&puedeVerCategoriaTesteos(data.categoria)){
+        const key=claveProtocoloTesteos(data.categoria,data.pruebaId);
+        const anterior=protocolos[key];
+        if(!anterior||String(data.actualizadoEn||"")>=String(anterior.actualizadoEn||""))protocolos[key]=data;
+      }
+    });
+    const lista=[...programaciones.values()].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+    escribirJSONTesteos(CLAVE_PROGRAMACION_TESTEOS,lista);
+    escribirJSONTesteos(CLAVE_PROTOCOLOS_TESTEOS,protocolos);
+    lista.forEach(guardarProgramacionCalendarioCompatible);
+    renderizarProgramacionTesteos();
+    renderizarProtocolosTesteos();
+  }catch(error){
+    console.warn("No se pudieron actualizar programación y protocolos desde Firestore; se mantienen las copias locales.",error);
+  }
+}
+
+/* =====================================================
+   VALIDACIÓN DE CALIDAD DE PLANILLAS
+===================================================== */
+function validarPlanillaTesteos(mostrar=true){
+  const errores={faltantes:[],duplicados:[],unidades:[]};
+  const division=document.getElementById("selectDivision")?.value||"";
+  const protocolos=obtenerProtocolosTesteos();
+  const ids=new Map(),nombres=new Map(),jugadoras=new Map();
+  (columnasActuales||[]).filter(col=>!col.esCalculadoIMC&&!col.esComp).forEach(col=>{
+    const id=String(col.id||"");
+    const claveNombre=normalizar((col.grupo||"")+"::"+(col.label||""));
+    if(ids.has(id))errores.duplicados.push("ID de prueba repetido: "+id);
+    else ids.set(id,true);
+    if(nombres.has(claveNombre))errores.duplicados.push("Prueba repetida: "+(col.grupo||"")+" · "+(col.label||id));
+    else nombres.set(claveNombre,true);
+  });
+  (jugadorasDivision||[]).forEach(nombre=>{
+    const clave=normalizar(nombre);
+    if(jugadoras.has(clave))errores.duplicados.push("Jugadora duplicada en el plantel: "+nombre);
+    else jugadoras.set(clave,true);
+  });
+  (columnasActuales||[]).filter(col=>!col.esCalculadoIMC&&!col.esComp).forEach(col=>{
+    const protocolo=protocolos[claveProtocoloTesteos(division,col.id)];
+    const unidad=protocolo?.unidad||col.unidad||unidadPredeterminadaTesteos(col);
+    const cantidad=obtenerCantidadIntentos(col);
+    (jugadorasDivision||[]).forEach(nombre=>{
+      for(let intento=1;intento<=cantidad;intento++){
+        const valor=obtenerValorIntento(valoresActuales,nombre,col,intento);
+        if(!valorCargado(valor)){
+          errores.faltantes.push(nombre+" · "+col.label+" · "+(cantidad>1?"Intento "+intento:"Resultado"));
+          continue;
+        }
+        const texto=String(valor).trim();
+        if(unidad==="texto"||col.grupo==="POSTURAL"||col.esCalculadoIMC)continue;
+        const coincidencia=texto.match(/^[-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+)\s*([a-zA-Z%°/²]+)?$/);
+        if(!coincidencia){
+          errores.unidades.push(nombre+" · "+col.label+": valor no numérico para unidad "+unidad);
+          continue;
+        }
+        const sufijo=(coincidencia[1]||"").toLowerCase();
+        if(sufijo){
+          const aliases={seg:"s",segundo:"s",segundos:"s",sec:"s",secs:"s",metros:"m",metro:"m",centimetros:"cm",centimetro:"cm",kgs:"kg",kilogramos:"kg",kilogramo:"kg",repeticiones:"reps",rep:"reps",reps:"reps",porcentaje:"%"};
+          const unidadLeida=aliases[sufijo]||sufijo;
+          if(unidadLeida!==unidad.toLowerCase())errores.unidades.push(nombre+" · "+col.label+": se ingresó "+unidadLeida+" y el protocolo exige "+unidad);
+        }
+      }
+    });
+  });
+  const resultado={faltantes:errores.faltantes.length,duplicados:errores.duplicados.length,unidades:errores.unidades.length,detalle:errores};
+  if(mostrar){
+    const contenedor=document.getElementById("resultadoValidacionTesteos");
+    if(contenedor){
+      const total=resultado.faltantes+resultado.duplicados+resultado.unidades;
+      const detalle=[...errores.duplicados,...errores.unidades,...errores.faltantes.slice(0,12)];
+      contenedor.innerHTML='<div class="testeos-validacion"><div><strong>'+resultado.faltantes+'</strong><small>Resultados faltantes</small></div><div><strong>'+resultado.duplicados+'</strong><small>Duplicados</small></div><div><strong>'+resultado.unidades+'</strong><small>Unidades incorrectas</small></div></div><div class="'+(resultado.duplicados||resultado.unidades?"testeos-aviso":"ayuda-editor")+'">'+(total?'Se encontraron incidencias. '+(resultado.faltantes?'Los faltantes se informan pero no bloquean el guardado parcial.':''):'No se detectaron faltantes, duplicados ni unidades incompatibles.')+(detalle.length?'<ul>'+detalle.slice(0,20).map(item=>'<li>'+escapeHTML(item)+'</li>').join("")+'</ul>':"")+'</div>';
+    }
+  }
+  return resultado;
+}
+
+/* =====================================================
+   INFORME CONSOLIDADO DE TEMPORADA
+===================================================== */
+window.generarInformeTemporadaTesteos=async function(){
+  const desde=document.getElementById("temporadaDesde").value;
+  const hasta=document.getElementById("temporadaHasta").value;
+  const categoria=document.getElementById("temporadaCategoria").value;
+  if(desde&&hasta&&desde>hasta){alert("La fecha inicial no puede ser posterior a la fecha final.");return;}
+  const mapa=new Map();
+  const incorporar=item=>{
+    if(!item||!Array.isArray(item.columnas)||!item.valores||!item.division)return;
+    if(!puedeVerCategoriaTesteos(item.division))return;
+    if(categoria&&normalizarCategoriaTesteos(categoria)!==normalizarCategoriaTesteos(item.division))return;
+    const marca=item.fechaGuardado||item.ultimaActualizacion||"";
+    const fecha=String(marca).slice(0,10);
+    if(desde&&fecha&&fecha<desde)return;
+    if(hasta&&fecha&&fecha>hasta)return;
+    const clave=item.clave||obtenerClavePlanilla(item.division,item.mes||"");
+    const anterior=mapa.get(clave);
+    const anteriorFecha=anterior?.fechaGuardado||anterior?.ultimaActualizacion||"";
+    if(!anterior||String(marca)>=String(anteriorFecha))mapa.set(clave,{...item,clave});
+  };
+  leerBibliotecaLocal().forEach(incorporar);
+  Object.keys(localStorage).forEach(key=>{
+    if(!key.startsWith("torito_testeos_torito_")||key.includes("_conflicto_testeos_")||key.startsWith("torito_testeos_torito___biblioteca__"))return;
+    try{incorporar(JSON.parse(localStorage.getItem(key)||"null"));}catch(error){console.warn("No se pudo leer una planilla local para el informe.",key,error);}
+  });
+  (planillasOperativas||[]).forEach(incorporar);
+  (planillasBiblioteca||[]).forEach(incorporar);
+  if(nubeActiva&&db){
+    try{
+      const consulta=consultaTesteosPorCategoria(collection(db,"torito_testeos_torito"));
+      const snap=consulta?await getDocs(consulta):null;
+      snap?.forEach(documento=>incorporar({...documento.data(),clave:documento.data()?.clave||documento.id}));
+    }catch(error){console.warn("El informe usa las planillas locales disponibles; no se pudo completar la lectura de nube.",error);}
+  }
+  const planillas=[...mapa.values()];
+  const resultados=new Map();
+  let totalRegistros=0,planteles=new Set();
+  planillas.forEach(item=>{
+    (item.jugadoras||Object.keys(item.valores||{})).forEach(nombre=>planteles.add(item.division+"::"+nombre));
+    (item.columnas||[]).filter(col=>!col.esComp&&!col.esCalculadoIMC).forEach(col=>{
+      const key=normalizarCategoriaTesteos(item.division)+"::"+col.id;
+      if(!resultados.has(key))resultados.set(key,{categoria:item.division,grupo:col.grupo||"Otros",nombre:col.label||col.id,criterio:col.criterio||"ninguno",unidad:obtenerProtocolosTesteos()[claveProtocoloTesteos(item.division,col.id)]?.unidad||col.unidad||unidadPredeterminadaTesteos(col),valores:[],jugadoras:new Set(),planillas:0});
+      const resumen=resultados.get(key);resumen.planillas++;
+      const nombres=item.jugadoras||Object.keys(item.valores||{});
+      nombres.forEach(nombre=>{
+        const cantidad=obtenerCantidadIntentos(col);
+        const valores=Array.from({length:cantidad},(_,i)=>numero(obtenerValorIntento(item.valores||{},nombre,col,i+1))).filter(n=>n!==null);
+        if(!valores.length)return;
+        const mejor=resumen.criterio==="menor"?Math.min(...valores):resumen.criterio==="mayor"?Math.max(...valores):valores.reduce((a,b)=>a+b,0)/valores.length;
+        resumen.valores.push(mejor);resumen.jugadoras.add(nombre);totalRegistros+=valores.length;
+      });
+    });
+  });
+  const ordenados=[...resultados.values()].sort((a,b)=>normalizar(a.categoria).localeCompare(normalizar(b.categoria))||normalizar(a.grupo).localeCompare(normalizar(b.grupo))||normalizar(a.nombre).localeCompare(normalizar(b.nombre)));
+  const contenedor=document.getElementById("informeTemporadaTesteos");
+  if(!planillas.length){contenedor.innerHTML='<div class="lista-sin-jugadoras">No hay planillas guardadas dentro del período y las categorías seleccionadas.</div>';return;}
+  const filas=ordenados.map(item=>{
+    const promedio=item.valores.length?item.valores.reduce((a,b)=>a+b,0)/item.valores.length:null;
+    const mejor=item.valores.length?(item.criterio==="menor"?Math.min(...item.valores):Math.max(...item.valores)):null;
+    return '<tr><td>'+escapeHTML(item.categoria)+'</td><td>'+escapeHTML(item.grupo+" · "+item.nombre)+'</td><td>'+item.planillas+'</td><td>'+item.jugadoras.size+'</td><td>'+(promedio===null?"—":escapeHTML(formatear(promedio))+" "+escapeHTML(item.unidad))+'</td><td>'+(mejor===null||item.criterio==="ninguno"?"—":escapeHTML(formatear(mejor))+" "+escapeHTML(item.unidad))+'</td></tr>';
+  }).join("");
+  contenedor.innerHTML='<div class="testeos-validacion"><div><strong>'+planillas.length+'</strong><small>Planillas consolidadas</small></div><div><strong>'+planteles.size+'</strong><small>Registros de jugadoras/categoría</small></div><div><strong>'+totalRegistros+'</strong><small>Mediciones numéricas</small></div></div><div class="testeos-tabla-wrap" style="margin-top:12px"><table class="testeos-tabla"><thead><tr><th>Categoría</th><th>Prueba</th><th>Planillas</th><th>Jugadoras</th><th>Promedio por jugadora</th><th>Mejor resultado según criterio</th></tr></thead><tbody>'+filas+'</tbody></table></div><div class="ayuda-editor">Período: '+escapeHTML(desde||"inicio del historial")+' a '+escapeHTML(hasta||"último registro")+'. El informe consolida la mejor medición de cada jugadora por planilla, respetando el criterio mayor/menor configurado. No modifica los históricos.</div>';
 };
 
 /* =====================================================
@@ -4823,6 +5375,12 @@ window.addEventListener("DOMContentLoaded",()=>{
   }
 
   cambiarFiltroPlanilla();
+  const fechaProgramacion=document.getElementById("programacionFecha");
+  if(fechaProgramacion&&!fechaProgramacion.value)fechaProgramacion.value=new Date().toISOString().slice(0,10);
+  const categoriaProgramacion=document.getElementById("programacionCategoria");
+  if(categoriaProgramacion)categoriaProgramacion.value=document.getElementById("selectDivision").value;
+  renderizarProgramacionTesteos();
+  cargarMetadatosTesteosNube();
 
   const categoriaTest=document.getElementById("categoriaTest");
   if(categoriaTest){
@@ -4845,6 +5403,6 @@ window.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261227-theme2"></script>
 </body>
 </html>

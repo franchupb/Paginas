@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TORITO</title>
+<title>TORITO | Inicio</title>
 
 <style>
 :root {
@@ -938,8 +938,28 @@ a {
     max-width: 60px;
   }
 }
-</style>
 
+/* Etapa 5 · paneles del Inicio */
+.inicio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px}
+.inicio-panel{min-width:0;padding:19px;border:1px solid var(--borde);border-radius:14px;background:#fff}
+.inicio-panel h3{margin:0 0 6px;font-size:16px}
+.inicio-panel>p{margin:0 0 13px;color:var(--gris-texto);font-size:12px;line-height:1.5}
+.inicio-lista{display:grid;gap:9px}
+.inicio-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--borde);border-radius:9px;background:#fafafa}
+.inicio-item strong{display:block;font-size:12px}
+.inicio-item small{display:block;margin-top:4px;color:var(--gris-texto);font-size:11px;line-height:1.4}
+.inicio-link{flex-shrink:0;color:var(--naranja-oscuro);font-size:11px;font-weight:800}
+.inicio-vacio{padding:13px;border:1px dashed var(--borde);border-radius:9px;color:var(--gris-texto);font-size:12px;line-height:1.5}
+.inicio-badges{display:flex;flex-wrap:wrap;gap:7px}
+.inicio-badge{padding:6px 9px;border-radius:20px;background:var(--naranja-claro);color:var(--naranja-oscuro);font-size:11px;font-weight:800}
+@media(max-width:760px){.inicio-grid{grid-template-columns:1fr}.inicio-panel{padding:15px}}
+html[data-torito-tema="oscuro"] .inicio-panel{background:var(--bg-surface,#151d28);border-color:var(--border-subtle,#354458);color:var(--text-primary,#f1f5fb)}
+html[data-torito-tema="oscuro"] .inicio-item{background:var(--bg-surface-elevated,#1d2938);border-color:var(--border-subtle,#354458)}
+html[data-torito-tema="oscuro"] .inicio-item strong{color:var(--text-primary,#f1f5fb)}
+html[data-torito-tema="oscuro"] .inicio-item small,html[data-torito-tema="oscuro"] .inicio-vacio{color:var(--text-secondary,#c3cddd)}
+html[data-torito-tema="oscuro"] .inicio-badge{background:var(--accent-soft,#49301f);color:#ffd0ad}
+
+</style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
 
@@ -953,6 +973,7 @@ a {
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
 
 <body>
@@ -1160,6 +1181,41 @@ a {
       </div>
     </section>
 
+
+    <section class="inicio-grid" aria-label="Resumen personalizado">
+      <article class="inicio-panel" id="panelPendientesInicio">
+        <h3>📌 Pendientes del cuerpo técnico</h3>
+        <p>Accesos para revisar tareas de gestión. El panel no marca tareas como completadas automáticamente.</p>
+        <div class="inicio-lista">
+          <div class="inicio-item"><div><strong>Asistencias</strong><small>Revisar registros de cada sesión.</small></div><a class="inicio-link" href="TORITO-asistencia.html">Abrir →</a></div>
+          <div class="inicio-item"><div><strong>Informes</strong><small>Revisar informes vinculados a partidos.</small></div><a class="inicio-link" href="TORITO-informes.html">Abrir →</a></div>
+          <div class="inicio-item"><div><strong>Planificaciones</strong><small>Controlar microciclos y sesiones.</small></div><a class="inicio-link" href="TORITO-planificacion.html">Abrir →</a></div>
+          <div class="inicio-item"><div><strong>Encuestas</strong><small>Consultar participación y respuestas pendientes.</small></div><a class="inicio-link" href="TORITO-encuestas.html">Abrir →</a></div>
+        </div>
+      </article>
+      <article class="inicio-panel" id="panelMiSemanaInicio">
+        <h3>🗓️ Mi semana</h3>
+        <p id="miSemanaDescripcion">Actividades de tu división para los próximos siete días.</p>
+        <div class="inicio-lista" id="miSemanaLista"><div class="inicio-vacio">Cargando actividades de la semana…</div></div>
+        <a class="inicio-link" href="TORITO-calendario.html">Ver calendario →</a>
+      </article>
+      <article class="inicio-panel" id="panelDisponibilidadInicio">
+        <h3>👥 Disponibilidad del plantel</h3>
+        <p>Resumen de disponibilidad informada, sin mostrar diagnósticos ni detalles médicos.</p>
+        <div class="inicio-badges" id="disponibilidadResumen"><span class="inicio-vacio">Se mostrará cuando haya datos de disponibilidad cargados.</span></div>
+      </article>
+      <article class="inicio-panel" id="panelActividadInicio">
+        <h3>🕘 Actividad reciente</h3>
+        <p>Últimas actividades registradas en el calendario disponible en este dispositivo.</p>
+        <div class="inicio-lista" id="actividadRecienteLista"><div class="inicio-vacio">Todavía no hay actividad reciente para mostrar.</div></div>
+      </article>
+      <article class="inicio-panel" id="panelAccesosInicio">
+        <h3>⚡ Accesos rápidos</h3>
+        <p>Herramientas según tu rol y las categorías habilitadas.</p>
+        <div class="inicio-badges" id="accesosRapidosInicio"></div>
+      </article>
+    </section>
+
     <section class="paneles">
 
       <div class="columna-izquierda">
@@ -1236,7 +1292,8 @@ a {
         <div class="panel-cabecera">
           <div>
             <h3>Calendario del club</h3>
-            <p>Actividades guardadas en TORITO-calendario.html.</p>
+            <p>La misma planificación y actividades que en Calendario.</p>
+            <a class="boton-secundario" id="abrirCalendarioCompleto" href="TORITO-calendario.html">Ver calendario completo →</a>
           </div>
 
           <select
@@ -1331,7 +1388,7 @@ a {
 
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
    CONEXIÓN A FIRESTORE (TORITO)
@@ -1348,9 +1405,12 @@ const firebaseConfig = {
 
 let db = null;
 let nubeActiva = false;
+let permisosDashboard = null;
 try {
   const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   db = getFirestore(app);
+  permisosDashboard = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosDashboard) throw new Error("No se pudo validar el perfil de TORITO.");
   nubeActiva = true;
 } catch (e) {
   console.warn("Modo local activo:", e);
@@ -1604,9 +1664,28 @@ function construirEscudo(url, nombre) {
 async function sincronizarPartidosDesdeNube() {
   if (!nubeActiva || !db) return;
   try {
-    const snap = await getDocs(collection(db,"torito_partidos"));
+    const referencia = collection(db, "torito_partidos");
+    const perfil = permisosDashboard || window.TORITO_PERMISOS;
+    let consulta = null;
+    if (perfil?.rol === "admin") {
+      consulta = referencia;
+    } else {
+      const categorias = (Array.isArray(perfil?.categorias) ? perfil.categorias : [])
+        .filter(categoria => ["sub10", "sub12", "sub14", "sub16", "primera"].includes(normalizarCategoriaDashboard(categoria)));
+      if (categorias.length) {
+        consulta = query(referencia, where("categoria", "in", categorias));
+      }
+    }
+    if (!consulta) {
+      cachePartidosNube = [];
+      return;
+    }
+    const snap = await getDocs(consulta);
     const lista = [];
-    snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+    snap.forEach(d => {
+      const partido = { id: d.id, ...d.data() };
+      if (puedeVerCategoriaDashboard(partido.categoria || partido.division)) lista.push(partido);
+    });
     cachePartidosNube = lista;
   } catch (e) {
     console.warn("No se pudieron cargar partidos desde Firestore:", e);
@@ -1730,6 +1809,10 @@ function leerTodosLosPartidos() {
   const vistos = new Set();
   return combinados.filter(p => {
     if (!p || typeof p !== "object") return false;
+    // La caché local también puede contener partidos de otras categorías o
+    // provenir de una sesión anterior del mismo navegador. Aplicar el perfil
+    // vigente antes de combinarla con los datos visibles del Inicio.
+    if (!puedeVerCategoriaDashboard(p.categoria || p.division)) return false;
     const firma = p.id
       ? String(p.id)
       : `${normalizarTexto(p.fecha)}_${normalizarTexto(p.categoria || p.division)}_${normalizarTexto(p.rival || p.equipoRival || p.visitante)}`;
@@ -2013,15 +2096,48 @@ window.renderizarFixture = function() {
    PRÓXIMOS CUMPLEAÑOS DE LAS JUGADORAS
 ===================================================== */
 
+function normalizarCategoriaDashboard(valor) {
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function puedeVerCategoriaDashboard(categoria) {
+  const p = permisosDashboard || window.TORITO_PERMISOS;
+  if (!p) return false;
+  const normalizada = normalizarCategoriaDashboard(categoria);
+  if (!["sub10","sub12","sub14","sub16","primera"].includes(normalizada)) return false;
+  return p.rol === "admin" || (Array.isArray(p.categorias) &&
+    p.categorias.some(item => normalizarCategoriaDashboard(item) === normalizada));
+}
+
 async function sincronizarJugadorasDesdeNube() {
   let lista = [];
   if (nubeActiva && db) {
     try {
-      const snap = await getDocs(collection(db,"torito_jugadoras"));
-      snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+      const referenciaJugadoras = collection(db, "torito_jugadoras");
+      let consulta;
+      if (permisosDashboard?.rol === "admin") {
+        consulta = referenciaJugadoras;
+      } else {
+        const categorias = (Array.isArray(permisosDashboard?.categorias) ? permisosDashboard.categorias : [])
+          .filter(categoria => ["sub10","sub12","sub14","sub16","primera"].includes(normalizarCategoriaDashboard(categoria)));
+        if (categorias.length) {
+          consulta = query(referenciaJugadoras, where("categoria", "in", categorias));
+        }
+      }
 
-      if (lista.length === 0) {
-        const docPlantel = await getDoc(doc(db,"torito_plantel", "jugadoras"));
+      if (consulta) {
+        const snap = await getDocs(consulta);
+        snap.forEach(d => {
+          const registro = { id: d.id, ...d.data() };
+          if (puedeVerCategoriaDashboard(registro.categoria || registro.division)) lista.push(registro);
+        });
+      }
+
+      // El documento legado agrupa todas las categorías. Solo el administrador
+      // puede usarlo; una consulta vacía de un perfil limitado no habilita esa lectura.
+      if (lista.length === 0 && permisosDashboard?.rol === "admin") {
+        const docPlantel = await getDoc(doc(db, "torito_plantel", "jugadoras"));
         if (docPlantel.exists() && Array.isArray(docPlantel.data().lista)) {
           lista = docPlantel.data().lista;
         }
@@ -2034,18 +2150,30 @@ async function sincronizarJugadorasDesdeNube() {
   if (lista.length === 0) {
     const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
     if (raw) {
-      try { lista = JSON.parse(raw); } catch (e) {}
+      try {
+        const local = JSON.parse(raw);
+        lista = Array.isArray(local)
+          ? local.filter(j => puedeVerCategoriaDashboard(j?.categoria || j?.division))
+          : [];
+      } catch (e) {}
     }
   }
 
-  cacheJugadorasNube = lista;
+  cacheJugadorasNube = lista.filter(j =>
+    puedeVerCategoriaDashboard(j?.categoria || j?.division)
+  );
 }
 
 function obtenerTodasJugadoras() {
   if (cacheJugadorasNube.length > 0) return cacheJugadorasNube;
   const raw = localStorage.getItem("jugadorasTORITO") || localStorage.getItem("plantelTORITO");
   if (raw) {
-    try { return JSON.parse(raw); } catch (e) {}
+    try {
+      const local = JSON.parse(raw);
+      return Array.isArray(local)
+        ? local.filter(j => puedeVerCategoriaDashboard(j?.categoria || j?.division))
+        : [];
+    } catch (e) {}
   }
   return [];
 }
@@ -2373,6 +2501,14 @@ function obtenerImagenActividad(actividad) {
   ).trim();
 }
 
+function abrirCalendarioEnFecha(fecha, division, abrir = false) {
+  const destino = new URL("TORITO-calendario.html", location.href);
+  destino.searchParams.set("fecha", fecha);
+  destino.searchParams.set("categoria", division);
+  if (abrir) destino.searchParams.set("abrir", "1");
+  location.assign(destino.href);
+}
+
 window.renderizarCalendario = function() {
   const division = document.getElementById("filtroCalendario").value;
   const cuerpo = document.getElementById("cuerpoCalendario");
@@ -2431,8 +2567,8 @@ window.renderizarCalendario = function() {
 
     boton.addEventListener("click", () => {
       fechaSeleccionada = iso;
-      renderizarCalendario();
-      renderizarDetalleDia(iso, division);
+      actualizarEnlaceCalendarioCompleto(iso);
+      abrirCalendarioEnFecha(iso, division, true);
     });
 
     celda.append(boton);
@@ -2455,7 +2591,18 @@ window.renderizarCalendario = function() {
   renderizarDetalleDia(fechaSeleccionada, division);
 };
 
+function actualizarEnlaceCalendarioCompleto(fecha = fechaSeleccionada) {
+  const enlace = document.getElementById("abrirCalendarioCompleto");
+  const division = document.getElementById("filtroCalendario")?.value || "Primera";
+  if (!enlace) return;
+  const destino = new URL("TORITO-calendario.html", location.href);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ""))) destino.searchParams.set("fecha", fecha);
+  destino.searchParams.set("categoria", division);
+  enlace.href = destino.pathname.split("/").pop() + destino.search;
+}
+
 function renderizarDetalleDia(fecha, division) {
+  actualizarEnlaceCalendarioCompleto(fecha);
   const contenedor = document.getElementById("detalleDia");
   contenedor.replaceChildren();
 
@@ -2532,12 +2679,13 @@ window.cambiarMes = function(cantidad) {
     fechaVista.getMonth() + cantidad,
     1
   );
-
+  fechaSeleccionada = fechaISODesdeFecha(fechaVista);
   renderizarCalendario();
 };
 
 window.cambiarDivisionCalendario = function() {
   guardarPreferenciaDesdeSelector("filtroCalendario");
+  actualizarEnlaceCalendarioCompleto();
   renderizarCalendario();
 };
 
@@ -2604,6 +2752,7 @@ const ESCUDOS_CLUBES = [
   { nombre: "Unión Americana", ruta: "CLUBES/UNION AMERICANA.png" },
   { nombre: "Villa Gobernador Gálvez", ruta: "CLUBES/VG GALVEZ.png" }
 ];
+window.ESCUDOS_CLUBES = Object.fromEntries(ESCUDOS_CLUBES.map(club => [club.nombre, club.ruta]));
 
 function normalizarUsuario(nombre) {
   return String(nombre || "")
@@ -2621,6 +2770,78 @@ function obtenerClubPorNombre(nombre) {
   ) || null;
 }
 
+
+/* =====================================================
+   INICIO PERSONALIZADO · ETAPA 5
+===================================================== */
+function crearAccesoInicio(texto, href) {
+  const a=document.createElement("a"); a.className="inicio-badge"; a.href=href; a.textContent=texto; return a;
+}
+function fechaInicioISO(fecha) {
+  const d=new Date(fecha+"T12:00:00");
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+function textoActividadInicio(actividad) {
+  if (typeof actividad==="string") return actividad;
+  if (!actividad || typeof actividad!=="object") return "Actividad programada";
+  return String(actividad.titulo||actividad.nombre||actividad.actividad||actividad.tipo||actividad.estado||"Actividad programada");
+}
+function renderizarResumenInicio() {
+  const esJugadora=rolPerfilTORITO==="jugadora";
+  const esStaff=["admin","editor","cuerpo_tecnico","coordinadora"].includes(rolPerfilTORITO);
+  const pendientes=document.getElementById("panelPendientesInicio");
+  const disponibilidad=document.getElementById("panelDisponibilidadInicio");
+  if (pendientes) pendientes.hidden=!esStaff;
+  if (disponibilidad) disponibilidad.hidden=!esStaff;
+  const accesos=document.getElementById("accesosRapidosInicio");
+  if (accesos) {
+    accesos.replaceChildren();
+    const links=esJugadora
+      ? [["Mi semana","TORITO-calendario.html"],["Encuestas","TORITO-encuestas.html"],["Mis tiempos","TORITO-tiempos.html"],["Partidos","TORITO-Partidos.html"]]
+      : [["Calendario","TORITO-calendario.html"],["Planificación","TORITO-planificacion.html"],["Asistencia","TORITO-asistencia.html"],["Partidos","TORITO-Partidos.html"],["Informes","TORITO-informes.html"],["Biblioteca","TORITO-biblioteca.html"],["Encuestas","TORITO-encuestas.html"],["Multimedia","TORITO-multimedia.html"]];
+    links.forEach(([t,h])=>accesos.appendChild(crearAccesoInicio(t,h)));
+  }
+  const categorias=(()=>{try{return JSON.parse(localStorage.getItem("categoriasTORITO")||"[]")}catch(_){return[]}})();
+  const division=esJugadora?(categorias[0]||"Sub 14"):divisionPredeterminada();
+  const listaSemana=document.getElementById("miSemanaLista");
+  const actividades=window.actividadesPlanificacionNube?.[division]||obtenerActividadesDivision(division);
+  const hoy=new Date(); hoy.setHours(0,0,0,0);
+  const semana=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(hoy); d.setDate(hoy.getDate()+i);
+    const iso=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+    const a=actividades[iso];
+    if(a) semana.push({fecha:d,texto:textoActividadInicio(a)});
+  }
+  if(listaSemana){
+    listaSemana.replaceChildren();
+    if(!semana.length){const v=document.createElement("div");v.className="inicio-vacio";v.textContent="No hay actividades publicadas para los próximos siete días en "+division+". Consultá el calendario para ver el detalle.";listaSemana.appendChild(v)}
+    semana.forEach(item=>{const row=document.createElement("div");row.className="inicio-item";const info=document.createElement("div");const strong=document.createElement("strong");strong.textContent=item.texto;const small=document.createElement("small");small.textContent=new Intl.DateTimeFormat("es-AR",{weekday:"long",day:"numeric",month:"short"}).format(item.fecha);info.append(strong,small);row.appendChild(info);listaSemana.appendChild(row)});
+  }
+  const disponibilidadResumen=document.getElementById("disponibilidadResumen");
+  if(disponibilidadResumen){
+    disponibilidadResumen.replaceChildren();
+    const plantel=obtenerTodasJugadoras().filter(j=>!j.categoria||puedeVerCategoriaDashboard(j.categoria||j.division));
+    const estados=plantel.map(j=>String(j.disponibilidad||j.estadoDisponibilidad||"").toLowerCase()).filter(Boolean);
+    const disponible=estados.filter(x=>["disponible","apta","habilitada"].includes(x)).length;
+    const revisar=estados.filter(x=>["no disponible","no_disponible","restringida","limitada","pendiente"].includes(x)).length;
+    const sinDato=Math.max(0,plantel.length-estados.length);
+    [["Disponibilidad informada",disponible],["Con restricción administrativa",revisar],["Sin dato",sinDato]].forEach(([t,n])=>{const b=document.createElement("span");b.className="inicio-badge";b.textContent=t+": "+n;disponibilidadResumen.appendChild(b)});
+    if(!plantel.length){const v=document.createElement("span");v.className="inicio-vacio";v.textContent="No se pudo obtener el plantel habilitado para esta cuenta.";disponibilidadResumen.appendChild(v)}
+  }
+  const reciente=document.getElementById("actividadRecienteLista");
+  if(reciente){
+    reciente.replaceChildren();
+    const todos=[];
+    Object.entries(leerActividades()).forEach(([cat,porFecha])=>{if(!puedeVerCategoriaDashboard(cat)||!porFecha||typeof porFecha!=="object")return;Object.entries(porFecha).forEach(([fecha,a])=>{const d=fechaInicioISO(fecha);if(d&&d<=hoy&&d>=new Date(hoy.getTime()-7*86400000))todos.push({fecha:d,cat,texto:textoActividadInicio(a)})})});
+    todos.sort((a,b)=>b.fecha-a.fecha);
+    todos.slice(0,5).forEach(item=>{const row=document.createElement("div");row.className="inicio-item";const info=document.createElement("div");const strong=document.createElement("strong");strong.textContent=item.texto;const small=document.createElement("small");small.textContent=item.cat+" · "+new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"short"}).format(item.fecha);info.append(strong,small);row.appendChild(info);reciente.appendChild(row)});
+    if(!todos.length){const v=document.createElement("div");v.className="inicio-vacio";v.textContent="No hay actividades recientes guardadas en el calendario local.";reciente.appendChild(v)}
+  }
+}
+window.renderizarResumenInicio = renderizarResumenInicio;
+window.addEventListener("torito:planificacion-actualizada", renderizarResumenInicio);
+
 /* Inicializar la página */
 
 (async function iniciarPaginaPrincipal() {
@@ -2628,6 +2849,8 @@ function obtenerClubPorNombre(nombre) {
   renderizarFixture();
   renderizarCumpleanos();
   renderizarCalendario();
+  actualizarEnlaceCalendarioCompleto();
+  renderizarResumenInicio();
 
   await Promise.all([
     sincronizarPartidosDesdeNube(),
@@ -2636,23 +2859,25 @@ function obtenerClubPorNombre(nombre) {
 
   renderizarFixture();
   renderizarCumpleanos();
+  renderizarResumenInicio();
 })();
 </script>
 
 <script type="module">
 "use strict";
-
-// El calendario del Inicio utiliza exactamente la misma fuente publicada
-// que TORITO-calendario.html: el documento principal de planificación.
-window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
+// Calendario lee la misma fuente Firestore que Planificación.
+// onSnapshot mantiene la vista actualizada en tiempo real entre dispositivos.
+window.actividadesPlanificacionNube = {};
 
 (async () => {
   try {
-    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, onSnapshot }] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-    ]);
+    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocsFromServer, onSnapshot, query, where }] =
+      await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+      ]);
+
     const firebaseConfig = {
       apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
       authDomain: "torito-56078.firebaseapp.com",
@@ -2662,12 +2887,96 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
       appId: "1:497702302753:web:04d419e13ded4b59371f60",
       measurementId: "G-32VFQHWP5Y"
     };
-    const app = getApps().find(item => item.name === "torito-auth")
-      || initializeApp(firebaseConfig, "torito-auth");
+
+    const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
     const auth = getAuth(app);
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
-    const dbNube = getFirestore(app);
-    const referencia = doc(dbNube, "torito_planificacionTORITO", "principal");
+
+    const db = getFirestore(app);
+    const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+
+    // El Calendario solo ofrece y procesa las categorías habilitadas por el
+    // perfil central. La Biblioteca se consulta por esas categorías y "Todas".
+    const categoriasValidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+    const normalizarCategoria = valor => String(valor || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    const esAdmin = permisosIniciales.rol === "admin" || permisosIniciales.esAdmin === true;
+    const categoriasVisibles = esAdmin
+      ? categoriasValidas.slice()
+      : categoriasValidas.filter(categoriaPermitida =>
+          Array.isArray(permisosIniciales.categorias) &&
+          permisosIniciales.categorias.some(item => normalizarCategoria(item) === normalizarCategoria(categoriaPermitida))
+        );
+    if (!categoriasVisibles.length) throw new Error("Tu perfil no tiene categorías habilitadas para consultar el Calendario.");
+
+    const parametrosCalendarioInicio = new URLSearchParams(location.search);
+    const selectorCategoria = document.getElementById("filtroCalendario");
+    if (selectorCategoria) {
+      const seleccionAnterior = selectorCategoria.value;
+      selectorCategoria.replaceChildren(...categoriasVisibles.map(nombre => {
+        const opcion = document.createElement("option");
+        opcion.value = nombre;
+        opcion.textContent = nombre;
+        return opcion;
+      }));
+      const categoriaSolicitada = parametrosCalendarioInicio.get("categoria") || seleccionAnterior;
+      selectorCategoria.value = categoriasVisibles.includes(categoriaSolicitada)
+        ? categoriaSolicitada
+        : (categoriasVisibles.includes(seleccionAnterior)
+          ? seleccionAnterior
+          : (categoriasVisibles.includes("Primera") ? "Primera" : categoriasVisibles[0]));
+      selectorCategoria.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    const COLECCION_PLANIFICACION_CATEGORIAS = "torito_planificacion_categoriasTORITO";
+    const referenciaLegada = doc(db, "torito_planificacionTORITO", "principal");
+    const idCategoria = categoria => normalizarCategoria(categoria).replace(/[^a-z0-9]/g, "");
+    const datosPorCategoria = new Map();
+    let datosLegadosAdmin = {};
+    let primerSnapshotProcesado = false;
+    const actualizarCalendarioDesdeCategorias = () => {
+      const datos = {};
+      categoriasVisibles.forEach(categoria => {
+        const datosNuevos = datosPorCategoria.get(normalizarCategoria(categoria));
+        if (datosNuevos && Object.keys(datosNuevos).length) {
+          datos[categoria] = datosNuevos;
+          return;
+        }
+        // Compatibilidad temporal solo para administradores: los perfiles
+        // limitados nunca leen el documento histórico que agrupa categorías.
+        if (esAdmin) {
+          const claveLegada = Object.keys(datosLegadosAdmin).find(clave =>
+            normalizarCategoria(clave) === normalizarCategoria(categoria)
+          );
+          if (claveLegada) datos[categoria] = datosLegadosAdmin[claveLegada];
+        }
+      });
+      window.actividadesPlanificacionNube = construirActividades(datos);
+      window.dispatchEvent(new Event("torito:planificacion-actualizada"));
+      if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
+    };
+    // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
+    // no duplicar archivos base64 dentro del documento semanal de planificación.
+    const consultaBiblioteca = query(
+      collection(db, "torito_biblioteca_ejercicios"),
+      where("categoria", "in", [...categoriasVisibles, "Todas"])
+    );
+    const bibliotecaSnapshot = await getDocsFromServer(consultaBiblioteca);
+    const bibliotecaPorId = new Map(
+      bibliotecaSnapshot.docs.map(documento => [String(documento.id), { id: documento.id, ...documento.data() }])
+    );
+    const hidratarEjercicio = ejercicio => {
+      if (!ejercicio || typeof ejercicio !== "object") return null;
+      const original = bibliotecaPorId.get(String(ejercicio.id || ""));
+      return {
+        ...ejercicio,
+        boardBackground: String(ejercicio.boardBackground || original?.boardBackground || ""),
+        boardData: Array.isArray(ejercicio.boardData) && ejercicio.boardData.length
+          ? ejercicio.boardData
+          : (Array.isArray(original?.boardData) ? original.boardData : [])
+      };
+    };
 
     const fechaDeSesion = (fechaInicio, diaSemana) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fechaInicio || ""))) return "";
@@ -2675,78 +2984,154 @@ window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
       const dia = Number(diaSemana);
       if (!Number.isInteger(dia) || dia < 0 || dia > 6 || Number.isNaN(fecha.getTime())) return "";
       fecha.setDate(fecha.getDate() + dia);
-      return [fecha.getFullYear(), String(fecha.getMonth()+1).padStart(2,"0"), String(fecha.getDate()).padStart(2,"0")].join("-");
+      const anio = fecha.getFullYear();
+      const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+      const numero = String(fecha.getDate()).padStart(2, "0");
+      return anio + "-" + mes + "-" + numero;
     };
+
     const normalizarIntensidad = valor => {
       const intensidad = String(valor || "").toLowerCase().trim();
-      if (["baja","bajo","verde"].includes(intensidad)) return "bajo";
-      if (["media","medio","amarillo"].includes(intensidad)) return "medio";
-      if (["alta","alto","rojo"].includes(intensidad)) return "alto";
-      if (["suspendido","gris"].includes(intensidad)) return "suspendido";
+      if (["libre", "blanco"].includes(intensidad)) return "libre";
+      if (["baja", "bajo", "verde"].includes(intensidad)) return "bajo";
+      if (["media", "medio", "amarillo"].includes(intensidad)) return "medio";
+      if (["alta", "alto", "rojo"].includes(intensidad)) return "alto";
+      if (["suspendido", "suspendida", "gris"].includes(intensidad)) return "suspendido";
       if (intensidad === "partido") return "partido";
       return "medio";
     };
+
+    const rutaEscudo = nombre => {
+      const clave = Object.keys(window.ESCUDOS_CLUBES || {}).find(item =>
+        item.toLowerCase() === String(nombre || "").trim().toLowerCase()
+      );
+      return clave ? window.ESCUDOS_CLUBES[clave] : "";
+    };
+
     const construirActividades = datos => {
       const resultado = {};
       Object.entries(datos || {}).forEach(([categoria, semanas]) => {
+        if (!categoriasVisibles.some(item => normalizarCategoria(item) === normalizarCategoria(categoria))) return;
         if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
         Object.values(semanas).forEach(registro => {
           if (!registro || typeof registro !== "object" || registro.guardada !== true ||
               !Array.isArray(registro.sesiones)) return;
-          registro.sesiones.forEach(sesion => {
+
+          registro.sesiones.forEach((sesion, indice) => {
             if (!sesion || sesion.activa === false) return;
             const fecha = fechaDeSesion(registro.fechaInicio, sesion.diaSemana);
             if (!fecha) return;
+
             const intensidad = normalizarIntensidad(sesion.intensidad);
             const partido = intensidad === "partido";
             const suspendido = intensidad === "suspendido";
+            const libre = intensidad === "libre";
             const rivales = Array.isArray(sesion.rivales)
-              ? sesion.rivales.map(x => String(x || "").trim()).filter(Boolean)
+              ? sesion.rivales.map(item => String(item || "").trim()).filter(Boolean)
               : (sesion.rival ? [String(sesion.rival).trim()] : []);
             const competicion = String(sesion.competicion || "Competición a confirmar");
-            const tipo = sesion.tipoPartido === "torneo" ? "Torneo" : "Partido";
+            const tipoPartido = sesion.tipoPartido === "torneo" ? "torneo" : "partido";
+
             let texto = "";
             let estado = intensidad;
             if (partido) {
-              texto = "Partido · " + categoria + "\n" + tipo + " · " + competicion;
+              texto = "Partido · " + categoria + "\n" +
+                (tipoPartido === "torneo" ? "Torneo · " : "Partido · ") + competicion;
               estado = "libre";
             } else if (suspendido) {
               texto = "Sesión suspendida · " + categoria;
+            } else if (libre) {
+              texto = "Día libre · " + categoria;
             } else {
-              const lineas = ["Entrenamiento · " + categoria,
-                "Intensidad: " + (intensidad === "bajo" ? "Bajo" : intensidad === "alto" ? "Alto" : "Medio")];
+              const lineas = [
+                "Entrenamiento · " + categoria,
+                "Intensidad: " + (intensidad === "bajo" ? "Bajo" : intensidad === "alto" ? "Alto" : "Medio")
+              ];
               if (sesion.ec) lineas.push("Entrada en calor: " + sesion.ec);
               if (sesion.activacionEjercicioBiblioteca?.nombre) lineas.push("Activación: " + sesion.activacionEjercicioBiblioteca.nombre);
-              (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(b => { if (b?.contenido) lineas.push(String(b.contenido)); });
+              (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).forEach(bloque => {
+                if (bloque?.contenido) lineas.push(String(bloque.contenido));
+              });
               if (sesion.ttt && !sesion.tttBloques?.length) lineas.push(String(sesion.ttt));
               texto = lineas.join("\n");
             }
+
             const rival = rivales[0] || String(sesion.rival || "");
             const actividad = {
-              texto, estado, color: estado,
-              imagen: partido ? (sesion.escudoRival || "") : "",
+              texto,
+              estado,
+              imagen: partido ? rutaEscudo(rival) : "",
+              tamanoTexto: 12,
+              alineacionTexto: "izquierda",
+              posicionImagen: "centro",
+              anchoImagen: 70,
+              altoImagen: 35,
+              pruebasTTT: sesion.pruebasTTT === true,
+              ecEjercicioBiblioteca: hidratarEjercicio(sesion.ecEjercicioBiblioteca),
+              tttBloques: (Array.isArray(sesion.tttBloques) ? sesion.tttBloques : []).map(bloque => ({
+                ...bloque,
+                ejercicioBiblioteca: hidratarEjercicio(bloque?.ejercicioBiblioteca)
+              })),
+              fisicoBloques: (Array.isArray(sesion.fisicoBloques) ? sesion.fisicoBloques : []).map(bloque => ({
+                ...bloque,
+                ejercicioBiblioteca: hidratarEjercicio(bloque?.ejercicioBiblioteca)
+              })),
+              tipoPartido,
+              rival,
+              rivales,
+              competicion,
+              torneo: competicion,
               origen: "planificacionMicrocicloTORITO",
-              tipoPartido: sesion.tipoPartido === "torneo" ? "torneo" : "partido",
-              rival, rivales, competicion
+              microcicloSemana: registro.claveSemana || "",
+              indiceSesion: indice
             };
+
             if (!resultado[categoria]) resultado[categoria] = {};
+            // Si hubiera dos sesiones el mismo día, no ocultar silenciosamente
+            // una: la última sesión guardada ocupa la tarjeta de ese día.
             resultado[categoria][fecha] = actividad;
           });
         });
       });
       return resultado;
     };
-    onSnapshot(referencia, snapshot => {
-      const datos = snapshot.exists() ? (snapshot.data()?.datos || {}) : {};
-      window.actividadesPlanificacionNube = construirActividades(datos);
-      if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
-    }, error => console.error("No se pudo sincronizar el calendario de Inicio:", error));
+
+    // Cada categoría se sincroniza desde su propio documento. Esto evita que
+    // perfiles limitados descarguen el documento histórico compartido.
+    categoriasVisibles.forEach(categoria => {
+      const referenciaCategoria = doc(db, COLECCION_PLANIFICACION_CATEGORIAS, idCategoria(categoria));
+      onSnapshot(referenciaCategoria, { includeMetadataChanges: true }, snapshot => {
+        if (snapshot.metadata.fromCache) return;
+        const datos = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos
+          : {};
+        datosPorCategoria.set(normalizarCategoria(categoria), datos);
+        actualizarCalendarioDesdeCategorias();
+      }, error => {
+        console.error("No se pudo sincronizar la categoría " + categoria + " del Calendario:", error);
+      });
+    });
+
+    // El documento histórico se mantiene temporalmente como respaldo exclusivo
+    // del administrador hasta verificar la migración de todas las categorías.
+    if (esAdmin) {
+      onSnapshot(referenciaLegada, { includeMetadataChanges: true }, snapshot => {
+        if (snapshot.metadata.fromCache) return;
+        datosLegadosAdmin = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos
+          : {};
+        actualizarCalendarioDesdeCategorias();
+      }, error => {
+        console.error("No se pudo leer el respaldo histórico de Planificación:", error);
+      });
+    }
   } catch (error) {
-    console.error("No se pudo iniciar la sincronización del calendario de Inicio:", error);
+    console.error("No se pudo iniciar la conexión de Calendario con Firebase:", error);
   }
 })();
+
 </script>
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261228-unified1"></script>
 </body>
 </html>

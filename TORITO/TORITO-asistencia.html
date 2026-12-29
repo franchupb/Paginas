@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TORITO</title>
+<title>Asistencia - TORITO FEM</title>
 
 <style>
 :root {
@@ -1952,6 +1952,7 @@ a {
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
 
 <body>
@@ -2374,7 +2375,7 @@ a {
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, getDoc, runTransaction, onSnapshot, query, where, or } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",
@@ -2386,9 +2387,28 @@ a {
     measurementId: "G-32VFQHWP5Y"
 };
 
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
   const analytics = getAnalytics(app);
   const db = getFirestore(app);
+  const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+  if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+const esAdminAsistencia = permisosIniciales.rol === "admin";
+const categoriasPermitidasAsistencia = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoria))];
+function puedeGestionarAsistencia(categoria) {
+  const clave = normalizarCategoria(categoria);
+  return Boolean(clave) && (esAdminAsistencia || categoriasPermitidasAsistencia.includes(clave));
+}
+function exigirEdicionAsistencia(categoria) {
+  if (permisosIniciales.puedeEditar !== true || !puedeGestionarAsistencia(categoria)) {
+    throw new Error("No tenés permiso para modificar la asistencia de esta categoría.");
+  }
+}
+function consultaAsistenciaPorCategoria(referencia, incluirDivision = false) {
+  if (esAdminAsistencia) return referencia;
+  const originales = (permisosIniciales.categorias || []).filter(c => puedeGestionarAsistencia(c));
+  if (!originales.length) return null;
+  return query(referencia, where("categoria", "in", originales));
+}
 
 /* =====================================================
    USUARIO Y PERMISOS
@@ -2617,7 +2637,8 @@ function cargarJugadorasLocales() {
 
 jugadoras = cargarJugadorasLocales();
 
-onSnapshot(collection(db, "torito_jugadoras"), (snapshot) => {
+const consultaJugadorasAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_jugadoras"), true);
+if (consultaJugadorasAsistencia) onSnapshot(consultaJugadorasAsistencia, (snapshot) => {
   let listaNube = [];
   snapshot.forEach((docSnap) => {
     listaNube.push({ id: docSnap.id, ...docSnap.data() });
@@ -2890,43 +2911,59 @@ function cargarDiasEntrenamiento(categoria) {
 let diasEntrenamiento = cargarDiasEntrenamiento(categoriaSeleccionada);
 
 
+const revisionesDiasEntrenamientoNube = Object.create(null);
+const colasDiasEntrenamientoNube = Object.create(null);
+
 async function guardarDiasEntrenamiento() {
   const categoria = categoriaSeleccionada;
-  const dias = [...diasEntrenamiento];
+  exigirEdicionAsistencia(categoria);
+  const dias = [...new Set(diasEntrenamiento.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))];
+  const clave = claveDiasEntrenamiento(categoria);
+  const referencia = doc(db, "torito_configuracionAsistenciaTORITO", clave);
+  const revisionEsperada = Number.isInteger(revisionesDiasEntrenamientoNube[clave])
+    ? revisionesDiasEntrenamientoNube[clave] : 0;
 
-  // Guardado local
+  // La copia local se conserva como respaldo aunque la nube no esté disponible.
   try {
-    localStorage.setItem(
-      claveDiasEntrenamiento(categoria),
-      JSON.stringify(dias)
-    );
-    localStorage.setItem(
-      claveDiasEntrenamiento(categoria) + "_actualizadoEn",
-      new Date().toISOString()
-    );
+    localStorage.setItem(clave, JSON.stringify(dias));
+    localStorage.setItem(clave + "_actualizadoEn", new Date().toISOString());
   } catch (error) {
     console.error("Error al guardar localmente:", error);
   }
 
-  // Guardado en Firestore
-  try {
-    await setDoc(
-      doc(
-        db,
-        "torito_configuracionAsistenciaTORITO",
-        claveDiasEntrenamiento(categoria)
-      ),
-      {
-        categoria: categoria,
-        dias: dias,
-        actualizadoEn: new Date().toISOString()
+  const anterior = colasDiasEntrenamientoNube[clave] || Promise.resolve();
+  const tarea = anterior.catch(() => {}).then(async () => {
+    const revisionNueva = await runTransaction(db, async transaccion => {
+      const snapshot = await transaccion.get(referencia);
+      const remoto = snapshot.exists() ? snapshot.data() || {} : {};
+      const categoriaRemota = remoto.categoria || remoto.division || "";
+      if (snapshot.exists() && normalizarCategoria(categoriaRemota) !== normalizarCategoria(categoria)) {
+        throw new Error("La configuración remota pertenece a otra categoría. No se sobrescribió.");
       }
-    );
-
+      const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
+      if (revisionRemota !== revisionEsperada) {
+        throw new Error("Los días de entrenamiento cambiaron desde otro dispositivo. Se conservó la copia local; actualizá antes de volver a guardar.");
+      }
+      const siguiente = revisionRemota + 1;
+      transaccion.set(referencia, {
+        categoria,
+        dias,
+        _syncRevision: siguiente,
+        actualizadoEn: new Date().toISOString()
+      });
+      return siguiente;
+    });
+    revisionesDiasEntrenamientoNube[clave] = revisionNueva;
+    return revisionNueva;
+  });
+  colasDiasEntrenamientoNube[clave] = tarea;
+  try {
+    await tarea;
     console.log("Días de entrenamiento guardados en la nube.");
   } catch (error) {
     console.error("Error al guardar los días en Firestore:", error);
-    alert("No se pudieron guardar los días de entrenamiento en la nube.");
+    alert(error.message || "No se pudieron guardar los días de entrenamiento en la nube.");
+    throw error;
   }
 }
 
@@ -2962,6 +2999,7 @@ function escucharDiasEntrenamientoNube(categoria) {
 
         if (Array.isArray(datos.dias)) {
           const claveLocal = claveDiasEntrenamiento(categoria);
+          revisionesDiasEntrenamientoNube[claveLocal] = Number.isInteger(datos._syncRevision) && datos._syncRevision >= 0 ? datos._syncRevision : 0;
           const fechaLocal = Date.parse(localStorage.getItem(claveLocal + "_actualizadoEn") || "") || 0;
           const fechaNube = Date.parse(datos.actualizadoEn || "") || 0;
 
@@ -2985,7 +3023,7 @@ function escucharDiasEntrenamientoNube(categoria) {
       } else {
         // Si todavía no existe la configuración en la nube,
         // guarda los días que ya estaban configurados localmente.
-        await guardarDiasEntrenamiento();
+        if (permisosIniciales.puedeEditar === true) await guardarDiasEntrenamiento();
       }
     },
     (error) => {
@@ -3043,7 +3081,10 @@ const CLAVE_SESIONES_LOCAL = "asistenciaTORITO_sesiones_v1";
 function cargarSesionesLocales() {
   try {
     const datos = JSON.parse(localStorage.getItem(CLAVE_SESIONES_LOCAL) || "{}");
-    return datos && typeof datos === "object" ? datos : {};
+    if (!datos || typeof datos !== "object" || Array.isArray(datos)) return {};
+    return Object.fromEntries(Object.entries(datos).filter(([, sesion]) =>
+      sesion && typeof sesion === "object" && puedeGestionarAsistencia(sesion.categoria)
+    ));
   } catch (error) {
     console.warn("No se pudo leer el respaldo local de asistencias:", error);
     return {};
@@ -3060,49 +3101,100 @@ function guardarSesionesLocales() {
 
 let sesiones = cargarSesionesLocales();
 
-onSnapshot(collection(db, "torito_asistenciaTORITO"), async (snapshot) => {
-  const remotas = {};
-  snapshot.forEach(docSnap => { remotas[docSnap.id] = docSnap.data(); });
-  const combinadas = { ...remotas };
-  const pendientes = [];
+function fechaAsistenciaEnMilisegundos(valor) {
+  if (!valor) return 0;
+  if (typeof valor.toMillis === "function") return valor.toMillis();
+  if (typeof valor.toDate === "function") return valor.toDate().getTime();
+  return Date.parse(valor) || 0;
+}
+function crearConflictoAsistencia(mensaje) {
+  const error = new Error(mensaje || "La asistencia cambió en otro dispositivo. Se conservó la copia local.");
+  error.code = "conflict";
+  return error;
+}
+async function guardarSesionAsistenciaConRevision(id, sesion) {
+  exigirEdicionAsistencia(sesion?.categoria);
+  const claveDocumento = String(id);
+  const referencia = doc(db, "torito_asistenciaTORITO", claveDocumento);
+  const revisionEsperada = Number.isInteger(sesion?._syncRevision) && sesion._syncRevision >= 0 ? sesion._syncRevision : 0;
+  const fechaLocal = fechaAsistenciaEnMilisegundos(sesion?.updatedAt || sesion?.actualizadoEn);
+  const revisionNueva = await runTransaction(db, async transaccion => {
+    const actual = await transaccion.get(referencia);
+    const datosActuales = actual.exists() ? (actual.data() || {}) : {};
+    const categoriaRemota = datosActuales.categoria || datosActuales.division || "";
+    if (actual.exists() && normalizarCategoria(categoriaRemota) !== normalizarCategoria(sesion.categoria)) {
+      throw crearConflictoAsistencia("La sesión remota pertenece a otra categoría. Se conservó la copia local.");
+    }
+    if (actual.exists() && !puedeGestionarAsistencia(categoriaRemota)) {
+      const error = new Error("La sesión remota pertenece a una categoría que tu perfil no puede gestionar.");
+      error.code = "permission-denied";
+      throw error;
+    }
+    const revisionRemota = Number.isInteger(datosActuales._syncRevision) && datosActuales._syncRevision >= 0 ? datosActuales._syncRevision : 0;
+    const fechaRemota = fechaAsistenciaEnMilisegundos(datosActuales.updatedAt || datosActuales.actualizadoEn);
+    if (actual.exists() && (revisionRemota !== revisionEsperada || fechaRemota > fechaLocal)) {
+      throw crearConflictoAsistencia("La asistencia remota tiene una revisión distinta o una actualización más reciente. Se bloqueó el guardado y se conservó el respaldo local.");
+    }
+    const siguiente = revisionRemota + 1;
+    const ahora = new Date().toISOString();
+    transaccion.set(referencia, {
+      ...sesion,
+      categoria: sesion.categoria || sesion.division,
+      sesionId: sesion.sesionId || claveDocumento,
+      turno: sesion.turno ?? sesion.tipoSesion ?? "",
+      actualizadoEn: ahora,
+      updatedAt: ahora,
+      _syncRevision: siguiente
+    });
+    return siguiente;
+  });
+  sesion.sesionId = sesion.sesionId || claveDocumento;
+  sesion.turno = sesion.turno ?? sesion.tipoSesion ?? "";
+  sesion.updatedAt = new Date().toISOString();
+  sesion.actualizadoEn = sesion.updatedAt;
+  sesion._syncRevision = revisionNueva;
+  sesiones[claveDocumento] = sesion;
+  guardarSesionesLocales();
+  return revisionNueva;
+}
 
-  Object.entries(sesiones).forEach(([id, local]) => {
-    const nube = remotas[id];
-    if (!nube) {
-      combinadas[id] = local;
-      pendientes.push([id, local]);
+const consultaSesionesAsistencia = consultaAsistenciaPorCategoria(collection(db, "torito_asistenciaTORITO"), true);
+if (consultaSesionesAsistencia) onSnapshot(consultaSesionesAsistencia, snapshot => {
+  const remotas = {};
+  snapshot.forEach(docSnap => {
+    const dato = docSnap.data() || {};
+    const categoriaDato = dato.categoria || dato.division || "";
+    if (puedeGestionarAsistencia(categoriaDato)) remotas[docSnap.id] = { ...dato, categoria: categoriaDato };
+  });
+  const resultado = { ...sesiones };
+  const conflictos = [];
+  Object.entries(remotas).forEach(([id, nube]) => {
+    const local = sesiones[id];
+    if (!local) { resultado[id] = nube; return; }
+    const revLocal = Number.isInteger(local._syncRevision) && local._syncRevision >= 0 ? local._syncRevision : 0;
+    const revNube = Number.isInteger(nube._syncRevision) && nube._syncRevision >= 0 ? nube._syncRevision : 0;
+    const fechaLocal = fechaAsistenciaEnMilisegundos(local.updatedAt || local.actualizadoEn);
+    const fechaNube = fechaAsistenciaEnMilisegundos(nube.updatedAt || nube.actualizadoEn);
+    if (revNube !== revLocal || fechaNube > fechaLocal) {
+      conflictos.push({ id, categoria: local.categoria || nube.categoria, revLocal, revNube });
+      resultado[id] = local;
       return;
     }
-
-    const tLocal = Date.parse(local.actualizadoEn || "") || 0;
-    const tNube = Date.parse(nube.actualizadoEn || "") || 0;
-    const localEsMasNuevo = tLocal > tNube;
-    combinadas[id] = {
-      ...local,
-      ...nube,
-      asistencias: {
-        ...(localEsMasNuevo ? nube.asistencias : local.asistencias || {}),
-        ...(localEsMasNuevo ? local.asistencias || {} : nube.asistencias || {})
-      },
-      actualizadoEn: localEsMasNuevo ? local.actualizadoEn : nube.actualizadoEn
-    };
-    if (localEsMasNuevo) pendientes.push([id, combinadas[id]]);
+    resultado[id] = local;
   });
-
-  sesiones = combinadas;
+  sesiones = resultado;
   guardarSesionesLocales();
   renderizarMatriz();
   renderizarSeguimientoIndividual();
-
-  for (const [id, sesion] of pendientes) {
-    try {
-      await setDoc(doc(db, "torito_asistenciaTORITO", id), sesion);
-    } catch (error) {
-      console.error("No se pudo recuperar una sesión local de asistencia:", id, error);
-    }
+  if (conflictos.length) {
+    const detalle = conflictos.slice(0, 5).map(x => x.categoria + " (" + x.id + ")").join(", ");
+    const error = crearConflictoAsistencia("Hay asistencias con cambios remotos que requieren revisión (" + detalle +
+      (conflictos.length > 5 ? ", y " + (conflictos.length - 5) + " más" : "") +
+      "). Se conservó la copia local y no se realizó ninguna fusión ni guardado automático.");
+    window.TORITO_MOSTRAR_ERROR?.(error, "conflicto de sincronización de asistencia");
   }
 }, error => {
-  console.error("Error al sincronizar las asistencias desde Firestore:", error);
+  window.TORITO_MOSTRAR_ERROR?.(error, "sincronización de asistencia");
 });
 
 function claveSesion(categoria, fecha) {
@@ -3131,6 +3223,8 @@ function crearSesion(categoria, fecha) {
     sesiones[clave] = {
       fecha,
       categoria: categoria || "Sin categoría",
+      sesionId: clave,
+      turno: "Entrenamiento",
       tipoSesion: "Entrenamiento",
       asistencias: {}
     };
@@ -3158,16 +3252,18 @@ window.guardarTodoManual = async function() {
 
   try {
     Object.values(sesiones).forEach(sesion => {
-      if (sesion) sesion.actualizadoEn = new Date().toISOString();
+      if (sesion && !sesion.updatedAt && !sesion.actualizadoEn) sesion.actualizadoEn = new Date().toISOString();
     });
     guardarSesionesLocales();
 
-    const promesas = Object.keys(sesiones).map(clave => {
+    const clavesPermitidas = Object.keys(sesiones).filter(clave => sesiones[clave] && puedeGestionarAsistencia(sesiones[clave].categoria));
+    const promesas = clavesPermitidas.map(clave => {
       const sesion = sesiones[clave];
       if (!sesion) return Promise.resolve();
+      exigirEdicionAsistencia(sesion.categoria);
       // Aseguramos que el ID del documento Firestore sea limpio y seguro para cualquier categoría
       const docId = clave.replace(/[\s\/]+/g, "_");
-      return setDoc(doc(db, "torito_asistenciaTORITO", docId), sesion);
+      return guardarSesionAsistenciaConRevision(docId, sesion);
     });
 
     await Promise.all(promesas);
@@ -3181,10 +3277,11 @@ window.guardarTodoManual = async function() {
       if (indicador) indicador.textContent = "Modificá y tocá \"Guardar asistencia\"";
     }, 3500);
 
-    alert("¡Asistencia guardada correctamente en la nube para todas las categorías (Sub 10, Sub 12, Sub 14, Sub 16 y Primera)!");
+    alert("¡Asistencia guardada correctamente para las categorías habilitadas en tu perfil!");
   } catch (error) {
+    window.TORITO_MOSTRAR_ERROR?.(error, "guardado manual de asistencia");
     console.error("Error al guardar manualmente:", error);
-    alert("Hubo un error al guardar. Verificá tu conexión a internet.");
+    alert("No se confirmó el guardado en la nube. Se conservó el respaldo local; revisá el aviso antes de volver a intentar.");
   } finally {
     boton.disabled = false;
     boton.innerHTML = originalTexto;
@@ -3622,6 +3719,7 @@ function obtenerEstadoJugadora(jugadora, fecha) {
 }
 
 function guardarEstadoJugadora(jugadora, fecha, nuevoEstado) {
+  exigirEdicionAsistencia(jugadora?.categoria);
   const sesion = crearSesion(jugadora.categoria, fecha);
   const clave = claveJugadora(jugadora);
 
@@ -4347,6 +4445,6 @@ iniciarAsistencia();
 
 
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261227-theme2"></script>
 </body>
 </html>

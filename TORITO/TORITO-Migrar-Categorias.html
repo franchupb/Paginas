@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script>(()=>{try{const tema=localStorage.getItem("toritoTema")==="oscuro"?"oscuro":"claro";document.documentElement.dataset.toritoTema=tema;document.documentElement.style.colorScheme=tema==="oscuro"?"dark":"light"}catch(_){}})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f47721">
+<title>Migración de categorías | TORITO</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#171717;background:#f5f6f8}*{box-sizing:border-box}body{margin:0;padding:28px 16px 48px}.wrap{width:min(100%,920px);margin:0 auto}.head,.panel{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 18px #00000008}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#c85a13}.head h1{margin:8px 0;font-size:25px}.muted{color:#69707a;line-height:1.55;font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:9px;padding:12px 16px;font-weight:800;cursor:pointer;background:#f47721;color:#fff}button.secondary{background:#eef0f3;color:#20242a}button:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:14px;padding:12px;border-radius:9px;background:#f2f4f7;font-size:13px;line-height:1.5}.status.error{background:#fff0f0;color:#a11}.status.ok{background:#edf8f0;color:#176b36}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.stat{padding:14px;border:1px solid #e7e9ed;border-radius:10px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:#69707a}.list{max-height:340px;overflow:auto;border:1px solid #e7e9ed;border-radius:10px;padding:10px;font-size:12px}.row{padding:8px 2px;border-bottom:1px solid #eee}.row:last-child{border:0}.warn{color:#a15b00}.small{font-size:11px;color:#707780}@media(max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.head,.panel{padding:17px}}
+</style>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">TORITO · ADMINISTRACIÓN DE DATOS</div>
+    <h1>Normalizar categorías de Firestore</h1>
+    <p class="muted">Esta herramienta agrega el campo canónico <b>categoria</b> a documentos históricos que solo tienen <b>division</b>. No elimina ni reemplaza campos, no borra documentos y no cambia los datos deportivos. Los documentos con campos contradictorios quedan apartados para revisión manual.</p>
+    <p class="small">Ejecutar una sola vez como administrador antes de usar las nuevas reglas por categoría. Primero analiza; después permite aplicar únicamente los cambios seguros.</p>
+  </header>
+  <section class="panel">
+    <div id="identity" class="muted">Verificando sesión y permisos…</div>
+    <div class="actions">
+      <button id="scan" disabled>Analizar colecciones</button>
+      <button id="backup" class="secondary" disabled>Descargar respaldo</button>
+      <button id="apply" class="secondary" disabled>Aplicar migración segura</button>
+    </div>
+    <div id="status" class="status">Esperando validación del perfil.</div>
+    <div id="stats" class="stats" hidden>
+      <div class="stat"><b id="total">0</b><span>Documentos revisados</span></div>
+      <div class="stat"><b id="changes">0</b><span>Para completar categoria</span></div>
+      <div class="stat"><b id="ok">0</b><span>Ya normalizados</span></div>
+      <div class="stat"><b id="conflicts">0</b><span>Para revisar</span></div>
+    </div>
+  </section>
+  <section class="panel" id="details" hidden>
+    <h2 style="font-size:16px;margin:0 0 10px">Documentos que requieren revisión</h2>
+    <p class="muted">No se modificarán automáticamente. Revisá su categoría en el módulo correspondiente y corregí los campos para que <b>categoria</b> y <b>division</b> representen la misma categoría.</p>
+    <div class="list" id="conflictList"></div>
+  </section>
+</div>
+<script type="module">
+import { auth, db, observarSesionTORITO, obtenerPerfilTORITO } from "./TORITO-auth.js";
+import { collection, doc, getDocs, query, orderBy, documentId, limit, startAfter, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const COLECCIONES = [
+  "torito_jugadoras",
+  "torito_partidos",
+  "torito_asistenciaTORITO",
+  "torito_lesiones",
+  "torito_testeos_torito",
+  "torito_tiemposRendimiento",
+  "torito_biblioteca_ejercicios",
+  "torito_video_analisis",
+  "torito_psicologia",
+  "informes_partidos",
+  "torito_informes_partidos",
+  "torito_configuracionAsistenciaTORITO",
+  "torito_planificacion_categoriasTORITO",
+  "torito_gimnasio_categoriasTORITO",
+  "torito_calculadora_categoriasTORITO",
+  "torito_multimedia_archivos"
+];
+const $ = id => document.getElementById(id);
+let autorizado = false;
+let cambios = [];
+let conflictos = [];
+let total = 0;
+let yaOk = 0;
+let respaldoListo = false;
+let documentosRespaldo = [];
+let backupPayload = null;
+
+function normalizarCategoria(valor) {
+  const s = String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  const m = s.match(/^(?:sub\s*)?(10|12|14|16)$/);
+  if (m) return "Sub " + m[1];
+  if (s === "primera") return "Primera";
+  return "";
+}
+function inferirDesdeId(id) {
+  let s = String(id || "");
+  try { s = decodeURIComponent(s); } catch (_) {}
+  s = s.replace(/^__biblioteca__/, "");
+  const prefijo = s.match(/^(Sub[ _]*10|Sub[ _]*12|Sub[ _]*14|Sub[ _]*16|Primera)(?:_|$)/i);
+  if (prefijo) return normalizarCategoria(prefijo[1]);
+  const simple = normalizarCategoria(s);
+  if (simple) return simple;
+  const asistencia = s.match(/diasEntrenamientoSemanaTORITO_(sub\s*10|sub\s*12|sub\s*14|sub\s*16|primera)$/i);
+  return asistencia ? normalizarCategoria(asistencia[1]) : "";
+}
+function estado(texto, tipo="") {
+  $("status").textContent = texto;
+  $("status").className = "status" + (tipo ? " " + tipo : "");
+}
+function revisarDocumento(nombre, id, data) {
+  if (String(data.categoria || "").trim().toLowerCase() === "todas") return { ok: true };
+  const actual = normalizarCategoria(data.categoria);
+  const legacy = normalizarCategoria(data.division || data.categoría || data.category || data.divisionNombre);
+  const inferida = actual || legacy || inferirDesdeId(id);
+  if (actual && legacy && actual !== legacy) return { conflicto: true, detalle: nombre + "/" + id + " · categoria=" + actual + " · division=" + legacy };
+  if (actual) {
+    if (String(data.categoria) !== actual) return { cambio: { nombre, id, categoria: actual, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
+    return { ok: true };
+  }
+  if (inferida) return { cambio: { nombre, id, categoria: inferida, original: { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null } } };
+  return { conflicto: true, detalle: nombre + "/" + id + " · no se pudo identificar una categoría" };
+}
+async function analizar() {
+  cambios = []; conflictos = []; total = 0; yaOk = 0; documentosRespaldo = []; respaldoListo = false; backupPayload = null;
+  $("backup").disabled = true; $("apply").disabled = true;
+  estado("Leyendo colecciones por páginas…");
+  for (const nombre of COLECCIONES) {
+    const ref = collection(db, nombre);
+    let cursor = null;
+    while (true) {
+      const constraints = [orderBy(documentId()), limit(300)];
+      if (cursor) constraints.push(startAfter(cursor));
+      const snap = await getDocs(query(ref, ...constraints));
+      total += snap.size;
+      snap.forEach(d => {
+        const data = d.data() || {};
+        documentosRespaldo.push({ coleccion: nombre, id: d.id, data });
+        const resultado = revisarDocumento(nombre, d.id, data);
+        if (resultado.cambio) cambios.push(resultado.cambio);
+        else if (resultado.conflicto) conflictos.push(resultado.detalle);
+        else yaOk++;
+      });
+      if (snap.size < 300) break;
+      cursor = snap.docs[snap.docs.length - 1];
+    }
+  }
+  $("total").textContent = total;
+  $("changes").textContent = cambios.length;
+  $("ok").textContent = yaOk;
+  $("conflicts").textContent = conflictos.length;
+  $("stats").hidden = false;
+  $("details").hidden = conflictos.length === 0;
+  $("conflictList").innerHTML = conflictos.length
+    ? conflictos.map(x => '<div class="row warn">' + x.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;") + '</div>').join("")
+    : '<div class="row">No se detectaron conflictos.</div>';
+  // El respaldo se descarga con un botón explícito para evitar bloqueos del navegador.
+  backupPayload = { proyecto: "torito-56078", creadoEn: new Date().toISOString(), alcance: "Colecciones raíz enumeradas en esta herramienta; no incluye subcolecciones.", colecciones: COLECCIONES, documentos: documentosRespaldo };
+  $("backup").disabled = false;
+  $("apply").disabled = true;
+  estado("Análisis terminado: " + documentosRespaldo.length + " documentos respaldables, " + cambios.length + " cambios candidatos y " + conflictos.length + " conflictos. Descargá el respaldo para habilitar la aplicación.", conflictos.length ? "" : "ok");
+}
+async function aplicar() {
+  if (!autorizado || !respaldoListo || !cambios.length) return;
+  if (!confirm("Se verificará nuevamente cada documento y se agregará/normalizará categoria solo si no cambió desde el análisis. El respaldo JSON debe estar descargado. ¿Continuar?")) return;
+  $("apply").disabled = true; $("scan").disabled = true;
+  let aplicados = 0, omitidos = 0;
+  try {
+    for (const item of cambios) {
+      const referencia = doc(db, item.nombre, item.id);
+      const resultado = await runTransaction(db, async tx => {
+        const snap = await tx.get(referencia);
+        if (!snap.exists()) throw new Error(item.nombre + "/" + item.id + " ya no existe.");
+        const data = snap.data() || {};
+        const current = revisarDocumento(item.nombre, item.id, data);
+        if (current.conflicto) throw new Error(current.detalle);
+        if (!current.cambio) return "omitido";
+        if (current.cambio.categoria !== item.categoria) throw new Error(item.nombre + "/" + item.id + " cambió de categoría después del análisis.");
+        const original = item.original || {};
+        const actual = { categoria: data.categoria ?? null, division: data.division ?? null, categoriaAlt: data.categoría ?? null, category: data.category ?? null, divisionNombre: data.divisionNombre ?? null, syncRevision: data._syncRevision ?? null };
+        if (Object.keys(actual).some(key => actual[key] !== original[key])) throw new Error(item.nombre + "/" + item.id + " cambió desde el análisis. Se detuvo la migración.");
+        const revisionCollections = ["torito_jugadoras", "torito_asistenciaTORITO", "torito_lesiones", "torito_tiemposRendimiento"];
+        const cambios = { categoria: item.categoria };
+        if (revisionCollections.includes(item.nombre)) {
+          const revision = Number.isInteger(data._syncRevision) && data._syncRevision >= 0 ? data._syncRevision : 0;
+          cambios._syncRevision = revision + 1;
+        }
+        tx.update(referencia, cambios);
+        return "aplicado";
+      });
+      if (resultado === "aplicado") aplicados++; else omitidos++;
+      estado("Aplicando con verificación individual: " + aplicados + " aplicados · " + omitidos + " ya actualizados…");
+    }
+    estado("Migración terminada: " + aplicados + " cambios aplicados y " + omitidos + " omitidos. Volvé a analizar para verificar.", "ok");
+    cambios = []; respaldoListo = false; backupPayload = null; $("backup").disabled = true; $("scan").disabled = false;
+  } catch (error) {
+    console.error("Migración de categorías:", error);
+    estado("Se detuvo después de " + aplicados + " cambios confirmados. El respaldo descargado permite recuperar el estado anterior. Error: " + (error?.message || error), "error");
+    $("scan").disabled = false;
+  }
+}
+$("scan").addEventListener("click", () => analizar().catch(error => {
+  console.error(error);
+  estado("No se pudo analizar Firestore: " + (error?.message || error), "error");
+}));
+$("backup").addEventListener("click", () => {
+  if (!backupPayload) return;
+  const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = "TORITO-respaldo-categorias-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  respaldoListo = true; $("apply").disabled = cambios.length === 0;
+  estado("Respaldo solicitado. Conservá el JSON descargado antes de aplicar la migración.", "ok");
+});
+$("apply").addEventListener("click", () => aplicar());
+const stop = await observarSesionTORITO(async user => {
+  autorizado = false;
+  $("scan").disabled = true;
+  $("apply").disabled = true;
+  if (!user) {
+    $("identity").textContent = "No hay una sesión activa. Iniciá sesión como administrador de TORITO.";
+    estado("Acceso restringido.", "error");
+    return;
+  }
+  try {
+    const perfil = await obtenerPerfilTORITO(user);
+    const rol = String(perfil?.rol || perfil?.tipo || "").trim().toLowerCase();
+    autorizado = !!perfil && ["admin","administrador","superadmin"].includes(rol);
+    if (!autorizado) {
+      $("identity").textContent = "La cuenta está activa, pero esta herramienta es exclusiva de administración.";
+      estado("Acceso restringido.", "error");
+      return;
+    }
+    $("identity").textContent = "Sesión autorizada: " + (perfil.nombre || perfil.usuario || "Administrador") + " · Proyecto TORITO";
+    $("scan").disabled = false;
+    estado("Listo. Analizá antes de aplicar; los conflictos quedan excluidos.");
+  } catch (error) {
+    console.error(error);
+    $("identity").textContent = "No se pudo validar el perfil.";
+    estado("No se pudo validar el perfil de administración.", "error");
+  }
+});
+window.addEventListener("pagehide", () => { try { stop?.(); } catch (_) {} });
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TORITO</title>
+<title>Calendario - TORITO FEM</title>
 
 <style>
 :root {
@@ -1771,8 +1771,62 @@ main {
 }
 
 .partido-rivales{margin-top:5px;color:#46546a;font-size:10px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+
+/* Calendario: superficies oscuras específicas (incluye Libre y el editor). */
+html[data-torito-tema="oscuro"] body .tarjeta-calendario,
+html[data-torito-tema="oscuro"] body .navegacion-mes,
+html[data-torito-tema="oscuro"] body .referencias,
+html[data-torito-tema="oscuro"] body .referencia{background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .navegacion-mes h2,
+html[data-torito-tema="oscuro"] body .semana div,
+html[data-torito-tema="oscuro"] body .numero-dia{color:var(--text-primary)!important}
+html[data-torito-tema="oscuro"] body .boton-mes{background:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .dia{background-color:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .dia.otro-mes{background-color:#111923!important;color:var(--text-muted)!important}
+html[data-torito-tema="oscuro"] body .dia.color-libre,
+html[data-torito-tema="oscuro"] body .vista-previa-dia.color-libre,
+html[data-torito-tema="oscuro"] body .tipo-entrenamiento.estado-libre{background-color:#202b39!important;color:#dce5f0!important;border-color:#45566b!important}
+html[data-torito-tema="oscuro"] body .dia.color-suspendido,
+html[data-torito-tema="oscuro"] body .tipo-entrenamiento.estado-suspendido{background-color:#303a47!important;color:#d0d8e3!important;border-color:#526174!important}
+html[data-torito-tema="oscuro"] body .dia.color-bajo,
+html[data-torito-tema="oscuro"] body .tipo-entrenamiento.estado-bajo{background-color:#123d2c!important;color:#91efbd!important;border-color:#287a55!important}
+html[data-torito-tema="oscuro"] body .dia.color-medio,
+html[data-torito-tema="oscuro"] body .tipo-entrenamiento.estado-medio{background-color:#493719!important;color:#ffe09a!important;border-color:#92702c!important}
+html[data-torito-tema="oscuro"] body .dia.color-alto,
+html[data-torito-tema="oscuro"] body .tipo-entrenamiento.estado-alto{background-color:#482323!important;color:#ffaaaa!important;border-color:#8e4141!important}
+html[data-torito-tema="oscuro"] body .actividad-preview,
+html[data-torito-tema="oscuro"] body .actividad-preview.tipo-partido,
+html[data-torito-tema="oscuro"] body .actividad-preview.tipo-otro{background-color:#182330!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .partido-torneo,
+html[data-torito-tema="oscuro"] body .actividad-otro-titulo,
+html[data-torito-tema="oscuro"] body .actividad-otro-descripcion,
+html[data-torito-tema="oscuro"] body .partido-rivales,
+html[data-torito-tema="oscuro"] body .partido-sin-torneo,
+html[data-torito-tema="oscuro"] body .actividad-pruebas{color:var(--text-secondary)!important}
+/* Los escudos conservan su fondo blanco y los colores originales. */
+html[data-torito-tema="oscuro"] body .partido-escudo{background:#fff!important;border-color:#e5e7eb!important}
+html[data-torito-tema="oscuro"] body .modal{background:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .modal-encabezado,
+html[data-torito-tema="oscuro"] body .bloque-vista-previa,
+html[data-torito-tema="oscuro"] body .vista-previa-dia,
+html[data-torito-tema="oscuro"] body .campo,
+html[data-torito-tema="oscuro"] body .fila-campos{background-color:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .modal-encabezado h2,
+html[data-torito-tema="oscuro"] body .titulo-vista-previa,
+html[data-torito-tema="oscuro"] body .campo label{color:var(--text-primary)!important}
+html[data-torito-tema="oscuro"] body .modal-encabezado p,
+html[data-torito-tema="oscuro"] body .subtitulo-vista-previa,
+html[data-torito-tema="oscuro"] body .nota-imagenes,
+html[data-torito-tema="oscuro"] body .preview-vacio{color:var(--text-secondary)!important}
+html[data-torito-tema="oscuro"] body .campo input,
+html[data-torito-tema="oscuro"] body .campo select,
+html[data-torito-tema="oscuro"] body .campo textarea{background-color:var(--bg-canvas)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .cerrar-modal{background:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border:1px solid var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .vista-imagen{background:#fff!important;color:#222!important;border-color:#e5e7eb!important}
+html[data-torito-tema="oscuro"] body .aviso-imagen{color:#ffaaaa!important}
+
 </style>
-<script src="TORITO-permisos.js?v=20261226-perf1"></script>
+<script src="TORITO-permisos.js?v=20261227-integral1"></script>
 
 
 <link rel="apple-touch-icon" sizes="180x180" href="./torito-apple-touch-icon.png">
@@ -1784,7 +1838,8 @@ main {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
 
 <body>
@@ -2581,15 +2636,16 @@ const mesesAbreviados = [
     "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"
 ];
 
-let fechaActual = new Date();
+const parametrosCalendarioInicio = new URLSearchParams(location.search);
+const fechaInicialCalendario = parametrosCalendarioInicio.get("fecha") || "";
+const fechaInicialValida = /^\d{4}-\d{2}-\d{2}$/.test(fechaInicialCalendario) &&
+  !Number.isNaN(new Date(fechaInicialCalendario + "T12:00:00").getTime());
+let fechaActual = fechaInicialValida
+  ? new Date(Number(fechaInicialCalendario.slice(0,4)), Number(fechaInicialCalendario.slice(5,7))-1, 1)
+  : new Date();
 
-fechaActual = new Date(
-    fechaActual.getFullYear(),
-    fechaActual.getMonth(),
-    1
-);
-
-let fechaSeleccionada = "";
+fechaActual = new Date(fechaActual.getFullYear(), fechaActual.getMonth(), 1);
+let fechaSeleccionada = fechaInicialValida ? fechaInicialCalendario : "";
 
 /* =====================================================
    PREFERENCIA DE CATEGORÍA
@@ -2611,7 +2667,7 @@ if (usuarioNormalizado) {
 
     if (esBianca()) {
         let categoriasUsuario = [];
-        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (_) {}
+        try { categoriasUsuario = JSON.parse(localStorage.getItem("categoriasTORITO") || "[]"); } catch (error) { console.warn("TORITO Calendario: no se pudieron leer las categorías locales.", error); }
         categoria.value = categoriasUsuario.find(valor => categoriasValidas.includes(valor)) || categoriasValidas[0];
     } else if (categoriasValidas.includes(preferida)) {
         categoria.value = preferida;
@@ -3794,7 +3850,7 @@ window.actividadesPlanificacionNube = {};
 
 (async () => {
   try {
-    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocs, onSnapshot }] =
+    const [{ initializeApp, getApps }, { getAuth }, { getFirestore, doc, collection, getDocsFromServer, onSnapshot, query, where }] =
       await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
@@ -3816,10 +3872,74 @@ window.actividadesPlanificacionNube = {};
     if (typeof auth.authStateReady === "function") await auth.authStateReady();
 
     const db = getFirestore(app);
-    const referencia = doc(db, "torito_planificacionTORITO", "principal");
+    const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+
+    // El Calendario solo ofrece y procesa las categorías habilitadas por el
+    // perfil central. La Biblioteca se consulta por esas categorías y "Todas".
+    const categoriasValidas = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+    const normalizarCategoria = valor => String(valor || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    const esAdmin = permisosIniciales.rol === "admin" || permisosIniciales.esAdmin === true;
+    const categoriasVisibles = esAdmin
+      ? categoriasValidas.slice()
+      : categoriasValidas.filter(categoriaPermitida =>
+          Array.isArray(permisosIniciales.categorias) &&
+          permisosIniciales.categorias.some(item => normalizarCategoria(item) === normalizarCategoria(categoriaPermitida))
+        );
+    if (!categoriasVisibles.length) throw new Error("Tu perfil no tiene categorías habilitadas para consultar el Calendario.");
+
+    const selectorCategoria = document.getElementById("categoria");
+    if (selectorCategoria) {
+      const seleccionAnterior = selectorCategoria.value;
+      selectorCategoria.replaceChildren(...categoriasVisibles.map(nombre => {
+        const opcion = document.createElement("option");
+        opcion.value = nombre;
+        opcion.textContent = nombre;
+        return opcion;
+      }));
+      const categoriaSolicitada = parametrosCalendarioInicio.get("categoria") || seleccionAnterior;
+      selectorCategoria.value = categoriasVisibles.includes(categoriaSolicitada)
+        ? categoriaSolicitada
+        : (categoriasVisibles.includes(seleccionAnterior)
+          ? seleccionAnterior
+          : (categoriasVisibles.includes("Primera") ? "Primera" : categoriasVisibles[0]));
+      selectorCategoria.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    const COLECCION_PLANIFICACION_CATEGORIAS = "torito_planificacion_categoriasTORITO";
+    const referenciaLegada = doc(db, "torito_planificacionTORITO", "principal");
+    const idCategoria = categoria => normalizarCategoria(categoria).replace(/[^a-z0-9]/g, "");
+    const datosPorCategoria = new Map();
+    let datosLegadosAdmin = {};
+    let respaldoLegadoProcesado = !esAdmin;
+    const actualizarCalendarioDesdeCategorias = () => {
+      const datos = {};
+      categoriasVisibles.forEach(categoria => {
+        const datosNuevos = datosPorCategoria.get(normalizarCategoria(categoria));
+        if (datosNuevos && Object.keys(datosNuevos).length) {
+          datos[categoria] = datosNuevos;
+          return;
+        }
+        // Compatibilidad temporal solo para administradores: los perfiles
+        // limitados nunca leen el documento histórico que agrupa categorías.
+        if (esAdmin) {
+          const claveLegada = Object.keys(datosLegadosAdmin).find(clave =>
+            normalizarCategoria(clave) === normalizarCategoria(categoria)
+          );
+          if (claveLegada) datos[categoria] = datosLegadosAdmin[claveLegada];
+        }
+      });
+      window.actividadesPlanificacionNube = construirActividades(datos);
+      if (typeof window.renderizarCalendario === "function") window.renderizarCalendario();
+    };
     // La Biblioteca es la fuente única de las imágenes. Se consulta aparte para
     // no duplicar archivos base64 dentro del documento semanal de planificación.
-    const bibliotecaSnapshot = await getDocs(collection(db, "torito_biblioteca_ejercicios"));
+    const consultaBiblioteca = query(
+      collection(db, "torito_biblioteca_ejercicios"),
+      where("categoria", "in", [...categoriasVisibles, "Todas"])
+    );
+    const bibliotecaSnapshot = await getDocsFromServer(consultaBiblioteca);
     const bibliotecaPorId = new Map(
       bibliotecaSnapshot.docs.map(documento => [String(documento.id), { id: documento.id, ...documento.data() }])
     );
@@ -3849,17 +3969,20 @@ window.actividadesPlanificacionNube = {};
 
     const normalizarIntensidad = valor => {
       const intensidad = String(valor || "").toLowerCase().trim();
+      if (["libre", "blanco"].includes(intensidad)) return "libre";
       if (["baja", "bajo", "verde"].includes(intensidad)) return "bajo";
       if (["media", "medio", "amarillo"].includes(intensidad)) return "medio";
       if (["alta", "alto", "rojo"].includes(intensidad)) return "alto";
-      if (["suspendido", "gris"].includes(intensidad)) return "suspendido";
+      if (["suspendido", "suspendida", "gris"].includes(intensidad)) return "suspendido";
       if (intensidad === "partido") return "partido";
       return "medio";
     };
 
+    const normalizarNombreClub = valor => String(valor || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
     const rutaEscudo = nombre => {
       const clave = Object.keys(window.ESCUDOS_CLUBES || {}).find(item =>
-        item.toLowerCase() === String(nombre || "").trim().toLowerCase()
+        normalizarNombreClub(item) === normalizarNombreClub(nombre)
       );
       return clave ? window.ESCUDOS_CLUBES[clave] : "";
     };
@@ -3867,6 +3990,7 @@ window.actividadesPlanificacionNube = {};
     const construirActividades = datos => {
       const resultado = {};
       Object.entries(datos || {}).forEach(([categoria, semanas]) => {
+        if (!categoriasVisibles.some(item => normalizarCategoria(item) === normalizarCategoria(categoria))) return;
         if (!semanas || typeof semanas !== "object" || Array.isArray(semanas)) return;
         Object.values(semanas).forEach(registro => {
           if (!registro || typeof registro !== "object" || registro.guardada !== true ||
@@ -3880,6 +4004,7 @@ window.actividadesPlanificacionNube = {};
             const intensidad = normalizarIntensidad(sesion.intensidad);
             const partido = intensidad === "partido";
             const suspendido = intensidad === "suspendido";
+            const libre = intensidad === "libre";
             const rivales = Array.isArray(sesion.rivales)
               ? sesion.rivales.map(item => String(item || "").trim()).filter(Boolean)
               : (sesion.rival ? [String(sesion.rival).trim()] : []);
@@ -3894,6 +4019,8 @@ window.actividadesPlanificacionNube = {};
               estado = "libre";
             } else if (suspendido) {
               texto = "Sesión suspendida · " + categoria;
+            } else if (libre) {
+              texto = "Día libre · " + categoria;
             } else {
               const lineas = [
                 "Entrenamiento · " + categoria,
@@ -3912,7 +4039,10 @@ window.actividadesPlanificacionNube = {};
             const actividad = {
               texto,
               estado,
-              imagen: partido ? rutaEscudo(rival) : "",
+              // Respetar rutas históricas explícitas y, si faltan, usar CLUBES.
+              imagen: partido
+                ? String(sesion.imagen || sesion.escudo || rutaEscudo(rival) || "")
+                : "",
               tamanoTexto: 12,
               alineacionTexto: "izquierda",
               posicionImagen: "centro",
@@ -3935,7 +4065,8 @@ window.actividadesPlanificacionNube = {};
               torneo: competicion,
               origen: "planificacionMicrocicloTORITO",
               microcicloSemana: registro.claveSemana || "",
-              indiceSesion: indice
+              indiceSesion: indice,
+              diaSemana: Number(sesion.diaSemana)
             };
 
             if (!resultado[categoria]) resultado[categoria] = {};
@@ -3948,25 +4079,51 @@ window.actividadesPlanificacionNube = {};
       return resultado;
     };
 
-    onSnapshot(referencia, snapshot => {
-      const datos = snapshot.exists() ? (snapshot.data()?.datos || {}) : {};
-      window.actividadesPlanificacionNube = construirActividades(datos);
-      if (typeof window.renderizarCalendario === "function") {
-        window.renderizarCalendario();
-      }
-    }, error => {
-      console.error("No se pudo sincronizar el Calendario con Planificación:", error);
-      window.actividadesPlanificacionNube = window.actividadesPlanificacionNube || {};
-      if (typeof window.renderizarCalendario === "function") {
-        window.renderizarCalendario();
-      }
+    // Cada categoría se sincroniza desde su propio documento. Esto evita que
+    // perfiles limitados descarguen el documento histórico compartido.
+    categoriasVisibles.forEach(categoria => {
+      const referenciaCategoria = doc(db, COLECCION_PLANIFICACION_CATEGORIAS, idCategoria(categoria));
+      onSnapshot(referenciaCategoria, { includeMetadataChanges: true }, snapshot => {
+        if (snapshot.metadata.fromCache) return;
+        const datos = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos
+          : {};
+        datosPorCategoria.set(normalizarCategoria(categoria), datos);
+        actualizarCalendarioDesdeCategorias();
+        if (fechaInicialValida &&
+            parametrosCalendarioInicio.get("abrir") === "1" &&
+            !window.__toritoCalendarioAutoOpen &&
+            selectorCategoria?.value === categoria &&
+            respaldoLegadoProcesado &&
+            permisosIniciales.rol !== "jugadora") {
+          window.__toritoCalendarioAutoOpen = true;
+          abrirEditor(fechaInicialCalendario);
+        }
+      }, error => {
+        console.error("No se pudo sincronizar la categoría " + categoria + " del Calendario:", error);
+      });
     });
+
+    // El documento histórico se mantiene temporalmente como respaldo exclusivo
+    // del administrador hasta verificar la migración de todas las categorías.
+    if (esAdmin) {
+      onSnapshot(referenciaLegada, { includeMetadataChanges: true }, snapshot => {
+        if (snapshot.metadata.fromCache) return;
+        datosLegadosAdmin = snapshot.exists() && snapshot.data()?.datos && typeof snapshot.data().datos === "object"
+          ? snapshot.data().datos
+          : {};
+        respaldoLegadoProcesado = true;
+        actualizarCalendarioDesdeCategorias();
+      }, error => {
+        console.error("No se pudo leer el respaldo histórico de Planificación:", error);
+      });
+    }
   } catch (error) {
     console.error("No se pudo iniciar la conexión de Calendario con Firebase:", error);
   }
 })();
 </script>
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261228-unified1"></script>
 </body>
 </html>

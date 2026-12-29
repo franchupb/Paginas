@@ -1,0 +1,130 @@
+/* TORITO · Sistema global de tema oscuro
+   Superficies de interfaz oscuras; medios y lienzos de dibujo se preservan.
+   La exportación/impresión conserva el fondo blanco deliberadamente. */
+:root{
+  --bg-app:#0b111a;--bg-surface:#151d28;--bg-surface-elevated:#1d2938;
+  --bg-canvas:#111a25;--border-subtle:#354458;
+  --text-primary:#f1f5fb;--text-secondary:#c3cddd;--text-muted:#9aa8ba;
+  --accent:#f47721;--accent-soft:#49301f;
+  --state-success-bg:#123d2c;--state-success-text:#91efbd;
+  --state-danger-bg:#482323;--state-danger-text:#ffaaaa;
+  --state-warning-bg:#493719;--state-warning-text:#ffe09a;
+  --state-info-bg:#30284c;--state-info-text:#d2c5ff;
+}
+html[data-torito-tema="oscuro"]{
+  color-scheme:dark;
+  --torito-fondo:var(--bg-app);--torito-superficie:var(--bg-surface);
+  --torito-superficie-2:var(--bg-surface-elevated);--torito-borde:var(--border-subtle);
+  --torito-texto:var(--text-primary);--torito-texto-suave:var(--text-secondary);
+  --torito-control:var(--bg-canvas);--torito-acento:var(--accent);
+}
+html[data-torito-tema="oscuro"],html[data-torito-tema="oscuro"] body{
+  min-height:100%;background:var(--bg-app)!important;color:var(--text-primary)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.contenedor,main.main,.main,.contenido,.contenido-principal,.page-content,.app-content,.pagina,.container-fluid){
+  background-color:transparent!important;color:var(--text-primary)!important;
+}
+/* Estructura y encabezados */
+html[data-torito-tema="oscuro"] body :is(.barra-superior,.sidebar,#sidebar,.barra-lateral,.capa-sidebar,.panel,.card,.tarjeta,.seccion,.seccion-card,.panel-asistencia,.tarjeta-calendario,.saved-panel,.saved-card,.saved-summary-card,.mm-card,.mm-file,.modal,.modal-content,.modal-card,.dialog-card,.drawer,.drawer-panel,.side-panel,.dropdown-menu,.popover,.tooltip,.offcanvas,.accordion-item){
+  background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+  box-shadow:0 3px 16px rgba(0,0,0,.22);
+}
+html[data-torito-tema="oscuro"] body :is(.hero-library,.saved-hero,.page-heading.hero-library,.hero,.page-hero,.encabezado-pagina,.encabezado-calendario,.cabecera-pagina){
+  background:linear-gradient(115deg,#151d28 0%,#101722 58%,#202b39 100%)!important;
+  color:var(--text-primary)!important;border:1px solid var(--border-subtle)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.28)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.hero-library,.saved-hero,.hero,.page-hero) :is(h1,h2,h3,p,small,strong,span,label){
+  color:var(--text-primary)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.hero-library,.saved-hero,.hero,.page-hero) :is(.hero-kicker,.hero-meta,.hero-tag,.hero-copy>p){
+  color:var(--text-secondary)!important;
+}
+/* Biblioteca: tabs, herramientas, acciones y biblioteca guardada */
+html[data-torito-tema="oscuro"] body :is(.tabs,.tabview,.workspace,.tactical-workspace,.physical-workspace,.tactical-board-panel,.phys-editor,.phys-editor-toolbar,.phys-tool-group,.phys-properties,.phys-editor-actions,.physical-background-actions,.tactical-actions,.board-actions,.tool-group,.toolbox,.toolbar,.toolbar-group,.barra-herramientas,.grupo-herramientas,.saved-summary,.saved-filters,.saved-results-line,.saved-results-hint,.saved-empty,.saved-card-actions,.saved-card-area){
+  background-color:var(--bg-surface)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.tabs,.tabview,.workspace,.phys-editor-toolbar,.phys-tool-group,.phys-properties,.board-actions,.saved-filters,.saved-card-actions){
+  box-shadow:none!important;
+}
+html[data-torito-tema="oscuro"] body :is(.tab,.tool,.phys-editor .tool,.phys-editor-actions button,.pitch-choice,.saved-card .btn,.board-actions button,.physical-background-actions button,.tactical-actions button,.mm-tab:not(.active),.mm-file-actions button){
+  background-color:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border:1px solid var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.tab.active,.tool.active,.phys-editor .tool.active,.pitch-choice.active,.mm-tab.active){
+  background:var(--accent-soft)!important;color:#ffd0ad!important;border-color:var(--accent)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.phys-tool-group>strong,.phys-editor-head small,.phys-properties label,.phys-editor-status,.board-help,.saved-summary-card small,.saved-card p,.saved-results-hint,.saved-empty,.muted,.mm-help,.mm-file-meta,.mm-heading p){
+  color:var(--text-secondary)!important;
+}
+/* Lienzo de preparación física oscuro con grilla. El JS conserva papel blanco en exportaciones. */
+html[data-torito-tema="oscuro"] body .physical-board-wrap{
+  background-color:var(--bg-canvas)!important;
+  background-image:linear-gradient(rgba(125,151,180,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(125,151,180,.10) 1px,transparent 1px)!important;
+  background-size:20px 20px!important;border:1px solid #52657c!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)!important;
+}
+html[data-torito-tema="oscuro"] body .physical-board-wrap .board{background:transparent!important}
+html[data-torito-tema="oscuro"] body .board-wrap:not(.physical-board-wrap){background:#397b4b!important;border-color:#b9d9bd!important}
+html[data-torito-tema="oscuro"] body .tactical-board-panel .board-wrap{background:#397b4b!important}
+/* Calendario y planilla */
+html[data-torito-tema="oscuro"] body :is(.panel-asistencia,.leyenda-asistencia,.planilla-cabecera,.tabla-asistencia,.pie-planilla,.planilla-acciones,.configuracion-dias,.dias-habituales,.estados-asistencia,.selector-orden,.tarjeta-calendario,.calendario-grid,.calendar-grid,.semana,.referencias,.referencia,.modal-encabezado,.modal-cuerpo,.modal-footer){
+  background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.dias>*,.dia,.dia-calendario,.celda-dia,.dia-semana,.celda-asistencia,.fila-jugadora,.fila-vacia,.sin-jugadora,.mensaje-sin-jugadoras,.estado-vacio,.mensaje-vacio){
+  background-color:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.muestra-presente,.estado-presente,.presente,.asistencia-presente){background:var(--state-success-bg)!important;color:var(--state-success-text)!important}
+html[data-torito-tema="oscuro"] body :is(.muestra-ausente,.estado-ausente,.ausente,.asistencia-ausente){background:var(--state-danger-bg)!important;color:var(--state-danger-text)!important}
+html[data-torito-tema="oscuro"] body :is(.muestra-tarde,.estado-tarde,.tarde,.asistencia-tarde){background:var(--state-warning-bg)!important;color:var(--state-warning-text)!important}
+html[data-torito-tema="oscuro"] body :is(.muestra-justificada,.estado-justificada,.justificada,.asistencia-justificada){background:var(--state-info-bg)!important;color:var(--state-info-text)!important}
+html[data-torito-tema="oscuro"] body :is(.muestra-sin-entreno,.estado-sin-entreno,.sin-entrenamiento){background:#303a47!important;color:#d0d8e3!important}
+/* Plantel, multimedia, previews y respaldo USB/SSD */
+html[data-torito-tema="oscuro"] body :is(.jugadora-card,.jugadora-item,.dato-jugadoras,.resumen,.resumen-card,.puestos-mini,.puesto-mini,.mm-preview-card,.mm-preview-head,.mm-preview-body,.mm-toolbar,.mm-explorer,.mm-files,.mm-file-actions,.mm-empty,.mm-breadcrumb,.cfg-toolbar,.cfg-card,.cfg-panel,.usb-card,.usb-panel,.usb-status,.usb-browser,.usb-folder,.backup-card,.backup-panel,.respaldo-card,.respaldo-panel){
+  background-color:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.mm-note){background:#392e19!important;color:#f5d28a!important}
+html[data-torito-tema="oscuro"] body :is(.mm-file-icon){background:#49301f!important;color:#ffc18e!important}
+html[data-torito-tema="oscuro"] body :is(.mm-preview-card,.mm-preview-body){color:var(--text-primary)!important}
+html[data-torito-tema="oscuro"] body :is(.mm-preview-body img,.mm-preview-body video,.mm-preview-body iframe){background:#0b111a!important}
+/* Texto, bordes y controles */
+html[data-torito-tema="oscuro"] body :is(h1,h2,h3,h4,h5,h6,strong,b,th,td,label,legend,caption,.nombre-jugadora,.nombre-perfil,.titulo-superior){color:var(--text-primary)}
+html[data-torito-tema="oscuro"] body :is(p,small,.muted,.text-muted,.subtitulo,.texto-secundario,.ayuda,.form-text,.hint,.placeholder,.titulo-superior p,.informacion-perfil){color:var(--text-secondary)}
+html[data-torito-tema="oscuro"] body :is(input,textarea,select,option,optgroup,.form-control,.form-select){
+  color:var(--text-primary)!important;background-color:var(--bg-canvas)!important;border-color:var(--border-subtle)!important;color-scheme:dark;
+}
+html[data-torito-tema="oscuro"] body :is(input,textarea)::placeholder{color:var(--text-muted)!important;opacity:1}
+html[data-torito-tema="oscuro"] body select option,html[data-torito-tema="oscuro"] body optgroup{background:#151d28!important;color:#f1f5fb!important}
+html[data-torito-tema="oscuro"] body :is(button,.btn,[role="button"]):not(.btn-primary):not(.btn-naranja):not(.btn-danger):not([class*="estado-"]){border-color:var(--border-subtle)}
+html[data-torito-tema="oscuro"] body :is(button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #ffad70!important;outline-offset:2px!important}
+html[data-torito-tema="oscuro"] body :is(button,input,textarea,select):disabled,html[data-torito-tema="oscuro"] body [aria-disabled="true"]{opacity:.62;cursor:not-allowed}
+html[data-torito-tema="oscuro"] body :is(table,thead,tbody,tfoot,tr,th,td){border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body :is(thead,th){background:#202b39!important;color:var(--text-primary)!important}
+html[data-torito-tema="oscuro"] body tbody tr:nth-child(odd){background:#151d28}
+html[data-torito-tema="oscuro"] body tbody tr:nth-child(even){background:#1b2633}
+/* Pizarra táctica y medios del usuario: no se recolorean sus píxeles. */
+html[data-torito-tema="oscuro"] body :is(img,video,svg,canvas){forced-color-adjust:none}
+@media print{
+  html[data-torito-tema="oscuro"] body,html[data-torito-tema="oscuro"] body :is(.physical-board-wrap,.phys-editor,.panel,.card,.hero-library,.saved-hero){
+    background:#fff!important;color:#111!important;box-shadow:none!important;
+  }
+  html[data-torito-tema="oscuro"] body .physical-board-wrap .board{background:#fff!important}
+}
+
+/* Estados semánticos: oscuros pero distinguibles y legibles. */
+html[data-torito-tema="oscuro"] body :is(.sync-status,.status-neutral,.badge-secondary){
+  background:var(--bg-surface-elevated)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important;
+}
+html[data-torito-tema="oscuro"] body :is(.sync-status[data-state="ok"],.status-success,.badge-success,.btn-success){
+  background:var(--state-success-bg)!important;color:var(--state-success-text)!important;border-color:#287a55!important;
+}
+html[data-torito-tema="oscuro"] body :is(.sync-status[data-state="error"],.status-error,.badge-danger,.btn-danger,.danger){
+  background:var(--state-danger-bg)!important;color:var(--state-danger-text)!important;border-color:#8e4141!important;
+}
+html[data-torito-tema="oscuro"] body :is(.status-warning,.badge-warning){
+  background:var(--state-warning-bg)!important;color:var(--state-warning-text)!important;border-color:#92702c!important;
+}
+html[data-torito-tema="oscuro"] body :is(.status-info,.badge-info){
+  background:var(--state-info-bg)!important;color:var(--state-info-text)!important;border-color:#6655a1!important;
+}
+html[data-torito-tema="oscuro"] body :is(.logo-superior,.logo-club,.identidad-club){
+  background-color:var(--bg-surface)!important;border-color:var(--border-subtle)!important;
+}

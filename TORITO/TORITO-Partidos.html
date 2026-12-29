@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TORITO</title>
+<title>Partidos | TORITO FEMENINO</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1751,6 +1751,13 @@ body.eliminando .btn-puntos {
         transition-duration: .01ms !important;
     }
 }
+
+.estado-partido-etiqueta{display:inline-flex;margin:0 5px;padding:4px 8px;border-radius:999px;background:#fff0e6;color:#a84b0b;font-size:9px;font-weight:900;text-transform:uppercase}
+.partido-ficha{margin:0 9px 9px;padding:0 10px 9px;border-top:1px solid #f0f1f3;background:#fcfcfd;color:#353941;font-size:10px}
+.partido-ficha summary{padding:9px 2px;cursor:pointer;color:#a84b0b;font-weight:900}
+.partido-ficha-contenido{display:grid;gap:9px;padding:8px 0}.partido-ficha-contenido ul{display:grid;gap:5px;padding-left:18px}.partido-ficha-contenido li{padding:5px}.partido-ficha-contenido a{justify-self:start}
+html[data-torito-tema="oscuro"] body .partido-ficha{background:var(--bg-surface)!important;color:var(--text-primary)!important;border-color:var(--border-subtle)!important}
+html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-primary)!important}
 </style>
 <script src="TORITO-permisos.js?v=20261226-perf1"></script>
 
@@ -1765,6 +1772,7 @@ body.eliminando .btn-puntos {
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
+<link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
 </head>
 
 <body>
@@ -2182,14 +2190,22 @@ body.eliminando .btn-puntos {
 
                     <div class="field">
                         <label for="golesRival">Goles RIVAL</label>
-                        <input
-                            type="number"
-                            id="golesRival"
-                            min="0"
-                            max="99"
-                            step="1"
-                            placeholder="Ej.: 1"
-                        >
+                        <input type="number" id="golesRival" min="0" max="99" step="1" placeholder="Ej.: 1">
+                    </div>
+                    <div class="field">
+                        <label for="convocatoriasTexto">Convocatorias y confirmaciones</label>
+                        <textarea id="convocatoriasTexto" rows="5" maxlength="12000" placeholder="Una por línea: jugadoraId=convocada\njugadoraId=confirmada\nEstados: pendiente, convocada, confirmada, no_confirmada"></textarea>
+                        <small class="form-help">Usá el ID estable de cada jugadora. Las líneas vacías se ignoran; las confirmaciones se combinan con las que ya estén guardadas en la nube.</small>
+                    </div>
+                    <div class="field">
+                        <label for="estadoPartido">Estado del partido</label>
+                        <select id="estadoPartido">
+                            <option value="programado">Programado</option>
+                            <option value="confirmado">Confirmado</option>
+                            <option value="jugado">Jugado</option>
+                            <option value="suspendido">Suspendido</option>
+                            <option value="reprogramado">Reprogramado</option>
+                        </select>
                     </div>
 
                 </div>
@@ -2301,7 +2317,12 @@ import {
     doc,
     setDoc,
     deleteDoc,
-    onSnapshot
+    getDoc,
+    runTransaction,
+    onSnapshot,
+    query,
+    where,
+    or
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================
@@ -2322,8 +2343,10 @@ let db = null;
 let nubeActiva = false;
 
 try {
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const app = getApps().find(item => item.name === "torito-auth") || initializeApp(firebaseConfig, "torito-auth");
     db = getFirestore(app);
+    const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
+    if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
     nubeActiva = true;
 } catch (error) {
     console.warn("Firebase en modo local:", error);
@@ -2365,8 +2388,8 @@ let rolTORITO = localStorage.getItem("rolTORITO") || "";
 function esFran() { return rolTORITO === "admin"; }
 function esToto() { return rolTORITO === "cuerpo_tecnico"; }
 function esBianca() { return rolTORITO === "jugadora"; }
-let puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
-let puedeEliminar = ["admin", "coordinadora"].includes(rolTORITO);
+let puedeEditar = window.TORITO_PERMISOS?.puedeEditar === true;
+let puedeEliminar = window.TORITO_PERMISOS?.puedeEliminar === true;
 
 // Categorías visibles en Partidos: se toma primero la matriz central de permisos.
 function sincronizarPerfilPartidos(evento) {
@@ -2375,8 +2398,9 @@ function sincronizarPerfilPartidos(evento) {
     usuarioGuardado = String(perfil.usuario || perfil.nombre || leerUsuario()).trim();
     usuarioNormalizado = normalizarUsuario(usuarioGuardado);
     rolTORITO = String(perfil.rol || "").toLowerCase();
-    puedeEditar = ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rolTORITO);
-    puedeEliminar = ["admin", "coordinadora"].includes(rolTORITO);
+    // La matriz central de permisos es la única fuente de autorización.
+    puedeEditar = perfil.puedeEditar === true;
+    puedeEliminar = perfil.puedeEliminar === true;
 
     const nombre = perfil.nombre || usuarioGuardado || "Usuario";
     const rolOriginal = String(perfil.rol || perfil.tipo || "").trim().toLowerCase();
@@ -2399,27 +2423,11 @@ function obtenerCategoriasVisiblesPartidos() {
     // El rol Admin es el único que obtiene la vista completa.
     if (perfil?.rol === "admin" || rolTORITO === "admin") return [...DIVISIONES];
 
-    let categorias = Array.isArray(perfil?.categorias) ? perfil.categorias : null;
-    if (!categorias) {
-        try {
-            const guardadas = JSON.parse(localStorage.getItem("categoriasTORITO") || "null");
-            if (Array.isArray(guardadas)) categorias = guardadas;
-        } catch (_) {}
-    }
-    if (!Array.isArray(categorias) || !categorias.length) return [];
-
-    const permitidas = new Set(categorias.map(valor =>
-        String(valor || "").normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase().replace(/[^a-z0-9]/g, "")
-    ));
-
-    return DIVISIONES.filter(division => {
-        const clave = division.normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase().replace(/[^a-z0-9]/g, "");
-        return permitidas.has(clave);
-    });
+    if (!perfil || perfil.activo === false) return [];
+    const categorias = Array.isArray(perfil.categorias) ? perfil.categorias : [];
+    if (!categorias.length) return [];
+    const permitidas = new Set(categorias.map(normalizarCategoriaPartidos));
+    return DIVISIONES.filter(division => permitidas.has(normalizarCategoriaPartidos(division)));
 }
 
 /* Información del usuario */
@@ -2601,6 +2609,20 @@ const DIVISIONES = [
     "Sub 16",
     "Primera"
 ];
+
+function normalizarCategoriaPartidos(valor) {
+    return String(valor || "").normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function puedeGestionarCategoriaPartido(division) {
+    const perfil = window.TORITO_PERMISOS;
+    if (!perfil || perfil.puedeEditar !== true) return false;
+    if (perfil.rol === "admin") return DIVISIONES.includes(division);
+    return Array.isArray(perfil.categorias) &&
+        perfil.categorias.some(c => normalizarCategoriaPartidos(c) === normalizarCategoriaPartidos(division));
+}
 
 const COMPETICIONES_POR_DIVISION = {
     "Sub 10": [
@@ -2830,9 +2852,11 @@ completarSelectorRival();
 ===================================================== */
 
 function normalizarObjetoPartido(p, indice = 0) {
-    const division = DIVISIONES.includes(p.division)
-        ? p.division
-        : "Sub 10";
+    const categoriaOriginal = p.division || p.categoria || p.categoría ||
+        p.category || p.divisionNombre || "";
+    const claveCategoria = normalizarCategoriaPartidos(categoriaOriginal);
+    const division = DIVISIONES.find(d => normalizarCategoriaPartidos(d) === claveCategoria) ||
+        "Categoría pendiente";
 
     let competicion = p.competicion || "";
 
@@ -2884,7 +2908,13 @@ function normalizarObjetoPartido(p, indice = 0) {
             : String(golesAdiur),
         golesRival: golesRival === "" || golesRival === null
             ? ""
-            : String(golesRival)
+            : String(golesRival),
+        estado: ["programado", "confirmado", "jugado", "suspendido", "reprogramado"].includes(p.estado)
+            ? p.estado
+            : (golesAdiur !== "" && golesAdiur != null && golesRival !== "" && golesRival != null ? "jugado" : "programado"),
+        _syncRevision: Number.isSafeInteger(p._syncRevision) && p._syncRevision >= 0
+            ? p._syncRevision
+            : 0
     };
 }
 
@@ -2912,6 +2942,7 @@ let migracionInicialRealizada = (() => {
         return false;
     }
 })();
+let migracionInicialEnCurso = false;
 
 function respaldarEnLocalStorage() {
     try {
@@ -2921,7 +2952,38 @@ function respaldarEnLocalStorage() {
     }
 }
 
+function leerConvocatoriasFormulario() {
+    const resultado = {};
+    const lineas = String(document.getElementById("convocatoriasTexto")?.value || "").split(/\r?\n/);
+    const estadosValidos = new Set(["pendiente", "convocada", "confirmada", "no_confirmada"]);
+    for (const linea of lineas) {
+        const separador = linea.indexOf("=");
+        if (separador < 1) continue;
+        const jugadoraId = linea.slice(0, separador).trim();
+        const estado = linea.slice(separador + 1).trim().toLowerCase();
+        if (!jugadoraId || jugadoraId.length > 180 || !estadosValidos.has(estado)) continue;
+        resultado[jugadoraId] = { estado };
+    }
+    return resultado;
+}
+
+function fusionarConvocatoriasRemotas(remotas, cambios) {
+    const fusion = remotas && typeof remotas === "object" && !Array.isArray(remotas) ? { ...remotas } : {};
+    const ahora = new Date().toISOString();
+    Object.entries(cambios || {}).forEach(([jugadoraId, dato]) => {
+        fusion[jugadoraId] = {
+            ...(fusion[jugadoraId] && typeof fusion[jugadoraId] === "object" ? fusion[jugadoraId] : {}),
+            estado: dato.estado,
+            updatedAt: ahora,
+            updatedBy: usuarioGuardado
+        };
+    });
+    return fusion;
+}
 async function guardarPartidoEnNube(partido) {
+    if (!puedeGestionarCategoriaPartido(partido?.division)) {
+        throw new Error("No tenés permiso para guardar partidos en esta categoría.");
+    }
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -2931,11 +2993,47 @@ async function guardarPartidoEnNube(partido) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Guardando en la nube...");
     try {
-        await setDoc(doc(db, "torito_partidos", String(partido.id)), {
-            ...partido,
-            actualizadoPor: usuarioGuardado,
-            actualizadoEl: new Date().toISOString()
+        const referencia = doc(db, "torito_partidos", String(partido.id));
+        const revisionEsperada = Number.isSafeInteger(partido._syncRevision) && partido._syncRevision >= 0
+            ? partido._syncRevision
+            : 0;
+        const resultadoTransaccion = await runTransaction(db, async transaccion => {
+            const existente = await transaccion.get(referencia);
+            const datosExistentes = existente.exists() ? (existente.data() || {}) : {};
+            if (existente.exists()) {
+                const categoriaExistente = datosExistentes.division || datosExistentes.categoria || "";
+                if (!categoriaExistente || normalizarCategoriaPartidos(categoriaExistente) !== normalizarCategoriaPartidos(partido.division)) {
+                    throw new Error("El identificador ya pertenece a un partido de otra categoría o sin categoría verificable. No se sobrescribieron sus datos.");
+                }
+            }
+            const revisionRemota = Number.isSafeInteger(datosExistentes._syncRevision) && datosExistentes._syncRevision >= 0
+                ? datosExistentes._syncRevision
+                : 0;
+            if (revisionRemota !== revisionEsperada) {
+                const error = new Error("El partido cambió desde otro dispositivo. Se conservó la versión remota y no se sobrescribió.");
+                error.code = "torito/conflict";
+                throw error;
+            }
+            const siguiente = revisionRemota + 1;
+            const convocatoriasRemotas = datosExistentes.convocatorias || {};
+            const convocatoriasFinales = fusionarConvocatoriasRemotas(convocatoriasRemotas, partido.convocatorias || {});
+            transaccion.set(referencia, {
+                ...datosExistentes,
+                ...partido,
+                convocatorias: convocatoriasFinales,
+                categoria: partido.categoria || partido.division,
+                _syncRevision: siguiente,
+                actualizadoPor: usuarioGuardado,
+                actualizadoEl: new Date().toISOString()
+            });
+            return { revision: siguiente, convocatorias: convocatoriasFinales };
         });
+        const revisionNueva = resultadoTransaccion.revision;
+        partido.convocatorias = resultadoTransaccion.convocatorias;
+        partido._syncRevision = revisionNueva;
+        const indiceGuardado = partidos.findIndex(p => String(p.id) === String(partido.id));
+        if (indiceGuardado >= 0) partidos[indiceGuardado]._syncRevision = revisionNueva;
+        respaldarEnLocalStorage();
         actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
         return true;
     } catch (error) {
@@ -2945,7 +3043,10 @@ async function guardarPartidoEnNube(partido) {
     }
 }
 
-async function eliminarPartidoEnNube(id) {
+async function eliminarPartidoEnNube(id, revisionEsperada = 0, categoriaEsperada = "") {
+    if (!puedeEliminar || !puedeGestionarCategoriaPartido(categoriaEsperada)) {
+        throw new Error("No tenés permiso para eliminar partidos de esta categoría.");
+    }
     respaldarEnLocalStorage();
 
     if (!nubeActiva || !db) {
@@ -2955,7 +3056,31 @@ async function eliminarPartidoEnNube(id) {
 
     actualizarIndicadorGuardado("guardando", "⏳ Eliminando en la nube...");
     try {
-        await deleteDoc(doc(db, "torito_partidos", String(id)));
+        const referencia = doc(db, "torito_partidos", String(id));
+        await runTransaction(db, async transaccion => {
+            const remoto = await transaccion.get(referencia);
+            if (!remoto.exists()) return;
+            const datosRemotos = remoto.data() || {};
+            const categoriaRemota = datosRemotos.division || datosRemotos.categoria || "";
+            if (!puedeGestionarCategoriaPartido(categoriaRemota)) {
+                throw new Error("El partido en la nube pertenece a una categoría que tu perfil no puede gestionar.");
+            }
+            if (!categoriaRemota || normalizarCategoriaPartidos(categoriaRemota) !== normalizarCategoriaPartidos(categoriaEsperada)) {
+                throw new Error("La categoría del partido cambió o no se puede verificar. Se canceló la eliminación.");
+            }
+            const revisionRemota = Number.isSafeInteger(datosRemotos._syncRevision) && datosRemotos._syncRevision >= 0
+                ? datosRemotos._syncRevision
+                : 0;
+            const revisionLocal = Number.isSafeInteger(revisionEsperada) && revisionEsperada >= 0
+                ? revisionEsperada
+                : 0;
+            if (revisionRemota !== revisionLocal) {
+                const error = new Error("El partido cambió desde otro dispositivo. No se eliminó ninguna versión.");
+                error.code = "torito/conflict";
+                throw error;
+            }
+            transaccion.delete(referencia);
+        });
         actualizarIndicadorGuardado("", "☁️ Guardado en la nube");
         return true;
     } catch (error) {
@@ -2971,12 +3096,30 @@ function iniciarSincronizacionNube() {
         return;
     }
 
+    const referenciaPartidos = collection(db, "torito_partidos");
+    const categoriasConsulta = obtenerCategoriasVisiblesPartidos();
+    if (!categoriasConsulta.length) {
+        partidos = [];
+        renderizarFixture();
+        actualizarIndicadorGuardado("offline", "No hay categorías habilitadas para consultar.");
+        return;
+    }
+    // Las consultas por perfil usan el campo canónico categoria.
+    const consultaPartidos = (window.TORITO_PERMISOS?.rol === "admin" || rolTORITO === "admin")
+        ? referenciaPartidos
+        : query(referenciaPartidos, where("categoria", "in", categoriasConsulta));
+
     onSnapshot(
-        collection(db, "torito_partidos"),
+        consultaPartidos,
         async snapshot => {
+            const categoriasPermitidas = new Set(categoriasConsulta.map(normalizarCategoriaPartidos));
             const listaNube = [];
             snapshot.forEach(docSnap => {
-                listaNube.push(normalizarObjetoPartido({ id: docSnap.id, ...docSnap.data() }));
+                const partido = normalizarObjetoPartido({ id: docSnap.id, ...docSnap.data() });
+                const categoria = partido.division || partido.categoria;
+                if (window.TORITO_PERMISOS?.rol === "admin" || rolTORITO === "admin" || categoriasPermitidas.has(normalizarCategoriaPartidos(categoria))) {
+                    listaNube.push(partido);
+                }
             });
 
             // El respaldo local se combina una sola vez, al iniciar la sesión.
@@ -2984,29 +3127,32 @@ function iniciarSincronizacionNube() {
             // registro borrado desde otro dispositivo reaparezca desde un
             // localStorage antiguo en cada actualización del listener.
             const primeraSincronizacion = !migracionInicialRealizada;
-            migracionInicialRealizada = true;
-            try {
-                localStorage.setItem(CLAVE_MIGRACION_FIXTURE, "1");
-            } catch (_) {}
+            if (primeraSincronizacion && migracionInicialEnCurso) return;
+            if (primeraSincronizacion) migracionInicialEnCurso = true;
+            let migracionCompleta = true;
             let partidosFinales = listaNube;
 
             if (primeraSincronizacion && listaNube.length === 0 && partidos.length > 0) {
-                partidosFinales = [...partidos];
+                // No migrar respaldos locales de categorías ajenas al perfil.
+                partidosFinales = partidos.filter(p => puedeGestionarCategoriaPartido(p?.division));
                 partidos = partidosFinales;
                 respaldarEnLocalStorage();
 
                 for (const pLocal of partidosFinales) {
-                    try {
-                        await setDoc(doc(db, "torito_partidos", String(pLocal.id)), {
-                            ...pLocal,
-                            actualizadoPor: usuarioGuardado,
-                            actualizadoEl: new Date().toISOString()
-                        });
-                    } catch (error) {
-                        console.error("No se pudo migrar un partido local:", pLocal.id, error);
-                        actualizarIndicadorGuardado("offline", "⚠️ Hay partidos pendientes de sincronizar");
+                    const guardado = await guardarPartidoEnNube(pLocal);
+                    if (!guardado) {
+                        migracionCompleta = false;
+                        console.warn("Quedó pendiente la migración de un partido local:", pLocal.id);
                     }
                 }
+                if (migracionCompleta) {
+                    migracionInicialRealizada = true;
+                    try { localStorage.setItem(CLAVE_MIGRACION_FIXTURE, "1"); } catch (_) {}
+                } else {
+                    renderizarFixture();
+                    actualizarIndicadorGuardado("offline", "⚠️ Hay partidos locales pendientes de sincronizar");
+                }
+                migracionInicialEnCurso = false;
                 return;
             }
 
@@ -3017,6 +3163,8 @@ function iniciarSincronizacionNube() {
                 const pendientesDeSubir = [];
 
                 partidos.forEach(local => {
+                    // La recuperación local nunca puede subir otra categoría.
+                    if (!puedeGestionarCategoriaPartido(local?.division || local?.categoria)) return;
                     const id = String(local.id);
                     if (!mapa.has(id)) {
                         mapa.set(id, local);
@@ -3026,23 +3174,27 @@ function iniciarSincronizacionNube() {
                 partidosFinales = [...mapa.values()];
 
                 for (const pendiente of pendientesDeSubir) {
-                    try {
-                        await setDoc(doc(db, "torito_partidos", String(pendiente.id)), {
-                            ...pendiente,
-                            actualizadoPor: usuarioGuardado,
-                            actualizadoEl: new Date().toISOString()
-                        });
-                    } catch (error) {
-                        console.error("No se pudo recuperar un partido local:", pendiente.id, error);
-                        actualizarIndicadorGuardado("offline", "⚠️ Hay partidos pendientes de sincronizar");
+                    const guardado = await guardarPartidoEnNube(pendiente);
+                    if (!guardado) {
+                        migracionCompleta = false;
+                        console.warn("Quedó pendiente la recuperación de un partido local:", pendiente.id);
                     }
                 }
             }
 
+            if (primeraSincronizacion && migracionCompleta) {
+                migracionInicialRealizada = true;
+                try { localStorage.setItem(CLAVE_MIGRACION_FIXTURE, "1"); } catch (_) {}
+            }
             partidos = partidosFinales;
             respaldarEnLocalStorage();
             renderizarFixture();
-            actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            if (primeraSincronizacion && !migracionCompleta) {
+                actualizarIndicadorGuardado("offline", "⚠️ Hay partidos locales pendientes de sincronizar");
+            } else {
+                actualizarIndicadorGuardado("", "☁️ Fixture sincronizado");
+            }
+            if (primeraSincronizacion) migracionInicialEnCurso = false;
         },
         error => {
             console.error("No se pudo cargar el fixture desde Firestore:", error);
@@ -3267,6 +3419,8 @@ function abrirModal(id = null) {
 
         document.getElementById("golesRival").value =
             partido.golesRival ?? "";
+        document.getElementById("estadoPartido").value = partido.estado || "programado";
+        document.getElementById("convocatoriasTexto").value = Object.entries(partido.convocatorias || {}).map(([id, dato]) => id + "=" + (typeof dato === "string" ? dato : dato?.estado || "pendiente")).join("\n");
 
         completarSelectorRival(
             partido.rival,
@@ -3349,6 +3503,8 @@ async function guardarPartido(event) {
     const lugarPartido = document.getElementById("lugarPartido").value.trim();
     const golesAdiurIngresados = document.getElementById("golesAdiur").value;
     const golesRivalIngresados = document.getElementById("golesRival").value;
+    const estadoPartido = document.getElementById("estadoPartido").value;
+    const convocatoriasCambios = leerConvocatoriasFormulario();
 
     if (
         golesAdiurIngresados !== "" &&
@@ -3376,6 +3532,10 @@ async function guardarPartido(event) {
 
     if (!DIVISIONES.includes(division)) {
         alert("Seleccioná una categoría válida.");
+        return;
+    }
+    if (!puedeGestionarCategoriaPartido(division)) {
+        alert("Tu perfil no tiene permiso para modificar partidos de esta categoría.");
         return;
     }
 
@@ -3427,7 +3587,12 @@ async function guardarPartido(event) {
         escudoAdiur: LOGO_TORITO_FIJO,
         escudoRival: escudoRival || (anterior?.escudoRival || ""),
         golesAdiur: golesAdiurIngresados,
-        golesRival: golesRivalIngresados
+        golesRival: golesRivalIngresados,
+        estado: ["programado", "confirmado", "jugado", "suspendido", "reprogramado"].includes(estadoPartido) ? estadoPartido : "programado",
+        convocatorias: convocatoriasCambios,
+        _syncRevision: Number.isSafeInteger(anterior?._syncRevision) && anterior._syncRevision >= 0
+            ? anterior._syncRevision
+            : 0
     };
 
     const btnGuardar = document.getElementById("btnGuardar");
@@ -3444,7 +3609,17 @@ async function guardarPartido(event) {
     cerrarModal();
     renderizarFixture();
 
-    await guardarPartidoEnNube(partido);
+    const guardado = await guardarPartidoEnNube(partido);
+    if (!guardado) {
+        if (anterior) {
+            partidos = partidos.map(p => String(p.id) === String(anterior.id) ? anterior : p);
+        } else {
+            partidos = partidos.filter(p => String(p.id) !== String(partido.id));
+        }
+        respaldarEnLocalStorage();
+        renderizarFixture();
+        alert("No se pudo confirmar el guardado en la nube. Se restauró la versión anterior para evitar sobrescribir cambios de otro dispositivo.");
+    }
     btnGuardar.disabled = false;
 }
 
@@ -3480,6 +3655,10 @@ async function eliminarPartido(id) {
 
     const partido = partidos.find(p => String(p.id) === String(id));
     if (!partido) return;
+    if (!puedeGestionarCategoriaPartido(partido.division)) {
+        alert("Tu perfil no tiene permiso para eliminar partidos de esta categoría.");
+        return;
+    }
 
     const confirmar = confirm(
         `¿Querés eliminar el partido de ${partido.division}, Fecha ${partido.jornada}, contra ${partido.rival}?`
@@ -3487,10 +3666,17 @@ async function eliminarPartido(id) {
 
     if (!confirmar) return;
 
+    const respaldoAnterior = partidos;
     partidos = partidos.filter(p => String(p.id) !== String(id));
     renderizarFixture();
 
-    await eliminarPartidoEnNube(id);
+    const eliminado = await eliminarPartidoEnNube(id, partido._syncRevision, partido.division || partido.categoria);
+    if (!eliminado) {
+        partidos = respaldoAnterior;
+        respaldarEnLocalStorage();
+        renderizarFixture();
+        alert("No se pudo confirmar la eliminación en la nube. El partido se restauró para proteger la versión más reciente.");
+    }
 }
 
 /* =====================================================
@@ -3551,6 +3737,21 @@ function mostrarGol(valor) {
         : escaparHTML(valor);
 }
 
+const ESTADOS_PARTIDO = {programado:"Programado",confirmado:"Confirmado",jugado:"Jugado",suspendido:"Suspendido",reprogramado:"Reprogramado"};
+function estadoPartidoNormalizado(p){
+  if(ESTADOS_PARTIDO[p && p.estado]) return p.estado;
+  return p && p.golesAdiur!=="" && p.golesAdiur!=null && p.golesRival!=="" && p.golesRival!=null ? "jugado" : "programado";
+}
+function construirFichaPrevia(p){
+  const clave=normalizarUsuario(p.rival||"");
+  const escudo=rutaImagen(p.escudoRival||"").toLowerCase();
+  const historial=partidos.filter(o=>String(o.id)!==String(p.id) && normalizarCategoriaPartidos(o.division||o.categoria)===normalizarCategoriaPartidos(p.division||p.categoria) && ((clave && normalizarUsuario(o.rival||"")===clave) || (escudo && rutaImagen(o.escudoRival||"").toLowerCase()===escudo))).sort((a,b)=>String(b.fechaPartido||b.fecha||"").localeCompare(String(a.fechaPartido||a.fecha||""))).slice(0,5);
+  const fecha=p.fechaPartido ? p.fechaPartido.split("-").reverse().join("/") : "A confirmar";
+  const filas=historial.length ? historial.map(o=>"<li><span>"+escaparHTML(o.fechaPartido||o.fecha||"Fecha s/d")+"</span><strong>"+(o.golesAdiur!=="" && o.golesAdiur!=null && o.golesRival!=="" && o.golesRival!=null ? escaparHTML(o.golesAdiur)+" - "+escaparHTML(o.golesRival) : "Sin resultado")+"</strong></li>").join("") : "<li>No hay enfrentamientos anteriores registrados.</li>";
+  const params=new URLSearchParams({partidoId:String(p.id||""),categoria:String(p.division||p.categoria||""),competicion:String(p.competicion||""),rival:String(p.rival||""),fechaPartido:String(p.fechaPartido||""),lugarPartido:String(p.lugarPartido||""),golesAdiur:String(p.golesAdiur??""),golesRival:String(p.golesRival??"")});
+  const estado=estadoPartidoNormalizado(p);
+  return '<details class="partido-ficha"><summary>Ficha previa · '+escaparHTML(ESTADOS_PARTIDO[estado])+'</summary><div class="partido-ficha-contenido"><p><strong>Fecha:</strong> '+escaparHTML(fecha)+' · <strong>Sede:</strong> '+escaparHTML(p.lugarPartido||"A confirmar")+'</p><p><strong>Competición:</strong> '+escaparHTML(p.competicion||"Sin definir")+' · <strong>Estado:</strong> '+escaparHTML(ESTADOS_PARTIDO[estado])+'</p><strong>Historial ante '+escaparHTML(p.rival||"el rival")+'</strong><ul>'+filas+'</ul><a class="btn btn-secondary" href="TORITO-informes.html?'+params.toString()+'">Abrir informe del partido</a></div></details>';
+}
 /* =====================================================
    RENDERIZAR FIXTURE
 ===================================================== */
@@ -3713,6 +3914,7 @@ function renderizarFixture() {
                                 <span class="marcador-gol">${mostrarGol(p.golesRival)}</span>
                                 <span class="equipo-nombre">${nombreRival}</span>
                                 ${escudoRival}
+                                <span class="estado-partido-etiqueta">${escaparHTML(ESTADOS_PARTIDO[estadoPartidoNormalizado(p)])}</span>
 
                                 <div class="acciones">
                                     ${puedeEditar ? `
@@ -3752,6 +3954,7 @@ function renderizarFixture() {
                                     ` : ""}
                                 </div>
                             ` : ""}
+                            ${construirFichaPrevia(p)}
                         `;
                     });
 
@@ -3872,6 +4075,6 @@ if (document.readyState === "loading") {
 
 
 
-<script type="module" src="TORITO-layout.js?v=20261226-perf1"></script>
+<script type="module" src="TORITO-layout.js?v=20261227-theme2"></script>
 </body>
 </html>

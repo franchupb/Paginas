@@ -1,4 +1,7 @@
 {
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "hosting": {
     "public": ".",
     "ignore": [
@@ -9,9 +12,61 @@
       "torito-pitch-replay-backend/**",
       "**/*.md",
       "firebase-debug.log",
-      "firebase-debug.*.log"
+      "firebase-debug.*.log",
+      "firestore.rules",
+      "tests/**",
+      "package.json",
+      "package-lock.json",
+      "firestore-debug.log",
+      "ui-debug.log",
+      "storage.rules"
     ],
-    "site": "torito-futbol"
+    "site": "torito-futbol",
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store, no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "/service-worker.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store, no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "**/*.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "**/*.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate, max-age=0"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/TORITO-tiempos-jugadora.html",
+        "destination": "/TORITO-tiempos.html?vista=en-vivo",
+        "type": 301
+      }
+    ]
   },
   "storage": {
     "rules": "storage.rules"
