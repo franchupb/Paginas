@@ -347,7 +347,8 @@ html[data-torito-tema="oscuro"] body .informe-tabla select{background:var(--bg-c
     <div class="separador-sesion"><a href="#" class="enlace-cerrar-sesion" id="cerrarSesion"><span aria-hidden="true">↪</span>Cerrar sesión</a></div>
 </aside>
 <main>
-    <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS · TIEMPOS</span><h2>Tiempos y rendimiento físico</h2><p>Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>＋ Registrar evaluación</button></div></header>
+    <header class="page-heading"><div><span class="eyebrow">RENDIMIENTOS · TIEMPOS</span><h2>Tiempos y rendimiento físico</h2><p>Consultá las pasadas, analizá los resultados y registrá la evolución física de cada jugadora en un solo lugar.</p></div><div class="botonera-heading"><button class="btn btn-primary" id="btnNuevaEvaluacion" type="button" disabled>＋ Registrar evaluación</button>
+<button class="btn btn-secondary" id="btnExportarConflictosLocales" type="button" disabled>Exportar copias en conflicto</button></div></header>
     <section class="selector-categoria-principal" aria-labelledby="tituloSelectorCategoria"><div class="selector-categoria-icono">◎</div><div class="selector-categoria-texto"><span class="selector-kicker">SELECCIÓN PRINCIPAL</span><label id="tituloSelectorCategoria" for="selectorCategoriaGlobal">Categoría del plantel</label><p>Antes de cargar o consultar datos, seleccioná la categoría del plantel con la que vas a trabajar.</p></div><select id="selectorCategoriaGlobal" aria-label="Seleccionar categoría del plantel" required><option value="" selected disabled>Seleccioná una categoría para continuar</option></select></section>
     <div id="avisoCategoria" class="aviso-categoria oculto" role="status">Primero seleccioná una categoría del plantel. Si no aparece ninguna opción, revisá que Jugadoras.html tenga categorías cargadas y que ambas páginas se abran desde el mismo sitio.</div>
     <div id="contenidoCategoria" class="oculto">
@@ -600,7 +601,7 @@ window.aplicarRegistrosTiemposNube = async function(lista){
         const revRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
         const fechaLocal = Date.parse(local.actualizadoEn || local.creadoEn || "") || 0;
         const fechaRemota = Date.parse(remoto.actualizadoEn || remoto.creadoEn || "") || 0;
-        if (revLocal > revRemota || (revLocal === revRemota && fechaLocal > fechaRemota))
+        if (local._soloLocal === true || revLocal > revRemota || fechaLocal > fechaRemota)
             conflictos.push({ ...local, motivo: "Copia local pendiente de revisión; no se sobrescribió la nube." });
     }
     datasetRendimiento = [...porId.values()];
@@ -614,6 +615,9 @@ window.aplicarRegistrosTiemposNube = async function(lista){
             localStorage.setItem(key, JSON.stringify([...porConflicto.values()].slice(-500)));
         }
     } catch (e) { console.warn("No se pudo guardar la copia local o los conflictos de tiempos.", e); }
+    const botonConflictos = document.getElementById("btnExportarConflictosLocales");
+    if (botonConflictos) { const cantidad = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY + "_conflictos") || "[]").length; } catch (_) { return 0; } })(); botonConflictos.disabled = cantidad === 0; botonConflictos.textContent = cantidad ? "Exportar copias en conflicto (" + cantidad + ")" : "Exportar copias en conflicto"; }
+    if (conflictos.length) mostrarToastTiempos("Se conservaron " + conflictos.length + " copias locales en conflicto. Exportalas para revisarlas; no se sobrescribió la nube.", true);
     if (typeof actualizarTodo === "function") actualizarTodo();
 };
 
@@ -1421,6 +1425,21 @@ window.guardarRegistroTiemposNube = async function(registro) {
 
 // Conserva capturas que no pudieron llegar a Firestore por falta de conexión.
 // Quedan marcadas como locales y jamás se suben automáticamente al reconectar.
+window.exportarConflictosTiempos = function() {
+    const key = STORAGE_KEY + "_conflictos";
+    let conflictos = [];
+    try { conflictos = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+    if (!Array.isArray(conflictos) || !conflictos.length) {
+        mostrarToastTiempos("No hay copias en conflicto para exportar.", false);
+        return;
+    }
+    const blob = new Blob([JSON.stringify({ exportadoEn: new Date().toISOString(), tipo: "copias-locales-en-conflicto", registros: conflictos }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), link = document.createElement("a");
+    link.href = url; link.download = "TORITO-copias-locales-en-conflicto.json";
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+document.getElementById("btnExportarConflictosLocales")?.addEventListener("click", () => window.exportarConflictosTiempos?.());
+
 window.guardarRegistroTiemposLocalPendiente = function(registro) {
     exigirEdicionTiempos(registro);
     const pendiente = normalizarRegistro({ ...registro, _soloLocal: true });
