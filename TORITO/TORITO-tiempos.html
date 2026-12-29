@@ -1274,6 +1274,20 @@ const app = getApps().find(item => item.name === "torito-auth") || initializeApp
 const db = getFirestore(app);
 const permisosIniciales = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
 if (!permisosIniciales) throw new Error("No se pudo validar el perfil de TORITO.");
+if (permisosIniciales.rol === "jugadora") {
+    ["selectorCategoriaGlobal","avisoCategoria","panelFormulario","panelRegistros","panelHistorialIndividual"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+    document.querySelector(".selector-categoria-principal")?.setAttribute("hidden","");
+    document.querySelector(".metricas")?.setAttribute("hidden","");
+    document.querySelector(".panel-comparativa-general")?.setAttribute("hidden","");
+    const contenido=document.getElementById("contenidoCategoria");if(contenido)contenido.classList.remove("oculto");
+    document.querySelector("#panelCapturaCampo > .panel-cabecera")?.setAttribute("hidden","");
+    document.querySelector("#panelCapturaCampo > .campo-nota-tecnica")?.setAttribute("hidden","");
+    ["tabCampoIndividual","tabCampoGrupal"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true;});
+    ["campoIndividual","campoGrupal"].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.classList.add("oculto");}});
+    const liveTab=document.getElementById("tabCampoEnVivo"),livePanel=document.getElementById("campoEnVivo");
+    if(liveTab){liveTab.hidden=false;liveTab.classList.add("activo");liveTab.setAttribute("aria-selected","true");}
+    if(livePanel){livePanel.hidden=false;livePanel.classList.remove("oculto");}
+}
 const esAdminTiempos = permisosIniciales.rol === "admin";
 const categoriasPermitidasTiempos = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoriaTiemposPermiso).filter(Boolean))];
 function normalizarCategoriaTiemposPermiso(valor) {
@@ -1420,7 +1434,7 @@ window.TORITO_LIVE_TIMING_API = {
             distanciaMetros:Number(payload.distance)||0,metrosPorPasada:Number(payload.distance)||0,
             areaFuncional:String(payload.areaFuncional||"VELOCIDAD"),
             descansoSegundos:Number(payload.rest)||0,seriesTotal:Number(payload.totalBlocks)||1,
-            inicioSesion:payload.startedAt||updated,actualizadoEn:updated,updatedAt:serverTimestamp(),version:2
+            inicioSesion:payload.startedAt||updated,planificacion:payload.planificacion||null,actualizadoEn:updated,updatedAt:serverTimestamp(),version:2
         };
         await setDoc(doc(db,"torito_tiempos_live",sessionId),parent);
         await Promise.all(payload.players.map(player=>setDoc(doc(db,"torito_tiempos_live",sessionId,"jugadoras",String(player.id)),{
@@ -1529,7 +1543,7 @@ window.TORITO_LIVE_TIMING_API = {
             const restMatch=text.match(/descanso\s*[:=]?\s*(\d{1,4})\s*(?:s|seg)?/i);
             const seriesMatch=text.match(/(?:series|pasadas|repeticiones)\s*[:=]?\s*(\d{1,2})/i);
             const series=seriesMatch?Number(seriesMatch[1]):volumeMatch?Number(volumeMatch[1].replace(",", ".")):null;
-            return {area,distance:Number.isFinite(meters)&&meters>0?meters:0,rest:restMatch?Number(restMatch[1]):null,series,sessionDate:todayKey};
+            return {area,distance:Number.isFinite(meters)&&meters>0?meters:0,rest:restMatch?Number(restMatch[1]):null,series,sessionDate:todayKey,planificacion:{categoria:normalized,fecha:todayKey,fechaInicio:String(week.fechaInicio||""),semana:String(week.semana||week.numero||""),actividad:text.slice(0,500),sessionIndex:week.sesiones.indexOf(session)}};
         }
         return null;
     }
@@ -1564,9 +1578,9 @@ console.log("Firebase conectado: jugadoras y tiempos sincronizados.");
 
 
 
-<script type="module" src="TORITO-tiempos-campo.js?v=20261228-live-v5"></script>
+<script type="module" src="TORITO-tiempos-campo.js?v=20261229-stage4-1"></script>
 <script type="module" src="TORITO-tiempos-en-vivo.js?v=20261228-live-v11"></script>
-<script type="module" src="TORITO-tiempos-informes.js?v=20261228-informes10"></script>
+<script type="module" src="TORITO-tiempos-informes.js?v=20261229-stage4-1"></script>
 <script type="module" src="TORITO-layout.js?v=20261228-unified1"></script>
 </body>
 </html>
