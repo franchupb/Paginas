@@ -317,9 +317,27 @@ def load_and_verify(folder: Path, project: str | None = None) -> tuple[dict, Pat
         raise BackupError("El inventario de Storage falta o no coincide con su SHA-256.")
     objects_dir = folder / manifest["storage"]["localObjectsDirectory"]
     verify_storage_objects(objects_dir, json.loads(inventory.read_text(encoding="utf-8")))
-    count = sum(1 for line in docs.open("r", encoding="utf-8") if line.strip())
+    counts: dict[str, int] = {}
+    count = 0
+    prefix = f"projects/{manifest['project']}/databases/{DATABASE}/documents/"
+    with docs.open("r", encoding="utf-8") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            document = json.loads(line)
+            name = document.get("name", "")
+            if not name.startswith(prefix):
+                raise BackupError("El volcado contiene un documento de otro proyecto/base.")
+            parts = name[len(prefix):].split("/")
+            if len(parts) < 2 or len(parts) % 2 != 0:
+                raise BackupError(f"Ruta de documento Firestore inválida: {name}")
+            collection_path = "/".join(parts[:-1])
+            counts[collection_path] = counts.get(collection_path, 0) + 1
+            count += 1
     if count != int(manifest["firestore"]["documents"]):
         raise BackupError("La cantidad de documentos no coincide con el manifiesto.")
+    if counts != manifest["firestore"].get("counts", {}):
+        raise BackupError("El inventario de colecciones/subcolecciones no coincide con el manifiesto.")
     return manifest, docs
 
 
