@@ -1,0 +1,39 @@
+name: TORITO Firestore rules tests
+
+on:
+  pull_request:
+    paths:
+      - "TORITO/firestore.rules"
+      - "TORITO/tests/**"
+      - ".github/workflows/torito-firestore-rules-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firestore-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install isolated test dependencies
+        working-directory: TORITO
+        run: npm install --no-save firebase-tools@13.35.1 firebase@10.12.2 @firebase/rules-unit-testing@3.0.3
+
+      - name: Run Firestore rules suite in Emulator
+        working-directory: TORITO
+        run: npx firebase-tools emulators:exec --only firestore --project torito-56078 "node --test tests/firestore.rules.test.mjs"
