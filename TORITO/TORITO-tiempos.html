@@ -580,59 +580,39 @@ function guardarRegistros(){
 
 // Puente entre la página de tiempos y Firebase.
 window.aplicarRegistrosTiemposNube = async function(lista){
-    // La nube y el navegador se combinan por ID. Nunca se reemplaza la copia
-    // local completa por una respuesta vacía o parcial de Firestore.
+    // Firestore es la fuente de verdad. Las copias locales se conservan,
+    // pero nunca se suben automáticamente: podrían ser versiones antiguas
+    // de un registro eliminado o modificado desde otro dispositivo.
     const locales = cargarRegistros();
-    const remotos = Array.isArray(lista)
-        ? lista.map(normalizarRegistro).filter(r => r && r.jugadora && r.pasadas.length)
-        : [];
-
-    const porId = new Map();
-    remotos.forEach(registro => porId.set(String(registro.id), registro));
-
-    const pendientesDeSubir = [];
-    locales.forEach(local => {
+    if (!Array.isArray(lista)) return;
+    const remotos = lista.map(normalizarRegistro).filter(r => r && r.id && r.jugadora && r.pasadas.length);
+    const tombstones = new Set(remotos.filter(r => r.eliminado === true).map(r => String(r.id)));
+    const porId = new Map(remotos.filter(r => r.eliminado !== true).map(r => [String(r.id), r]));
+    const conflictos = [];
+    for (const local of locales) {
         const id = String(local.id);
+        if (tombstones.has(id)) continue;
         const remoto = porId.get(id);
-        if (!remoto) {
-            porId.set(id, local);
-            pendientesDeSubir.push(local);
-            return;
-        }
-
+        if (!remoto) { porId.set(id, { ...local, _soloLocal: true }); continue; }
+        const revLocal = Number.isInteger(local._syncRevision) && local._syncRevision >= 0 ? local._syncRevision : 0;
+        const revRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
         const fechaLocal = Date.parse(local.actualizadoEn || local.creadoEn || "") || 0;
         const fechaRemota = Date.parse(remoto.actualizadoEn || remoto.creadoEn || "") || 0;
-        if (fechaLocal > fechaRemota) {
-            porId.set(id, local);
-            pendientesDeSubir.push(local);
-        }
-    });
-
+        if (revLocal > revRemota || (revLocal === revRemota && fechaLocal > fechaRemota))
+            conflictos.push({ ...local, motivo: "Copia local pendiente de revisión; no se sobrescribió la nube." });
+    }
     datasetRendimiento = [...porId.values()];
-
-    try{
+    try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(datasetRendimiento));
-    }catch(e){
-        console.warn("No se pudo guardar la copia local combinada de los tiempos.", e);
-    }
-
-    // Recupera en Firestore los registros que solo existían en este navegador
-    // o que tenían una versión local más reciente.
-    for (const registro of pendientesDeSubir) {
-        try {
-            // La copia local puede contener registros de varias categorías.
-            // Nunca se recupera en Firestore un registro fuera del alcance del perfil.
-            exigirEdicionTiempos(registro);
-            await guardarTiempoConRevision(registro);
-        } catch (error) {
-            // Se conserva el registro local; un perfil sin alcance no lo sube a la nube.
-            console.warn("No se recuperó un registro local de tiempos (sin permiso o sin conexión):", registro.id, error);
+        if (conflictos.length) {
+            const key = STORAGE_KEY + "_conflictos";
+            const anteriores = JSON.parse(localStorage.getItem(key) || "[]");
+            const porConflicto = new Map((Array.isArray(anteriores) ? anteriores : []).map(r => [String(r.id), r]));
+            conflictos.forEach(r => porConflicto.set(String(r.id), r));
+            localStorage.setItem(key, JSON.stringify([...porConflicto.values()].slice(-500)));
         }
-    }
-
-    if(typeof actualizarTodo === "function"){
-        actualizarTodo();
-    }
+    } catch (e) { console.warn("No se pudo guardar la copia local o los conflictos de tiempos.", e); }
+    if (typeof actualizarTodo === "function") actualizarTodo();
 };
 
 window.obtenerRegistrosTiemposLocales = function(){
@@ -1405,26 +1385,28 @@ if (consultaRegistrosTiempos) onSnapshot(
 async function guardarTiempoConRevision(registro) {
     if (registro && !registro.categoria && registro.division) registro.categoria = registro.division;
     exigirEdicionTiempos(registro);
-    const referencia=doc(db,"torito_tiemposRendimiento",String(registro.id));
-    const revisionEsperada=Number.isInteger(registro._syncRevision)&&registro._syncRevision>=0?registro._syncRevision:0;
-    const revisionNueva=await runTransaction(db,async transaccion=>{
-        const actual=await transaccion.get(referencia);
-        const remoto=actual.exists()?(actual.data()||{}):{};
-        if(actual.exists()){
-            if(!puedeVerRegistroTiempos(remoto))throw new Error("El registro remoto pertenece a otra categoría o no tiene categoría verificable.");
+    const referencia = doc(db, "torito_tiemposRendimiento", String(registro.id));
+    const revisionEsperada = Number.isInteger(registro._syncRevision) && registro._syncRevision >= 0 ? registro._syncRevision : 0;
+    const revisionNueva = await runTransaction(db, async transaccion => {
+        const actual = await transaccion.get(referencia);
+        const remoto = actual.exists() ? (actual.data() || {}) : {};
+        if (remoto.eliminado === true) throw new Error("Este registro fue eliminado desde otro dispositivo. No se restauró la copia antigua.");
+        if (!actual.exists() && revisionEsperada > 0) throw new Error("El registro ya no existe en la nube y su revisión local es antigua. Se conservó la copia local sin recrearla.");
+        if (actual.exists()) {
+            if (!puedeVerRegistroTiempos(remoto)) throw new Error("El registro remoto pertenece a otra categoría o no tiene categoría verificable.");
             const categoriaRemota = remoto.categoria || remoto.division || "";
-            if(normalizarCategoriaTiemposPermiso(categoriaRemota)!==normalizarCategoriaTiemposPermiso(registro.categoria)){
+            if (normalizarCategoriaTiemposPermiso(categoriaRemota) !== normalizarCategoriaTiemposPermiso(registro.categoria))
                 throw new Error("El identificador ya pertenece a un registro de otra categoría.");
-            }
         }
-        const revisionRemota=Number.isInteger(remoto._syncRevision)&&remoto._syncRevision>=0?remoto._syncRevision:0;
-        if(revisionRemota!==revisionEsperada)throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
-        const siguiente=revisionRemota+1;
-        transaccion.set(referencia,{...registro,categoria:registro.categoria||registro.division,actualizadoEn:new Date().toISOString(),updatedAt:new Date().toISOString(),_syncRevision:siguiente},{merge:true});
+        const revisionRemota = Number.isInteger(remoto._syncRevision) && remoto._syncRevision >= 0 ? remoto._syncRevision : 0;
+        if (revisionRemota !== revisionEsperada) throw new Error("El registro cambió desde otro dispositivo. Actualizá los datos antes de volver a guardar.");
+        const siguiente = revisionRemota + 1, actualizado = new Date().toISOString();
+        transaccion.set(referencia, { ...registro, categoria: registro.categoria || registro.division, actualizadoEn: actualizado, updatedAt: actualizado, _syncRevision: siguiente, eliminado: false }, { merge: true });
         return siguiente;
     });
-    registro._syncRevision=revisionNueva;
-    registro.actualizadoEn=new Date().toISOString();
+    registro._syncRevision = revisionNueva;
+    registro.actualizadoEn = new Date().toISOString();
+    delete registro._soloLocal;
     guardarRegistros();
     return revisionNueva;
 }
