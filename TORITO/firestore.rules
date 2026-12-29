@@ -69,6 +69,26 @@ service cloud.firestore {
       return p.get('puedeEliminar',
         p.get('permisos', {}).get('puedeEliminar', false)) == true;
     }
+    function canManageUsers(p) {
+      return activeProfile(p) &&
+        p.get('puedeGestionarUsuarios',
+          p.get('permisos', {}).get('puedeGestionarUsuarios', false)) == true;
+    }
+    function primeraOnlyProfile(p) {
+      let categories = p.get('categorias', p.get('categoria', []));
+      return categories is list && categories.size() == 1 &&
+        categories.hasAny(['Primera']);
+    }
+    function managedUserProfileSafe(p) {
+      return p is map && activeProfile(p) && !adminProfile(p) &&
+        primeraOnlyProfile(p) &&
+        canonicalCategory(p.get('categoria', 'Primera')) == 'Primera' &&
+        p.get('rol', '') in [
+          'editor', 'editora', 'coordinador', 'coordinadora',
+          'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
+          'entrenadora', 'preparadorfisico', 'preparador', 'jugadora', 'jugador'
+        ];
+    }
     function hasCategoryField(data) {
       return data is map && data.get('categoria', '') is string && data.get('categoria', '') != '';
     }
@@ -239,10 +259,25 @@ service cloud.firestore {
     }
 
     match /usuarios/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
-      allow create, delete: if false;
-      allow update: if isAdmin();
+      // Liana puede administrar únicamente perfiles no administradores de Primera.
+      // No puede editar su propio perfil ni ampliar categorías o elevar roles.
+      allow get: if signedIn() && (
+        request.auth.uid == uid || isAdmin() ||
+        (canManageUsers(profileData()) && managedUserProfileSafe(resource.data))
+      );
+      allow list: if isAdmin() ||
+        (activeUser() && canManageUsers(profileData()) &&
+          managedUserProfileSafe(resource.data));
+      allow create: if activeUser() && canManageUsers(profileData()) &&
+        managedUserProfileSafe(request.resource.data);
+      allow update: if isAdmin() ||
+        (activeUser() && request.auth.uid != uid &&
+          canManageUsers(profileData()) &&
+          managedUserProfileSafe(resource.data) &&
+          managedUserProfileSafe(request.resource.data));
+      allow delete: if isAdmin() ||
+        (activeUser() && request.auth.uid != uid &&
+          canManageUsers(profileData()) && managedUserProfileSafe(resource.data));
     }
     match /torito_jugadoras/{id} {
       // Las transacciones leen primero el ID nuevo. Permitir comprobar que todavía no existe no expone documentos de otras categorías.
