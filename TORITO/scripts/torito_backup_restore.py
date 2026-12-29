@@ -307,6 +307,9 @@ def load_and_verify(folder: Path, project: str | None = None) -> tuple[dict, Pat
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("type") != "torito_full_backup_verified":
         raise BackupError("El manifiesto no corresponde a un respaldo integral verificado de TORITO.")
+    verification = manifest.get("verification", {})
+    if verification.get("firestoreFileHashCalculated") is not True or verification.get("storageObjectNamesAndSizesMatched") is not True or verification.get("storageObjectChecksumsMatched") is not True:
+        raise BackupError("El manifiesto no certifica hashes e integridad completa de Firestore y Storage.")
     if project and manifest.get("project") != project:
         raise BackupError(f"El respaldo pertenece a {manifest.get('project')}, no a {project}.")
     docs = folder / manifest["firestore"]["file"]
@@ -316,7 +319,10 @@ def load_and_verify(folder: Path, project: str | None = None) -> tuple[dict, Pat
     if not inventory.is_file() or sha256_file(inventory) != manifest["storage"]["inventorySha256"]:
         raise BackupError("El inventario de Storage falta o no coincide con su SHA-256.")
     objects_dir = folder / manifest["storage"]["localObjectsDirectory"]
-    verify_storage_objects(objects_dir, json.loads(inventory.read_text(encoding="utf-8")))
+    inventory_items = json.loads(inventory.read_text(encoding="utf-8"))
+    verify_storage_objects(objects_dir, inventory_items)
+    if len(inventory_items) != int(manifest["storage"]["objects"]) or sum(int(x["size"]) for x in inventory_items) != int(manifest["storage"]["totalBytes"]):
+        raise BackupError("La cantidad o el tamaño total de Storage no coincide con el manifiesto.")
     counts: dict[str, int] = {}
     count = 0
     prefix = f"projects/{manifest['project']}/databases/{DATABASE}/documents/"
