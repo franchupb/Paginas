@@ -386,7 +386,8 @@ test("flujo en vivo play, pausa, bloque y cierre entrega solo el resumen propio"
 
 test("las jugadoras no pueden leer datos privados de otras jugadoras ni listados de la categoría", async () => {
   const db = env.authenticatedContext("player-uid").firestore();
-  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
   await assertFails(getDocs(collection(db, "torito_jugadoras")));
   await assertFails(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-primera")));
   await assertFails(getDocs(collection(db, "torito_asistenciaTORITO")));
