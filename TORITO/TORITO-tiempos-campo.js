@@ -38,7 +38,17 @@ function tabs(){
 }
 function fill(){const all=ps(),a=$("campoJugadoraIndividual"),b=$("campoJugadorasGrupal"),old=a.value,sel=new Set(Array.from(b.selectedOptions).map(o=>o.value)),opts=all.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");a.innerHTML='<option value="">Seleccioná una jugadora</option>'+opts;if(all.some(p=>p.id===old))a.value=old;b.innerHTML=opts;Array.from(b.options).forEach(o=>o.selected=sel.has(o.value));renderGroupSelector(all,sel);}function renderGroupSelector(all=ps(),selected=new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value))){const list=$("campoGrupoLista"),search=$("campoGrupoBuscar"),count=$("campoGrupoSeleccionadas");if(!list)return;const term=(search?.value||"").trim().toLocaleLowerCase("es");const visible=all.filter(p=>p.name.toLocaleLowerCase("es").includes(term));count.textContent=selected.size+" seleccionada"+(selected.size===1?"":"s");list.innerHTML=visible.length?visible.map(p=>'<label class="campo-selector-opcion"><input type="checkbox" data-player-id="'+esc(p.id)+'" '+(selected.has(p.id)?"checked":"")+'><span>'+esc(p.name)+'</span></label>').join(""):'<div class="campo-selector-vacio">'+(all.length?"No hay coincidencias con esa búsqueda.":"No hay jugadoras cargadas en esta categoría.")+'</div>';list.querySelectorAll("input[data-player-id]").forEach(input=>input.addEventListener("change",()=>{const option=Array.from($("campoJugadorasGrupal").options).find(o=>o.value===input.dataset.playerId);if(option)option.selected=input.checked;renderGroupSelector(all,new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value)));}));}
 function auth(category=cat()){const p=window.TORITO_PERMISOS;if(!p||p.rol==="jugadora"||p.puedeEditar!==true)throw Error("Tu perfil no tiene permiso para registrar mediciones.");if(!category)throw Error("Seleccioná primero la categoría del plantel.");if(p.rol!=="admin"&&!(p.categorias||[]).includes(category))throw Error("Tu perfil no tiene permiso para registrar mediciones en "+category+".");}
-async function save(mode,players,blocks,dist,rest,start,end,track=[],area="VELOCIDAD",category=cat()){auth(category);for(let i=0;i<80&&typeof window.guardarRegistroTiemposNube!=="function";i++)await wait(150);if(typeof window.guardarRegistroTiemposNube!=="function")throw Error("La conexión con la nube todavía no está lista.");const saved=[];for(const p of players){const times=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);if(!times.length)continue;const r={id:uid(),jugadoraId:p.id,jugadora:p.name,categoria:category,division:category,fecha:new Date(start).toLocaleDateString("en-CA"),areaFuncional:area||"VELOCIDAD",exigenciaMetros:dist,pasadas:times,fc10Pasadas:times.map(()=>null),observaciones:"Captura "+mode+" · descanso "+rest+" s.",creadoEn:new Date(start).toISOString(),actualizadoEn:new Date().toISOString(),updatedAt:new Date().toISOString(),_syncRevision:0,modoCaptura:"campo_"+mode,sesionId:window.__campoSession,distanciaMetros:dist,descansoSegundos:rest,inicioSesion:new Date(start).toISOString(),finSesion:new Date(end).toISOString(),bloques:blocks.map((b,i)=>({numero:i+1,tiempo:b.times[p.id]??null,inicio:b.start||null,fin:b.fin[p.id]||null})),...(track.length?{gpsTrack:track.slice(0,120)}:{})};await window.guardarRegistroTiemposNube(r);saved.push(r);}return saved;}
+async function save(mode,players,blocks,dist,rest,start,end,track=[],area="VELOCIDAD",category=cat(),planificacion=null){
+ auth(category);for(let i=0;i<80&&typeof window.guardarRegistroTiemposNube!=="function";i++)await wait(150);
+ if(typeof window.guardarRegistroTiemposNube!=="function")throw Error("La conexión con la nube todavía no está lista.");
+ const saved=[],errors=[];
+ for(const p of players){
+  const times=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);if(!times.length)continue;
+  const r={id:uid(),jugadoraId:p.id,jugadora:p.name,categoria:category,division:category,fecha:new Date(start).toLocaleDateString("en-CA"),areaFuncional:area||"VELOCIDAD",exigenciaMetros:dist,pasadas:times,fc10Pasadas:times.map(()=>null),observaciones:"Captura "+mode+" · descanso "+rest+" s.",creadoEn:new Date(start).toISOString(),actualizadoEn:new Date().toISOString(),updatedAt:new Date().toISOString(),_syncRevision:0,modoCaptura:"campo_"+mode,sesionId:window.__campoSession,distanciaMetros:dist,descansoSegundos:rest,inicioSesion:new Date(start).toISOString(),finSesion:new Date(end).toISOString(),bloques:blocks.map((b,i)=>({numero:i+1,tiempo:b.times[p.id]??null,inicio:b.start||null,fin:b.fin[p.id]||null})),...(planificacion?{planificacion}:{ }),...(track.length?{gpsTrack:track.slice(0,120)}:{})};
+  try{await window.guardarRegistroTiemposNube(r);saved.push(r);}catch(error){errors.push({jugadora:p.name,message:error?.message||String(error)});}
+ }
+ saved.errors=errors;return saved;
+}
 function gps(status){let id=null,track=[];const pauseHidden=()=>{if(document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;status("GPS pausado porque la página pasó a segundo plano. Volvé a iniciar la medición si corresponde.");}};document.addEventListener("visibilitychange",pauseHidden);return{start(){if(!navigator.geolocation||!isSecureContext){status("GPS requiere navegador compatible y HTTPS.");return;}status("Solicitando permiso GPS…");id=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(c.accuracy>80)return;track.push({lat:c.latitude,lon:c.longitude,t:p.timestamp||Date.now(),accuracy:c.accuracy});if(track.length>120)track=track.filter((_,i)=>i%2===0);status("GPS activo · precisión informada ±"+Math.round(c.accuracy)+" m · "+track.length+" puntos");},e=>status(e.code===1?"Permiso GPS denegado.":"Ubicación no disponible o sin respuesta."),{enableHighAccuracy:true,maximumAge:0,timeout:20000});},stop(){if(id!==null)navigator.geolocation.clearWatch(id);id=null;document.removeEventListener("visibilitychange",pauseHidden);},get:()=>track.slice()};}
 function render(out,players,blocks){out.innerHTML=players.map(p=>{const t=blocks.map(b=>b.times[p.id]).filter(Number.isFinite);return '<div class="campo-resultado"><span>'+esc(p.name)+' · '+t.length+'/'+blocks.length+' bloques</span><strong>'+(t.length?fmt(Math.min(...t)*1000):"—")+'</strong></div>';}).join("");}
 function individual(){
@@ -60,7 +70,7 @@ function group(){
        out=$("campoResultadosGrupal"),area=$("campoAreaGrupal"),plan=$("campoCargarPlanGrupal"),
        planStatus=$("campoPlanEstado"),codeBox=$("campoEnVivoCodigo"),codeValue=$("campoEnVivoCodigoValor"),
        copyCode=$("campoEnVivoCopiarCodigo");
- let players=[],states=[],count=1,rest=60,dist=500,areaName="VELOCIDAD",sessionCategory="",wall=0,sessionId="",created=false,
+ let players=[],states=[],count=1,rest=60,dist=500,areaName="VELOCIDAD",sessionCategory="",wall=0,sessionId="",planReference=null,created=false,
      firstPassStarted=false,ended=false,tickTimer=null,syncQueue=Promise.resolve(),lastError="";
  const storageKey="torito_tiempos_grupal_activa_v2";
  const dateNow=()=>Date.now();
@@ -87,10 +97,10 @@ function group(){
     series:s.series.map(x=>({...x})),startedAt:s.series[s.currentSeries-1]?.startedAt||null,
     restUntil:s.restUntil||null,finishedAt:s.finishedAt||null
    })),blocks:legacyBlocks(),elapsedMs:0,blockStartedAt:null,startedAt:iso(wall),
-   closedAt,areaFuncional:areaName,distance:dist,rest,seriesTotal:count};
+   closedAt,areaFuncional:areaName,distance:dist,rest,seriesTotal:count,planificacion:planReference};
  }
  function persistLocal(){
-  try{localStorage.setItem(storageKey,JSON.stringify({sessionId,category:sessionCategory,playerIds:players.map(p=>p.id)}));}catch(_){}
+  try{localStorage.setItem(storageKey,JSON.stringify({sessionId,category:sessionCategory,playerIds:players.map(p=>p.id),planificacion:planReference}));}catch(_){}
  }
  function showCode(){
   showPlayerLink("grupal",sessionId);
@@ -211,9 +221,9 @@ function group(){
    if(!players.length)throw new Error("Seleccioná al menos una jugadora.");
    sessionCategory=cat();count=num("campoBloquesGrupal",1,30,1);rest=num("campoDescansoGrupal",0,1800,60);
    dist=num("campoDistanciaGrupal",1,10000,500);areaName=area?.value||"VELOCIDAD";
-   wall=dateNow();sessionId=sessionCode();ended=false;created=false;firstPassStarted=false;
+   wall=dateNow();sessionId=sessionCode();planReference=null;ended=false;created=false;firstPassStarted=false;
    states=players.map(p=>({id:p.id,name:p.name,position:(window.TORITO_TIEMPOS_REPORT_API?.getPlayerMeta?.(p.id,p.name)||{}).posicion||"",state:"waiting",currentSeries:0,series:[],restUntil:null,finishedAt:null}));
-   await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,areaFuncional:areaName,startedAt:iso(wall),initialState:"ready",players:playerPayload(players)});
+   await startLive({sessionId,mode:"grupal",categoria:cat(),totalBlocks:count,distance:dist,rest,areaFuncional:areaName,startedAt:iso(wall),initialState:"ready",planificacion:planReference,players:playerPayload(players)});
    created=true;window.__campoSession=sessionId;persistLocal();showCode();
    start.disabled=false;end.disabled=false;create.disabled=true;
    status.textContent="Nueva sesión creada · "+players.length+" jugadoras · "+count+" pasadas · "+dist+" m · "+areaName+".";
@@ -228,16 +238,19 @@ function group(){
   start.disabled=true;end.disabled=true;create.disabled=false;
   try{
    const blocks=legacyBlocks();
-   const saved=await save("grupal",players,blocks,dist,rest,wall,dateNow(),[],areaName,sessionCategory);
+   const saved=await save("grupal",players,blocks,dist,rest,wall,dateNow(),[],areaName,sessionCategory,planReference);
    await sync("closed",iso(dateNow()));
-   status.textContent="Sesión grupal finalizada · "+saved.length+" registros guardados en la nube.";
+   const missing=states.filter(s=>!s.series.some(x=>Number.isFinite(x.timeSeconds))).length;
+   const errors=saved.errors||[];
+   status.textContent="Sesión grupal finalizada · "+saved.length+"/"+players.length+" registros guardados · "+missing+" jugadora(s) sin tiempos · "+errors.length+" error(es) de sincronización.";
+   if(out)out.innerHTML='<div class="campo-resultado"><span>Registros guardados</span><strong>'+saved.length+'/'+players.length+'</strong></div><div class="campo-resultado"><span>Sin tiempos registrados</span><strong>'+missing+'</strong></div><div class="campo-resultado"><span>Errores de sincronización</span><strong>'+errors.length+'</strong></div>'+(errors.length?'<p class="aviso-formulario">'+errors.map(e=>esc(e.jugadora)+': '+esc(e.message)).join('<br>')+'</p>':'');
    window.mostrarToastTiempos?.("Se guardaron "+saved.length+" registros individuales.");
    try{localStorage.removeItem(storageKey);}catch(_){}
    states.forEach(s=>{if(s.state!=="finished")s.state="finished";});
    render();created=false;
   }catch(e){
    ended=false;end.disabled=false;create.disabled=true;
-   status.textContent="No se pudo finalizar/guardar: "+e.message;
+   status.textContent="No se pudo finalizar/guardar: "+e.message;if(out)out.textContent="No se pudo cerrar la sesión en la nube. Error: "+e.message;
    window.mostrarToastTiempos?.("No se pudo finalizar la sesión: "+e.message,true);
   }
  }
@@ -260,7 +273,8 @@ function group(){
    if(Number(p.distance)>0)$("campoDistanciaGrupal").value=p.distance;
    if(Number(p.series)>0)$("campoBloquesGrupal").value=p.series;
    if(Number.isFinite(Number(p.rest))) $("campoDescansoGrupal").value=p.rest;
-   planStatus.textContent="Se cargó la sesión planificada de hoy. Revisá los valores antes de crear la sesión.";
+   planReference=p.planificacion||{fecha:p.sessionDate||"",categoria:cat(),area:p.area||"",distancia:Number(p.distance)||0,series:Number(p.series)||null,descanso:Number(p.rest)||0};
+   planStatus.textContent="Se cargó la sesión planificada de hoy. El vínculo quedará asociado a los registros cuando finalices la toma. Revisá los valores antes de crear la sesión.";
   }catch(e){planStatus.textContent="No se pudo cargar el plan: "+e.message;}
   finally{plan.disabled=false;}
  });
@@ -281,7 +295,7 @@ function group(){
    const data=await window.TORITO_LIVE_TIMING_API.loadSession(saved.sessionId,saved.playerIds);
    if(!data?.parent||data.parent.estado==="closed")return;
    const parent=data.parent;
-   sessionId=saved.sessionId;sessionCategory=parent.categoria||saved.category;window.__campoSession=sessionId;wall=Date.parse(parent.inicioSesion)||dateNow();
+   sessionId=saved.sessionId;sessionCategory=parent.categoria||saved.category;planReference=parent.planificacion||saved.planificacion||null;window.__campoSession=sessionId;wall=Date.parse(parent.inicioSesion)||dateNow();
    count=Number(parent.seriesTotal||parent.totalBloques)||1;rest=Number(parent.descansoSegundos)||0;
    dist=Number(parent.metrosPorPasada||parent.distanciaMetros)||0;areaName=parent.areaFuncional||"VELOCIDAD";
    if(area)area.value=areaName;
