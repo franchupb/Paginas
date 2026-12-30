@@ -36,6 +36,10 @@ before(async () => {
       activo: true, usuario: "staff-sub14", rol: "cuerpo_tecnico",
       categorias: ["Sub 14"], puedeEditar: true
     });
+    await setDoc(doc(db, "usuarios", "staff-coordinator-uid"), {
+      activo: true, usuario: "staff-coordinator", rol: "cuerpo_tecnico",
+      categorias: ["Primera"], puedeEditar: true
+    });
     await setDoc(doc(db, "usuarios", "coordinator-default-uid"), {
       activo: true, usuario: "coordinador", rol: "coordinadora",
       categorias: ["Primera"], puedeEliminar: false
@@ -165,7 +169,7 @@ test("coordinadora queda limitada a Primera incluso si su perfil contiene otras 
 test("coordinadora conserva borrado y gestión por rol aunque el perfil tenga un false heredado", async () => {
   const db = env.authenticatedContext("coordinator-default-uid").firestore();
   await assertSucceeds(deleteDoc(doc(db, "torito_jugadoras", "jugadora-delete-coordinator-default")));
-  await assertSucceeds(getDoc(doc(db, "usuarios", "staff-primera-uid")));
+  await assertSucceeds(getDoc(doc(db, "usuarios", "staff-coordinator-uid")));
 });
 
 test("Liana no puede consultar ni leer documentos de Sub 14", async () => {
