@@ -89,6 +89,9 @@ before(async () => {
     await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14"), {
       categoria: "Sub 14", datos: {}
     });
+    await setDoc(doc(db, "torito_planificacion_categoriasTORITO", "coordinator-primera"), {
+      categoria: "Primera", datos: {}
+    });
     await setDoc(doc(db, "torito_biblioteca_ejercicios", "ejercicio-primera"), {
       id: "ejercicio-primera", categoria: "Primera", nombre: "Ejercicio"
     });
@@ -154,7 +157,7 @@ test("coordinadora queda limitada a Primera incluso si su perfil contiene otras 
   await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
   await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
   await assertFails(getDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14")));
-  await assertSucceeds(updateDoc(doc(db, "torito_planificacion_categoriasTORITO", "primera"), {
+  await assertSucceeds(updateDoc(doc(db, "torito_planificacion_categoriasTORITO", "coordinator-primera"), {
     datos: { semanaCoordinadora: true }, _syncRevision: 1
   }));
 });
