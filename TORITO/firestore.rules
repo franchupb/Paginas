@@ -27,8 +27,8 @@ service cloud.firestore {
         activeProfile(profileData());
     }
     function staffProfile(p) {
-      let role = p.get('rol', p.get('tipo', ''));
-      return activeProfile(p) && role is string &&
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      return p is map && activeProfile(p) && role is string &&
         role.lower().trim() in [
           'admin', 'administrador', 'superadmin', 'super admin',
           'editor', 'editora', 'coordinador', 'coordinadora',
@@ -53,11 +53,11 @@ service cloud.firestore {
     }
     function profileHasCategory(p, value) {
       let canonical = canonicalCategory(value);
-      let categories = p.get('categorias', p.get('categoria', []));
-      let role = p.get('rol', p.get('tipo', ''));
+      let categories = p is map ? p.get('categorias', p.get('categoria', [])) : [];
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
       let assigned = (categories is list && categories.hasAny(categoryVariants(canonical))) ||
         (categories is string && canonicalCategory(categories) == canonical);
-      return canonical != '' && assigned &&
+      return p is map && canonical != '' && assigned &&
         (!(role is string && role.lower().trim() == 'coordinadora') || canonical == 'Primera');
     }
     function defaultCanEditRole(p) {
@@ -69,11 +69,14 @@ service cloud.firestore {
       ];
     }
     function canEditProfile(p) {
-      let role = p.get('rol', p.get('tipo', ''));
-      return adminProfile(p) ||
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      let permissions = p is map ? p.get('permisos', {}) : {};
+      return p is map && (
+        adminProfile(p) ||
         (role is string && role.lower().trim() in ['coordinadora', 'cuerpo_tecnico']) ||
-        p.get('puedeEditar',
-          p.get('permisos', {}).get('puedeEditar', defaultCanEditRole(p))) == true;
+        p.get('puedeEditar', defaultCanEditRole(p)) == true ||
+        (permissions is map && permissions.get('puedeEditar', false) == true)
+      );
     }
     function playerProfile(p) {
       let role = p.get('rol', p.get('tipo', ''));
@@ -87,18 +90,22 @@ service cloud.firestore {
         (adminProfile(p) || canEditProfile(p));
     }
     function canDeleteProfile(p) {
-      let role = p.get('rol', p.get('tipo', ''));
-      return adminProfile(p) ||
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      let permissions = p is map ? p.get('permisos', {}) : {};
+      return p is map && (
+        adminProfile(p) ||
         (role is string && role.lower().trim() in ['coordinadora', 'cuerpo_tecnico']) ||
-        p.get('puedeEliminar',
-          p.get('permisos', {}).get('puedeEliminar', false)) == true;
+        p.get('puedeEliminar', false) == true ||
+        (permissions is map && permissions.get('puedeEliminar', false) == true)
+      );
     }
     function canManageUsers(p) {
-      let role = p.get('rol', p.get('tipo', ''));
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      let permissions = p is map ? p.get('permisos', {}) : {};
       return staffProfile(p) && (
         adminProfile(p) || (role is string && role.lower().trim() == 'coordinadora') ||
-        p.get('puedeGestionarUsuarios',
-          p.get('permisos', {}).get('puedeGestionarUsuarios', false)) == true
+        p.get('puedeGestionarUsuarios', false) == true ||
+        (permissions is map && permissions.get('puedeGestionarUsuarios', false) == true)
       );
     }
     function primeraOnlyProfile(p) {
