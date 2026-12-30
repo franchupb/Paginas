@@ -375,8 +375,10 @@ service cloud.firestore {
     match /torito_lesiones/{id} {
       // Solo personal activo autorizado en su categoría; las jugadoras no acceden.
       // No se infieren diagnósticos ni altas.
-      allow get: if canStaffReadCategory(profileData(), id, resource.data);
-      allow list: if canStaffListCategory(profileData(), resource.data);
+      allow get: if staffCanReadPrivateRecords(profileData()) &&
+        canGetCategoryDocument(id, resource.data);
+      allow list: if staffCanReadPrivateRecords(profileData()) &&
+        canListCategoryDocument(resource.data);
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
@@ -508,9 +510,11 @@ service cloud.firestore {
     }
     match /torito_psicologia/{id} {
       // Información sensible: solo personal activo autorizado en su categoría.
-      // Los helpers canStaffReadCategory/canStaffListCategory excluyen expresamente a jugadoras.
-      allow get: if canStaffReadCategory(profileData(), id, resource.data);
-      allow list: if canStaffListCategory(profileData(), resource.data);
+      // El guard de personal excluye expresamente a jugadoras.
+      allow get: if staffCanReadPrivateRecords(profileData()) &&
+        canGetCategoryDocument(id, resource.data);
+      allow list: if staffCanReadPrivateRecords(profileData()) &&
+        canListCategoryDocument(resource.data);
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id);
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
