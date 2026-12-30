@@ -374,8 +374,8 @@ service cloud.firestore {
     }
     match /torito_lesiones/{id} {
       // Solo personal autorizado de la categoría. No se infieren diagnósticos ni altas.
-      allow get: if activeUser() && canStaffReadCategory(profileData(), id, resource.data);
-      allow list: if activeUser() && canStaffListCategory(profileData(), resource.data);
+      allow get: if activeUser() && canReadSensitiveStaffRecord(profileData(), resource.data);
+      allow list: if activeUser() && canListSensitiveStaffRecords(profileData(), resource.data);
       allow create: if activeUser() && canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if activeUser() && canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
       allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
