@@ -94,7 +94,7 @@ service cloud.firestore {
       let permissions = p is map ? p.get('permisos', {}) : {};
       return p is map && (
         adminProfile(p) ||
-        (role is string && role.lower().trim() in ['coordinadora', 'cuerpo_tecnico']) ||
+        (role is string && role.lower().trim() == 'coordinadora') ||
         p.get('puedeEliminar', false) == true ||
         (permissions is map && permissions.get('puedeEliminar', false) == true)
       );
