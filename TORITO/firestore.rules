@@ -237,12 +237,25 @@ service cloud.firestore {
     function canDeleteCategoryDocument(data) {
       return signedIn() && deleteCategoryAllowed(profileData(), data);
     }
-    function canStaffReadCategory(p, id, data) {
+    // Lectura de información sensible: únicamente personal activo autorizado y
+    // limitado a la categoría del documento. Coordinación queda limitada por
+    // profileHasCategory() a Primera.
+    function canReadSensitiveStaffRecord(p, data) {
       return p is map && data is map &&
-        staffCanReadPrivateRecords(p) && getCategoryAllowed(p, id, data);
+        staffCanReadPrivateRecords(p) &&
+        (adminProfile(p) ||
+          profileHasCategory(p, data.get('categoria', data.get('division', ''))));
+    }
+    function canListSensitiveStaffRecords(p, data) {
+      return canReadSensitiveStaffRecord(p, data);
+    }
+    function canStaffReadCategory(p, id, data) {
+      return canReadSensitiveStaffRecord(p, data) ||
+        (p is map && data is map && staffCanReadPrivateRecords(p) &&
+          !hasCategoryField(data) && profileHasCategory(p, categoryIdCategory(id)));
     }
     function canStaffListCategory(p, data) {
-      return staffCanReadPrivateRecords(p) && listCategoryAllowed(p, data);
+      return canListSensitiveStaffRecords(p, data);
     }
     function canStaffCreateCategory(p, id, data) {
       return staffCanReadPrivateRecords(p) && createCategoryAllowed(p, id, data);
