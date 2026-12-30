@@ -561,7 +561,7 @@
               jugadoraId: String(perfil.jugadoraId || perfil.idJugadora || "").trim() || null,
               puedeGestionarUsuarios: ["admin", "coordinadora"].includes(rol) || permiso("puedeGestionarUsuarios", false),
               puedeEditar: ["admin", "coordinadora", "cuerpo_tecnico"].includes(rol) || permiso("puedeEditar", rol === "editor"),
-              puedeEliminar: ["admin", "coordinadora", "cuerpo_tecnico"].includes(rol) || permiso("puedeEliminar", false),
+              puedeEliminar: ["admin", "coordinadora"].includes(rol) || permiso("puedeEliminar", false),
               paginasPermitidas: paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null
             };
           }
