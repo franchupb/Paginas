@@ -583,6 +583,16 @@ service cloud.firestore {
       allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
       allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
+    // Diagnóstico temporal para aislar el Null value de Psicología/Lesiones.
+    match /__qa_profile_map/{id} {
+      allow get: if signedIn() && profileData() is map;
+    }
+    match /__qa_staff_profile/{id} {
+      allow get: if staffProfile(profileData());
+    }
+    match /__qa_staff_category/{id} {
+      allow get: if profileHasCategory(profileData(), resource.data.get('categoria', ''));
+    }
     match /{document=**} {
       allow read, write: if false;
     }
