@@ -414,7 +414,11 @@ test("las jugadoras pueden leer solo su documento individual de asistencia", asy
   const player = env.authenticatedContext("player-uid").firestore();
   const own = doc(player, "torito_asistenciaTORITO", "asistencia-primera");
   await assertSucceeds(getDoc(own));
-  const ownQuery = query(collection(player, "torito_asistenciaTORITO"), where("jugadoraId", "==", "jugadora-primera"));
+  const ownQuery = query(
+    collection(player, "torito_asistenciaTORITO"),
+    where("jugadoraId", "==", "jugadora-primera"),
+    where("categoria", "==", "Primera")
+  );
   const snap = await assertSucceeds(getDocs(ownQuery));
   assert.equal(snap.size, 1);
   await assertFails(updateDoc(own, { estado: "ausente" }));
