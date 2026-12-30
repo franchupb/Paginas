@@ -37,19 +37,25 @@ service cloud.firestore {
         ];
     }
     function canonicalCategory(value) {
-      return value is string ? (
-        value in ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] ? 'Sub 10' :
-        value in ['Sub 12', 'Sub12', 'sub12', 'sub 12', 'SUB 12'] ? 'Sub 12' :
-        value in ['Sub 14', 'Sub14', 'sub14', 'sub 14', 'SUB 14'] ? 'Sub 14' :
-        value in ['Sub 16', 'Sub16', 'sub16', 'sub 16', 'SUB 16'] ? 'Sub 16' :
-        value in ['Primera', 'primera', 'PRIMERA'] ? 'Primera' : ''
-      ) : '';
+      let v = value is string ? value.lower().trim() : '';
+      return v in ['sub 10', 'sub10'] ? 'Sub 10' :
+        v in ['sub 12', 'sub12'] ? 'Sub 12' :
+        v in ['sub 14', 'sub14'] ? 'Sub 14' :
+        v in ['sub 16', 'sub16'] ? 'Sub 16' :
+        v == 'primera' ? 'Primera' : '';
+    }
+    function categoryVariants(canonical) {
+      return canonical == 'Sub 10' ? ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] :
+        canonical == 'Sub 12' ? ['Sub 12', 'Sub12', 'sub12', 'sub 12', 'SUB 12'] :
+        canonical == 'Sub 14' ? ['Sub 14', 'Sub14', 'sub14', 'sub 14', 'SUB 14'] :
+        canonical == 'Sub 16' ? ['Sub 16', 'Sub16', 'sub16', 'sub 16', 'SUB 16'] :
+        canonical == 'Primera' ? ['Primera', 'primera', 'PRIMERA'] : [];
     }
     function profileHasCategory(p, value) {
       let canonical = canonicalCategory(value);
       let categories = p.get('categorias', p.get('categoria', []));
       let role = p.get('rol', p.get('tipo', ''));
-      let assigned = (categories is list && categories.hasAny([canonical])) ||
+      let assigned = (categories is list && categories.hasAny(categoryVariants(canonical))) ||
         (categories is string && canonicalCategory(categories) == canonical);
       return canonical != '' && assigned &&
         (!(role is string && role.lower().trim() == 'coordinadora') || canonical == 'Primera');
