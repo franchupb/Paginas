@@ -559,9 +559,9 @@
               categorias: rol === "admin" ? todasLasCategorias : categorias,
               jugadora: String(perfil.jugadora || (rol === "jugadora" ? nombre : "")).trim() || null,
               jugadoraId: String(perfil.jugadoraId || perfil.idJugadora || "").trim() || null,
-              puedeGestionarUsuarios: permiso("puedeGestionarUsuarios", ["admin", "coordinadora"].includes(rol)),
-              puedeEditar: permiso("puedeEditar", ["admin", "editor", "coordinadora", "cuerpo_tecnico"].includes(rol)),
-              puedeEliminar: permiso("puedeEliminar", ["admin", "coordinadora", "cuerpo_tecnico"].includes(rol)),
+              puedeGestionarUsuarios: ["admin", "coordinadora"].includes(rol) || permiso("puedeGestionarUsuarios", false),
+              puedeEditar: ["admin", "coordinadora", "cuerpo_tecnico"].includes(rol) || permiso("puedeEditar", rol === "editor"),
+              puedeEliminar: ["admin", "coordinadora", "cuerpo_tecnico"].includes(rol) || permiso("puedeEliminar", false),
               paginasPermitidas: paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null
             };
           }
