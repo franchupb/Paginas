@@ -523,7 +523,10 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_configuracion_temporadaTORITO/{id} {
-      allow read, write: if isAdmin();
+      // El documento de temporada también alimenta Planificación; lectura de perfiles activos,
+      // pero la edición permanece exclusiva de administración.
+      allow read: if activeUser();
+      allow write: if isAdmin();
     }
     match /torito_plantel/{id} {
       allow read, write: if isAdmin();
