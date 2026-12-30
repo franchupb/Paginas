@@ -52,7 +52,7 @@ service cloud.firestore {
       let assigned = (categories is list && categories.hasAny([canonical])) ||
         (categories is string && canonicalCategory(categories) == canonical);
       return canonical != '' && assigned &&
-        (role != 'coordinadora' || canonical == 'Primera');
+        (!(role is string && role.lower().trim() == 'coordinadora') || canonical == 'Primera');
     }
     function defaultCanEditRole(p) {
       return p.get('rol', p.get('tipo', '')) in [
@@ -73,7 +73,7 @@ service cloud.firestore {
       return staffProfile(p) && !playerProfile(p);
     }
     function staffCanManageLive(p) {
-      return activeProfile(p) && !playerProfile(p) &&
+      return staffProfile(p) && !playerProfile(p) &&
         (adminProfile(p) || canEditProfile(p));
     }
     function canDeleteProfile(p) {
@@ -322,10 +322,9 @@ service cloud.firestore {
           resource.data.get('jugadoraId', '') == profileData().get('jugadoraId', '') &&
           profileData().get('jugadoraId', '') != '' &&
           profileHasCategory(profileData(), resource.data.get('categoria', '')));
-      allow create, update, delete: if staffCanReadPrivateRecords(profileData()) &&
-        (request.method == 'create' ? canCreateCategoryDocument(id) :
-         request.method == 'update' ? canUpdateCategoryDocument(id) && syncRevisionTransition() :
-         canDeleteCategoryDocument(resource.data));
+      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
+      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id) && syncRevisionTransition();
+      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
     match /torito_configuracionAsistenciaTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
