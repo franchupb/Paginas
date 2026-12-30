@@ -507,11 +507,13 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_gimnasio_categoriasTORITO/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      // El documento de categoría puede contener rutinas individuales de varias jugadoras.
+      // Hasta separar cada rutina en un documento privado, solo personal autorizado accede.
+      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
+      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
+      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
+      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
     match /torito_calculadora_categoriasTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
