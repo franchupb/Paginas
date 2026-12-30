@@ -185,8 +185,7 @@ service cloud.firestore {
       return staffProfile(p) && (
         adminProfile(p) ||
         (canEditProfile(p) && categoryFieldsWritable(p, data) &&
-          (!isCategoryScopedId(id) ||
-            (profileHasCategory(p, categoryIdForScopedDocument(id)) && categoryIdMatchesData(id, data))))
+          (!isCategoryScopedId(id) || categoryIdMatchesData(id, data)))
       );
     }
     function updateCategoryAllowed(p, id) {
@@ -194,11 +193,8 @@ service cloud.firestore {
         adminProfile(p) ||
         (canEditProfile(p) &&
           categoryFieldsWritable(p, resource.data) &&
-          categoryFieldsWritable(p, request.resource.data) &&
           categoryUnchanged() &&
-          (!isCategoryScopedId(id) ||
-            (profileHasCategory(p, categoryIdForScopedDocument(id)) &&
-             categoryIdMatchesData(id, request.resource.data))))
+          (!isCategoryScopedId(id) || categoryIdMatchesData(id, resource.data)))
       );
     }
     function deleteCategoryAllowed(p, data) {
@@ -219,24 +215,34 @@ service cloud.firestore {
       );
     }
     function canListCategoryDocument(data) {
-      return signedIn() && exists(profilePath(request.auth.uid)) &&
-        listCategoryAllowed(profileData(), data);
+      return signedIn() && listCategoryAllowed(profileData(), data);
     }
     function canGetCategoryDocument(id, data) {
-      return signedIn() && exists(profilePath(request.auth.uid)) &&
-        getCategoryAllowed(profileData(), id, data);
+      return signedIn() && getCategoryAllowed(profileData(), id, data);
     }
     function canCreateCategoryDocument(id) {
-      return signedIn() && exists(profilePath(request.auth.uid)) &&
-        createCategoryAllowed(profileData(), id, request.resource.data);
+      return signedIn() && createCategoryAllowed(profileData(), id, request.resource.data);
     }
     function canUpdateCategoryDocument(id) {
-      return signedIn() && exists(profilePath(request.auth.uid)) &&
-        updateCategoryAllowed(profileData(), id);
+      return signedIn() && updateCategoryAllowed(profileData(), id);
     }
     function canDeleteCategoryDocument(data) {
-      return signedIn() && exists(profilePath(request.auth.uid)) &&
-        deleteCategoryAllowed(profileData(), data);
+      return signedIn() && deleteCategoryAllowed(profileData(), data);
+    }
+    function canStaffReadCategory(p, id, data) {
+      return staffCanReadPrivateRecords(p) && getCategoryAllowed(p, id, data);
+    }
+    function canStaffListCategory(p, data) {
+      return staffCanReadPrivateRecords(p) && listCategoryAllowed(p, data);
+    }
+    function canStaffCreateCategory(p, id, data) {
+      return staffCanReadPrivateRecords(p) && createCategoryAllowed(p, id, data);
+    }
+    function canStaffUpdateCategory(p, id) {
+      return staffCanReadPrivateRecords(p) && updateCategoryAllowed(p, id);
+    }
+    function canStaffDeleteCategory(p, data) {
+      return staffCanReadPrivateRecords(p) && deleteCategoryAllowed(p, data);
     }
     function canReadLibrary(data) {
       let p = profileData();
@@ -304,9 +310,8 @@ service cloud.firestore {
     match /torito_jugadoras/{id} {
       // Las transacciones leen primero el ID nuevo. Permitir comprobar que todavía no existe no expone documentos de otras categorías.
       // El plantel contiene datos personales: las cuentas de jugadora no consultan el listado completo.
-      allow get: if staffCanReadPrivateRecords(profileData()) &&
-        (canGetCategoryDocument(id, resource.data) ||
-        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id))));
+      allow get: if canStaffReadCategory(profileData(), id, resource.data) ||
+        (activeUser() && !exists(/databases/$(database)/documents/torito_jugadoras/$(id)));
       allow get: if playerProfile(profileData()) &&
         profileData().get('jugadoraId', '') == id &&
         canGetCategoryDocument(id, resource.data);
@@ -348,11 +353,11 @@ service cloud.firestore {
     }
     match /torito_lesiones/{id} {
       // Solo personal autorizado de la categoría. No se infieren diagnósticos ni altas.
-      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
-      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
-      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
-      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id) && syncRevisionTransition();
-      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
+      allow get: if canStaffReadCategory(profileData(), id, resource.data);
+      allow list: if canStaffListCategory(profileData(), resource.data);
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_testeos_torito/{id} {
       // Resultados individuales de evaluación: acceso exclusivo del cuerpo técnico.
