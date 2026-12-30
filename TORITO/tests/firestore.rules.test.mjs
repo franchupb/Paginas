@@ -36,6 +36,10 @@ before(async () => {
       activo: true, usuario: "staff-sub14", rol: "cuerpo_tecnico",
       categorias: ["Sub 14"], puedeEditar: true
     });
+    await setDoc(doc(db, "usuarios", "staff-delete-uid"), {
+      activo: true, usuario: "staff-delete", rol: "cuerpo_tecnico",
+      categorias: ["Primera"], puedeEditar: true, puedeEliminar: true
+    });
     await setDoc(doc(db, "usuarios", "staff-coordinator-uid"), {
       activo: true, usuario: "staff-coordinator", rol: "cuerpo_tecnico",
       categorias: ["Primera"], puedeEditar: true
@@ -381,10 +385,12 @@ test("Fran administrador puede consultar todas las divisiones del índice multim
 });
 
 
-test("el cuerpo técnico puede borrar registros dentro de su categoría", async () => {
-  const db = env.authenticatedContext("staff-primera-uid").firestore();
-  await assertSucceeds(deleteDoc(doc(db, "torito_jugadoras", "jugadora-delete-coach")));
-  await assertFails(deleteDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
+test("el cuerpo técnico solo puede borrar si tiene permiso explícito y dentro de su categoría", async () => {
+  const sinPermiso = env.authenticatedContext("staff-primera-uid").firestore();
+  const conPermiso = env.authenticatedContext("staff-delete-uid").firestore();
+  await assertFails(deleteDoc(doc(sinPermiso, "torito_jugadoras", "jugadora-delete-coach")));
+  await assertSucceeds(deleteDoc(doc(conPermiso, "torito_jugadoras", "jugadora-delete-coach")));
+  await assertFails(deleteDoc(doc(conPermiso, "torito_jugadoras", "jugadora-sub14")));
 });
 
 test("solo administradores pueden consultar o modificar Vídeo Análisis", async () => {
