@@ -13,8 +13,8 @@ service cloud.firestore {
     }
     function adminProfile(p) {
       // Acepta las mismas variantes que TORITO-permisos.js, sin distinguir mayúsculas ni espacios externos.
-      let role = p.get('rol', p.get('tipo', ''));
-      return role is string && role.lower().trim() in [
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      return p is map && role is string && role.lower().trim() in [
         'admin', 'administrador', 'superadmin', 'super admin'
       ];
     }
@@ -61,8 +61,8 @@ service cloud.firestore {
         (!(role is string && role.lower().trim() == 'coordinadora') || canonical == 'Primera');
     }
     function defaultCanEditRole(p) {
-      let role = p.get('rol', p.get('tipo', ''));
-      return role is string && role.lower().trim() in [
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      return p is map && role is string && role.lower().trim() in [
         'editor', 'editora', 'coordinador', 'coordinadora',
         'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
         'entrenadora', 'preparadorfisico', 'preparador'
