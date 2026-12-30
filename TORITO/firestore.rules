@@ -244,6 +244,13 @@ service cloud.firestore {
     function canStaffDeleteCategory(p, data) {
       return staffCanReadPrivateRecords(p) && deleteCategoryAllowed(p, data);
     }
+    function playerCanReadAttendance(p, data) {
+      let playerId = p.get('jugadoraId', '');
+      return activeProfile(p) && playerProfile(p) &&
+        playerId is string && playerId != '' &&
+        data.get('jugadoraId', '') == playerId &&
+        profileHasCategory(p, data.get('categoria', ''));
+    }
     function canReadLibrary(data) {
       let p = profileData();
       return activeProfile(p) && data is map && (
@@ -330,19 +337,13 @@ service cloud.firestore {
     match /torito_asistenciaTORITO/{id} {
       // Personal autorizado: gestión completa dentro de sus categorías.
       // Jugadora: lectura individual únicamente; el cliente debe consultar con jugadoraId == su ID.
-      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data) ||
-        (activeUser() && playerProfile(profileData()) &&
-          resource.data.get('jugadoraId', '') == profileData().get('jugadoraId', '') &&
-          profileData().get('jugadoraId', '') != '' &&
-          profileHasCategory(profileData(), resource.data.get('categoria', '')));
-      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data) ||
-        (activeUser() && playerProfile(profileData()) &&
-          resource.data.get('jugadoraId', '') == profileData().get('jugadoraId', '') &&
-          profileData().get('jugadoraId', '') != '' &&
-          profileHasCategory(profileData(), resource.data.get('categoria', '')));
-      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
-      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id) && syncRevisionTransition();
-      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
+      allow get: if canStaffReadCategory(profileData(), id, resource.data) ||
+        playerCanReadAttendance(profileData(), resource.data);
+      allow list: if canStaffListCategory(profileData(), resource.data) ||
+        playerCanReadAttendance(profileData(), resource.data);
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_configuracionAsistenciaTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
@@ -486,11 +487,11 @@ service cloud.firestore {
     }
     match /torito_psicologia/{id} {
       // Información sensible: personal autorizado únicamente, en su categoría.
-      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
-      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
-      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
-      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
-      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
+      allow get: if canStaffReadCategory(profileData(), id, resource.data);
+      allow list: if canStaffListCategory(profileData(), resource.data);
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id);
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /informes_partidos/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
@@ -515,11 +516,11 @@ service cloud.firestore {
     match /torito_gimnasio_categoriasTORITO/{id} {
       // El documento de categoría puede contener rutinas individuales de varias jugadoras.
       // Hasta separar cada rutina en un documento privado, solo personal autorizado accede.
-      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
-      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
-      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
-      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
-      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
+      allow get: if canStaffReadCategory(profileData(), id, resource.data);
+      allow list: if canStaffListCategory(profileData(), resource.data);
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id);
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_calculadora_categoriasTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
