@@ -149,6 +149,12 @@ test("Fran administrador puede consultar jugadoras de todas las categorías", as
   assert.equal(snap.size, 6);
 });
 
+test("las jugadoras no pueden consultar ni comprobar IDs ajenos o inexistentes del plantel", async () => {
+  const player = env.authenticatedContext("player-uid").firestore();
+  await assertFails(getDoc(doc(player, "torito_jugadoras", "jugadora-sub14")));
+  await assertFails(getDoc(doc(player, "torito_jugadoras", "id-que-no-existe")));
+});
+
 test("Liana puede consultar Primera por el campo canónico categoria", async () => {
   const db = env.authenticatedContext("liana-uid").firestore();
   const q = query(
