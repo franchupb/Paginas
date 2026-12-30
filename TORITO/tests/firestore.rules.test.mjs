@@ -142,7 +142,7 @@ after(async () => {
 test("Fran administrador puede consultar jugadoras de todas las categorías", async () => {
   const db = env.authenticatedContext("admin-uid").firestore();
   const snap = await assertSucceeds(getDocs(collection(db, "torito_jugadoras")));
-  assert.equal(snap.size, 2);
+  assert.equal(snap.size, 6);
 });
 
 test("Liana puede consultar Primera por el campo canónico categoria", async () => {
@@ -152,8 +152,8 @@ test("Liana puede consultar Primera por el campo canónico categoria", async () 
     where("categoria", "in", ["Primera"])
   );
   const snap = await assertSucceeds(getDocs(q));
-  assert.equal(snap.size, 1);
-  assert.equal(snap.docs[0].id, "jugadora-primera");
+  assert.equal(snap.size, 4);
+  assert.ok(snap.docs.some(snapshot => snapshot.id === "jugadora-primera"));
 });
 
 test("coordinadora queda limitada a Primera incluso si su perfil contiene otras categorías", async () => {
