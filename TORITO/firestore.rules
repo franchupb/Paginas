@@ -509,10 +509,12 @@ service cloud.firestore {
       allow get, list, create, update, delete: if isAdmin();
     }
     match /torito_psicologia/{id} {
-      // Información sensible: una única evaluación del perfil y autorización por categoría.
-      // La función también excluye expresamente a las jugadoras.
-      allow get: if canReadSensitiveStaffRecord(profileData(), id, resource.data);
-      allow list: if canListSensitiveStaffRecords(profileData(), id, resource.data);
+      // Reutiliza primero las reglas de lectura por categoría ya ejercitadas en el resto
+      // de colecciones; exige además un perfil activo de personal para excluir jugadoras.
+      allow get: if canGetCategoryDocument(id, resource.data) &&
+        staffProfile(profileData());
+      allow list: if canListCategoryDocument(resource.data) &&
+        staffProfile(profileData());
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id);
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
