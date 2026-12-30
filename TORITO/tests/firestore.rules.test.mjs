@@ -423,21 +423,48 @@ test("Psicología y Lesiones solo permiten administrador, cuerpo técnico y coor
   const staffSub14 = env.authenticatedContext("staff-sub14-uid").firestore();
   const player = env.authenticatedContext("player-uid").firestore();
 
-  for (const db of [admin, coordinator, staff]) {
-    await assertSucceeds(getDoc(doc(db, "torito_psicologia", "psico-primera")));
-    await assertSucceeds(getDoc(doc(db, "torito_lesiones", "lesion-primera")));
-  }
-  await assertSucceeds(getDoc(doc(admin, "torito_psicologia", "psico-sub14")));
-  await assertSucceeds(getDoc(doc(admin, "torito_lesiones", "lesion-sub14")));
-  await assertFails(getDoc(doc(coordinator, "torito_psicologia", "psico-sub14")));
-  await assertFails(getDoc(doc(coordinator, "torito_lesiones", "lesion-sub14")));
-  await assertFails(getDoc(doc(staff, "torito_psicologia", "psico-sub14")));
-  await assertFails(getDoc(doc(staff, "torito_lesiones", "lesion-sub14")));
-  await assertFails(getDoc(doc(staffSub14, "torito_psicologia", "psico-primera")));
-  await assertFails(getDoc(doc(staffSub14, "torito_lesiones", "lesion-primera")));
-  await assertFails(getDoc(doc(player, "torito_psicologia", "psico-primera")));
-  await assertFails(getDocs(collection(player, "torito_psicologia")));
-  await assertFails(getDoc(doc(player, "torito_lesiones", "lesion-primera")));
+  const check = async (label, assertion) => {
+    try {
+      await assertion();
+    } catch (error) {
+      throw new Error(`Caso exacto: ${label}. ${error?.message || error}`);
+    }
+  };
+
+  await check("admin lee Psicología Primera", () =>
+    assertSucceeds(getDoc(doc(admin, "torito_psicologia", "psico-primera"))));
+  await check("admin lee Lesiones Primera", () =>
+    assertSucceeds(getDoc(doc(admin, "torito_lesiones", "lesion-primera"))));
+  await check("coordinadora lee Psicología Primera", () =>
+    assertSucceeds(getDoc(doc(coordinator, "torito_psicologia", "psico-primera"))));
+  await check("coordinadora lee Lesiones Primera", () =>
+    assertSucceeds(getDoc(doc(coordinator, "torito_lesiones", "lesion-primera"))));
+  await check("cuerpo técnico Primera lee Psicología Primera", () =>
+    assertSucceeds(getDoc(doc(staff, "torito_psicologia", "psico-primera"))));
+  await check("cuerpo técnico Primera lee Lesiones Primera", () =>
+    assertSucceeds(getDoc(doc(staff, "torito_lesiones", "lesion-primera"))));
+  await check("admin lee Psicología Sub 14", () =>
+    assertSucceeds(getDoc(doc(admin, "torito_psicologia", "psico-sub14"))));
+  await check("admin lee Lesiones Sub 14", () =>
+    assertSucceeds(getDoc(doc(admin, "torito_lesiones", "lesion-sub14"))));
+  await check("coordinadora no lee Psicología Sub 14", () =>
+    assertFails(getDoc(doc(coordinator, "torito_psicologia", "psico-sub14"))));
+  await check("coordinadora no lee Lesiones Sub 14", () =>
+    assertFails(getDoc(doc(coordinator, "torito_lesiones", "lesion-sub14"))));
+  await check("cuerpo técnico Primera no lee Psicología Sub 14", () =>
+    assertFails(getDoc(doc(staff, "torito_psicologia", "psico-sub14"))));
+  await check("cuerpo técnico Primera no lee Lesiones Sub 14", () =>
+    assertFails(getDoc(doc(staff, "torito_lesiones", "lesion-sub14"))));
+  await check("cuerpo técnico Sub 14 no lee Psicología Primera", () =>
+    assertFails(getDoc(doc(staffSub14, "torito_psicologia", "psico-primera"))));
+  await check("cuerpo técnico Sub 14 no lee Lesiones Primera", () =>
+    assertFails(getDoc(doc(staffSub14, "torito_lesiones", "lesion-primera"))));
+  await check("jugadora no lee Psicología Primera", () =>
+    assertFails(getDoc(doc(player, "torito_psicologia", "psico-primera"))));
+  await check("jugadora no lista Psicología", () =>
+    assertFails(getDocs(collection(player, "torito_psicologia"))));
+  await check("jugadora no lee Lesiones Primera", () =>
+    assertFails(getDoc(doc(player, "torito_lesiones", "lesion-primera"))));
 });
 
 test("las jugadoras pueden leer solo su documento individual de asistencia", async () => {
