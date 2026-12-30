@@ -18,6 +18,9 @@ before(async () => {
   env = await initializeTestEnvironment({ projectId, firestore: { rules } });
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
+    await setDoc(doc(db, "__qa_profile_map", "probe"), { categoria: "Primera" });
+    await setDoc(doc(db, "__qa_staff_profile", "probe"), { categoria: "Primera" });
+    await setDoc(doc(db, "__qa_staff_category", "probe"), { categoria: "Primera" });
     await setDoc(doc(db, "usuarios", "admin-uid"), {
       activo: true, usuario: "fran", rol: "admin",
       categorias: ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"],
@@ -414,6 +417,24 @@ test("solo administradores pueden consultar o modificar Vídeo Análisis", async
   await assertFails(setDoc(doc(staff, "torito_video_analisis", "staff-video"), { categoria: "Primera" }));
   await assertFails(deleteDoc(doc(staff, "torito_video_analisis", "video-primera")));
   await assertFails(getDoc(doc(player, "torito_video_analisis", "video-primera")));
+});
+
+
+test("DIAGNÓSTICO temporal de autorización Psicología/Lesiones", async () => {
+  const staff = env.authenticatedContext("staff-primera-uid").firestore();
+  const probes = [
+    ["perfil existe y es map", "__qa_profile_map"],
+    ["staffProfile reconoce cuerpo_tecnico", "__qa_staff_profile"],
+    ["profileHasCategory reconoce Primera", "__qa_staff_category"]
+  ];
+  for (const [label, collectionName] of probes) {
+    try {
+      await getDoc(doc(staff, collectionName, "probe"));
+      console.log(`DIAGNÓSTICO OK: ${label}`);
+    } catch (error) {
+      console.log(`DIAGNÓSTICO FALLA: ${label}: ${error?.message || error}`);
+    }
+  }
 });
 
 test("Psicología y Lesiones solo permiten administrador, cuerpo técnico y coordinadora en su categoría", async () => {
