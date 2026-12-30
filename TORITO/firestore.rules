@@ -258,9 +258,31 @@ service cloud.firestore {
     // Psicología y Lesiones: solo personal activo, en su categoría.
     // profileHasCategory limita automáticamente a coordinadoras a Primera.
     function canReadSensitiveStaffRecord(p, id, data) {
-      // Usa el ID real del documento: no sustituirlo por una cadena vacía al reutilizar
-      // la autorización común, porque la categoría también puede resolverse desde el ID.
-      return p is map && data is map && canStaffReadCategory(p, id, data);
+      // Regla deliberadamente autocontenida: evita la cadena de helpers genéricos que
+      // provocaba Null value error al evaluar lecturas de cuerpo técnico.
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      let rawCategory = data is map ? data.get('categoria', '') : '';
+      let rawDivision = data is map ? data.get('division', '') : '';
+      let effectiveCategory = rawCategory is string && rawCategory != '' ?
+        rawCategory : rawDivision;
+      let canonical = canonicalCategory(effectiveCategory);
+      let categories = p is map ? p.get('categorias', p.get('categoria', [])) : [];
+      let isAdminRole = role is string && role.lower().trim() in [
+        'admin', 'administrador', 'superadmin', 'super admin'
+      ];
+      let isStaffRole = role is string && role.lower().trim() in [
+        'admin', 'administrador', 'superadmin', 'super admin',
+        'editor', 'editora', 'coordinador', 'coordinadora',
+        'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
+        'entrenadora', 'preparadorfisico', 'preparador'
+      ];
+      let isCoordinator = role is string && role.lower().trim() == 'coordinadora';
+      let assigned = (categories is list &&
+          categories.hasAny(categoryVariants(canonical))) ||
+        (categories is string && canonicalCategory(categories) == canonical);
+      return p is map && data is map && activeProfile(p) &&
+        isStaffRole && canonical != '' &&
+        (isAdminRole || (assigned && (!isCoordinator || canonical == 'Primera')));
     }
     function canListSensitiveStaffRecords(p, id, data) {
       return canReadSensitiveStaffRecord(p, id, data);
