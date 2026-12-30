@@ -237,25 +237,12 @@ service cloud.firestore {
     function canDeleteCategoryDocument(data) {
       return signedIn() && deleteCategoryAllowed(profileData(), data);
     }
-    // Lectura de información sensible: únicamente personal activo autorizado y
-    // limitado a la categoría del documento. Coordinación queda limitada por
-    // profileHasCategory() a Primera.
-    function canReadSensitiveStaffRecord(p, data) {
-      return p is map && data is map &&
-        staffCanReadPrivateRecords(p) &&
-        (adminProfile(p) ||
-          profileHasCategory(p, data.get('categoria', data.get('division', ''))));
-    }
-    function canListSensitiveStaffRecords(p, data) {
-      return canReadSensitiveStaffRecord(p, data);
-    }
     function canStaffReadCategory(p, id, data) {
-      return canReadSensitiveStaffRecord(p, data) ||
-        (p is map && data is map && staffCanReadPrivateRecords(p) &&
-          !hasCategoryField(data) && profileHasCategory(p, categoryIdCategory(id)));
+      return p is map && data is map &&
+        staffCanReadPrivateRecords(p) && getCategoryAllowed(p, id, data);
     }
     function canStaffListCategory(p, data) {
-      return canListSensitiveStaffRecords(p, data);
+      return staffCanReadPrivateRecords(p) && listCategoryAllowed(p, data);
     }
     function canStaffCreateCategory(p, id, data) {
       return staffCanReadPrivateRecords(p) && createCategoryAllowed(p, id, data);
@@ -265,6 +252,16 @@ service cloud.firestore {
     }
     function canStaffDeleteCategory(p, data) {
       return staffCanReadPrivateRecords(p) && deleteCategoryAllowed(p, data);
+    }
+    // Psicología y Lesiones: solo personal activo, en su categoría.
+    // profileHasCategory limita automáticamente a coordinadoras a Primera.
+    function canReadSensitiveStaffRecord(p, data) {
+      return p is map && data is map && staffCanReadPrivateRecords(p) &&
+        (adminProfile(p) ||
+          profileHasCategory(p, data.get('categoria', data.get('division', ''))));
+    }
+    function canListSensitiveStaffRecords(p, data) {
+      return canReadSensitiveStaffRecord(p, data);
     }
     function playerCanReadAttendance(p, data) {
       let playerId = p.get('jugadoraId', '');
@@ -510,8 +507,8 @@ service cloud.firestore {
     }
     match /torito_psicologia/{id} {
       // Información sensible: personal autorizado únicamente, en su categoría.
-      allow get: if activeUser() && canStaffReadCategory(profileData(), id, resource.data);
-      allow list: if activeUser() && canStaffListCategory(profileData(), resource.data);
+      allow get: if activeUser() && canReadSensitiveStaffRecord(profileData(), resource.data);
+      allow list: if activeUser() && canListSensitiveStaffRecords(profileData(), resource.data);
       allow create: if activeUser() && canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if activeUser() && canStaffUpdateCategory(profileData(), id);
       allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
