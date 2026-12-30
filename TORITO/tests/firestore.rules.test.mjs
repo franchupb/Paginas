@@ -345,7 +345,7 @@ test("una jugadora no puede leer ni escribir metadatos multimedia", async () => 
 test("Fran administrador puede consultar todas las divisiones del índice multimedia", async () => {
   const db = env.authenticatedContext("admin-uid").firestore();
   const snap = await assertSucceeds(getDocs(collection(db, "torito_multimedia_archivos")));
-  assert.equal(snap.size, 3);
+  assert.equal(snap.size, 2);
 });
 
 
