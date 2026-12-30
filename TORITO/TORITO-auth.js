@@ -22,7 +22,9 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 export function normalizarUsuarioTORITO(usuario) {
-  return String(usuario || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  return String(usuario || "").normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
 }
 
 export function correoTecnicoTORITO(usuario) {
