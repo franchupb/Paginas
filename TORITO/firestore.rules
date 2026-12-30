@@ -373,12 +373,10 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
-      // Solo personal activo autorizado en su categoría; las jugadoras no acceden.
-      // No se infieren diagnósticos ni altas.
-      allow get: if staffCanReadPrivateRecords(profileData()) &&
-        canGetCategoryDocument(id, resource.data);
-      allow list: if staffCanReadPrivateRecords(profileData()) &&
-        canListCategoryDocument(resource.data);
+      // Datos sensibles: una única evaluación del perfil y autorización por categoría.
+      // La función también excluye expresamente a las jugadoras.
+      allow get: if canReadSensitiveStaffRecord(profileData(), resource.data);
+      allow list: if canListSensitiveStaffRecords(profileData(), resource.data);
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
@@ -509,12 +507,10 @@ service cloud.firestore {
       allow get, list, create, update, delete: if isAdmin();
     }
     match /torito_psicologia/{id} {
-      // Información sensible: solo personal activo autorizado en su categoría.
-      // El guard de personal excluye expresamente a jugadoras.
-      allow get: if staffCanReadPrivateRecords(profileData()) &&
-        canGetCategoryDocument(id, resource.data);
-      allow list: if staffCanReadPrivateRecords(profileData()) &&
-        canListCategoryDocument(resource.data);
+      // Información sensible: una única evaluación del perfil y autorización por categoría.
+      // La función también excluye expresamente a las jugadoras.
+      allow get: if canReadSensitiveStaffRecord(profileData(), resource.data);
+      allow list: if canListSensitiveStaffRecords(profileData(), resource.data);
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id);
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
