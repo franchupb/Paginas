@@ -2681,8 +2681,14 @@ window.cambiarMes = function(cantidad) {
 
 window.cambiarDivisionCalendario = function() {
   guardarPreferenciaDesdeSelector("filtroCalendario");
+  const semana = document.getElementById("selectorMiSemana");
+  const calendario = document.getElementById("filtroCalendario");
+  if (semana && calendario && categoriasPermitidasInicio().includes(calendario.value)) {
+    semana.value = calendario.value;
+  }
   actualizarEnlaceCalendarioCompleto();
   renderizarCalendario();
+  renderizarResumenInicio();
 };
 
 /* =====================================================
