@@ -318,7 +318,7 @@ service cloud.firestore {
       allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_partidos/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
