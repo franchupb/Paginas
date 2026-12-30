@@ -257,12 +257,13 @@ service cloud.firestore {
     }
     // Psicología y Lesiones: solo personal activo, en su categoría.
     // profileHasCategory limita automáticamente a coordinadoras a Primera.
-    function canReadSensitiveStaffRecord(p, data) {
-      // Reutiliza la autorización de lectura por categoría ya ejercitada por el resto de colecciones.
-      return p is map && data is map && canStaffReadCategory(p, '', data);
+    function canReadSensitiveStaffRecord(p, id, data) {
+      // Usa el ID real del documento: no sustituirlo por una cadena vacía al reutilizar
+      // la autorización común, porque la categoría también puede resolverse desde el ID.
+      return p is map && data is map && canStaffReadCategory(p, id, data);
     }
-    function canListSensitiveStaffRecords(p, data) {
-      return canReadSensitiveStaffRecord(p, data);
+    function canListSensitiveStaffRecords(p, id, data) {
+      return canReadSensitiveStaffRecord(p, id, data);
     }
     function playerCanReadAttendance(p, data) {
       let playerId = p.get('jugadoraId', '');
@@ -376,8 +377,8 @@ service cloud.firestore {
     match /torito_lesiones/{id} {
       // Datos sensibles: una única evaluación del perfil y autorización por categoría.
       // La función también excluye expresamente a las jugadoras.
-      allow get: if canReadSensitiveStaffRecord(profileData(), resource.data);
-      allow list: if canListSensitiveStaffRecords(profileData(), resource.data);
+      allow get: if canReadSensitiveStaffRecord(profileData(), id, resource.data);
+      allow list: if canListSensitiveStaffRecords(profileData(), id, resource.data);
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
@@ -510,8 +511,8 @@ service cloud.firestore {
     match /torito_psicologia/{id} {
       // Información sensible: una única evaluación del perfil y autorización por categoría.
       // La función también excluye expresamente a las jugadoras.
-      allow get: if canReadSensitiveStaffRecord(profileData(), resource.data);
-      allow list: if canListSensitiveStaffRecords(profileData(), resource.data);
+      allow get: if canReadSensitiveStaffRecord(profileData(), id, resource.data);
+      allow list: if canListSensitiveStaffRecords(profileData(), id, resource.data);
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id);
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
