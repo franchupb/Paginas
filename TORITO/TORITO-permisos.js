@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const LOGIN_URL = "TORITO-Loing.html";
+  const LOGIN_URL = "TORITO-Login.html";
   const INICIO_URL = "TORITO-Pagina Principal.html";
   const normalizar = value => String(value ?? "")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
