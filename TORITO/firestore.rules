@@ -26,6 +26,16 @@ service cloud.firestore {
       return signedIn() && exists(profilePath(request.auth.uid)) &&
         activeProfile(profileData());
     }
+    function staffProfile(p) {
+      let role = p.get('rol', p.get('tipo', ''));
+      return activeProfile(p) && role is string &&
+        role.lower().trim() in [
+          'admin', 'administrador', 'superadmin', 'super admin',
+          'editor', 'editora', 'coordinador', 'coordinadora',
+          'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
+          'entrenadora', 'preparadorfisico', 'preparador'
+        ];
+    }
     function canonicalCategory(value) {
       return value is string ? (
         value in ['Sub 10', 'Sub10', 'sub10', 'sub 10', 'SUB 10'] ? 'Sub 10' :
@@ -38,10 +48,11 @@ service cloud.firestore {
     function profileHasCategory(p, value) {
       let canonical = canonicalCategory(value);
       let categories = p.get('categorias', p.get('categoria', []));
-      return canonical != '' && (
-        (categories is list && categories.hasAny([canonical])) ||
-        (categories is string && canonicalCategory(categories) == canonical)
-      );
+      let role = p.get('rol', p.get('tipo', ''));
+      let assigned = (categories is list && categories.hasAny([canonical])) ||
+        (categories is string && canonicalCategory(categories) == canonical);
+      return canonical != '' && assigned &&
+        (role != 'coordinadora' || canonical == 'Primera');
     }
     function defaultCanEditRole(p) {
       return p.get('rol', p.get('tipo', '')) in [
@@ -59,7 +70,7 @@ service cloud.firestore {
       return role is string && role.lower().trim() in ['jugadora', 'jugador'];
     }
     function staffCanReadPrivateRecords(p) {
-      return activeProfile(p) && !playerProfile(p);
+      return staffProfile(p) && !playerProfile(p);
     }
     function staffCanManageLive(p) {
       return activeProfile(p) && !playerProfile(p) &&
@@ -67,12 +78,15 @@ service cloud.firestore {
     }
     function canDeleteProfile(p) {
       return p.get('puedeEliminar',
-        p.get('permisos', {}).get('puedeEliminar', false)) == true;
+        p.get('permisos', {}).get('puedeEliminar',
+          staffProfile(p) && !adminProfile(p))) == true;
     }
     function canManageUsers(p) {
-      return activeProfile(p) &&
+      let role = p.get('rol', p.get('tipo', ''));
+      return staffProfile(p) &&
         p.get('puedeGestionarUsuarios',
-          p.get('permisos', {}).get('puedeGestionarUsuarios', false)) == true;
+          p.get('permisos', {}).get('puedeGestionarUsuarios',
+            adminProfile(p) || role == 'coordinadora')) == true;
     }
     function primeraOnlyProfile(p) {
       let categories = p.get('categorias', p.get('categoria', []));
@@ -155,7 +169,7 @@ service cloud.firestore {
       );
     }
     function createCategoryAllowed(p, id, data) {
-      return activeProfile(p) && (
+      return staffProfile(p) && (
         adminProfile(p) ||
         (canEditProfile(p) && categoryFieldsWritable(p, data) &&
           (!isCategoryScopedId(id) ||
@@ -163,7 +177,7 @@ service cloud.firestore {
       );
     }
     function updateCategoryAllowed(p, id) {
-      return activeProfile(p) && (
+      return staffProfile(p) && (
         adminProfile(p) ||
         (canEditProfile(p) &&
           categoryFieldsWritable(p, resource.data) &&
@@ -175,7 +189,7 @@ service cloud.firestore {
       );
     }
     function deleteCategoryAllowed(p, data) {
-      return activeProfile(p) && (
+      return staffProfile(p) && (
         adminProfile(p) ||
         (canDeleteProfile(p) && categoryFieldsWritable(p, data))
       );
@@ -221,24 +235,23 @@ service cloud.firestore {
     }
     function canListLibrary(data) {
       let p = profileData();
-      let categories = p.get('categorias', []);
-      return activeProfile(p) && (
+      let category = data is map ? data.get('categoria', '') : '';
+      return activeProfile(p) && data is map && (
         adminProfile(p) ||
-        (data is map && data.get('categoria', '') == 'Todas') ||
-        (data is map && categories is list &&
-          data.categoria is string && data.categoria in categories)
+        (category == 'Todas' && staffProfile(p)) ||
+        profileHasCategory(p, category)
       );
     }
     function canCreateLibrary() {
       let p = profileData();
-      return activeProfile(p) && (
+      return staffProfile(p) && (
         adminProfile(p) ||
         (canEditProfile(p) && profileHasCategory(p, request.resource.data.get('categoria', '')))
       );
     }
     function canUpdateLibrary() {
       let p = profileData();
-      return activeProfile(p) && (
+      return staffProfile(p) && (
         adminProfile(p) ||
         (canEditProfile(p) &&
           profileHasCategory(p, resource.data.get('categoria', '')) &&
@@ -248,7 +261,7 @@ service cloud.firestore {
     }
     function canDeleteLibrary() {
       let p = profileData();
-      return activeProfile(p) && (
+      return staffProfile(p) && (
         adminProfile(p) ||
         (canDeleteProfile(p) && profileHasCategory(p, resource.data.get('categoria', '')))
       );
@@ -297,12 +310,22 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_asistenciaTORITO/{id} {
-      // La asistencia es información individual: solo cuerpo técnico y administración.
-      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
-      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      // Personal autorizado: gestión completa dentro de sus categorías.
+      // Jugadora: lectura individual únicamente; el cliente debe consultar con jugadoraId == su ID.
+      allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data) ||
+        (activeUser() && playerProfile(profileData()) &&
+          resource.data.get('jugadoraId', '') == profileData().get('jugadoraId', '') &&
+          profileData().get('jugadoraId', '') != '' &&
+          profileHasCategory(profileData(), resource.data.get('categoria', '')));
+      allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data) ||
+        (activeUser() && playerProfile(profileData()) &&
+          resource.data.get('jugadoraId', '') == profileData().get('jugadoraId', '') &&
+          profileData().get('jugadoraId', '') != '' &&
+          profileHasCategory(profileData(), resource.data.get('categoria', '')));
+      allow create, update, delete: if staffCanReadPrivateRecords(profileData()) &&
+        (request.method == 'create' ? canCreateCategoryDocument(id) :
+         request.method == 'update' ? canUpdateCategoryDocument(id) && syncRevisionTransition() :
+         canDeleteCategoryDocument(resource.data));
     }
     match /torito_configuracionAsistenciaTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
@@ -312,12 +335,12 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
-      // Expedientes de salud: nunca accesibles desde cuentas de jugadora.
+      // Solo personal autorizado de la categoría. No se infieren diagnósticos ni altas.
       allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
       allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
+      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id) && syncRevisionTransition();
+      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
     match /torito_testeos_torito/{id} {
       // Resultados individuales de evaluación: acceso exclusivo del cuerpo técnico.
@@ -441,19 +464,16 @@ service cloud.firestore {
         canDeleteLibrary();
     }
     match /torito_video_analisis/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      // Vídeo Análisis es exclusivo de administradores, también en acceso directo a Firestore.
+      allow get, list, create, update, delete: if isAdmin();
     }
     match /torito_psicologia/{id} {
-      // Información psicológica: solo personal autorizado, nunca cuentas de jugadora.
+      // Información sensible: personal autorizado únicamente, en su categoría.
       allow get: if staffCanReadPrivateRecords(profileData()) && canGetCategoryDocument(id, resource.data);
       allow list: if staffCanReadPrivateRecords(profileData()) && canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
+      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
+      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
     match /informes_partidos/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
@@ -490,8 +510,7 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_configuracion_temporadaTORITO/{id} {
-      allow read: if activeUser();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
     match /torito_plantel/{id} {
       allow read, write: if isAdmin();
@@ -506,11 +525,12 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
     match /torito_multimedia_archivos/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
-      allow list: if canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
-      allow delete: if canDeleteCategoryDocument(resource.data);
+      // Multimedia es exclusivo del personal; el USB/SSD no amplía permisos de nube.
+      allow get, list: if staffCanReadPrivateRecords(profileData()) &&
+        (canGetCategoryDocument(id, resource.data) || canListCategoryDocument(resource.data));
+      allow create: if staffCanReadPrivateRecords(profileData()) && canCreateCategoryDocument(id);
+      allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
+      allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
     match /{document=**} {
       allow read, write: if false;
