@@ -84,7 +84,9 @@ service cloud.firestore {
         role.lower().trim() in ['jugadora', 'jugador'];
     }
     function staffCanReadPrivateRecords(p) {
-      return staffProfile(p) && !playerProfile(p);
+      // staffProfile ya usa una lista positiva de roles de personal y excluye jugadoras.
+      // Evitamos una segunda evaluación de rol que no aporta autorización adicional.
+      return staffProfile(p);
     }
     function staffCanManageLive(p) {
       return staffProfile(p) && !playerProfile(p) &&
