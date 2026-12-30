@@ -258,9 +258,8 @@ service cloud.firestore {
     // Psicología y Lesiones: solo personal activo, en su categoría.
     // profileHasCategory limita automáticamente a coordinadoras a Primera.
     function canReadSensitiveStaffRecord(p, data) {
-      return p is map && data is map && staffCanReadPrivateRecords(p) &&
-        (adminProfile(p) ||
-          profileHasCategory(p, data.get('categoria', data.get('division', ''))));
+      // Reutiliza la autorización de lectura por categoría ya ejercitada por el resto de colecciones.
+      return p is map && data is map && canStaffReadCategory(p, '', data);
     }
     function canListSensitiveStaffRecords(p, data) {
       return canReadSensitiveStaffRecord(p, data);
