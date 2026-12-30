@@ -40,6 +40,10 @@ before(async () => {
       activo: true, usuario: "coordinador", rol: "coordinadora",
       categorias: ["Primera"], puedeEliminar: false
     });
+    await setDoc(doc(db, "usuarios", "coordinator-multi-uid"), {
+      activo: true, usuario: "coordinador-multi", rol: "coordinadora",
+      categorias: ["Primera", "Sub 14"], puedeEditar: true, puedeEliminar: true
+    });
     await setDoc(doc(db, "usuarios", "player-uid"), {
       activo: true, usuario: "jugadora", nombre: "Jugadora Primera", rol: "jugadora",
       jugadora: "Jugadora Primera", jugadoraId: "jugadora-primera",
@@ -69,6 +73,9 @@ before(async () => {
     });
     await setDoc(doc(db, "torito_jugadoras", "jugadora-delete-coach"), {
       nombre: "Borrado cuerpo técnico", categoria: "Primera"
+    });
+    await setDoc(doc(db, "torito_jugadoras", "jugadora-delete-coordinator-default"), {
+      nombre: "Borrado coordinadora", categoria: "Primera"
     });
     await setDoc(doc(db, "torito_jugadoras", "jugadora-sub14"), {
       nombre: "Sub 14", categoria: "Sub 14", division: "Sub 14"
@@ -140,6 +147,22 @@ test("Liana puede consultar Primera por el campo canónico categoria", async () 
   const snap = await assertSucceeds(getDocs(q));
   assert.equal(snap.size, 1);
   assert.equal(snap.docs[0].id, "jugadora-primera");
+});
+
+test("coordinadora queda limitada a Primera incluso si su perfil contiene otras categorías", async () => {
+  const db = env.authenticatedContext("coordinator-multi-uid").firestore();
+  await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
+  await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
+  await assertFails(getDoc(doc(db, "torito_planificacion_categoriasTORITO", "sub14")));
+  await assertSucceeds(updateDoc(doc(db, "torito_planificacion_categoriasTORITO", "primera"), {
+    datos: { semanaCoordinadora: true }, _syncRevision: 1
+  }));
+});
+
+test("coordinadora conserva borrado y gestión por rol aunque el perfil tenga un false heredado", async () => {
+  const db = env.authenticatedContext("coordinator-default-uid").firestore();
+  await assertSucceeds(deleteDoc(doc(db, "torito_jugadoras", "jugadora-delete-coordinator-default")));
+  await assertSucceeds(getDoc(doc(db, "usuarios", "staff-primera-uid")));
 });
 
 test("Liana no puede consultar ni leer documentos de Sub 14", async () => {
