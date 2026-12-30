@@ -119,7 +119,7 @@ after(async () => {
 test("Fran administrador puede consultar jugadoras de todas las categorías", async () => {
   const db = env.authenticatedContext("admin-uid").firestore();
   const snap = await assertSucceeds(getDocs(collection(db, "torito_jugadoras")));
-  assert.equal(snap.size, 3);
+  assert.equal(snap.size, 2);
 });
 
 test("Liana puede consultar Primera por el campo canónico categoria", async () => {
@@ -246,7 +246,7 @@ test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14
   }
   await assertFails(getDoc(doc(db, "torito_video_analisis", "video-primera")));
   await assertSucceeds(getDoc(doc(db, "torito_psicologia", "psico-primera")));
-  await assertSucceeds(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
+  await assertFails(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
   for (const [collectionName, id] of [
     ["torito_plantel", "jugadoras"],
     ["torito_planificacionTORITO", "principal"],
@@ -460,8 +460,9 @@ test("las jugadoras no pueden leer datos privados de otras jugadoras ni listados
   await assertSucceeds(getDoc(doc(db, "torito_jugadoras", "jugadora-primera")));
   await assertFails(getDoc(doc(db, "torito_jugadoras", "jugadora-sub14")));
   await assertFails(getDocs(collection(db, "torito_jugadoras")));
-  await assertFails(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-primera")));
+  await assertSucceeds(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-primera")));
   await assertFails(getDocs(collection(db, "torito_asistenciaTORITO")));
+  await assertFails(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-otra")));
   await assertFails(getDoc(doc(db, "torito_lesiones", "lesion-primera")));
   await assertFails(getDocs(collection(db, "torito_lesiones")));
   await assertFails(getDoc(doc(db, "torito_testeos_torito", "Primera_2026-12")));
