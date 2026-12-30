@@ -509,12 +509,14 @@ service cloud.firestore {
       allow get, list, create, update, delete: if isAdmin();
     }
     match /torito_psicologia/{id} {
-      // Reutiliza primero las reglas de lectura por categoría ya ejercitadas en el resto
-      // de colecciones; exige además un perfil activo de personal para excluir jugadoras.
-      allow get: if canGetCategoryDocument(id, resource.data) &&
-        staffProfile(profileData());
-      allow list: if canListCategoryDocument(resource.data) &&
-        staffProfile(profileData());
+      // Lectura sensible: perfil activo de personal y categoría explícita del documento.
+      // No usa el fallback por ID, que no corresponde a estos registros.
+      allow get: if staffProfile(profileData()) &&
+        (adminProfile(profileData()) ||
+          profileHasCategory(profileData(), resource.data.get('categoria', '')));
+      allow list: if staffProfile(profileData()) &&
+        (adminProfile(profileData()) ||
+          profileHasCategory(profileData(), resource.data.get('categoria', '')));
       allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
       allow update: if canStaffUpdateCategory(profileData(), id);
       allow delete: if canStaffDeleteCategory(profileData(), resource.data);
