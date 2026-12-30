@@ -287,7 +287,9 @@ test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14
   }
   await assertFails(getDoc(doc(db, "torito_video_analisis", "video-primera")));
   await assertSucceeds(getDoc(doc(db, "torito_psicologia", "psico-primera")));
-  await assertFails(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
+  // Planificación consulta este documento: el personal activo puede leerlo, pero solo admin escribe.
+  await assertSucceeds(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
+  await assertFails(updateDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: { temporada: 2027 } }));
   for (const [collectionName, id] of [
     ["torito_plantel", "jugadoras"],
     ["torito_planificacionTORITO", "principal"],
