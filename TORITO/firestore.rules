@@ -79,8 +79,9 @@ service cloud.firestore {
       );
     }
     function playerProfile(p) {
-      let role = p.get('rol', p.get('tipo', ''));
-      return role is string && role.lower().trim() in ['jugadora', 'jugador'];
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      return p is map && role is string &&
+        role.lower().trim() in ['jugadora', 'jugador'];
     }
     function staffCanReadPrivateRecords(p) {
       return staffProfile(p) && !playerProfile(p);
@@ -180,9 +181,9 @@ service cloud.firestore {
       );
     }
     function getCategoryAllowed(p, id, data) {
-      return activeProfile(p) && (
+      return p is map && data is map && activeProfile(p) && (
         adminProfile(p) ||
-        (data is map && hasCategoryField(data) &&
+        (hasCategoryField(data) &&
           profileHasCategory(p, data.get('categoria', ''))) ||
         (!hasCategoryField(data) &&
           profileHasCategory(p, categoryIdCategory(id)))
@@ -237,7 +238,8 @@ service cloud.firestore {
       return signedIn() && deleteCategoryAllowed(profileData(), data);
     }
     function canStaffReadCategory(p, id, data) {
-      return staffCanReadPrivateRecords(p) && getCategoryAllowed(p, id, data);
+      return p is map && data is map &&
+        staffCanReadPrivateRecords(p) && getCategoryAllowed(p, id, data);
     }
     function canStaffListCategory(p, data) {
       return staffCanReadPrivateRecords(p) && listCategoryAllowed(p, data);
