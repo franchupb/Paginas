@@ -23,7 +23,7 @@ export const db = getFirestore(app);
 
 export function normalizarUsuarioTORITO(usuario) {
   return String(usuario || "").normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
 }
 
