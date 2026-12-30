@@ -373,12 +373,13 @@ service cloud.firestore {
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
-      // Solo personal autorizado de la categoría. No se infieren diagnósticos ni altas.
-      allow get: if activeUser() && canReadSensitiveStaffRecord(profileData(), resource.data);
-      allow list: if activeUser() && canListSensitiveStaffRecords(profileData(), resource.data);
-      allow create: if activeUser() && canStaffCreateCategory(profileData(), id, request.resource.data);
-      allow update: if activeUser() && canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
-      allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
+      // Solo personal activo autorizado en su categoría; las jugadoras no acceden.
+      // No se infieren diagnósticos ni altas.
+      allow get: if canStaffReadCategory(profileData(), id, resource.data);
+      allow list: if canStaffListCategory(profileData(), resource.data);
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id) && syncRevisionTransition();
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_testeos_torito/{id} {
       // Resultados individuales de evaluación: acceso exclusivo del cuerpo técnico.
@@ -506,12 +507,13 @@ service cloud.firestore {
       allow get, list, create, update, delete: if isAdmin();
     }
     match /torito_psicologia/{id} {
-      // Información sensible: personal autorizado únicamente, en su categoría.
-      allow get: if activeUser() && canReadSensitiveStaffRecord(profileData(), resource.data);
-      allow list: if activeUser() && canListSensitiveStaffRecords(profileData(), resource.data);
-      allow create: if activeUser() && canStaffCreateCategory(profileData(), id, request.resource.data);
-      allow update: if activeUser() && canStaffUpdateCategory(profileData(), id);
-      allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
+      // Información sensible: solo personal activo autorizado en su categoría.
+      // Los helpers canStaffReadCategory/canStaffListCategory excluyen expresamente a jugadoras.
+      allow get: if canStaffReadCategory(profileData(), id, resource.data);
+      allow list: if canStaffListCategory(profileData(), resource.data);
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id);
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /informes_partidos/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
