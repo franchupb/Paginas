@@ -87,7 +87,9 @@ def require_local_session(authorization: Optional[str]) -> str:
     try:
         from google.auth.transport.requests import Request
         from google.oauth2 import id_token
-        claims = id_token.verify_firebase_token(token, Request(), audience=PROJECT_ID)
+        claims = id_token.verify_firebase_token(
+            token, Request(), audience=PROJECT_ID, clock_skew_in_seconds=10
+        )
     except Exception as exc:
         # Diagnóstico local: nunca registrar ni devolver el token recibido.
         logging.getLogger("uvicorn.error").warning(
