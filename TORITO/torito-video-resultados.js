@@ -177,7 +177,7 @@ export function validateVideoAnalysisManifest(manifest, expectedAnalysisId) {
     const path = safeText(entry.path, 500);
     const parts = path.split("/");
     if (parts.length !== 3 || parts[0] !== "analisis" || parts[1] !== analysisId ||
-        parts.some(part => !part || part === "." || part === ".." || part.includes(":") || part.includes("\\\\"))) {
+        parts.some(part => !part || part === "." || part === ".." || part.includes(":") || part.includes("\\"))) {
       throw new Error("Ruta de archivo fuera del paquete.");
     }
     if (seen.has(path)) throw new Error("El paquete contiene rutas duplicadas.");
@@ -187,7 +187,7 @@ export function validateVideoAnalysisManifest(manifest, expectedAnalysisId) {
       throw new Error("El paquete contiene checksums o tamaños inválidos.");
     }
   }
-  if (!manifest.files.some(entry => entry.path === "analisis/" + analysisId + "/" + manifest.files.find(x => x.path === entry.path)?.path.split("/").at(-1) && entry.path.endsWith("/stats.json"))) {
+  if (!manifest.files.some(entry => entry.path === "analisis/" + analysisId + "/stats.json")) {
     throw new Error("El paquete no contiene stats.json.");
   }
   return manifest;
