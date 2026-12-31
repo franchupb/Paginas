@@ -251,6 +251,10 @@ if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.")
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
 const PITCH_REPLAY_CONTRACT=window.TORITO_PITCH_REPLAY||{schemaVersion:1,statisticsSchemaVersion:1,jobStatuses:["queued","processing","completed","failed","cancelled","interrupted"]};
+const PITCH_REPLAY_TRANSITIONS={queued:["processing","cancelled","failed","interrupted"],processing:["completed","failed","cancelled","interrupted"],completed:[],failed:[],cancelled:[],interrupted:[]};
+function validarContratoPitchReplay(payload){if(!payload||payload.schema_version!==PITCH_REPLAY_CONTRACT.schemaVersion)throw new Error("Versión de contrato Pitch Replay incompatible.");if(payload.status&&!PITCH_REPLAY_CONTRACT.jobStatuses.includes(payload.status))throw new Error("Estado Pitch Replay desconocido.");return payload;}
+function validarTransicionPitchReplay(anterior,nuevo){if(!PITCH_REPLAY_TRANSITIONS[anterior]?.includes(nuevo))throw new Error("Transición de trabajo no válida: "+anterior+" → "+nuevo);return true;}
+function validarStatsPitchReplay(stats){if(!stats||stats.schema_version!==PITCH_REPLAY_CONTRACT.statisticsSchemaVersion||!stats.source||typeof stats.source!=="object"||!stats.metrics||typeof stats.metrics!=="object"||!stats.raw_engine_stats||typeof stats.raw_engine_stats!=="object"||!Array.isArray(stats.limitations))throw new Error("stats.json no cumple el contrato Pitch Replay v1.");return stats;}
 const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY?.apiBaseUrl||window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
 let pitchReplayObjectUrl=null,pitchReplayJobId=null;
 let pitchReplayCalibrationPoints=[],pitchReplayCalibrationTime=0,pitchReplayCalibrationBase=null;
@@ -401,7 +405,7 @@ const formatoTiempo=seg=>{const s=Math.max(0,Math.floor(Number(seg)||0));return 
 const escapar=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estado=(mensaje,tipo="")=>{const e=$("estadoConexion");e.className="estado "+tipo;e.innerHTML='<span class="punto"></span><span>'+escapar(mensaje)+'</span>'};
 const fechaLegible=v=>{if(!v)return "Sin fecha";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("es-AR")};
-function rolPuedeEditar(p){return !!p&&(p.rol==="admin"||p.puedeEditar===true);}
+function rolPuedeEditar(p){return !!p&&String(p.rol||p.tipo||'').trim().toLowerCase()==='admin';}
 function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(permisos.rol!=="admin"&&!permisos.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria())))throw new Error("Tu perfil no tiene acceso a esta categoría.");if(!puedeEditar)throw new Error("Tu perfil tiene acceso de solo lectura en vídeo análisis.");}
 function nombreJugadorAnalisis(j){return String(j.nombre||j.nombreCompleto||j.nombre_completo||[j.nombres,j.apellido||j.apellidos].filter(Boolean).join(" ")||"").trim();}
 function categoriaJugadorAnalisis(j){return j.categoria||j.division||j.categoría||j.category||j.divisionNombre||"";}
