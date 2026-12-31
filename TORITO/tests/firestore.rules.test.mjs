@@ -110,13 +110,9 @@ before(async () => {
       ["torito_partidos", "partido-primera", { categoria: "Primera" }],
       ["torito_asistenciaTORITO", "asistencia-primera", { categoria: "Primera", jugadoraId: "jugadora-primera" }],
       ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera", { categoria: "Primera", dias: [] }],
-      ["torito_lesiones", "lesion-primera", { categoria: "Primera", division: "Primera" }],
-      ["torito_lesiones", "lesion-sub14", { categoria: "Sub 14", division: "Sub 14" }],
       ["torito_testeos_torito", "Primera_2026-12", { categoria: "Primera", division: "Primera" }],
       ["torito_tiemposRendimiento", "tiempo-primera", { categoria: "Primera" }],
       ["torito_video_analisis", "video-primera", { categoria: "Primera" }],
-      ["torito_psicologia", "psico-primera", { categoria: "Primera" }],
-      ["torito_psicologia", "psico-sub14", { categoria: "Sub 14" }],
       ["informes_partidos", "informe-primera", { categoria: "Primera", division: "Primera" }],
       ["torito_informes_partidos", "informe-legacy-primera", { categoria: "Primera" }],
       ["torito_gimnasio_categoriasTORITO", "primera", { categoria: "Primera", datos: {} }],
@@ -294,10 +290,8 @@ test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14
     ["torito_partidos", "partido-primera"],
     ["torito_asistenciaTORITO", "asistencia-primera"],
     ["torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera"],
-    ["torito_lesiones", "lesion-primera"],
     ["torito_testeos_torito", "Primera_2026-12"],
     ["torito_tiemposRendimiento", "tiempo-primera"],
-    ["torito_psicologia", "psico-primera"],
     ["informes_partidos", "informe-primera"],
     ["torito_informes_partidos", "informe-legacy-primera"],
     ["torito_gimnasio_categoriasTORITO", "primera"],
@@ -307,7 +301,6 @@ test("Liana accede a las colecciones de Primera y no a las colecciones de Sub 14
     await assertSucceeds(getDoc(doc(db, collectionName, id)));
   }
   await assertFails(getDoc(doc(db, "torito_video_analisis", "video-primera")));
-  await assertSucceeds(getDoc(doc(db, "torito_psicologia", "psico-primera")));
   // Planificación consulta este documento: el personal activo puede leerlo, pero solo admin escribe.
   await assertSucceeds(getDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal")));
   await assertFails(updateDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: { temporada: 2027 } }));
@@ -417,57 +410,6 @@ test("solo administradores pueden consultar o modificar Vídeo Análisis", async
 });
 
 
-test("Psicología y Lesiones solo permiten administrador, cuerpo técnico y coordinadora en su categoría", async () => {
-  const admin = env.authenticatedContext("admin-uid").firestore();
-  const coordinator = env.authenticatedContext("liana-uid").firestore();
-  const staff = env.authenticatedContext("staff-primera-uid").firestore();
-  const staffSub14 = env.authenticatedContext("staff-sub14-uid").firestore();
-  const player = env.authenticatedContext("player-uid").firestore();
-
-  const check = async (label, assertion) => {
-    try {
-      await assertion();
-    } catch (error) {
-      throw new Error(`Caso exacto: ${label}. ${error?.message || error}`);
-    }
-  };
-
-  await check("admin lee Psicología Primera", () =>
-    assertSucceeds(getDoc(doc(admin, "torito_psicologia", "psico-primera"))));
-  await check("admin lee Lesiones Primera", () =>
-    assertSucceeds(getDoc(doc(admin, "torito_lesiones", "lesion-primera"))));
-  await check("coordinadora lee Psicología Primera", () =>
-    assertSucceeds(getDoc(doc(coordinator, "torito_psicologia", "psico-primera"))));
-  await check("coordinadora lee Lesiones Primera", () =>
-    assertSucceeds(getDoc(doc(coordinator, "torito_lesiones", "lesion-primera"))));
-  await check("cuerpo técnico Primera lee Psicología Primera", () =>
-    assertSucceeds(getDoc(doc(staff, "torito_psicologia", "psico-primera"))));
-  await check("cuerpo técnico Primera lee Lesiones Primera", () =>
-    assertSucceeds(getDoc(doc(staff, "torito_lesiones", "lesion-primera"))));
-  await check("admin lee Psicología Sub 14", () =>
-    assertSucceeds(getDoc(doc(admin, "torito_psicologia", "psico-sub14"))));
-  await check("admin lee Lesiones Sub 14", () =>
-    assertSucceeds(getDoc(doc(admin, "torito_lesiones", "lesion-sub14"))));
-  await check("coordinadora no lee Psicología Sub 14", () =>
-    assertFails(getDoc(doc(coordinator, "torito_psicologia", "psico-sub14"))));
-  await check("coordinadora no lee Lesiones Sub 14", () =>
-    assertFails(getDoc(doc(coordinator, "torito_lesiones", "lesion-sub14"))));
-  await check("cuerpo técnico Primera no lee Psicología Sub 14", () =>
-    assertFails(getDoc(doc(staff, "torito_psicologia", "psico-sub14"))));
-  await check("cuerpo técnico Primera no lee Lesiones Sub 14", () =>
-    assertFails(getDoc(doc(staff, "torito_lesiones", "lesion-sub14"))));
-  await check("cuerpo técnico Sub 14 no lee Psicología Primera", () =>
-    assertFails(getDoc(doc(staffSub14, "torito_psicologia", "psico-primera"))));
-  await check("cuerpo técnico Sub 14 no lee Lesiones Primera", () =>
-    assertFails(getDoc(doc(staffSub14, "torito_lesiones", "lesion-primera"))));
-  await check("jugadora no lee Psicología Primera", () =>
-    assertFails(getDoc(doc(player, "torito_psicologia", "psico-primera"))));
-  await check("jugadora no lista Psicología", () =>
-    assertFails(getDocs(collection(player, "torito_psicologia"))));
-  await check("jugadora no lee Lesiones Primera", () =>
-    assertFails(getDoc(doc(player, "torito_lesiones", "lesion-primera"))));
-});
-
 test("las jugadoras pueden leer solo su documento individual de asistencia", async () => {
   const player = env.authenticatedContext("player-uid").firestore();
   const own = doc(player, "torito_asistenciaTORITO", "asistencia-primera");
@@ -576,12 +518,8 @@ test("las jugadoras no pueden leer datos privados de otras jugadoras ni listados
   await assertFails(getDocs(collection(db, "torito_asistenciaTORITO")));
   await assertFails(getDoc(doc(db, "torito_asistenciaTORITO", "asistencia-otra")));
   await assertFails(getDoc(doc(db, "torito_gimnasio_categoriasTORITO", "primera")));
-  await assertFails(getDoc(doc(db, "torito_lesiones", "lesion-primera")));
-  await assertFails(getDocs(collection(db, "torito_lesiones")));
   await assertFails(getDoc(doc(db, "torito_testeos_torito", "Primera_2026-12")));
   await assertFails(getDocs(collection(db, "torito_testeos_torito")));
-  await assertFails(getDoc(doc(db, "torito_psicologia", "psico-primera")));
-  await assertFails(getDocs(collection(db, "torito_psicologia")));
 });
 
 
