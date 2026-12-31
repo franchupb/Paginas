@@ -5,29 +5,19 @@ service firebase.storage {
     function profile() {
       return firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data;
     }
-    function activeProfile() { return signedIn() && profile().activo == true; }
-    function categoryAllowed(category) {
-      return activeProfile() && (
-        profile().rol == 'admin' ||
-        (profile().categorias is list && profile().categorias.hasAny([category])) ||
-        profile().categoria == category
-      );
+    function activeProfile() {
+      let p = profile();
+      return signedIn() && p is map && p.get('activo', false) == true;
     }
-    function canEdit(category) {
-      return categoryAllowed(category) && (
-        profile().rol == 'admin' || profile().puedeEditar == true ||
-        profile().rol in ['editor', 'coordinadora', 'coordinador', 'cuerpo_tecnico']
-      );
+    function isAdmin() {
+      let p = profile();
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      return activeProfile() && role is string &&
+        role.lower().trim() in ['admin', 'administrador', 'superadmin', 'super admin'];
     }
+    // El bucket torito-videos está reservado a Vídeo Análisis: acceso admin-only.
     match /torito-videos/{category}/{uid}/{fileName} {
-      allow read: if categoryAllowed(category);
-      allow create: if canEdit(category) && request.auth.uid == uid
-        && request.resource.size > 0
-        && request.resource.size <= 2 * 1024 * 1024 * 1024
-        && request.resource.contentType.matches('video/.*');
-      allow update: if false;
-      allow delete: if canEdit(category) &&
-        (request.auth.uid == uid || profile().rol == 'admin' || profile().puedeEliminar == true);
+      allow read, create, update, delete: if isAdmin();
     }
     match /{allPaths=**} { allow read, write: if false; }
   }

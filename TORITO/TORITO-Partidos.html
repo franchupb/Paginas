@@ -1792,9 +1792,9 @@ html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-pri
 
         <img
             class="logo-club"
-            src="TORITO-Logo TORITO.jpg"
+            src="TORITO - Logo.png"
             alt="Logo TORITO"
-            onerror="if(!this.dataset.intento){this.dataset.intento='1';this.src='TORITO-Logo TORITO.jpg'}else{this.style.display='none'}"
+            onerror="this.onerror=null;this.src='torito-apple-touch-icon.png'"
         >
 
         <div class="textos-club">
@@ -1882,7 +1882,7 @@ html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-pri
                     Planificación
                 </a>
 
-                <a href="biblioteca.html" data-ocultar-bianca>
+                <a href="TORITO-biblioteca.html" data-ocultar-bianca>
                     <span class="nav-punto" aria-hidden="true"></span>
                     Biblioteca de ejercicios
                 </a>
@@ -1961,7 +1961,7 @@ html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-pri
                     Tiempos
                 </a>
 
-                <a href="multimedia.html">
+                <a href="TORITO-multimedia.html">
                     <span class="nav-punto" aria-hidden="true"></span>
                     Multimedia
                 </a>
@@ -1971,7 +1971,7 @@ html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-pri
                     Encuestas
                 </a>
 
-                <a href="lesiones.html">
+                <a href="TORITO-lesiones.html">
                     <span class="nav-punto" aria-hidden="true"></span>
                     Lesiones
                 </a>
@@ -2219,9 +2219,9 @@ html[data-torito-tema="oscuro"] body .partido-ficha summary{color:var(--text-pri
                         <img
                             id="previewAdiur"
                             class="escudo-preview"
-                            src="TORITO-Logo TORITO.jpg"
+                            src="TORITO - Logo.png"
                             alt="Escudo de TORITO"
-                            onerror="this.onerror=null;this.src='TORITO-Logo TORITO.jpg';"
+                            onerror="this.onerror=null;this.src='torito-apple-touch-icon.png';"
                         >
 
                         <p class="escudo-fijo-aviso">
@@ -2669,7 +2669,7 @@ const ORDEN_COMPETICIONES = [
 ];
 
 const CLAVE_FIXTURE = "fixtureTORITO";
-const LOGO_TORITO_FIJO = "TORITO-Logo TORITO.jpg";
+const LOGO_TORITO_FIJO = "TORITO - Logo.png";
 
 /* =====================================================
    CLUBES Y ESCUDOS
@@ -2727,7 +2727,7 @@ function rutaImagen(nombre) {
 
     if (
         minusculas === "torito" ||
-        minusculas === "TORITO-Logo TORITO.jpg" ||
+        minusculas === "TORITO - Logo.png" ||
         minusculas === "logo torito.png" ||
         minusculas === "logo torito.jpeg"
     ) {
@@ -3368,7 +3368,7 @@ function abrirModal(id = null) {
 
     previewAdiur.onerror = function() {
         this.onerror = null;
-        this.src = "TORITO-Logo TORITO.jpg";
+        this.src = "TORITO - Logo.png";
     };
 
     previewAdiur.src = LOGO_TORITO_FIJO;
@@ -3711,7 +3711,7 @@ function construirEscudo(src, nombre, esAdiur = false) {
                 class="escudo-mini"
                 src="${rutaSegura}"
                 alt="${altSeguro}"
-                onerror="this.onerror=null;this.src='TORITO-Logo TORITO.jpg';"
+                onerror="this.onerror=null;this.src='TORITO - Logo.png';"
             >
         `;
     }

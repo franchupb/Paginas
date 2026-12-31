@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const LOGIN_URL = "TORITO-Loing.html";
+  const LOGIN_URL = "TORITO-Login.html";
   const INICIO_URL = "TORITO-Pagina Principal.html";
   const normalizar = value => String(value ?? "")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -358,6 +358,17 @@
     if (!configActiva) return;
     const pagina = paginaActual();
     const paginaVideoAnalisis = "torito-video-analisis.html";
+    const paginasSoloPersonal = new Set(["torito-psicologia.html", "torito-multimedia.html"]);
+    if (configActiva.rol === "jugadora" && paginasSoloPersonal.has(pagina)) {
+      accesoPaginaDenegado = true;
+      mostrarErrorInicializacion(new Error("Sección reservada al personal autorizado."), "Acceso restringido", "Esta sección contiene información de uso exclusivo del cuerpo técnico.", { href: INICIO_URL, texto: "Volver al inicio" });
+      return false;
+    }
+    if (pagina === "torito-configuracion.html" && configActiva.rol !== "admin") {
+      accesoPaginaDenegado = true;
+      mostrarErrorInicializacion(new Error("Configuración está reservada a administradores."), "Acceso restringido", "La sección Configuración está disponible únicamente para administradores.", { href: INICIO_URL, texto: "Volver al inicio" });
+      return false;
+    }
     if (configActiva.rol !== "admin") {
       document.querySelectorAll("a[href]").forEach(enlace => {
         const archivo = (enlace.getAttribute("href") || "").split(/[?#]/)[0].split("/").pop().toLowerCase();
@@ -514,7 +525,7 @@
           const roles = {
             admin: "admin", administrador: "admin", superadmin: "admin",
             editor: "editor", editora: "editor",
-            coordinador: "editor", coordinadora: "editor",
+            coordinador: "cuerpo_tecnico", coordinadora: "coordinadora",
             cuerpotecnico: "cuerpo_tecnico", tecnico: "cuerpo_tecnico",
             tecnica: "cuerpo_tecnico", entrenador: "cuerpo_tecnico",
             entrenadora: "cuerpo_tecnico", preparadorfisico: "cuerpo_tecnico",
@@ -525,6 +536,9 @@
           let categorias = perfil.categorias ?? perfil.categoria ?? [];
           if (!Array.isArray(categorias)) categorias = categorias ? [categorias] : [];
           categorias = categorias.map(normalizarDivision).filter(Boolean);
+          // Coordinación siempre queda limitada a Primera, incluso si el perfil remoto
+          // contiene por error categorías adicionales.
+          if (rol === "coordinadora") categorias = categorias.includes("Primera") ? ["Primera"] : [];
           const todasLasCategorias = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
           const permisosAnidados = perfil.permisos && typeof perfil.permisos === "object" ? perfil.permisos : {};
           const permiso = (clave, valorPredeterminado) => {
@@ -545,22 +559,11 @@
               categorias: rol === "admin" ? todasLasCategorias : categorias,
               jugadora: String(perfil.jugadora || (rol === "jugadora" ? nombre : "")).trim() || null,
               jugadoraId: String(perfil.jugadoraId || perfil.idJugadora || "").trim() || null,
-              puedeGestionarUsuarios: permiso("puedeGestionarUsuarios", rol === "admin"),
-              puedeEditar: permiso("puedeEditar", ["admin", "editor", "cuerpo_tecnico"].includes(rol)),
-              puedeEliminar: permiso("puedeEliminar", rol === "admin"),
+              puedeGestionarUsuarios: ["admin", "coordinadora"].includes(rol) || permiso("puedeGestionarUsuarios", false),
+              puedeEditar: ["admin", "coordinadora", "cuerpo_tecnico"].includes(rol) || permiso("puedeEditar", rol === "editor"),
+              puedeEliminar: ["admin", "coordinadora"].includes(rol) || permiso("puedeEliminar", false),
               paginasPermitidas: paginas ? paginas.map(String).map(x => x.trim()).filter(Boolean) : null
             };
-          }
-
-          // Liana es coordinadora con los permisos definidos en Firestore.
-          // No se elevan sus categorías: conserva exclusivamente las asignadas al perfil.
-          // Los permisos de edición, eliminación y gestión se leen de sus campos explícitos.
-          if (base && normalizar(identidad) === "liana") {
-            base.rol = "editor"; // Rol interno de interfaz; el perfil de Firestore sigue siendo "coordinadora".
-            base.puedeEditar = permiso("puedeEditar", true);
-            base.puedeEliminar = permiso("puedeEliminar", false);
-            base.puedeGestionarUsuarios = permiso("puedeGestionarUsuarios", false);
-            base.paginasPermitidas = null;
           }
 
           if (!base || perfil.activo !== true) {

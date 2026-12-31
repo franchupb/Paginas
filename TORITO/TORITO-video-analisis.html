@@ -90,12 +90,13 @@
 <p class="subtexto">Pausá el partido en un plano general y marcá las cuatro esquinas visibles del campo en este orden: izquierda-lejana, derecha-lejana, izquierda-cercana, derecha-cercana. El motor toma como referencia un campo de 105 × 68 m y obtiene los FPS reales del archivo en el servidor.</p>
 <div class="campo oculto" id="pitchReplayCalibrationWrap" style="margin-top:10px"><canvas id="pitchReplayCalibrationCanvas" style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#111;border-radius:10px;touch-action:manipulation"></canvas><p class="subtexto" id="pitchReplayCalibrationStatus">Esperando puntos de calibración.</p></div>
 <div class="form-grid" style="margin-top:10px"><div class="campo full"><label for="pitchCalibrationFile">O CARGAR CALIBRATION.JSON EXISTENTE</label><input id="pitchCalibrationFile" type="file" accept=".json,application/json"><small>Opcional si ya generaste un JSON con la herramienta oficial de Pitch Replay. Si marcás los cuatro puntos arriba, se usa la calibración web.</small></div></div>
-<div class="acciones" style="margin-top:10px"><button class="btn btn-primary" id="btnRunPitchReplay" type="button">Procesar con Pitch Replay</button><span class="subtexto" id="pitchReplayEstado" role="status">Seleccioná un video propio de Firebase para habilitar el análisis.</span></div>
-<div id="pitchReplayResultados" class="oculto" style="margin-top:14px">
+<div class="acciones" style="margin-top:10px"><button class="btn btn-primary" id="btnRunPitchReplay" type="button">Procesar con Pitch Replay</button><button class="btn" id="btnCancelarPitchReplay" type="button" disabled>Cancelar trabajo</button><button class="btn" id="btnListarPitchReplay" type="button">Trabajos locales</button><span class="subtexto" id="pitchReplayEstado" role="status">Seleccioná un video propio de Firebase para habilitar el análisis.</span></div>
+<div id="pitchReplayTrabajos" class="vacio oculto" style="margin-top:10px" aria-live="polite"></div><div id="pitchReplayResultados" class="oculto" style="margin-top:14px">
 <div class="campo"><label>REPLAY TÁCTICO GENERADO</label><video id="pitchReplayVideo" controls playsinline style="width:100%;max-height:440px;background:#111;border-radius:12px"></video></div>
 <div class="campo" style="margin-top:12px"><label>ESTADÍSTICAS DEL MOTOR</label><pre id="pitchReplayStats" style="white-space:pre-wrap;overflow:auto;max-height:360px;padding:12px;background:var(--gris);border:1px solid var(--borde);border-radius:10px;font:12px/1.5 ui-monospace,monospace"></pre></div>
 <p class="subtexto" id="pitchReplayLimitaciones"></p>
-<div class="acciones" style="margin-top:12px"><button class="btn btn-primary" id="btnGenerarInformeIA" type="button">✦ Generar informe táctico local</button><span class="subtexto" id="pitchReplayIAEstado" role="status">El informe se genera localmente; opcionalmente puede usar un modelo Ollama instalado en esta computadora.</span></div>
+<div class="acciones" style="margin-top:12px"><button class="btn btn-primary" id="btnGenerarInformeIA" type="button">✦ Generar informe táctico local</button><button class="btn" id="btnExportarPaqueteAnalisis" type="button">Exportar paquete a USB/SSD</button><button class="btn" id="btnRevisarPaqueteAnalisis" type="button">Re-vincular paquete USB/SSD</button><span class="subtexto" id="pitchReplayIAEstado" role="status">El informe se genera localmente; opcionalmente puede usar un modelo Ollama instalado en esta computadora.</span></div>
+<p id="pitchReplayPackageStatus" role="status" style="font-size:12px;margin:8px 0">El estado del paquete se recupera desde Firestore al seleccionar una categoría.</p>
 <section id="pitchReplayIAResultado" class="oculto" style="margin-top:12px"><div class="seccion-titulo"><div><h3>Informe táctico automático local</h3><p class="subtexto" id="pitchReplayIAModelo"></p></div></div><div id="pitchReplayIAContenido" style="white-space:pre-wrap;line-height:1.65;font-size:12px;padding:14px;border:1px solid var(--borde);border-radius:10px;background:#fff"></div><p class="subtexto">Informe orientativo basado en las estadísticas disponibles. Revisá cada interpretación con el video y el criterio del cuerpo técnico.</p></section>
 </div>
 </div>
@@ -242,6 +243,7 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12
 import { getFirestore, collection, onSnapshot, query, where, or, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { normalizeVideoAnalysisV1, writePackageToDirectory, importVideoAnalysisPackage, restoreVideoAnalysisExportState } from "./torito-video-resultados.js?v=1";
 
 const firebaseConfig={apiKey:"AIzaSyCsOaJVo8P5reZvfp7vjBkhkP79C_mEO94",authDomain:"torito-56078.firebaseapp.com",projectId:"torito-56078",storageBucket:"torito-56078.firebasestorage.app",messagingSenderId:"497702302753",appId:"1:497702302753:web:04d419e13ded4b59371f60",measurementId:"G-32VFQHWP5Y"};
 const app=getApps().find(a=>a.name==="torito-auth")||initializeApp(firebaseConfig,"torito-auth");
@@ -250,10 +252,15 @@ const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_REA
 if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
-const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
-let pitchReplayObjectUrl=null,pitchReplayJobId=null;
+const PITCH_REPLAY_CONTRACT=window.TORITO_PITCH_REPLAY||{schemaVersion:1,statisticsSchemaVersion:1,jobStatuses:["queued","processing","completed","failed","cancelled","interrupted"]};
+const PITCH_REPLAY_TRANSITIONS={queued:["processing","completed","cancelled","failed","interrupted"],processing:["completed","failed","cancelled","interrupted"],completed:[],failed:[],cancelled:[],interrupted:[]};
+function validarContratoPitchReplay(payload){if(!payload||payload.schema_version!==PITCH_REPLAY_CONTRACT.schemaVersion)throw new Error("Versión de contrato Pitch Replay incompatible.");if(payload.status&&!PITCH_REPLAY_CONTRACT.jobStatuses.includes(payload.status))throw new Error("Estado Pitch Replay desconocido.");return payload;}
+function validarTransicionPitchReplay(anterior,nuevo){if(!PITCH_REPLAY_TRANSITIONS[anterior]?.includes(nuevo))throw new Error("Transición de trabajo no válida: "+anterior+" → "+nuevo);return true;}
+function validarStatsPitchReplay(stats){if(!stats||stats.schema_version!==PITCH_REPLAY_CONTRACT.statisticsSchemaVersion||!stats.source||typeof stats.source!=="object"||!stats.metrics||typeof stats.metrics!=="object"||!stats.raw_engine_stats||typeof stats.raw_engine_stats!=="object"||!Array.isArray(stats.limitations))throw new Error("stats.json no cumple el contrato Pitch Replay v1.");return stats;}
+const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY?.apiBaseUrl||window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
+let pitchReplayObjectUrl=null,pitchReplayJobId=null,pitchReplayArtifacts=null,pitchReplayMetadata=null;
 let pitchReplayCalibrationPoints=[],pitchReplayCalibrationTime=0,pitchReplayCalibrationBase=null;
-let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, jugadorasPlantel=[];
+let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, unsubscribeAnalysisExports=null, jugadorasPlantel=[], analysisExportRecord=null;
 let generacionCategoriaVideos=0;
 const archivosLocales=new Map();
 let seleccionUSBVideo=null;
@@ -400,17 +407,50 @@ const formatoTiempo=seg=>{const s=Math.max(0,Math.floor(Number(seg)||0));return 
 const escapar=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estado=(mensaje,tipo="")=>{const e=$("estadoConexion");e.className="estado "+tipo;e.innerHTML='<span class="punto"></span><span>'+escapar(mensaje)+'</span>'};
 const fechaLegible=v=>{if(!v)return "Sin fecha";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("es-AR")};
-function rolPuedeEditar(p){return !!p&&(p.rol==="admin"||p.puedeEditar===true);}
-function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(permisos.rol!=="admin"&&!permisos.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria())))throw new Error("Tu perfil no tiene acceso a esta categoría.");if(!puedeEditar)throw new Error("Tu perfil tiene acceso de solo lectura en vídeo análisis.");}
+function rolPuedeEditar(p){return !!p&&String(p.rol||p.tipo||'').trim().toLowerCase()==='admin';}
+function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(String(permisos.rol||permisos.tipo||"").trim().toLowerCase()!=="admin")throw new Error("Vídeo Análisis y Pitch Replay son exclusivos de administradores.");}
 function nombreJugadorAnalisis(j){return String(j.nombre||j.nombreCompleto||j.nombre_completo||[j.nombres,j.apellido||j.apellidos].filter(Boolean).join(" ")||"").trim();}
 function categoriaJugadorAnalisis(j){return j.categoria||j.division||j.categoría||j.category||j.divisionNombre||"";}
 function dorsalJugadorAnalisis(j){return String(j.dorsal??j.numeroCamiseta??j.numero??j.camiseta??"").trim();}
 function estaDisponibleAnalisis(j){const e=String(j.estado||j.status||j.estadoJugadora||"Activo").trim().toLocaleLowerCase("es");return !["inactivo","baja","retirada","eliminada"].includes(e);}
 function cargarOpcionesJugadorasEvento(){const sel=$("eventoJugadora");if(!sel)return;const anterior=sel.value;sel.innerHTML='<option value="">Registro colectivo / equipo</option>'+jugadorasPlantel.filter(estaDisponibleAnalisis).map(j=>'<option value="'+escapar(j.id)+'" data-nombre="'+escapar(nombreJugadorAnalisis(j))+'" data-dorsal="'+escapar(dorsalJugadorAnalisis(j))+'">'+(dorsalJugadorAnalisis(j)?"#"+escapar(dorsalJugadorAnalisis(j))+" · ":"")+escapar(nombreJugadorAnalisis(j))+'</option>').join("");if([...sel.options].some(o=>o.value===anterior))sel.value=anterior;}
 function suscribirPlantel(){if(unsubscribePlantel)unsubscribePlantel();const categoriasConsulta=permisos?.rol==="admin"?null:[...(permisos?.categorias||[])];if(permisos?.rol!=="admin"&&!categoriasConsulta.length){jugadorasPlantel=[];cargarOpcionesJugadorasEvento();return;}const refPlantel=collection(db,"torito_jugadoras");const consultaPlantel=permisos?.rol==="admin"?refPlantel:query(refPlantel,where("categoria","in",categoriasConsulta));unsubscribePlantel=onSnapshot(consultaPlantel,snap=>{jugadorasPlantel=snap.docs.map(d=>({id:d.id,...d.data()})).filter(j=>normalizarCategoria(categoriaJugadorAnalisis(j))===normalizarCategoria(categoria())&&nombreJugadorAnalisis(j)).sort((a,b)=>nombreJugadorAnalisis(a).localeCompare(nombreJugadorAnalisis(b),"es"));const dl=$("listaJugadorasAnalisis");if(dl)dl.innerHTML=jugadorasPlantel.map(j=>'<option value="'+escapar(nombreJugadorAnalisis(j))+'"></option>').join("");const seguimiento=$("jugadoraSeguimiento");if(seguimiento){const actual=seguimiento.value;seguimiento.innerHTML='<option value="">Elegí del plantel</option>'+jugadorasPlantel.map(j=>'<option value="'+escapar(j.id)+'">'+escapar((dorsalJugadorAnalisis(j)?"#"+dorsalJugadorAnalisis(j)+" · ":"")+nombreJugadorAnalisis(j))+'</option>').join("");if(jugadorasPlantel.some(j=>j.id===actual))seguimiento.value=actual;}cargarOpcionesJugadorasEvento();actualizarEstadisticasJugadora();},err=>console.warn("No se pudo cargar el plantel para vídeo análisis:",err));}
+function suscribirEstadoPaqueteAnalisis(){
+ if(unsubscribeAnalysisExports){unsubscribeAnalysisExports();unsubscribeAnalysisExports=null;}
+ const status=$("pitchReplayPackageStatus");if(!status||permisos?.rol!=="admin")return;
+ const consulta=query(collection(db,COLECCION),where("tipoRegistro","==","analisis_automatizado"));
+ unsubscribeAnalysisExports=onSnapshot(consulta,snap=>{
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(item=>normalizarCategoria(item.categoria)===normalizarCategoria(categoria())).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
+  analysisExportRecord=rows[0]||null;
+  if(!analysisExportRecord){status.textContent="Todavía no hay una ficha de análisis automatizado para esta categoría.";return;}
+  const state=restoreVideoAnalysisExportState({...analysisExportRecord,analysis_id:analysisExportRecord.id});
+  status.textContent="Análisis "+analysisExportRecord.id+" · paquete: "+state.exportState+" · exportado: "+(state.exportedAt||"sin fecha")+" · manifiesto: "+(Array.isArray(analysisExportRecord.package_manifest?.files)?analysisExportRecord.package_manifest.files.length+" archivo(s)":"no guardado")+". "+(state.relinkRequired?"Re-vinculación USB/SSD pendiente.":"Estado de exportación sincronizado.");
+ },error=>{status.textContent="No se pudo recuperar el estado del paquete desde Firestore: "+(error.message||error);console.error("Estado de paquete Pitch Replay",error);});
+}
+async function reVincularPaqueteAnalisis(){
+ asegurarAcceso();
+ if(!analysisExportRecord)throw new Error("No hay una ficha automatizada disponible para re-vincular.");
+ if(!window.showDirectoryPicker)throw new Error("La selección directa de carpetas USB/SSD requiere Chrome o Edge de escritorio. En iPhone/iPad usá el gestor de Archivos.");
+ const directory=await window.showDirectoryPicker({mode:"read"});
+ const result=await importVideoAnalysisPackage({directory,analysisId:analysisExportRecord.id,knownAnalysisIds:[]});
+ if(result.status!=="ready")throw new Error(result.status==="incomplete"?"Paquete incompleto. Faltan: "+result.missingFiles.join(", "):"No se pudo validar el paquete.");
+ const reference=doc(db,COLECCION,analysisExportRecord.id);
+ await runTransaction(db,async tx=>{
+  const snap=await tx.get(reference);if(!snap.exists())throw new Error("La ficha de Firestore ya no existe.");
+  const remote=snap.data()||{};
+  if(remote.tipoRegistro!=="analisis_automatizado"||remote.categoria!==analysisExportRecord.categoria||remote.videoId!==analysisExportRecord.videoId)throw new Error("La ficha cambió de categoría o video. No se actualizó.");
+  tx.update(reference,{export_state:"verified",package_manifest:result.manifest,package_integrity:"verified",package_verified_at:new Date().toISOString()});
+ });
+ const sourceName=String(analysisExportRecord.resultadoVideoV1?.artifacts?.source?.relative_path||"").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g,"_");
+ pitchReplayArtifacts={analysisId:analysisExportRecord.id,source:result.files[sourceName],...(result.files["replay.mp4"]?{replay:result.files["replay.mp4"]}:{}),...(result.files["stats.json"]?{stats:result.files["stats.json"]}:{}),...(result.files["tracking.zip"]?{tracking:result.files["tracking.zip"]}:{}),...(result.files["informe.txt"]?{report:result.files["informe.txt"]}:{})};
+ pitchReplayMetadata=analysisExportRecord.resultadoVideoV1||null;
+ if(result.files["replay.mp4"]){if(pitchReplayObjectUrl)URL.revokeObjectURL(pitchReplayObjectUrl);pitchReplayObjectUrl=URL.createObjectURL(result.files["replay.mp4"]);$("pitchReplayVideo").src=pitchReplayObjectUrl;$("pitchReplayResultados").classList.remove("oculto");}
+ if(result.files["stats.json"])$("pitchReplayStats").textContent=await result.files["stats.json"].text();
+ $("pitchReplayPackageStatus").textContent="Unidad re-vinculada. Manifiesto y SHA-256 verificados; "+Object.keys(result.files).length+" archivo(s) recuperados.";
+}
 function mostrarModal(id){$(id).classList.add("visible")}
 function cerrarModal(id){$(id).classList.remove("visible")}
-function actualizarPermisosUI(){puedeEditar=rolPuedeEditar(permisos);puedeEliminar=!!permisos?.puedeEliminar;$("btnAgregarVideo").classList.toggle("oculto",!puedeEditar);$("accionesVideo").classList.toggle("oculto",!puedeEditar);$("btnRunPitchReplay")?.classList.toggle("oculto",!puedeEditar);}
+function actualizarPermisosUI(){puedeEditar=rolPuedeEditar(permisos);puedeEliminar=!!permisos?.puedeEliminar;$("btnAgregarVideo").classList.toggle("oculto",!puedeEditar);$("accionesVideo").classList.toggle("oculto",!puedeEditar);$("btnRunPitchReplay")?.classList.toggle("oculto",!puedeEditar);$("btnCancelarPitchReplay")?.classList.toggle("oculto",!puedeEditar);$("btnListarPitchReplay")?.classList.toggle("oculto",!puedeEditar);}
 function actualizarResumen(){$("statVideos").textContent=videos.length;$("statClips").textContent=clips.length;$("statAnalisis").textContent=notas.length;$("statCategoria").textContent=categoria();$("kpiAtaque").textContent=[...clips,...notas].filter(x=>x.etiqueta==="Ataque").length;$("kpiDefensa").textContent=[...clips,...notas].filter(x=>x.etiqueta==="Defensa").length;}
 function limpiarReproductor(){const reproductor=$("playerWrap")?.querySelector("video");if(reproductor){reproductor.pause();reproductor.removeAttribute("src");reproductor.querySelectorAll("source").forEach(x=>x.removeAttribute("src"));try{reproductor.load();}catch(_){}}const iframe=$("playerWrap")?.querySelector("iframe");if(iframe)iframe.src="about:blank";clipActivo=null;modoDibujo=false;trazosDibujo=[];$("playerWrap").innerHTML='<div class="player-placeholder"><b>Seleccioná un video para comenzar</b>Los videos del club y los enlaces externos aparecerán aquí cuando estén disponibles.</div>';$("playerControls").classList.add("oculto");$("btnNuevoClip").disabled=true;$("btnNuevaNota").disabled=true;}
 function reproducirVideo(v){videoActual=v;pitchReplayJobId=null;$("pitchReplayResultados").classList.add("oculto");$("pitchReplayIAResultado").classList.add("oculto");$("pitchReplayIAEstado").textContent="La IA interpreta las estadísticas del motor; no vuelve a analizar el video.";calibracionCanchaActual=calibracionesCancha.filter(x=>x.videoId===v.id).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")))[0]||null;actualizarFiltrosEspacialesIA();actualizarSelectoresComparacionIA();renderizarPasesConfirmadosIA();candidatosPaseIA=[];analisisControlIA=null;$("resumenControlIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenFormaEquipoIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenLineasIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenEvolucionEquipoIA").innerHTML='<div class="vacio">Seleccioná otro partido y volvé a analizar.</div>';$("resumenPasesIA").innerHTML='<div class="vacio">Seleccioná otro partido y ejecutá el análisis.</div>';verHeatmapIA=false;verRecorridoPelotaIA=false;$("btnRecorridoPelotaIA").textContent="Mostrar recorrido de pelota";$("resumenPelotaIA").innerHTML='<div class="vacio">Seleccioná otro partido y analizá sus detecciones de pelota.</div>';$("btnHeatmapIA").classList.remove("btn-primary");$("btnHeatmapIA").textContent="Ver mapa IA";esquinasCalibracion=[];calibracionCanchaModo=false;actualizarUIcalibracion();poblarComparadorEquipo();$("resumenRendimientoEquipo").innerHTML="";puntosSeguimiento=[];verRecorrido=false;verRecorridosEquipo=false;comparacionEspacial=null;ultimaPosicionCampo=null;if($("resumenEspacial"))$("resumenEspacial").innerHTML="";if($("resumenDesplazamientosIA"))$("resumenDesplazamientosIA").innerHTML='<div class="vacio">Elegí “Calcular desplazamientos” para este partido.</div>';$("resumenPeriodosEquipoIA").textContent="";cambiosOrganizacionDetectados=[];renderizarLineaTiempoTactica();$("resumenCambiosOrganizacionIA").textContent="";limpiarReproductor();renderizarMapasCampo();dibujarCancha();$("abrirVideoExterno").classList.toggle("oculto",!v.url);$("abrirVideoExterno").href=v.url||"#";$("videoTitulo").textContent=v.titulo||"Video sin título";$("videoDetalle").textContent=[v.rival,v.fecha?fechaLegible(v.fecha):"",v.competicion,v.resultado?"Resultado "+v.resultado:"",v.descripcion].filter(Boolean).join(" · ")||"Material audiovisual";$("origenVideo").textContent=v.localFile?"ARCHIVO LOCAL":v.tipo==="veo"?"VEO":v.tipo.toUpperCase();if(v.url){const frame=document.createElement("iframe");frame.src=v.url;frame.title=v.titulo||"Video externo";frame.allow="autoplay; fullscreen; picture-in-picture";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.style.cssText="width:100%;height:100%;border:0;background:#101010";$("playerWrap").replaceChildren(frame);$("videoDetalle").textContent="Video externo. Si el proveedor no permite reproducción integrada, abrilo desde el enlace de la biblioteca."; }else if(v.localURL||v.downloadURL){const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";if(!v.localURL)video.crossOrigin="anonymous";video.src=v.localURL||v.downloadURL;const stage=document.createElement("div");stage.className="video-stage";stage.appendChild(video);const canvas=document.createElement("canvas");canvas.id="lienzoAnalisis";stage.appendChild(canvas);$("playerWrap").replaceChildren(stage);prepararLienzo(canvas);$("playerControls").classList.remove("oculto");video.addEventListener("loadedmetadata",()=>{$("tiempoTotal").textContent=formatoTiempo(video.duration);$("timeline").max=video.duration||100;});video.addEventListener("loadedmetadata",()=>{actualizarUIcalibracion();dibujarCancha();});video.addEventListener("loadedmetadata",()=>{if(calibracionCanchaActual?.videoId!==videoActual?.id){calibracionCanchaActual=null;actualizarUIcalibracion();}});video.addEventListener("timeupdate",()=>{$("tiempoActual").textContent=formatoTiempo(video.currentTime);$("timeline").value=video.currentTime;if(clipActivo&&video.currentTime>=clipActivo.fin){video.pause();video.currentTime=clipActivo.fin;clipActivo=null;}});}else if(v.localOnly){const usb=v.storageMode==="usb";$("playerWrap").innerHTML='<div class="player-placeholder"><b>'+(usb?'Video vinculado al USB/SSD':'Archivo guardado en otro dispositivo')+'</b>'+(usb?'Conectá el USB/SSD o volvé a seleccionar el archivo original para reproducirlo.':'Este registro sincroniza sus datos, pero el video original permanece en el navegador y dispositivo donde se cargó. Volvé a seleccionar el archivo original en esta computadora para analizarlo.')+(usb?'<p><button class="btn btn-primary" type="button" data-relink-usb="'+escapar(v.id)+'">Volver a vincular desde USB/SSD</button></p>':'')+'</div>';$("playerControls").classList.add("oculto");}else limpiarReproductor();$("btnNuevoClip").disabled=!puedeEditar||!(v.localURL||v.downloadURL);$("btnNuevaNota").disabled=!puedeEditar;$("btnDibujar").disabled=!puedeEditar;$("btnLimpiarDibujo").disabled=!puedeEditar;renderizarEventos();}
@@ -445,7 +485,7 @@ function suscribirCategoria(){
  const elementosAnteriores=[...videos,...videosLocales];
  actualizarFiltroJugadorasMomentos();
  if(unsubscribe)unsubscribe();
- suscribirPlantel();
+ suscribirPlantel();suscribirEstadoPaqueteAnalisis();
  videoActual=null;limpiarReproductor();
  if(categoriaAnterior&&normalizarCategoria(categoriaAnterior)!==normalizarCategoria(categoriaSuscrita)){
   const idsLiberados=new Set();
@@ -599,6 +639,29 @@ function registrarPuntoCalibracionPitchReplay(event){
  pitchReplayCalibrationPoints[next]=[Number(x.toFixed(2)),Number(y.toFixed(2))];
  dibujarPuntosCalibracionPitchReplay();
 }
+function esperarPitchReplay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function fetchPitchReplayConReintentos(url,options={},maxIntentos=5){
+ let ultimo;
+ for(let intento=0;intento<maxIntentos;intento++){
+  try{
+   const response=await fetch(url,options);
+   if(![408,425,429,500,502,503,504].includes(response.status))return response;
+   ultimo=new Error("Error transitorio del servidor ("+response.status+").");
+  }catch(error){ultimo=error;}
+  if(intento<maxIntentos-1)await esperarPitchReplay(Math.min(8000,500*Math.pow(2,intento)));
+ }
+ throw ultimo||new Error("No se pudo conectar con Pitch Replay.");
+}
+function subirPitchReplayConProgreso(url,form,token,status){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();xhr.open("POST",url);xhr.setRequestHeader("Authorization","Bearer "+token);
+  xhr.upload.onprogress=event=>{if(event.lengthComputable)status.textContent="Transfiriendo al servidor local: "+Math.round(event.loaded/event.total*100)+"% ("+(event.loaded/1048576).toFixed(1)+" / "+(event.total/1048576).toFixed(1)+" MB).";};
+  xhr.onload=()=>{let payload={};try{payload=JSON.parse(xhr.responseText||"{}");}catch(_){}if(xhr.status>=200&&xhr.status<300)resolve(payload);else reject(new Error(payload.detail||"No se pudo transferir el video ("+xhr.status+")."));};
+  xhr.onerror=()=>reject(new Error("Se interrumpió la transferencia al servidor local."));
+  xhr.onabort=()=>reject(new Error("La transferencia fue interrumpida."));
+  xhr.send(form);
+ });
+}
 async function ejecutarPitchReplay(){
  asegurarAcceso();
  if(!puedeEditar)throw new Error("Tu perfil no puede iniciar análisis.");
@@ -611,7 +674,7 @@ async function ejecutarPitchReplay(){
  }
  if(!calibration)throw new Error("Capturá un fotograma y marcá las cuatro esquinas, o adjuntá un calibration.json existente.");
  if(calibration.size>256*1024)throw new Error("El archivo de calibración supera 256 KB.");
- const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;
+ const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;$("btnCancelarPitchReplay").disabled=true;pitchReplayJobId=null;
  $("pitchReplayResultados").classList.add("oculto");status.textContent="Descargando el video a esta computadora para procesarlo localmente…";
  try{
   const token=await auth.currentUser.getIdToken(true);
@@ -621,25 +684,28 @@ async function ejecutarPitchReplay(){
   const videoBlob=await videoResponse.blob();
   if(!videoBlob.size)throw new Error("El video descargado está vacío.");
   if(videoBlob.size>2*1024*1024*1024)throw new Error("El video supera el máximo local de 2 GB.");
-  const fileName=(videoActual.archivoNombre||videoActual.titulo||"partido.mp4").replace(/[^a-zA-Z0-9._-]/g,"_");
+  const fileName=(videoActual.archivoNombre||videoActual.titulo||"").replace(/[^a-zA-Z0-9._-]/g,"_");
+  if(!/\.(mp4|mov|m4v|webm|avi|mkv)$/i.test(fileName))throw new Error("Formato no compatible. Usá MP4, MOV, M4V, WEBM, AVI o MKV; no se cambiará la extensión automáticamente.");
   const form=new FormData();
-  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv|ogv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i)?fileName:fileName+".mp4");
+  form.append("video",videoBlob,fileName);
   form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
   status.textContent="Enviando video al procesador local…";
-  const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
-  const payload=await created.json().catch(()=>({}));
-  if(!created.ok)throw new Error(payload.detail||"No se pudo iniciar el análisis ("+created.status+").");
-  const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
+  const payload=await subirPitchReplayConProgreso(PITCH_REPLAY_API+"/v1/jobs",form,token,status);
+  validarContratoPitchReplay(payload);const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;$("btnCancelarPitchReplay").disabled=false;
   status.textContent="Trabajo "+jobId.slice(0,8)+" en cola local…";
+  let estadoAnterior="queued";
   const limite=Date.now()+3*60*60*1000;
   while(Date.now()<limite){
    await new Promise(resolve=>setTimeout(resolve,3000));
    const currentToken=await auth.currentUser.getIdToken();
-   const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
+   const response=await fetchPitchReplayConReintentos(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
    const job=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(job.detail||"No se pudo consultar el estado del análisis local.");
+   validarContratoPitchReplay(job);if(job.status!==estadoAnterior){validarTransicionPitchReplay(estadoAnterior,job.status);estadoAnterior=job.status;}
    status.textContent=(job.stage||job.status)+" · "+(Number(job.progress)||0)+"%"+(job.message?" · "+job.message:"");
    if(job.status==="failed")throw new Error(job.error||"El procesamiento local falló.");
+   if(job.status==="cancelled"){status.textContent="Análisis cancelado. No se conservaron resultados parciales.";return;}
+   if(job.status==="interrupted")throw new Error(job.error||"El trabajo quedó interrumpido tras reiniciar el servidor local. Iniciá un nuevo análisis.");
    if(job.status==="completed"){
     if(!job.result?.replay_endpoint||!job.result?.stats_endpoint)throw new Error("El servidor finalizó sin devolver todos los archivos.");
     const headers={Authorization:"Bearer "+(await auth.currentUser.getIdToken())};
@@ -651,18 +717,63 @@ async function ejecutarPitchReplay(){
     $("pitchReplayVideo").src=pitchReplayObjectUrl;
     const statsResponse=await fetch(PITCH_REPLAY_API+job.result.stats_endpoint,{headers});
     if(!statsResponse.ok)throw new Error("No se pudieron descargar las estadísticas.");
-    const stats=await statsResponse.json();
+    const stats=validarStatsPitchReplay(await statsResponse.json());
+    const statsBlob=new Blob([JSON.stringify(stats,null,2)],{type:"application/json"});
+    let trackingBlob=null;
+    try{
+      const trackingResponse=await fetchPitchReplayConReintentos(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId)+"/tracking",{headers});
+      if(trackingResponse.ok)trackingBlob=await trackingResponse.blob();
+    }catch(error){console.warn("El paquete continuará sin el archivo de tracking:",error);}
+    pitchReplayArtifacts={source:videoBlob,replay:replayBlob,stats:statsBlob,...(trackingBlob?.size?{tracking:trackingBlob}:{})};
+    pitchReplayMetadata=normalizeVideoAnalysisV1({
+      stats,video:videoActual,category:categoria(),engineVersion:job.result.engine||"pitch-replay-local",
+      artifacts:{
+        source:{available:true,storage:videoActual.storageMode==="usb"?"usb":"local",relativePath:videoActual.archivoNombre||"origen"},
+        replay:{available:true,storage:"local",relativePath:"replay.mp4",mimeType:"video/mp4",size:replayBlob.size},
+        stats:{available:true,storage:"local",relativePath:"stats.json",mimeType:"application/json",size:statsBlob.size},
+        tracking:{available:!!trackingBlob,storage:"local",relativePath:"tracking.zip",mimeType:"application/zip",size:trackingBlob?.size||0},report:{available:false}
+      }
+    });
+    const metadataRef=await crearRegistroAnalisis({
+      tipoRegistro:"analisis_automatizado",videoId:videoActual.id,video_id:videoActual.id,
+      categoria:categoria(),fecha:videoActual.fecha||videoActual.fechaPartido||null,
+      versionEsquema:1,versionMotor:pitchReplayMetadata.engine_version,
+      resultadoVideoV1:pitchReplayMetadata,estadoAnalisis:"completado",
+      artefactosLocales:true,creadoEn:new Date().toISOString()
+    });
+    pitchReplayArtifacts.analysisId=metadataRef.id;
     $("pitchReplayStats").textContent=JSON.stringify(stats,null,2);
     $("pitchReplayLimitaciones").textContent=(job.result.limitations||[]).join(" · ");
     $("pitchReplayResultados").classList.remove("oculto");
-    status.textContent="Análisis completado. Replay y estadísticas guardados en esta computadora.";
+    status.textContent="Análisis completado. Metadatos vinculados al video en Firestore; archivos pesados conservados localmente.";
     return;
    }
   }
   throw new Error("El análisis sigue en curso. Dejá abierto el servidor local y consultá nuevamente.");
- }finally{btn.disabled=false;}
+ }finally{btn.disabled=false;$("btnCancelarPitchReplay").disabled=true;}
 }
 
+async function cancelarPitchReplay(){
+ if(!pitchReplayJobId)throw new Error("No hay un trabajo Pitch Replay activo para cancelar.");
+ const token=await auth.currentUser.getIdToken(true);
+ const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(pitchReplayJobId)+"/cancel",{method:"POST",headers:{Authorization:"Bearer "+token}});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.detail||"No se pudo solicitar la cancelación.");
+ $("pitchReplayEstado").textContent="Cancelación solicitada. Esperando confirmación del servidor…";
+}
+async function listarTrabajosPitchReplay(){
+ const panel=$("pitchReplayTrabajos"),token=await auth.currentUser.getIdToken(true);
+ panel.classList.remove("oculto");panel.textContent="Consultando trabajos locales…";
+ try{
+  const response=await fetch(PITCH_REPLAY_API+"/v1/jobs",{headers:{Authorization:"Bearer "+token}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.detail||"No se pudieron recuperar los trabajos locales.");
+  if(payload.schema_version!==PITCH_REPLAY_CONTRACT.schemaVersion||!Array.isArray(payload.jobs))throw new Error("Respuesta de trabajos incompatible con Pitch Replay v1.");
+  payload.jobs.forEach(validarContratoPitchReplay);
+  if(!payload.jobs.length){panel.textContent="Todavía no hay trabajos locales guardados.";return;}
+  panel.innerHTML=payload.jobs.map(job=>'<div style="padding:8px 0;border-bottom:1px solid var(--borde)"><strong>'+escapar(job.id.slice(0,8))+'</strong> · '+escapar(job.status)+' · '+escapar(job.stage||"")+' · '+Number(job.progress||0)+'%'+(job.error?' · '+escapar(job.error):"")+'</div>').join("");
+ }catch(error){panel.textContent=error.message;panel.classList.add("error");}
+}
 async function generarInformePitchReplayIA(){
  asegurarAcceso();
  if(!pitchReplayJobId)throw new Error("Primero completá un análisis Pitch Replay.");
@@ -677,6 +788,12 @@ async function generarInformePitchReplayIA(){
   $("pitchReplayIAModelo").textContent="Modelo: "+payload.model;
   $("pitchReplayIAContenido").textContent=payload.report||"El generador local no devolvió un informe.";
   $("pitchReplayIAResultado").classList.remove("oculto");
+  if(pitchReplayArtifacts&&pitchReplayMetadata&&payload.report){
+    const reportBlob=new Blob([payload.report],{type:"text/plain;charset=utf-8"});
+    pitchReplayArtifacts.report=reportBlob;
+    pitchReplayMetadata={...pitchReplayMetadata,analysis_modules:{...pitchReplayMetadata.analysis_modules,reports:"report_available"},artifacts:{...pitchReplayMetadata.artifacts,report:{available:true,storage:"local",relative_path:"informe.txt",mime_type:"text/plain",size_bytes:reportBlob.size,sha256:null}}};
+    if(pitchReplayArtifacts.analysisId)await runTransaction(db,async tx=>tx.set(doc(db,COLECCION,pitchReplayArtifacts.analysisId),{resultadoVideoV1:pitchReplayMetadata,informeTactico:String(payload.report).slice(0,12000),informeGenerado:true,fechaInforme:new Date().toISOString()},{merge:true}));
+  }
   status.textContent="Informe generado localmente. Revisá sus interpretaciones con el video.";
  }finally{btn.disabled=false;}
 }
@@ -1740,7 +1857,7 @@ function actualizarComparacion(){
 }
 function enlazarUI(){
 document.querySelectorAll("[data-vista]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-vista]").forEach(x=>x.classList.toggle("active",x===b));const destino={resumen:".grid-resumen",videos:"#listaVideos",clips:"#listaClips",informe:"#btnImprimirInforme"}[b.dataset.vista];if(destino)document.querySelector(destino)?.scrollIntoView({behavior:"smooth",block:"center"});}));
-$("selectorCategoria").addEventListener("change",()=>{suscribirCategoria();$("statCategoria").textContent=categoria();});$("btnReintentarVideosPendientes").addEventListener("click",()=>sincronizarVideosPendientes());window.addEventListener("online",()=>{actualizarEstadoVideosPendientes();sincronizarVideosPendientes();});$("filtroJugadoraAnalisis").addEventListener("change",actualizarEstadisticasJugadora);$("btnAnalizarTendenciasEquipo").addEventListener("click",construirTendenciasEquipoTemporada);$("btnExportarTendenciasEquipo").addEventListener("click",exportarTendenciasEquipoCSV);$("btnInformeComparativoTemporada").addEventListener("click",generarInformeComparativoTemporada);$("jugadoraEvolucionTemporada").addEventListener("change",renderHistorialEvolucionJugadora);["historialDesde","historialHasta","historialTipo"].forEach(id=>$(id).addEventListener("change",renderHistorialEvolucionJugadora));$("btnLimpiarFiltrosHistorial").addEventListener("click",()=>{["historialDesde","historialHasta"].forEach(id=>$(id).value="");$("historialTipo").value="todos";renderHistorialEvolucionJugadora();});$("btnCompararVariasJugadoras").addEventListener("click",compararVariasJugadorasTemporada);$("buscarComparativaPlantel").addEventListener("input",renderComparativaPlantel);$("filtroPosicionPlantel").addEventListener("change",renderComparativaPlantel);["fechaDesdeCategoria","fechaHastaCategoria"].forEach(id=>$(id).addEventListener("change",renderComparativaPlantel));$("btnLimpiarFechasCategoria").addEventListener("click",()=>{$("fechaDesdeCategoria").value="";$("fechaHastaCategoria").value="";renderComparativaPlantel();});$("btnCompararPeriodosCategoria").addEventListener("click",compararPeriodosCategoria);$("btnExportarComparacionPeriodos").addEventListener("click",exportarComparacionPeriodosCSV);$("btnInformeComparacionPeriodos").addEventListener("click",informeComparacionPeriodos);$("btnLimpiarComparacionPeriodos").addEventListener("click",()=>{["periodoADesde","periodoAHasta","periodoBDesde","periodoBHasta"].forEach(id=>$(id).value="");$("resultadoComparacionPeriodos").innerHTML='<div class="vacio">Elegí las fechas de ambos períodos y comparalos.</div>';});$("btnCompararEvolucionJugadora").addEventListener("click",compararEvolucionJugadoraTemporada);$("btnInformeIndividualJugadora").addEventListener("click",generarInformeIndividualJugadora);$("btnExportarHistorialIndividual").addEventListener("click",exportarHistorialIndividualCSV);$("historialEvolucionJugadora").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-historial]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarHistorial);}catch(err){estado(err.message,"error");alert(err.message);}return;}const b=e.target.closest("[data-ir-historial-video]");if(b)abrirMomentoDesdeHistorial(b);});$("btnInformeColectivoCategoria").addEventListener("click",generarInformeColectivoCategoria);$("btnExportarCSVPlantel").addEventListener("click",exportarDatosCategoriaCSV);$("partidoCompararA").addEventListener("change",actualizarComparacion);$("partidoCompararB").addEventListener("change",actualizarComparacion);$("buscarVideo").addEventListener("input",renderizarVideos);$("filtroTipo").addEventListener("change",renderizarVideos);
+$("selectorCategoria").addEventListener("change",()=>{suscribirCategoria();suscribirEstadoPaqueteAnalisis();$("statCategoria").textContent=categoria();});$("btnReintentarVideosPendientes").addEventListener("click",()=>sincronizarVideosPendientes());window.addEventListener("online",()=>{actualizarEstadoVideosPendientes();sincronizarVideosPendientes();});$("filtroJugadoraAnalisis").addEventListener("change",actualizarEstadisticasJugadora);$("btnAnalizarTendenciasEquipo").addEventListener("click",construirTendenciasEquipoTemporada);$("btnExportarTendenciasEquipo").addEventListener("click",exportarTendenciasEquipoCSV);$("btnInformeComparativoTemporada").addEventListener("click",generarInformeComparativoTemporada);$("jugadoraEvolucionTemporada").addEventListener("change",renderHistorialEvolucionJugadora);["historialDesde","historialHasta","historialTipo"].forEach(id=>$(id).addEventListener("change",renderHistorialEvolucionJugadora));$("btnLimpiarFiltrosHistorial").addEventListener("click",()=>{["historialDesde","historialHasta"].forEach(id=>$(id).value="");$("historialTipo").value="todos";renderHistorialEvolucionJugadora();});$("btnCompararVariasJugadoras").addEventListener("click",compararVariasJugadorasTemporada);$("buscarComparativaPlantel").addEventListener("input",renderComparativaPlantel);$("filtroPosicionPlantel").addEventListener("change",renderComparativaPlantel);["fechaDesdeCategoria","fechaHastaCategoria"].forEach(id=>$(id).addEventListener("change",renderComparativaPlantel));$("btnLimpiarFechasCategoria").addEventListener("click",()=>{$("fechaDesdeCategoria").value="";$("fechaHastaCategoria").value="";renderComparativaPlantel();});$("btnCompararPeriodosCategoria").addEventListener("click",compararPeriodosCategoria);$("btnExportarComparacionPeriodos").addEventListener("click",exportarComparacionPeriodosCSV);$("btnInformeComparacionPeriodos").addEventListener("click",informeComparacionPeriodos);$("btnLimpiarComparacionPeriodos").addEventListener("click",()=>{["periodoADesde","periodoAHasta","periodoBDesde","periodoBHasta"].forEach(id=>$(id).value="");$("resultadoComparacionPeriodos").innerHTML='<div class="vacio">Elegí las fechas de ambos períodos y comparalos.</div>';});$("btnCompararEvolucionJugadora").addEventListener("click",compararEvolucionJugadoraTemporada);$("btnInformeIndividualJugadora").addEventListener("click",generarInformeIndividualJugadora);$("btnExportarHistorialIndividual").addEventListener("click",exportarHistorialIndividualCSV);$("historialEvolucionJugadora").addEventListener("click",e=>{const editar=e.target.closest("[data-editar-historial]");if(editar){try{editarRegistroAnalisis(editar.dataset.editarHistorial);}catch(err){estado(err.message,"error");alert(err.message);}return;}const b=e.target.closest("[data-ir-historial-video]");if(b)abrirMomentoDesdeHistorial(b);});$("btnInformeColectivoCategoria").addEventListener("click",generarInformeColectivoCategoria);$("btnExportarCSVPlantel").addEventListener("click",exportarDatosCategoriaCSV);$("partidoCompararA").addEventListener("change",actualizarComparacion);$("partidoCompararB").addEventListener("change",actualizarComparacion);$("buscarVideo").addEventListener("input",renderizarVideos);$("filtroTipo").addEventListener("change",renderizarVideos);
 $("btnAgregarVideo").addEventListener("click",()=>{if(!puedeEditar)return;seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="También podés usar un archivo local.";$("archivoVideo").value="";seleccionarTipoCarga("archivo");$("formVideo").reset();$("fechaVideoInput").value=new Date().toISOString().slice(0,10);mostrarModal("modalVideo");});
 $("archivoVideo").addEventListener("change",()=>{if($("archivoVideo").files?.[0]){seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="Archivo local seleccionado: "+$("archivoVideo").files[0].name;}});
 $("btnElegirVideoUSB").addEventListener("click",async()=>{
@@ -1755,8 +1872,22 @@ document.querySelectorAll("[data-cerrar]").forEach(b=>b.addEventListener("click"
 $("btnCapturarCalibracionPitchReplay").addEventListener("click",()=>{try{capturarFotogramaCalibracionPitchReplay();}catch(e){$("pitchReplayCalibrationStatus").textContent=e.message;}});
 $("btnReiniciarCalibracionPitchReplay").addEventListener("click",()=>{pitchReplayCalibrationPoints={};if(pitchReplayCalibrationBase)dibujarPuntosCalibracionPitchReplay();});
 $("pitchReplayCalibrationCanvas").addEventListener("click",registrarPuntoCalibracionPitchReplay);
-$("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));
+$("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));$("btnCancelarPitchReplay").addEventListener("click",()=>cancelarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;}));$("btnListarPitchReplay").addEventListener("click",()=>listarTrabajosPitchReplay());
 $("btnGenerarInformeIA").addEventListener("click",()=>generarInformePitchReplayIA().catch(err=>{$("pitchReplayIAEstado").textContent=err.message;estado(err.message,"error");}));
+$("btnRevisarPaqueteAnalisis")?.addEventListener("click",()=>reVincularPaqueteAnalisis().catch(error=>{if(error?.name!=="AbortError")$("pitchReplayPackageStatus").textContent=error.message||"No se pudo re-vincular el paquete.";}));
+$("btnExportarPaqueteAnalisis")?.addEventListener("click",async()=>{
+ try{
+  if(!pitchReplayArtifacts||!pitchReplayMetadata?.video_id)throw new Error("Primero completá un análisis automatizado.");
+  if(!window.showDirectoryPicker)throw new Error("Este navegador no permite seleccionar una carpeta USB/SSD. Usá Chrome o Edge actualizado.");
+  const directory=await window.showDirectoryPicker({mode:"readwrite"});
+  const result=await writePackageToDirectory({directory,analysisId:pitchReplayArtifacts.analysisId||pitchReplayMetadata.video_id,metadata:pitchReplayMetadata,artifacts:pitchReplayArtifacts});
+  const analysisId=pitchReplayArtifacts.analysisId;
+  if(!analysisId)throw new Error("El paquete se escribió sin un ID estable; no se marcó como sincronizado.");
+  await runTransaction(db,async tx=>{const ref=doc(db,COLECCION,analysisId);const snap=await tx.get(ref);if(!snap.exists())throw new Error("La ficha de análisis ya no existe en Firestore.");const remote=snap.data()||{};if(remote.tipoRegistro!=="analisis_automatizado"||remote.videoId!==pitchReplayMetadata.video_id)throw new Error("La ficha remota no coincide con este análisis.");tx.update(ref,{export_state:"exported",exported_at:new Date().toISOString(),package_manifest:result.manifest,package_integrity:"verified",package_verified_at:new Date().toISOString()});});
+  $("pitchReplayPackageStatus").textContent="Paquete exportado y verificado. Estado y manifiesto sincronizados en Firestore con ID "+analysisId+".";
+  $("pitchReplayEstado").textContent="Paquete exportado: "+result.fileCount+" archivos. Origen, replay y stats verificados; los binarios permanecen en USB/SSD."
+ }catch(error){if(error?.name!=="AbortError")$("pitchReplayEstado").textContent=error.message||"No se pudo exportar el paquete.";}
+});
 $("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){if(seleccionUSBVideo)await guardarArchivoUSB(seleccionUSBVideo.file,seleccionUSBVideo.reference,metadata);else await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="También podés usar un archivo local.";}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
 $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{const editando=!!registroEditando;await guardarEvento(e);cerrarModal("modalEvento");$("eventoTipo").disabled=false;estado(editando?"Análisis actualizado correctamente.":"Análisis guardado.","ok");}catch(err){estado(err.message,"error");alert(err.message);}});
 $("listaVideos").addEventListener("click",e=>{const ver=e.target.closest("[data-ver]"),del=e.target.closest("[data-borrar-video]");if(ver){const v=videos.find(x=>x.id===ver.dataset.ver);if(v)reproducirVideo(v);}if(del)eliminarRegistro(del.dataset.borrarVideo).catch(err=>estado(err.message,"error"));});

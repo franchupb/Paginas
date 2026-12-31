@@ -4,6 +4,7 @@ on:
     paths:
       - "TORITO/torito-pitch-replay-backend/main_local.py"
       - "TORITO/torito-pitch-replay-backend/requirements-local.txt"
+      - "TORITO/torito-pitch-replay-backend/start-local.ps1"
       - "TORITO/TORITO-video-analisis.html"
       - ".github/workflows/torito-pitch-replay-local.yml"
   pull_request:
@@ -21,12 +22,26 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile local backend
-        run: python -m py_compile TORITO/torito-pitch-replay-backend/main_local.py
+        run: python -m py_compile TORITO/torito-pitch-replay-backend/main_local.py TORITO/torito-pitch-replay-backend/pitch_replay_contracts.py
       - name: Check local launcher and dependency manifest
         run: |
           test -s TORITO/torito-pitch-replay-backend/start-local.ps1
           test -s TORITO/torito-pitch-replay-backend/requirements-local.txt
           grep -q "pitch-replay" TORITO/torito-pitch-replay-backend/requirements-local.txt
+          grep -q "google-auth" TORITO/torito-pitch-replay-backend/requirements-local.txt
+      - name: Validate v1 job and statistics contracts
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "TORITO/torito-pitch-replay-backend")
+          from pitch_replay_contracts import JOB_STATUSES, job_document, statistics_document
+          assert JOB_STATUSES == {"queued", "processing", "completed", "failed", "cancelled", "interrupted"}
+          job = job_document(id="test", owner_uid="uid", status="queued")
+          assert job["schema_version"] == 1 and job["owner_uid"] == "uid" and job["error"] is None
+          stats = statistics_document(source={}, calibration={}, raw_engine_stats={"players": 2}, limitations=[])
+          assert stats["schema_version"] == 1 and stats["raw_engine_stats"]["players"] == 2
+          assert set(stats) == {"schema_version", "source", "calibration", "metrics", "tracking", "limitations", "raw_engine_stats"}
+          PY
       - name: Ensure no paid cloud deployment is invoked by local config
         run: |
           grep -q '127.0.0.1:8765' TORITO/TORITO-pitch-replay-config.js

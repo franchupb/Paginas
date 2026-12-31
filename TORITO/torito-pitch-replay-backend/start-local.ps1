@@ -38,5 +38,7 @@ if ($LASTEXITCODE -ne 0) { throw "Falló la instalación del motor. Revisá el e
 $env:TORITO_LOCAL_DATA = Join-Path $HOME "TORITO-Pitch-Replay"
 Write-Host "Datos y resultados locales: $env:TORITO_LOCAL_DATA" -ForegroundColor Green
 Write-Host "API local: http://127.0.0.1:8765/health" -ForegroundColor Green
+# Los comandos pitch-replay y sus dependencias se ejecutan desde el entorno local.
+$env:PATH = "$Venv\Scripts;$env:PATH"
 Write-Host "No cierres esta ventana mientras procesás videos." -ForegroundColor Yellow
 & $Python -m uvicorn main_local:app --host 127.0.0.1 --port 8765
