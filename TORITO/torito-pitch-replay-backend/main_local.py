@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import threading
 import uuid
+import time
+from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -27,6 +29,11 @@ MAX_SECONDS = int(os.getenv("TORITO_MAX_VIDEO_SECONDS", "7200"))
 ALLOWED_CATEGORIES = {"Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"}
 JOBS = {}
 LOCK = threading.RLock()
+CANCEL_EVENTS = {}
+ACTIVE_PROCESSES = {}
+WORKERS = ThreadPoolExecutor(max_workers=1, thread_name_prefix='torito-pitch-replay')
+MAX_JOBS = 20
+RETENTION_DAYS = 14
 app = FastAPI(title="TORITO Pitch Replay Local", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
@@ -147,17 +154,40 @@ for job_file in ROOT.glob("*/job.json"):
     except Exception:
         continue
 
-def run(command, timeout):
-    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
-    if result.returncode:
-        raise RuntimeError((result.stderr or result.stdout or "El motor Pitch Replay devolvió un error.")[-3500:])
-    return result.stdout
+def run(command, timeout, job_id=None):
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if job_id:
+        with LOCK:
+            ACTIVE_PROCESSES[job_id] = process
+    started = time.monotonic()
+    try:
+        while process.poll() is None:
+            if job_id and CANCEL_EVENTS.get(job_id) and CANCEL_EVENTS[job_id].is_set():
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                raise InterruptedError("El trabajo fue cancelado por el usuario.")
+            if time.monotonic() - started > timeout:
+                process.kill()
+                raise subprocess.TimeoutExpired(command, timeout)
+            time.sleep(0.25)
+        stdout, stderr = process.communicate()
+        if process.returncode:
+            raise RuntimeError((stderr or stdout or "El motor Pitch Replay devolvió un error.")[-3500:])
+        return stdout
+    finally:
+        if job_id:
+            with LOCK:
+                ACTIVE_PROCESSES.pop(job_id, None)
 
 def process(job_id):
     with LOCK:
         job = JOBS[job_id]
         folder = Path(job["folder"])
     try:
+        CANCEL_EVENTS.setdefault(job_id, threading.Event())
         source = folder / job["filename"]
         calibration_path = folder / "calibration.json"
         tracking = folder / "tracking"
@@ -171,7 +201,7 @@ def process(job_id):
                 ffprobe, "-v", "error", "-select_streams", "v:0",
                 "-show_entries", "stream=avg_frame_rate,r_frame_rate,width,height",
                 "-of", "json", str(source)
-            ], 60))
+            ], 60, job_id))
             streams = probe.get("streams") or []
             if not streams:
                 raise RuntimeError("No se pudo leer la información del video.")
@@ -199,13 +229,13 @@ def process(job_id):
         update(job_id, status="processing", stage="Extrayendo posiciones y trayectorias", progress=8,
                started_at=datetime.now(timezone.utc).isoformat(), error=None,
                message="El motor está analizando el video en esta computadora.")
-        run(["pitch-replay", "extract", str(source), "-o", str(tracking), "--calibration", str(calibration_path)], MAX_SECONDS)
+        run(["pitch-replay", "extract", str(source), "-o", str(tracking), "--calibration", str(calibration_path)], MAX_SECONDS, job_id)
         update(job_id, stage="Calculando estadísticas", progress=68, message="Calculando métricas del seguimiento.")
-        stats_raw = run(["pitch-replay", "stats", str(tracking)], 900)
+        stats_raw = run(["pitch-replay", "stats", str(tracking)], 900, job_id)
         stats = json.loads(stats_raw)
         update(job_id, stage="Renderizando replay MP4", progress=82, message="Generando el video táctico.")
         run(["pitch-replay", "render", str(tracking), "-o", str(replay),
-             "--trails", "--shape", "--control", "--lines", "--labels", "speed"], MAX_SECONDS)
+             "--trails", "--shape", "--control", "--lines", "--labels", "speed"], MAX_SECONDS, job_id)
         if not replay.exists() or replay.stat().st_size == 0:
             raise RuntimeError("El motor no generó el archivo replay.mp4.")
         limitations = [
@@ -235,13 +265,26 @@ def process(job_id):
         update(job_id, status="completed", stage="Listo", progress=100,
                message="Análisis completado. Resultados guardados localmente.", result=result,
                finished_at=datetime.now(timezone.utc).isoformat())
+    except InterruptedError:
+        for name in ("replay.mp4", "stats.json", "stats.json.tmp"):
+            (folder / name).unlink(missing_ok=True)
+        update(job_id, status="cancelled", stage="Cancelado", progress=0,
+               error="El análisis fue cancelado. No se conservaron resultados parciales.",
+               finished_at=datetime.now(timezone.utc).isoformat())
     except subprocess.TimeoutExpired:
+        for name in ("replay.mp4", "stats.json", "stats.json.tmp"):
+            (folder / name).unlink(missing_ok=True)
         update(job_id, status="failed", stage="Error", progress=0,
                error="El procesamiento superó el tiempo máximo. Probá con un video más corto.",
                finished_at=datetime.now(timezone.utc).isoformat())
     except Exception as exc:
+        for name in ("replay.mp4", "stats.json", "stats.json.tmp"):
+            (folder / name).unlink(missing_ok=True)
         update(job_id, status="failed", stage="Error", progress=0, error=str(exc)[:3500],
                finished_at=datetime.now(timezone.utc).isoformat())
+    finally:
+        with LOCK:
+            CANCEL_EVENTS.pop(job_id, None)
 
 @app.get("/health")
 def health():
@@ -300,8 +343,33 @@ async def create_job(
     with LOCK:
         JOBS[job_id] = job
         persist_job(job)
-    threading.Thread(target=process, args=(job_id,), daemon=True, name="torito-local-" + job_id[:8]).start()
+    CANCEL_EVENTS[job_id] = threading.Event()
+    WORKERS.submit(process, job_id)
     return {"schema_version": SCHEMA_VERSION, "job_id": job_id, "status": "queued"}
+
+@app.get("/v1/jobs")
+def list_jobs(authorization: Optional[str] = Header(default=None)):
+    owner_uid = require_local_session(authorization)
+    with LOCK:
+        jobs = [dict(j) for j in JOBS.values() if j.get("owner_uid") == owner_uid]
+    return {"schema_version": SCHEMA_VERSION, "jobs": [public_job(j) for j in sorted(jobs, key=lambda x: x.get("created_at") or "", reverse=True)]}
+
+
+@app.post("/v1/jobs/{job_id}/cancel")
+def cancel_job(job_id: str, authorization: Optional[str] = Header(default=None)):
+    owner_uid = require_local_session(authorization)
+    get_owned_job(job_id, owner_uid)
+    with LOCK:
+        job = JOBS[job_id]
+        if job.get("status") in {"completed", "failed", "cancelled", "interrupted"}:
+            return public_job(job)
+        event = CANCEL_EVENTS.setdefault(job_id, threading.Event())
+        event.set()
+        active = ACTIVE_PROCESSES.get(job_id)
+        if active and active.poll() is None:
+            active.terminate()
+    return public_job(JOBS[job_id])
+
 
 @app.get("/v1/jobs/{job_id}")
 def get_job(job_id: str, authorization: Optional[str] = Header(default=None)):
