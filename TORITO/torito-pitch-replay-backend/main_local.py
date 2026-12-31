@@ -6,7 +6,10 @@ import subprocess
 import tempfile
 import threading
 import uuid
+import urllib.error
+import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -46,12 +49,69 @@ async def private_network_preflight_header(request, call_next):
     response.headers["Access-Control-Allow-Private-Network"] = "true"
     return response
 
-def require_local_session(authorization: Optional[str]):
-    # The API binds only to loopback. Firebase authentication is enforced by
-    # the hosted frontend before requests are sent; no service account/key is used.
-    if not authorization or not authorization.startswith("Bearer ") or len(authorization) < 20:
-        raise HTTPException(401, "Iniciá sesión en TORITO antes de usar Pitch Replay.")
-    return True
+PROJECT_ID = os.getenv("TORITO_FIREBASE_PROJECT_ID", "torito-56078")
+
+
+def _firestore_value(fields, key):
+    value = (fields or {}).get(key, {})
+    if "booleanValue" in value:
+        return value["booleanValue"]
+    if "stringValue" in value:
+        return value["stringValue"]
+    return None
+
+
+def require_local_session(authorization: Optional[str]) -> str:
+    """Verify a Firebase ID token and the caller's active admin profile."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Falta el token de sesión de Firebase.")
+    token = authorization[7:].strip()
+    if not token or len(token) > 8192:
+        raise HTTPException(401, "El token de Firebase no es válido.")
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2 import id_token
+        claims = id_token.verify_firebase_token(token, Request(), audience=PROJECT_ID)
+    except Exception:
+        raise HTTPException(401, "La sesión de Firebase venció o no es válida. Volvé a iniciar sesión.")
+    uid = str(claims.get("user_id") or claims.get("sub") or "").strip()
+    if not uid:
+        raise HTTPException(401, "El token de Firebase no contiene un usuario válido.")
+    profile_url = (
+        "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +
+        "/databases/(default)/documents/usuarios/" + quote(uid, safe="")
+    )
+    request = urllib.request.Request(
+        profile_url, headers={"Authorization": "Bearer " + token, "Accept": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=8) as response:
+            document = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise HTTPException(403, "El perfil de TORITO no existe o no está habilitado.")
+        if exc.code in (401, 403):
+            raise HTTPException(403, "Firebase no autorizó la lectura del perfil de TORITO.")
+        raise HTTPException(503, "No se pudo comprobar el perfil de TORITO en Firestore.")
+    except Exception:
+        raise HTTPException(503, "No se pudo conectar con Firestore para validar el perfil.")
+    fields = document.get("fields") or {}
+    active = _firestore_value(fields, "activo") is True
+    role = _firestore_value(fields, "rol") if "rol" in fields else (_firestore_value(fields, "tipo") or "")
+    normalized_role = str(role).strip().lower()
+    if not active:
+        raise HTTPException(403, "La cuenta de TORITO está inactiva.")
+    if normalized_role not in {"admin", "administrador", "superadmin", "super admin"}:
+        raise HTTPException(403, "Vídeo Análisis es exclusivo de administradores.")
+    return uid
+
+
+def get_owned_job(job_id: str, owner_uid: str):
+    with LOCK:
+        job = JOBS.get(job_id)
+        if not job or job.get("owner_uid") != owner_uid:
+            raise HTTPException(404, "No se encontró el trabajo en esta sesión local.")
+        return dict(job)
 
 def persist_job(job):
     folder = Path(job["folder"])
@@ -234,32 +294,27 @@ async def create_job(
         JOBS[job_id] = job
         persist_job(job)
     threading.Thread(target=process, args=(job_id,), daemon=True, name="torito-local-" + job_id[:8]).start()
-    return {"job_id": job_id, "status": "queued"}
+    return {"schema_version": SCHEMA_VERSION, "job_id": job_id, "status": "queued"}
 
 @app.get("/v1/jobs/{job_id}")
 def get_job(job_id: str, authorization: Optional[str] = Header(default=None)):
-    require_local_session(authorization)
-    with LOCK:
-        job = JOBS.get(job_id)
-        if not job:
-            raise HTTPException(404, "No se encontró el trabajo en esta sesión local. No reinicies el servidor mientras procesa.")
-        return {k: job.get(k) for k in ("id", "status", "stage", "progress", "message", "created_at", "finished_at", "result", "error") if k in job}
+    owner_uid = require_local_session(authorization)
+    job = get_owned_job(job_id, owner_uid)
+    return {k: job.get(k) for k in ("schema_version", "id", "owner_uid", "status", "stage", "progress", "message", "created_at", "started_at", "finished_at", "result", "error") if k in job}
 
 @app.get("/v1/jobs/{job_id}/stats")
 def get_stats(job_id: str, authorization: Optional[str] = Header(default=None)):
-    require_local_session(authorization)
-    with LOCK:
-        job = JOBS.get(job_id)
-    if not job or job.get("status") != "completed":
+    owner_uid = require_local_session(authorization)
+    job = get_owned_job(job_id, owner_uid)
+    if job.get("status") != "completed":
         raise HTTPException(409, "Las estadísticas todavía no están disponibles.")
     return json.loads((Path(job["folder"]) / "stats.json").read_text(encoding="utf-8"))
 
 @app.get("/v1/jobs/{job_id}/replay")
 def get_replay(job_id: str, authorization: Optional[str] = Header(default=None)):
-    require_local_session(authorization)
-    with LOCK:
-        job = JOBS.get(job_id)
-    if not job or job.get("status") != "completed":
+    owner_uid = require_local_session(authorization)
+    job = get_owned_job(job_id, owner_uid)
+    if job.get("status") != "completed":
         raise HTTPException(409, "El replay todavía no está disponible.")
     return FileResponse(Path(job["folder"]) / "replay.mp4", media_type="video/mp4",
                         filename="torito-replay.mp4", content_disposition_type="inline")
@@ -303,10 +358,9 @@ def fallback_report(stats, category):
 
 @app.post("/v1/jobs/{job_id}/ai-report")
 def ai_report(job_id: str, authorization: Optional[str] = Header(default=None)):
-    require_local_session(authorization)
-    with LOCK:
-        job = JOBS.get(job_id)
-    if not job or job.get("status") != "completed":
+    owner_uid = require_local_session(authorization)
+    job = get_owned_job(job_id, owner_uid)
+    if job.get("status") != "completed":
         raise HTTPException(409, "Primero completá el análisis.")
     stats = json.loads((Path(job["folder"]) / "stats.json").read_text(encoding="utf-8"))
     model = os.getenv("TORITO_OLLAMA_MODEL", "").strip()
