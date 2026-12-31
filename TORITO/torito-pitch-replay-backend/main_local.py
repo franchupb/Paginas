@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import threading
 import uuid
+import zipfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.error
@@ -510,6 +511,32 @@ def fallback_report(stats, category):
               "", "6. Limitaciones",
               "Este informe es una síntesis automática de métricas, no una evaluación de rendimiento individual ni un diagnóstico. Debe ser revisado por el cuerpo técnico."]
     return "\n".join(lines)
+
+@app.get("/v1/jobs/{job_id}/tracking")
+def tracking_archive(job_id: str, authorization: Optional[str] = Header(default=None)):
+    """Download the complete tracking directory as a local ZIP archive."""
+    owner_uid = require_local_session(authorization)
+    job = get_owned_job(job_id, owner_uid)
+    if job.get("status") != "completed":
+        raise HTTPException(409, "El seguimiento todavía no está disponible.")
+    folder = Path(job["folder"])
+    tracking = folder / "tracking"
+    if not tracking.is_dir():
+        raise HTTPException(404, "No existe el directorio de seguimiento.")
+    archive = folder / "tracking.zip"
+    try:
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as output:
+            for item in tracking.rglob("*"):
+                if item.is_file():
+                    output.write(item, item.relative_to(folder).as_posix())
+        if not archive.exists() or archive.stat().st_size == 0:
+            raise HTTPException(404, "El seguimiento no contiene archivos exportables.")
+        return FileResponse(archive, media_type="application/zip", filename="tracking.zip")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(500, "No se pudo preparar el paquete de seguimiento local.") from exc
+
 
 @app.post("/v1/jobs/{job_id}/ai-report")
 def ai_report(job_id: str, authorization: Optional[str] = Header(default=None)):
