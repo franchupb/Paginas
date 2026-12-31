@@ -604,6 +604,29 @@ function registrarPuntoCalibracionPitchReplay(event){
  pitchReplayCalibrationPoints[next]=[Number(x.toFixed(2)),Number(y.toFixed(2))];
  dibujarPuntosCalibracionPitchReplay();
 }
+function esperarPitchReplay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function fetchPitchReplayConReintentos(url,options={},maxIntentos=5){
+ let ultimo;
+ for(let intento=0;intento<maxIntentos;intento++){
+  try{
+   const response=await fetch(url,options);
+   if(![408,425,429,500,502,503,504].includes(response.status))return response;
+   ultimo=new Error("Error transitorio del servidor ("+response.status+").");
+  }catch(error){ultimo=error;}
+  if(intento<maxIntentos-1)await esperarPitchReplay(Math.min(8000,500*Math.pow(2,intento)));
+ }
+ throw ultimo||new Error("No se pudo conectar con Pitch Replay.");
+}
+function subirPitchReplayConProgreso(url,form,token,status){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();xhr.open("POST",url);xhr.setRequestHeader("Authorization","Bearer "+token);
+  xhr.upload.onprogress=event=>{if(event.lengthComputable)status.textContent="Transfiriendo al servidor local: "+Math.round(event.loaded/event.total*100)+"% ("+(event.loaded/1048576).toFixed(1)+" / "+(event.total/1048576).toFixed(1)+" MB).";};
+  xhr.onload=()=>{let payload={};try{payload=JSON.parse(xhr.responseText||"{}");}catch(_){}if(xhr.status>=200&&xhr.status<300)resolve(payload);else reject(new Error(payload.detail||"No se pudo transferir el video ("+xhr.status+")."));};
+  xhr.onerror=()=>reject(new Error("Se interrumpió la transferencia al servidor local."));
+  xhr.onabort=()=>reject(new Error("La transferencia fue interrumpida."));
+  xhr.send(form);
+ });
+}
 async function ejecutarPitchReplay(){
  asegurarAcceso();
  if(!puedeEditar)throw new Error("Tu perfil no puede iniciar análisis.");
@@ -632,9 +655,7 @@ async function ejecutarPitchReplay(){
   form.append("video",videoBlob,fileName);
   form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
   status.textContent="Enviando video al procesador local…";
-  const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
-  const payload=await created.json().catch(()=>({}));
-  if(!created.ok)throw new Error(payload.detail||"No se pudo iniciar el análisis ("+created.status+").");
+  const payload=await subirPitchReplayConProgreso(PITCH_REPLAY_API+"/v1/jobs",form,token,status);
   validarContratoPitchReplay(payload);const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
   status.textContent="Trabajo "+jobId.slice(0,8)+" en cola local…";
   let estadoAnterior="queued";
@@ -642,7 +663,7 @@ async function ejecutarPitchReplay(){
   while(Date.now()<limite){
    await new Promise(resolve=>setTimeout(resolve,3000));
    const currentToken=await auth.currentUser.getIdToken();
-   const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
+   const response=await fetchPitchReplayConReintentos(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
    const job=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(job.detail||"No se pudo consultar el estado del análisis local.");
    validarContratoPitchReplay(job);if(job.status!==estadoAnterior){validarTransicionPitchReplay(estadoAnterior,job.status);estadoAnterior=job.status;}
