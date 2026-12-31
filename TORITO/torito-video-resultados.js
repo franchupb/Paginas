@@ -1,0 +1,135 @@
+/**
+ * TORITO · contrato unificado de resultados de vídeo análisis.
+ * Firestore guarda metadatos y referencias; los artefactos pesados permanecen locales/USB.
+ */
+export const VIDEO_ANALYSIS_SCHEMA_VERSION = 1;
+export const VIDEO_ANALYSIS_COLLECTION = "torito_video_analisis";
+
+const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const safeText = (value, max = 240) => String(value ?? "").trim().slice(0, max);
+
+export function normalizeVideoAnalysisV1({ stats, video, category, engineVersion, createdAt = new Date().toISOString(), artifacts = {} }) {
+  if (!isObject(stats) || stats.schema_version !== 1) throw new Error("stats.json no cumple el esquema Pitch Replay v1.");
+  if (!isObject(stats.source) || !isObject(stats.metrics) || !isObject(stats.tracking) || !Array.isArray(stats.limitations)) {
+    throw new Error("stats.json tiene una estructura incompleta.");
+  }
+  const videoId = safeText(video?.id || stats.source.video_id, 180);
+  const division = safeText(category || video?.categoria || stats.source.category, 40);
+  if (!videoId || !division) throw new Error("El resultado debe quedar vinculado a un video y categoría.");
+  const metrics = Object.entries(stats.metrics).filter(([, value]) =>
+    typeof value === "number" && Number.isFinite(value)
+  ).map(([key, value]) => ({ key: safeText(key, 120), value, provenance: "engine", verified: true }));
+  return {
+    schemaVersion: VIDEO_ANALYSIS_SCHEMA_VERSION,
+    video_id: videoId,
+    category: division,
+    match_date: safeText(video?.fecha || video?.fechaPartido || "", 40) || null,
+    created_at: safeText(createdAt, 40),
+    engine: "pitch-replay",
+    engine_version: safeText(engineVersion || stats.source.engine || "no-informada", 80),
+    stats_schema_version: stats.schema_version,
+    calibration: isObject(stats.calibration) ? stats.calibration : {},
+    tracking_summary: isObject(stats.tracking) ? stats.tracking : {},
+    metrics,
+    metric_policy: "Solo valores numéricos entregados por el motor; no se generan métricas derivadas ni atribuciones individuales.",
+    identity_policy: "Las asociaciones de jugadoras requieren selección manual por ID de Firestore y no atribuyen métricas individuales automáticamente.",
+    analysis_modules: {
+      tracking: "engine_data",
+      identity: "manual_link_required",
+      physical: "engine_metrics_only",
+      heatmaps: "requires_valid_calibration_and_positions",
+      tactical: "requires_review",
+      collective: "estimated_only_when_engine_supplies",
+      overlays: artifacts.replay?.available ? "replay_available" : "not_available",
+      reports: artifacts.report?.available ? "report_available" : "not_generated"
+    },
+    limitations: stats.limitations.map(x => safeText(x, 500)).filter(Boolean),
+    artifacts: Object.fromEntries(["source", "tracking", "replay", "stats", "report"].map(name => {
+      const item = artifacts[name] || {};
+      return [name, {
+        available: item.available === true,
+        storage: item.available === true ? (item.storage || "local") : "unavailable",
+        relative_path: safeText(item.relativePath, 500) || null,
+        mime_type: safeText(item.mimeType, 100) || null,
+        size_bytes: Number.isFinite(item.size) && item.size >= 0 ? item.size : null,
+        sha256: safeText(item.sha256, 64) || null
+      }];
+    }))
+  };
+}
+
+export function buildVideoAnalysisManifest({ analysisId, metadata, files }) {
+  if (!safeText(analysisId, 180) || !isObject(metadata) || !Array.isArray(files)) throw new Error("Paquete de análisis incompleto.");
+  return {
+    format: "TORITO_VIDEO_ANALYSIS_PACKAGE",
+    schema_version: VIDEO_ANALYSIS_SCHEMA_VERSION,
+    analysis_id: analysisId,
+    video_id: metadata.video_id,
+    category: metadata.category,
+    created_at: metadata.created_at,
+    engine_version: metadata.engine_version,
+    files: files.map(file => ({
+      path: safeText(file.path, 500),
+      size_bytes: Number(file.size) || 0,
+      sha256: safeText(file.sha256, 64)
+    }))
+  };
+}
+
+export async function sha256Hex(blob) {
+  if (!globalThis.crypto?.subtle) throw new Error("Este navegador no ofrece SHA-256 seguro; no se exportará un paquete sin verificar.");
+  const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
+export async function writePackageToDirectory({ directory, analysisId, metadata, artifacts }) {
+  if (!directory?.getDirectoryHandle) throw new Error("El navegador no permite escribir carpetas USB/SSD desde esta página.");
+  const entries = Object.entries(artifacts).filter(([, blob]) => blob instanceof Blob && blob.size > 0);
+  if (!entries.some(([name]) => name === "source")) throw new Error("Falta el video original; el paquete no se exportó.");
+  const files = [];
+  for (const [name, blob] of entries) {
+    const filename = ({ source: "origen", tracking: "tracking", replay: "replay.mp4", stats: "stats.json", report: "informe.txt" })[name] || name;
+    const path = filename.includes("/") ? filename : "analisis/" + analysisId + "/" + filename;
+    const parts = path.split("/");
+    let folder = directory;
+    for (const part of parts.slice(0, -1)) folder = await folder.getDirectoryHandle(part, { create: true });
+    const handle = await folder.getFileHandle(parts.at(-1), { create: true });
+    const writable = await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    files.push({ path, size: blob.size, sha256: await sha256Hex(blob) });
+  }
+  const manifest = buildVideoAnalysisManifest({ analysisId, metadata, files });
+  const root = await directory.getDirectoryHandle("analisis/" + analysisId);
+  const handle = await root.getFileHandle("manifest.json", { create: true });
+  const writable = await handle.createWritable();
+  await writable.write(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }));
+  await writable.close();
+  return { manifest, fileCount: files.length };
+}
+
+export async function verifyPackageDirectory(directory) {
+  const root = await directory.getDirectoryHandle("analisis");
+  const reports = [];
+  for await (const [analysisId, handle] of root.entries()) {
+    if (handle.kind !== "directory") continue;
+    try {
+      const manifestFile = await (await handle.getFileHandle("manifest.json")).getFile();
+      const manifest = JSON.parse(await manifestFile.text());
+      if (manifest.format !== "TORITO_VIDEO_ANALYSIS_PACKAGE" || manifest.schema_version !== VIDEO_ANALYSIS_SCHEMA_VERSION) throw new Error("Formato o versión no compatible.");
+      const checks = [];
+      for (const entry of manifest.files || []) {
+        const parts = String(entry.path).split("/");
+        let folder = directory;
+        for (const part of parts.slice(0, -1)) folder = await folder.getDirectoryHandle(part);
+        const file = await (await folder.getFileHandle(parts.at(-1))).getFile();
+        const hash = await sha256Hex(file);
+        checks.push({ path: entry.path, ok: file.size === entry.size_bytes && hash === entry.sha256 });
+      }
+      reports.push({ analysisId, ok: checks.length > 0 && checks.every(x => x.ok), checks, manifest });
+    } catch (error) {
+      reports.push({ analysisId, ok: false, error: safeText(error?.message || error, 300), checks: [] });
+    }
+  }
+  return reports;
+}
