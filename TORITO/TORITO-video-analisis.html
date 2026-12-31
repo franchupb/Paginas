@@ -250,7 +250,8 @@ const permisosIniciales=window.TORITO_PERMISOS||await window.TORITO_PERMISOS_REA
 if(!permisosIniciales)throw new Error("No se pudo validar el perfil de TORITO.");
 const $=id=>document.getElementById(id);
 const COLECCION="torito_video_analisis";
-const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
+const PITCH_REPLAY_CONTRACT=window.TORITO_PITCH_REPLAY||{schemaVersion:1,statisticsSchemaVersion:1,jobStatuses:["queued","processing","completed","failed","cancelled","interrupted"]};
+const PITCH_REPLAY_API=(window.TORITO_PITCH_REPLAY?.apiBaseUrl||window.TORITO_PITCH_REPLAY_API||"http://127.0.0.1:8765").replace(/\/+$/,"");
 let pitchReplayObjectUrl=null,pitchReplayJobId=null;
 let pitchReplayCalibrationPoints=[],pitchReplayCalibrationTime=0,pitchReplayCalibrationBase=null;
 let permisos=null, videos=[], videosLocales=[], clips=[], notas=[], videoActual=null, etiquetaActual="Ataque", tipoCarga="archivo", unsubscribe=null, unsubscribePlantel=null, jugadorasPlantel=[];

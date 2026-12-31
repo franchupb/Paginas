@@ -15,6 +15,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from pitch_replay_contracts import SCHEMA_VERSION, JOB_STATUSES, job_document, statistics_document
+
 ROOT = Path(os.getenv("TORITO_LOCAL_DATA", Path.home() / "TORITO-Pitch-Replay"))
 ROOT.mkdir(parents=True, exist_ok=True)
 MAX_BYTES = int(os.getenv("TORITO_MAX_VIDEO_BYTES", str(2 * 1024 * 1024 * 1024)))
@@ -26,8 +28,8 @@ app = FastAPI(title="TORITO Pitch Replay Local", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://torito-56078.web.app",
-        "https://torito-56078.firebaseapp.com",
+        "https://torito-futbol.web.app",
+        "https://torito-futbol.firebaseapp.com",
         "http://localhost:5000",
         "http://127.0.0.1:5000",
         "http://localhost:5500",
@@ -68,8 +70,11 @@ for job_file in ROOT.glob("*/job.json"):
     try:
         recovered = json.loads(job_file.read_text(encoding="utf-8"))
         if recovered.get("status") in {"queued", "processing"}:
-            recovered.update(status="failed", stage="Interrumpido", progress=0,
-                             error="El servidor local se reinició durante el procesamiento. Iniciá un nuevo análisis.")
+            recovered.update(status="interrupted", stage="Interrumpido", progress=0,
+                             error="El servidor local se reinició durante el procesamiento. Iniciá un nuevo análisis.",
+                             finished_at=datetime.now(timezone.utc).isoformat())
+            recovered.setdefault("schema_version", SCHEMA_VERSION)
+            recovered.setdefault("owner_uid", "")
             persist_job(recovered)
         JOBS[recovered["id"]] = recovered
     except Exception:
@@ -125,6 +130,7 @@ def process(job_id):
             }
         calibration_path.write_text(json.dumps(calibration), encoding="utf-8")
         update(job_id, status="processing", stage="Extrayendo posiciones y trayectorias", progress=8,
+               started_at=datetime.now(timezone.utc).isoformat(), error=None,
                message="El motor está analizando el video en esta computadora.")
         run(["pitch-replay", "extract", str(source), "-o", str(tracking), "--calibration", str(calibration_path)], MAX_SECONDS)
         update(job_id, stage="Calculando estadísticas", progress=68, message="Calculando métricas del seguimiento.")
@@ -135,28 +141,40 @@ def process(job_id):
              "--trails", "--shape", "--control", "--lines", "--labels", "speed"], MAX_SECONDS)
         if not replay.exists() or replay.stat().st_size == 0:
             raise RuntimeError("El motor no generó el archivo replay.mp4.")
-        (folder / "stats.json").write_text(json.dumps(stats, ensure_ascii=False), encoding="utf-8")
+        limitations = [
+            "El procesamiento y los resultados permanecen en esta computadora.",
+            "Las métricas cubren solo lo visible y calibrado.",
+            "Los pases y la posesión son estimaciones, no eventos confirmados.",
+            "No identifica nombres ni reconoce goles, faltas u offsides."
+        ]
+        stats_document = statistics_document(
+            source={"engine": "pitch-replay", "video_id": job["video_id"],
+                    "category": job["category"], "filename": job["filename"]},
+            calibration=calibration,
+            raw_engine_stats=stats,
+            limitations=limitations,
+            tracking={"directory": "tracking"},
+        )
+        (folder / "stats.json").write_text(json.dumps(stats_document, ensure_ascii=False), encoding="utf-8")
         result = {
             "stats_endpoint": f"/v1/jobs/{job_id}/stats",
             "replay_endpoint": f"/v1/jobs/{job_id}/replay",
+            "stats_schema_version": SCHEMA_VERSION,
             "replay_bytes": replay.stat().st_size,
             "engine": "pitch-replay-local",
             "storage": "local",
-            "limitations": [
-                "El procesamiento y los resultados permanecen en esta computadora.",
-                "Las métricas cubren solo lo visible y calibrado.",
-                "Los pases y la posesión son estimaciones, no eventos confirmados.",
-                "No identifica nombres ni reconoce goles, faltas u offsides."
-            ]
+            "limitations": limitations
         }
         update(job_id, status="completed", stage="Listo", progress=100,
                message="Análisis completado. Resultados guardados localmente.", result=result,
                finished_at=datetime.now(timezone.utc).isoformat())
     except subprocess.TimeoutExpired:
         update(job_id, status="failed", stage="Error", progress=0,
-               error="El procesamiento superó el tiempo máximo. Probá con un video más corto.")
+               error="El procesamiento superó el tiempo máximo. Probá con un video más corto.",
+               finished_at=datetime.now(timezone.utc).isoformat())
     except Exception as exc:
-        update(job_id, status="failed", stage="Error", progress=0, error=str(exc)[:3500])
+        update(job_id, status="failed", stage="Error", progress=0, error=str(exc)[:3500],
+               finished_at=datetime.now(timezone.utc).isoformat())
 
 @app.get("/health")
 def health():
@@ -171,7 +189,7 @@ async def create_job(
     calibration: UploadFile = File(...),
     authorization: Optional[str] = Header(default=None),
 ):
-    require_local_session(authorization)
+    owner_uid = require_local_session(authorization)
     if category not in ALLOWED_CATEGORIES:
         raise HTTPException(400, "Categoría TORITO no válida.")
     if not video.filename or not re.search(r"\.(mp4|mov|m4v|webm|avi|mkv)$", video.filename, re.I):
@@ -205,12 +223,13 @@ async def create_job(
     if size == 0:
         shutil.rmtree(folder, ignore_errors=True)
         raise HTTPException(400, "El archivo de video está vacío.")
-    job = {
-        "id": job_id, "folder": str(folder), "filename": source.name,
-        "video_id": video_id[:180], "category": category, "calibration": calibration_data,
-        "status": "queued", "stage": "En cola", "progress": 0,
-        "message": "Video recibido en esta computadora.", "created_at": datetime.now(timezone.utc).isoformat()
-    }
+    job = job_document(
+        id=job_id, owner_uid=owner_uid, folder=str(folder), filename=source.name,
+        video_id=video_id[:180], category=category, calibration=calibration_data,
+        status="queued", stage="En cola", progress=0,
+        message="Video recibido en esta computadora.",
+        created_at=datetime.now(timezone.utc).isoformat(), result=None, error=None,
+    )
     with LOCK:
         JOBS[job_id] = job
         persist_job(job)
