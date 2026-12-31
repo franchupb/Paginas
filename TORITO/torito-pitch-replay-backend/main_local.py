@@ -154,6 +154,35 @@ for job_file in ROOT.glob("*/job.json"):
     except Exception:
         continue
 
+def validate_calibration(data):
+    if not isinstance(data, dict):
+        raise ValueError("La calibración debe ser un objeto JSON.")
+    if data.get("torito_web_calibration") is True:
+        expected = {"left_corner_far", "right_corner_far", "left_corner_near", "right_corner_near"}
+        if set(data) != {"torito_web_calibration", "time_seconds", "points"}:
+            raise ValueError("La calibración web contiene campos no reconocidos.")
+        seconds, points = data.get("time_seconds"), data.get("points")
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or not 0 <= seconds <= MAX_SECONDS:
+            raise ValueError("time_seconds inválido.")
+        if not isinstance(points, dict) or set(points) != expected:
+            raise ValueError("Se requieren exactamente cuatro puntos.")
+        for point in points.values():
+            if not isinstance(point, list) or len(point) != 2 or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 100000 for v in point
+            ):
+                raise ValueError("Punto de calibración inválido.")
+        return data
+    if data.get("format_version") != 1 or not isinstance(data.get("keyframes"), list) or not data["keyframes"]:
+        raise ValueError("Calibración Pitch Replay inválida: se requiere format_version 1 y keyframes.")
+    if not isinstance(data.get("pitch_length"), (int, float)) or not 20 <= data["pitch_length"] <= 150:
+        raise ValueError("Longitud de campo inválida.")
+    if not isinstance(data.get("pitch_width"), (int, float)) or not 10 <= data["pitch_width"] <= 100:
+        raise ValueError("Ancho de campo inválido.")
+    if len(data["keyframes"]) > 1000:
+        raise ValueError("La calibración contiene demasiados keyframes.")
+    return data
+
+
 def run(command, timeout, job_id=None):
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if job_id:
@@ -192,7 +221,7 @@ def process(job_id):
         calibration_path = folder / "calibration.json"
         tracking = folder / "tracking"
         replay = folder / "replay.mp4"
-        calibration = job["calibration"]
+        calibration = validate_calibration(job["calibration"])
         if calibration.get("torito_web_calibration") is True:
             ffprobe = shutil.which("ffprobe")
             if not ffprobe:
@@ -252,7 +281,9 @@ def process(job_id):
             limitations=limitations,
             tracking={"directory": "tracking"},
         )
-        (folder / "stats.json").write_text(json.dumps(stats_document, ensure_ascii=False), encoding="utf-8")
+        stats_tmp = folder / "stats.json.tmp"
+        stats_tmp.write_text(json.dumps(stats_document, ensure_ascii=False), encoding="utf-8")
+        stats_tmp.replace(folder / "stats.json")
         result = {
             "stats_endpoint": f"/v1/jobs/{job_id}/stats",
             "replay_endpoint": f"/v1/jobs/{job_id}/replay",
@@ -308,9 +339,9 @@ async def create_job(
     if not raw_calibration or len(raw_calibration) > 256 * 1024:
         raise HTTPException(400, "El archivo de calibración está vacío o supera 256 KB.")
     try:
-        calibration_data = json.loads(raw_calibration.decode("utf-8"))
-    except Exception:
-        raise HTTPException(400, "La calibración no contiene JSON válido.")
+        calibration_data = validate_calibration(json.loads(raw_calibration.decode("utf-8")))
+    except Exception as exc:
+        raise HTTPException(400, "La calibración no es válida: " + str(exc)[:300])
     job_id = uuid.uuid4().hex
     folder = ROOT / job_id
     folder.mkdir(parents=True, exist_ok=True)
@@ -365,9 +396,6 @@ def cancel_job(job_id: str, authorization: Optional[str] = Header(default=None))
             return public_job(job)
         event = CANCEL_EVENTS.setdefault(job_id, threading.Event())
         event.set()
-        active = ACTIVE_PROCESSES.get(job_id)
-        if active and active.poll() is None:
-            active.terminate()
     return public_job(JOBS[job_id])
 
 
