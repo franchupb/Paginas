@@ -284,6 +284,8 @@ def process(job_id):
         update(job_id, stage="Renderizando replay MP4", progress=82, message="Generando el video táctico.")
         run(["pitch-replay", "render", str(tracking), "-o", str(replay),
              "--trails", "--shape", "--control", "--lines", "--labels", "speed"], MAX_SECONDS, job_id)
+        if CANCEL_EVENTS.get(job_id) and CANCEL_EVENTS[job_id].is_set():
+            raise InterruptedError("El trabajo fue cancelado por el usuario.")
         if not replay.exists() or replay.stat().st_size == 0:
             raise RuntimeError("El motor no generó el archivo replay.mp4.")
         limitations = [
