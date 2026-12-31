@@ -710,6 +710,7 @@ async function listarTrabajosPitchReplay(){
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.detail||"No se pudieron recuperar los trabajos locales.");
   if(payload.schema_version!==PITCH_REPLAY_CONTRACT.schemaVersion||!Array.isArray(payload.jobs))throw new Error("Respuesta de trabajos incompatible con Pitch Replay v1.");
+  payload.jobs.forEach(validarContratoPitchReplay);
   if(!payload.jobs.length){panel.textContent="Todavía no hay trabajos locales guardados.";return;}
   panel.innerHTML=payload.jobs.map(job=>'<div style="padding:8px 0;border-bottom:1px solid var(--borde)"><strong>'+escapar(job.id.slice(0,8))+'</strong> · '+escapar(job.status)+' · '+escapar(job.stage||"")+' · '+Number(job.progress||0)+'%'+(job.error?' · '+escapar(job.error):"")+'</div>').join("");
  }catch(error){panel.textContent=error.message;panel.classList.add("error");}
