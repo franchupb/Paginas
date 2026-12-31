@@ -12,7 +12,7 @@ const dateText = value => {
   const date = value?.toDate ? value.toDate() : new Date(value || "");
   return Number.isNaN(date.getTime()) ? "Fecha no disponible" : date.toLocaleString("es-AR");
 };
-const isAdmin = profile => String(profile?.rol || profile?.tipo || "").trim().toLowerCase() === "admin";
+const isAdmin = profile => ["admin","administrador","superadmin","super admin"].includes(String(profile?.rol || profile?.tipo || "").trim().toLowerCase());
 const getPayload = record => record.resultadoVideoV1 || record.videoAnalysis || record.analysis || record;
 const metricRows = payload => {
   const raw = Array.isArray(payload?.metrics) ? payload.metrics : [];
