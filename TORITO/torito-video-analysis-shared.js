@@ -90,7 +90,8 @@ export async function mountVideoAnalysisShared(kind) {
   const profile = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY || null;
   const render = () => {
     let selected = records;
-    if (kind === "jugadoras") selected = records.filter(item => item.jugadoraId);
+    if (kind === "jugadoras") selected = records.filter(item => item.jugadoraId && ["clip","nota","dibujo","mapa_tactico"].includes(item.tipoRegistro));
+    else selected = records.filter(item => item.tipoRegistro === "analisis_automatizado");
     if (kind === "estadisticas") {
       const groups = aggregate(records);
       list.innerHTML = groups.length ? groups.map(item => `<article style="padding:10px 0;border-top:1px solid var(--borde,#ddd)"><b>${esc(item.category)} · ${esc(item.match)}</b><p style="margin:4px 0;font-size:12px">${esc(item.metric)}: ${item.average.toFixed(3)} promedio de ${item.count} salida(s) · ${item.verified ? "medición verificada" : "motor no verificado"}</p></article>`).join("") : "<p>No hay métricas disponibles para agrupar.</p>";
