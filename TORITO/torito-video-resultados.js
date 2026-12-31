@@ -60,9 +60,20 @@ export function normalizeVideoAnalysisV1({ stats, video, category, engineVersion
 
 export function buildVideoAnalysisManifest({ analysisId, metadata, files }) {
   if (!safeText(analysisId, 180) || !isObject(metadata) || !Array.isArray(files)) throw new Error("Paquete de análisis incompleto.");
+  const id = safeText(analysisId, 180);
+  if (!/^[a-zA-Z0-9_-]+$/.test(id)) throw new Error("El identificador del análisis no es válido.");
   const paths = files.map(file => safeText(file.path, 500));
   if (new Set(paths).size !== paths.length) throw new Error("El paquete contiene rutas duplicadas.");
-  if (files.some(file => !/^[a-f0-9]{64}$/i.test(safeText(file.sha256, 64)) || !Number.isFinite(Number(file.size)) || Number(file.size) < 0)) throw new Error("El paquete contiene checksums o tamaños inválidos.");
+  if (files.some(file => {
+    const path = safeText(file.path, 500);
+    const parts = path.split("/");
+    return !path.startsWith("analisis/" + id + "/") ||
+      parts.some(part => !part || part === "." || part === "..") ||
+      parts.length !== 3 ||
+      !/^[a-f0-9]{64}$/i.test(safeText(file.sha256, 64)) ||
+      !Number.isSafeInteger(Number(file.size)) || Number(file.size) < 0;
+  })) throw new Error("El paquete contiene rutas, checksums o tamaños inválidos.");
+  if (!safeText(metadata.video_id, 180) || !safeText(metadata.category, 40)) throw new Error("El manifiesto debe identificar video y categoría.");
   return {
     format: "TORITO_VIDEO_ANALYSIS_PACKAGE",
     schema_version: VIDEO_ANALYSIS_SCHEMA_VERSION,
@@ -140,4 +151,102 @@ export async function verifyPackageDirectory(directory) {
     }
   }
   return reports;
+}
+
+
+/**
+ * Valida el manifiesto antes de leer o importar cualquier artefacto.
+ * No acepta rutas absolutas, traversal, carpetas anidadas arbitrarias ni duplicados.
+ */
+export function validateVideoAnalysisManifest(manifest, expectedAnalysisId) {
+  if (!isObject(manifest) || manifest.format !== "TORITO_VIDEO_ANALYSIS_PACKAGE" ||
+      manifest.schema_version !== VIDEO_ANALYSIS_SCHEMA_VERSION) {
+    throw new Error("Formato o versión de paquete no compatible.");
+  }
+  const analysisId = safeText(manifest.analysis_id, 180);
+  if (!/^[a-zA-Z0-9_-]+$/.test(analysisId) || analysisId !== safeText(expectedAnalysisId, 180)) {
+    throw new Error("El ID del manifiesto no coincide con la carpeta del paquete.");
+  }
+  if (!safeText(manifest.video_id, 180) || !safeText(manifest.category, 40) ||
+      !Array.isArray(manifest.files) || manifest.files.length === 0) {
+    throw new Error("El manifiesto no contiene vínculo de video, categoría o archivos.");
+  }
+  const seen = new Set();
+  for (const entry of manifest.files) {
+    if (!isObject(entry)) throw new Error("Entrada de archivo inválida.");
+    const path = safeText(entry.path, 500);
+    const parts = path.split("/");
+    if (parts.length !== 3 || parts[0] !== "analisis" || parts[1] !== analysisId ||
+        parts.some(part => !part || part === "." || part === ".." || part.includes(":") || part.includes("\\\\"))) {
+      throw new Error("Ruta de archivo fuera del paquete.");
+    }
+    if (seen.has(path)) throw new Error("El paquete contiene rutas duplicadas.");
+    seen.add(path);
+    if (!Number.isSafeInteger(entry.size_bytes) || entry.size_bytes < 0 ||
+        !/^[a-f0-9]{64}$/i.test(safeText(entry.sha256, 64))) {
+      throw new Error("El paquete contiene checksums o tamaños inválidos.");
+    }
+  }
+  if (!manifest.files.some(entry => entry.path === "analisis/" + analysisId + "/" + manifest.files.find(x => x.path === entry.path)?.path.split("/").at(-1) && entry.path.endsWith("/stats.json"))) {
+    throw new Error("El paquete no contiene stats.json.");
+  }
+  return manifest;
+}
+
+/**
+ * Importa de forma no destructiva un paquete seleccionado por el usuario.
+ * La identidad estable es analysis_id, no la letra o etiqueta de la unidad.
+ * knownAnalysisIds evita duplicar fichas; la escritura en Firestore queda a cargo
+ * del flujo autenticado de la página y nunca se hace desde esta función.
+ */
+export async function importVideoAnalysisPackage({ directory, analysisId, knownAnalysisIds = [] }) {
+  if (!directory?.getDirectoryHandle) throw new Error("Seleccioná una carpeta USB/SSD compatible.");
+  if (!/^[a-zA-Z0-9_-]{1,180}$/.test(String(analysisId || ""))) throw new Error("ID de análisis inválido.");
+  const analysisRoot = await directory.getDirectoryHandle("analisis");
+  const packageRoot = await analysisRoot.getDirectoryHandle(String(analysisId));
+  const manifestFile = await (await packageRoot.getFileHandle("manifest.json")).getFile();
+  const manifest = validateVideoAnalysisManifest(JSON.parse(await manifestFile.text()), analysisId);
+  const known = new Set((knownAnalysisIds || []).map(value => safeText(value, 180)));
+  const duplicate = known.has(manifest.analysis_id);
+  const files = {};
+  const checks = [];
+  const missingFiles = [];
+  for (const entry of manifest.files) {
+    try {
+      const file = await (await packageRoot.getFileHandle(entry.path.split("/").at(-1))).getFile();
+      const matches = file.size === entry.size_bytes && (await sha256Hex(file)) === entry.sha256;
+      checks.push({ path: entry.path, ok: matches });
+      if (!matches) throw new Error("El tamaño o SHA-256 no coincide: " + entry.path);
+      files[entry.path.split("/").at(-1)] = file;
+    } catch (error) {
+      if (error?.name === "NotFoundError") {
+        missingFiles.push(entry.path);
+        checks.push({ path: entry.path, ok: false, missing: true });
+      } else {
+        throw error;
+      }
+    }
+  }
+  if (missingFiles.length) {
+    return { status: "incomplete", analysisId: manifest.analysis_id, manifest, files: {}, checks, missingFiles, duplicate };
+  }
+  if (duplicate) {
+    return { status: "duplicate", analysisId: manifest.analysis_id, manifest, files: {}, checks, missingFiles: [], duplicate: true };
+  }
+  return { status: "ready", analysisId: manifest.analysis_id, manifest, files, checks, missingFiles: [], duplicate: false, integrityVerified: true };
+}
+
+/** Devuelve la ficha y la ruta relativa que permite volver a vincular otra unidad. */
+export function restoreVideoAnalysisExportState(firestoreMetadata, packageAudit = []) {
+  const analysisId = safeText(firestoreMetadata?.analysis_id || firestoreMetadata?.analysisId, 180);
+  const local = (packageAudit || []).find(item => item?.analysisId === analysisId);
+  return {
+    analysisId: analysisId || null,
+    exportState: firestoreMetadata?.export_state || firestoreMetadata?.exportState || "unknown",
+    exportedAt: firestoreMetadata?.exported_at || firestoreMetadata?.exportedAt || null,
+    packageAvailable: local?.ok === true,
+    packageIntegrity: local ? (local.ok ? "verified" : "failed") : "not_connected",
+    relativeRoot: analysisId ? "analisis/" + analysisId : null,
+    relinkRequired: Boolean(analysisId && !local)
+  };
 }
