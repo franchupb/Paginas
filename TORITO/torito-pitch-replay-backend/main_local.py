@@ -252,7 +252,7 @@ async def create_job(
     owner_uid = require_local_session(authorization)
     if category not in ALLOWED_CATEGORIES:
         raise HTTPException(400, "Categoría TORITO no válida.")
-    if not video.filename or not re.search(r"\.(mp4|mov|m4v|webm|avi|mkv)$", video.filename, re.I):
+    if not video.filename or Path(video.filename).suffix.lower() not in {".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv"}:
         raise HTTPException(400, "Formato de video no compatible.")
     raw_calibration = await calibration.read(256 * 1024 + 1)
     if not raw_calibration or len(raw_calibration) > 256 * 1024:
@@ -300,7 +300,9 @@ async def create_job(
 def get_job(job_id: str, authorization: Optional[str] = Header(default=None)):
     owner_uid = require_local_session(authorization)
     job = get_owned_job(job_id, owner_uid)
-    return {k: job.get(k) for k in ("schema_version", "id", "owner_uid", "status", "stage", "progress", "message", "created_at", "started_at", "finished_at", "result", "error") if k in job}
+    validate_schema_version(job.get("schema_version"))
+    validate_status(job.get("status"))
+    return {k: job.get(k) for k in ("schema_version", "id", "status", "stage", "progress", "message", "created_at", "started_at", "finished_at", "result", "error") if k in job}
 
 @app.get("/v1/jobs/{job_id}/stats")
 def get_stats(job_id: str, authorization: Optional[str] = Header(default=None)):
@@ -308,7 +310,11 @@ def get_stats(job_id: str, authorization: Optional[str] = Header(default=None)):
     job = get_owned_job(job_id, owner_uid)
     if job.get("status") != "completed":
         raise HTTPException(409, "Las estadísticas todavía no están disponibles.")
-    return json.loads((Path(job["folder"]) / "stats.json").read_text(encoding="utf-8"))
+    stats = json.loads((Path(job["folder"]) / "stats.json").read_text(encoding="utf-8"))
+    try:
+        return validate_statistics_document(stats)
+    except ValueError as exc:
+        raise HTTPException(500, "stats.json inválido: " + str(exc))
 
 @app.get("/v1/jobs/{job_id}/replay")
 def get_replay(job_id: str, authorization: Optional[str] = Header(default=None)):
