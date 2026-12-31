@@ -139,6 +139,25 @@ def update(job_id, **values):
         current.update(values)
         persist_job(current)
 
+def cleanup_old_jobs():
+    cutoff = time.time() - RETENTION_DAYS * 86400
+    for folder in ROOT.iterdir():
+        if not folder.is_dir():
+            continue
+        try:
+            job_file = folder / "job.json"
+            modified = job_file.stat().st_mtime if job_file.exists() else folder.stat().st_mtime
+            if modified < cutoff:
+                shutil.rmtree(folder, ignore_errors=True)
+            else:
+                for temp_file in folder.rglob("*.tmp"):
+                    if time.time() - temp_file.stat().st_mtime > 86400:
+                        temp_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+cleanup_old_jobs()
 # Recupera los trabajos finalizados si el servidor local se reinicia.
 for job_file in ROOT.glob("*/job.json"):
     try:
