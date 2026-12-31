@@ -685,14 +685,19 @@ async function ejecutarPitchReplay(){
     if(!statsResponse.ok)throw new Error("No se pudieron descargar las estadísticas.");
     const stats=validarStatsPitchReplay(await statsResponse.json());
     const statsBlob=new Blob([JSON.stringify(stats,null,2)],{type:"application/json"});
-    pitchReplayArtifacts={source:videoBlob,replay:replayBlob,stats:statsBlob};
+    let trackingBlob=null;
+    try{
+      const trackingResponse=await fetchPitchReplayConReintentos(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId)+"/tracking",{headers});
+      if(trackingResponse.ok)trackingBlob=await trackingResponse.blob();
+    }catch(error){console.warn("El paquete continuará sin el archivo de tracking:",error);}
+    pitchReplayArtifacts={source:videoBlob,replay:replayBlob,stats:statsBlob,...(trackingBlob?.size?{tracking:trackingBlob}:{})};
     pitchReplayMetadata=normalizeVideoAnalysisV1({
       stats,video:videoActual,category:categoria(),engineVersion:job.result.engine||"pitch-replay-local",
       artifacts:{
-        source:{available:true,storage:videoActual.storageMode==="usb"?"usb":"local",relativePath:"origen"},
+        source:{available:true,storage:videoActual.storageMode==="usb"?"usb":"local",relativePath:videoActual.archivoNombre||"origen"},
         replay:{available:true,storage:"local",relativePath:"replay.mp4",mimeType:"video/mp4",size:replayBlob.size},
         stats:{available:true,storage:"local",relativePath:"stats.json",mimeType:"application/json",size:statsBlob.size},
-        tracking:{available:false},report:{available:false}
+        tracking:{available:!!trackingBlob,storage:"local",relativePath:"tracking.zip",mimeType:"application/zip",size:trackingBlob?.size||0},report:{available:false}
       }
     });
     const metadataRef=await crearRegistroAnalisis({
@@ -749,6 +754,12 @@ async function generarInformePitchReplayIA(){
   $("pitchReplayIAModelo").textContent="Modelo: "+payload.model;
   $("pitchReplayIAContenido").textContent=payload.report||"El generador local no devolvió un informe.";
   $("pitchReplayIAResultado").classList.remove("oculto");
+  if(pitchReplayArtifacts&&pitchReplayMetadata&&payload.report){
+    const reportBlob=new Blob([payload.report],{type:"text/plain;charset=utf-8"});
+    pitchReplayArtifacts.report=reportBlob;
+    pitchReplayMetadata={...pitchReplayMetadata,analysis_modules:{...pitchReplayMetadata.analysis_modules,reports:"report_available"},artifacts:{...pitchReplayMetadata.artifacts,report:{available:true,storage:"local",relative_path:"informe.txt",mime_type:"text/plain",size_bytes:reportBlob.size,sha256:null}}};
+    if(pitchReplayArtifacts.analysisId)await runTransaction(db,async tx=>tx.set(doc(db,COLECCION,pitchReplayArtifacts.analysisId),{resultadoVideoV1:pitchReplayMetadata,informeGenerado:true,fechaInforme:new Date().toISOString()},{merge:true}));
+  }
   status.textContent="Informe generado localmente. Revisá sus interpretaciones con el video.";
  }finally{btn.disabled=false;}
 }
