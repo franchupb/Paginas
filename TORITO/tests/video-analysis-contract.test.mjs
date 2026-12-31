@@ -24,7 +24,7 @@ test("normaliza resultados sin inventar métricas ni atribuciones individuales",
   assert.equal(result.schemaVersion, VIDEO_ANALYSIS_SCHEMA_VERSION);
   assert.equal(result.video_id, "match-01");
   assert.equal(result.metrics.length, 2);
-  assert.ok(result.metrics.every(metric => metric.provenance === "engine" && metric.verified));
+  assert.ok(result.metrics.every(metric => metric.provenance === "engine_output" && metric.classification === "unclassified_engine_output" && metric.verified === false));
   assert.match(result.identity_policy, /manual/);
   assert.equal(result.analysis_modules.heatmaps, "requires_valid_calibration_and_positions");
 });
