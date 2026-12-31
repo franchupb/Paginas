@@ -508,27 +508,18 @@ service cloud.firestore {
       // Vídeo Análisis es exclusivo de administradores, también en acceso directo a Firestore.
       allow get, list, create, update, delete: if isAdmin();
     }
-    function canAccessPsychologyAndInjuries(data) {
-      // Exigir primero sesión y perfil existente evita evaluar campos de un perfil nulo.
-      return activeUser() && staffProfile(profileData()) &&
-        (adminProfile(profileData()) ||
-          profileHasCategory(profileData(), data.get('categoria', '')));
-    }
     match /torito_psicologia/{id} {
-      // Lectura sensible: personal activo y categoría explícita del documento.
-      allow get: if canAccessPsychologyAndInjuries(resource.data);
-      allow list: if canAccessPsychologyAndInjuries(resource.data);
-      allow create: if activeUser() && canStaffCreateCategory(profileData(), id, request.resource.data);
-      allow update: if activeUser() && canStaffUpdateCategory(profileData(), id);
-      allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
-    }
-    match /torito_lesiones/{id} {
-      // Lesiones comparte la misma protección por rol activo y categoría que Psicología.
-      allow get: if canAccessPsychologyAndInjuries(resource.data);
-      allow list: if canAccessPsychologyAndInjuries(resource.data);
-      allow create: if activeUser() && canStaffCreateCategory(profileData(), id, request.resource.data);
-      allow update: if activeUser() && canStaffUpdateCategory(profileData(), id);
-      allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
+      // Lectura sensible: perfil activo de personal y categoría explícita del documento.
+      // No usa el fallback por ID, que no corresponde a estos registros.
+      allow get: if staffProfile(profileData()) &&
+        (adminProfile(profileData()) ||
+          profileHasCategory(profileData(), resource.data.get('categoria', '')));
+      allow list: if staffProfile(profileData()) &&
+        (adminProfile(profileData()) ||
+          profileHasCategory(profileData(), resource.data.get('categoria', '')));
+      allow create: if canStaffCreateCategory(profileData(), id, request.resource.data);
+      allow update: if canStaffUpdateCategory(profileData(), id);
+      allow delete: if canStaffDeleteCategory(profileData(), resource.data);
     }
     match /informes_partidos/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
