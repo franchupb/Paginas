@@ -406,7 +406,7 @@ const escapar=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const estado=(mensaje,tipo="")=>{const e=$("estadoConexion");e.className="estado "+tipo;e.innerHTML='<span class="punto"></span><span>'+escapar(mensaje)+'</span>'};
 const fechaLegible=v=>{if(!v)return "Sin fecha";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("es-AR")};
 function rolPuedeEditar(p){return !!p&&String(p.rol||p.tipo||'').trim().toLowerCase()==='admin';}
-function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(permisos.rol!=="admin"&&!permisos.categorias?.some(c=>normalizarCategoria(c)===normalizarCategoria(categoria())))throw new Error("Tu perfil no tiene acceso a esta categoría.");if(!puedeEditar)throw new Error("Tu perfil tiene acceso de solo lectura en vídeo análisis.");}
+function asegurarAcceso(){if(!permisos)throw new Error("Todavía no se confirmó el perfil de TORITO.");if(!auth.currentUser)throw new Error("La sesión de Firebase no está activa.");if(String(permisos.rol||permisos.tipo||"").trim().toLowerCase()!=="admin")throw new Error("Vídeo Análisis y Pitch Replay son exclusivos de administradores.");}
 function nombreJugadorAnalisis(j){return String(j.nombre||j.nombreCompleto||j.nombre_completo||[j.nombres,j.apellido||j.apellidos].filter(Boolean).join(" ")||"").trim();}
 function categoriaJugadorAnalisis(j){return j.categoria||j.division||j.categoría||j.category||j.divisionNombre||"";}
 function dorsalJugadorAnalisis(j){return String(j.dorsal??j.numeroCamiseta??j.numero??j.camiseta??"").trim();}
@@ -626,16 +626,18 @@ async function ejecutarPitchReplay(){
   const videoBlob=await videoResponse.blob();
   if(!videoBlob.size)throw new Error("El video descargado está vacío.");
   if(videoBlob.size>2*1024*1024*1024)throw new Error("El video supera el máximo local de 2 GB.");
-  const fileName=(videoActual.archivoNombre||videoActual.titulo||"partido.mp4").replace(/[^a-zA-Z0-9._-]/g,"_");
+  const fileName=(videoActual.archivoNombre||videoActual.titulo||"").replace(/[^a-zA-Z0-9._-]/g,"_");
+  if(!/\.(mp4|mov|m4v|webm|avi|mkv)$/i.test(fileName))throw new Error("Formato no compatible. Usá MP4, MOV, M4V, WEBM, AVI o MKV; no se cambiará la extensión automáticamente.");
   const form=new FormData();
-  form.append("video",videoBlob,fileName.match(/\.(mp4|mov|m4v|webm|avi|mkv|ogv|3gp|3g2|mpg|mpeg|mts|m2ts|wmv|flv)$/i)?fileName:fileName+".mp4");
+  form.append("video",videoBlob,fileName);
   form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
   status.textContent="Enviando video al procesador local…";
   const created=await fetch(PITCH_REPLAY_API+"/v1/jobs",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});
   const payload=await created.json().catch(()=>({}));
   if(!created.ok)throw new Error(payload.detail||"No se pudo iniciar el análisis ("+created.status+").");
-  const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
+  validarContratoPitchReplay(payload);const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
   status.textContent="Trabajo "+jobId.slice(0,8)+" en cola local…";
+  let estadoAnterior="queued";
   const limite=Date.now()+3*60*60*1000;
   while(Date.now()<limite){
    await new Promise(resolve=>setTimeout(resolve,3000));
@@ -643,6 +645,7 @@ async function ejecutarPitchReplay(){
    const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(jobId),{headers:{Authorization:"Bearer "+currentToken}});
    const job=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(job.detail||"No se pudo consultar el estado del análisis local.");
+   validarContratoPitchReplay(job);if(job.status!==estadoAnterior){validarTransicionPitchReplay(estadoAnterior,job.status);estadoAnterior=job.status;}
    status.textContent=(job.stage||job.status)+" · "+(Number(job.progress)||0)+"%"+(job.message?" · "+job.message:"");
    if(job.status==="failed")throw new Error(job.error||"El procesamiento local falló.");
    if(job.status==="completed"){
@@ -656,7 +659,7 @@ async function ejecutarPitchReplay(){
     $("pitchReplayVideo").src=pitchReplayObjectUrl;
     const statsResponse=await fetch(PITCH_REPLAY_API+job.result.stats_endpoint,{headers});
     if(!statsResponse.ok)throw new Error("No se pudieron descargar las estadísticas.");
-    const stats=await statsResponse.json();
+    const stats=validarStatsPitchReplay(await statsResponse.json());
     $("pitchReplayStats").textContent=JSON.stringify(stats,null,2);
     $("pitchReplayLimitaciones").textContent=(job.result.limitations||[]).join(" · ");
     $("pitchReplayResultados").classList.remove("oculto");
