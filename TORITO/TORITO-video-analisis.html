@@ -90,8 +90,8 @@
 <p class="subtexto">Pausá el partido en un plano general y marcá las cuatro esquinas visibles del campo en este orden: izquierda-lejana, derecha-lejana, izquierda-cercana, derecha-cercana. El motor toma como referencia un campo de 105 × 68 m y obtiene los FPS reales del archivo en el servidor.</p>
 <div class="campo oculto" id="pitchReplayCalibrationWrap" style="margin-top:10px"><canvas id="pitchReplayCalibrationCanvas" style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#111;border-radius:10px;touch-action:manipulation"></canvas><p class="subtexto" id="pitchReplayCalibrationStatus">Esperando puntos de calibración.</p></div>
 <div class="form-grid" style="margin-top:10px"><div class="campo full"><label for="pitchCalibrationFile">O CARGAR CALIBRATION.JSON EXISTENTE</label><input id="pitchCalibrationFile" type="file" accept=".json,application/json"><small>Opcional si ya generaste un JSON con la herramienta oficial de Pitch Replay. Si marcás los cuatro puntos arriba, se usa la calibración web.</small></div></div>
-<div class="acciones" style="margin-top:10px"><button class="btn btn-primary" id="btnRunPitchReplay" type="button">Procesar con Pitch Replay</button><span class="subtexto" id="pitchReplayEstado" role="status">Seleccioná un video propio de Firebase para habilitar el análisis.</span></div>
-<div id="pitchReplayResultados" class="oculto" style="margin-top:14px">
+<div class="acciones" style="margin-top:10px"><button class="btn btn-primary" id="btnRunPitchReplay" type="button">Procesar con Pitch Replay</button><button class="btn" id="btnCancelarPitchReplay" type="button" disabled>Cancelar trabajo</button><button class="btn" id="btnListarPitchReplay" type="button">Trabajos locales</button><span class="subtexto" id="pitchReplayEstado" role="status">Seleccioná un video propio de Firebase para habilitar el análisis.</span></div>
+<div id="pitchReplayTrabajos" class="vacio oculto" style="margin-top:10px" aria-live="polite"></div><div id="pitchReplayResultados" class="oculto" style="margin-top:14px">
 <div class="campo"><label>REPLAY TÁCTICO GENERADO</label><video id="pitchReplayVideo" controls playsinline style="width:100%;max-height:440px;background:#111;border-radius:12px"></video></div>
 <div class="campo" style="margin-top:12px"><label>ESTADÍSTICAS DEL MOTOR</label><pre id="pitchReplayStats" style="white-space:pre-wrap;overflow:auto;max-height:360px;padding:12px;background:var(--gris);border:1px solid var(--borde);border-radius:10px;font:12px/1.5 ui-monospace,monospace"></pre></div>
 <p class="subtexto" id="pitchReplayLimitaciones"></p>
@@ -616,7 +616,7 @@ async function ejecutarPitchReplay(){
  }
  if(!calibration)throw new Error("Capturá un fotograma y marcá las cuatro esquinas, o adjuntá un calibration.json existente.");
  if(calibration.size>256*1024)throw new Error("El archivo de calibración supera 256 KB.");
- const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;
+ const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;$("btnCancelarPitchReplay").disabled=false;
  $("pitchReplayResultados").classList.add("oculto");status.textContent="Descargando el video a esta computadora para procesarlo localmente…";
  try{
   const token=await auth.currentUser.getIdToken(true);
@@ -668,9 +668,29 @@ async function ejecutarPitchReplay(){
    }
   }
   throw new Error("El análisis sigue en curso. Dejá abierto el servidor local y consultá nuevamente.");
- }finally{btn.disabled=false;}
+ }finally{btn.disabled=false;$("btnCancelarPitchReplay").disabled=true;}
 }
 
+async function cancelarPitchReplay(){
+ if(!pitchReplayJobId)throw new Error("No hay un trabajo Pitch Replay activo para cancelar.");
+ const token=await auth.currentUser.getIdToken(true);
+ const response=await fetch(PITCH_REPLAY_API+"/v1/jobs/"+encodeURIComponent(pitchReplayJobId)+"/cancel",{method:"POST",headers:{Authorization:"Bearer "+token}});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.detail||"No se pudo solicitar la cancelación.");
+ $("pitchReplayEstado").textContent="Cancelación solicitada. Esperando confirmación del servidor…";
+}
+async function listarTrabajosPitchReplay(){
+ const panel=$("pitchReplayTrabajos"),token=await auth.currentUser.getIdToken(true);
+ panel.classList.remove("oculto");panel.textContent="Consultando trabajos locales…";
+ try{
+  const response=await fetch(PITCH_REPLAY_API+"/v1/jobs",{headers:{Authorization:"Bearer "+token}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.detail||"No se pudieron recuperar los trabajos locales.");
+  if(payload.schema_version!==PITCH_REPLAY_CONTRACT.schemaVersion||!Array.isArray(payload.jobs))throw new Error("Respuesta de trabajos incompatible con Pitch Replay v1.");
+  if(!payload.jobs.length){panel.textContent="Todavía no hay trabajos locales guardados.";return;}
+  panel.innerHTML=payload.jobs.map(job=>'<div style="padding:8px 0;border-bottom:1px solid var(--borde)"><strong>'+escapar(job.id.slice(0,8))+'</strong> · '+escapar(job.status)+' · '+escapar(job.stage||"")+' · '+Number(job.progress||0)+'%'+(job.error?' · '+escapar(job.error):"")+'</div>').join("");
+ }catch(error){panel.textContent=error.message;panel.classList.add("error");}
+}
 async function generarInformePitchReplayIA(){
  asegurarAcceso();
  if(!pitchReplayJobId)throw new Error("Primero completá un análisis Pitch Replay.");
@@ -1763,7 +1783,7 @@ document.querySelectorAll("[data-cerrar]").forEach(b=>b.addEventListener("click"
 $("btnCapturarCalibracionPitchReplay").addEventListener("click",()=>{try{capturarFotogramaCalibracionPitchReplay();}catch(e){$("pitchReplayCalibrationStatus").textContent=e.message;}});
 $("btnReiniciarCalibracionPitchReplay").addEventListener("click",()=>{pitchReplayCalibrationPoints={};if(pitchReplayCalibrationBase)dibujarPuntosCalibracionPitchReplay();});
 $("pitchReplayCalibrationCanvas").addEventListener("click",registrarPuntoCalibracionPitchReplay);
-$("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));
+$("btnRunPitchReplay").addEventListener("click",()=>ejecutarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;estado(err.message,"error");}));$("btnCancelarPitchReplay").addEventListener("click",()=>cancelarPitchReplay().catch(err=>{$("pitchReplayEstado").textContent=err.message;}));$("btnListarPitchReplay").addEventListener("click",()=>listarTrabajosPitchReplay());
 $("btnGenerarInformeIA").addEventListener("click",()=>generarInformePitchReplayIA().catch(err=>{$("pitchReplayIAEstado").textContent=err.message;estado(err.message,"error");}));
 $("formVideo").addEventListener("submit",async e=>{e.preventDefault();if(cargaEnCurso)return;cargaEnCurso=true;$("guardarVideo").disabled=true;const metadata={titulo:$("tituloVideoInput").value.trim(),tipo:$("tipoVideoInput").value,fecha:$("fechaVideoInput").value,rival:$("rivalVideoInput").value.trim(),competicion:$("competicionVideoInput").value.trim(),resultado:$("resultadoVideoInput").value.trim(),estadoAnalisis:$("estadoVideoInput").value,descripcion:$("descripcionVideoInput").value.trim()};try{if(tipoCarga==="archivo"){if(seleccionUSBVideo)await guardarArchivoUSB(seleccionUSBVideo.file,seleccionUSBVideo.reference,metadata);else await guardarArchivo($("archivoVideo").files[0],metadata);}else{await guardarEnlace($("urlVideo").value.trim(),metadata);estado("Enlace guardado correctamente.","ok");}cerrarModal("modalVideo");$("formVideo").reset();seleccionUSBVideo=null;$("videoUsbSeleccionado").textContent="También podés usar un archivo local.";}catch(err){console.error(err);estado(err.message||"No se pudo guardar el material.","error");alert(err.message||"No se pudo guardar el material.");}finally{cargaEnCurso=false;$("guardarVideo").disabled=false;$("progresoSubida").classList.add("oculto");}});
 $("formEvento").addEventListener("submit",async e=>{e.preventDefault();try{const editando=!!registroEditando;await guardarEvento(e);cerrarModal("modalEvento");$("eventoTipo").disabled=false;estado(editando?"Análisis actualizado correctamente.":"Análisis guardado.","ok");}catch(err){estado(err.message,"error");alert(err.message);}});
