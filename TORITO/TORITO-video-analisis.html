@@ -669,6 +669,8 @@ async function ejecutarPitchReplay(){
    validarContratoPitchReplay(job);if(job.status!==estadoAnterior){validarTransicionPitchReplay(estadoAnterior,job.status);estadoAnterior=job.status;}
    status.textContent=(job.stage||job.status)+" · "+(Number(job.progress)||0)+"%"+(job.message?" · "+job.message:"");
    if(job.status==="failed")throw new Error(job.error||"El procesamiento local falló.");
+   if(job.status==="cancelled"){status.textContent="Análisis cancelado. No se conservaron resultados parciales.";return;}
+   if(job.status==="interrupted")throw new Error(job.error||"El trabajo quedó interrumpido tras reiniciar el servidor local. Iniciá un nuevo análisis.");
    if(job.status==="completed"){
     if(!job.result?.replay_endpoint||!job.result?.stats_endpoint)throw new Error("El servidor finalizó sin devolver todos los archivos.");
     const headers={Authorization:"Bearer "+(await auth.currentUser.getIdToken())};
