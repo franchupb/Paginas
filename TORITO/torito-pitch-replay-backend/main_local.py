@@ -308,6 +308,8 @@ def process(job_id):
         stats_tmp = folder / "stats.json.tmp"
         stats_tmp.write_text(json.dumps(stats_document, ensure_ascii=False), encoding="utf-8")
         stats_tmp.replace(folder / "stats.json")
+        if CANCEL_EVENTS.get(job_id) and CANCEL_EVENTS[job_id].is_set():
+            raise InterruptedError("El trabajo fue cancelado por el usuario.")
         result = {
             "stats_endpoint": f"/v1/jobs/{job_id}/stats",
             "replay_endpoint": f"/v1/jobs/{job_id}/replay",
