@@ -163,6 +163,9 @@ for job_file in ROOT.glob("*/job.json"):
     try:
         recovered = json.loads(job_file.read_text(encoding="utf-8"))
         if recovered.get("status") in {"queued", "processing"}:
+            for partial_name in ("replay.mp4", "stats.json", "stats.json.tmp"):
+                (job_file.parent / partial_name).unlink(missing_ok=True)
+            shutil.rmtree(job_file.parent / "tracking", ignore_errors=True)
             recovered.update(status="interrupted", stage="Interrumpido", progress=0,
                              error="El servidor local se reinició durante el procesamiento. Iniciá un nuevo análisis.",
                              finished_at=datetime.now(timezone.utc).isoformat())
