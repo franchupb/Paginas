@@ -423,7 +423,7 @@ function suscribirEstadoPaqueteAnalisis(){
   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(item=>normalizarCategoria(item.categoria)===normalizarCategoria(categoria())).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
   analysisExportRecord=rows[0]||null;
   if(!analysisExportRecord){status.textContent="Todavía no hay una ficha de análisis automatizado para esta categoría.";return;}
-  const state=restoreVideoAnalysisExportState(analysisExportRecord);
+  const state=restoreVideoAnalysisExportState({...analysisExportRecord,analysis_id:analysisExportRecord.id});
   status.textContent="Análisis "+analysisExportRecord.id+" · paquete: "+state.exportState+" · exportado: "+(state.exportedAt||"sin fecha")+" · manifiesto: "+(Array.isArray(analysisExportRecord.package_manifest?.files)?analysisExportRecord.package_manifest.files.length+" archivo(s)":"no guardado")+". "+(state.relinkRequired?"Re-vinculación USB/SSD pendiente.":"Estado de exportación sincronizado.");
  },error=>{status.textContent="No se pudo recuperar el estado del paquete desde Firestore: "+(error.message||error);console.error("Estado de paquete Pitch Replay",error);});
 }
