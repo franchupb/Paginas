@@ -36,7 +36,8 @@ test("acepta el vínculo de video desde stats.source y rechaza vínculos/categor
 
   const statsWithoutVideo = { ...stats, source: { category: "Primera", engine: "pitch-replay" } };
   assert.throws(() => normalizeVideoAnalysisV1({ stats: statsWithoutVideo, category: "Primera" }), /video/);
-  assert.throws(() => normalizeVideoAnalysisV1({ stats, video: { id: "match-01" } }), /categoría/);
+  const statsWithoutCategory = { ...stats, source: { video_id: "match-01", engine: "pitch-replay" } };
+  assert.throws(() => normalizeVideoAnalysisV1({ stats: statsWithoutCategory, video: { id: "match-01" } }), /categoría/);
   assert.throws(() => normalizeVideoAnalysisV1({ stats: { ...stats, schema_version: 2 }, video: { id: "x" }, category: "Primera" }), /esquema/);
 });
 
