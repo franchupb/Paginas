@@ -18,7 +18,7 @@ export function normalizeVideoAnalysisV1({ stats, video, category, engineVersion
   if (!videoId || !division) throw new Error("El resultado debe quedar vinculado a un video y categoría.");
   const metrics = Object.entries(stats.metrics).filter(([, value]) =>
     typeof value === "number" && Number.isFinite(value)
-  ).map(([key, value]) => ({ key: safeText(key, 120), value, provenance: "engine", verified: true }));
+  ).map(([key, value]) => ({ key: safeText(key, 120), value, provenance: "engine_output", classification: "unclassified_engine_output", verified: false }));
   return {
     schemaVersion: VIDEO_ANALYSIS_SCHEMA_VERSION,
     video_id: videoId,
@@ -28,10 +28,10 @@ export function normalizeVideoAnalysisV1({ stats, video, category, engineVersion
     engine: "pitch-replay",
     engine_version: safeText(engineVersion || stats.source.engine || "no-informada", 80),
     stats_schema_version: stats.schema_version,
-    calibration: isObject(stats.calibration) ? stats.calibration : {},
+    calibration: isObject(stats.calibration) ? { format_version: stats.calibration.format_version ?? null, fps: Number.isFinite(stats.calibration.fps) ? stats.calibration.fps : null, pitch_length: Number.isFinite(stats.calibration.pitch_length) ? stats.calibration.pitch_length : null, pitch_width: Number.isFinite(stats.calibration.pitch_width) ? stats.calibration.pitch_width : null, keyframe_count: Array.isArray(stats.calibration.keyframes) ? stats.calibration.keyframes.length : null } : {},
     tracking_summary: isObject(stats.tracking) ? stats.tracking : {},
     metrics,
-    metric_policy: "Solo valores numéricos entregados por el motor; no se generan métricas derivadas ni atribuciones individuales.",
+    metric_policy: "Solo valores numéricos entregados por el motor. Se conservan como salida del motor no verificada independientemente; su carácter real o estimado solo se clasifica si el motor lo declara explícitamente.",
     identity_policy: "Las asociaciones de jugadoras requieren selección manual por ID de Firestore y no atribuyen métricas individuales automáticamente.",
     analysis_modules: {
       tracking: "engine_data",
