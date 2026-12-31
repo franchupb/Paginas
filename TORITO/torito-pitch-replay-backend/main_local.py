@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import shutil
@@ -87,8 +88,13 @@ def require_local_session(authorization: Optional[str]) -> str:
         from google.auth.transport.requests import Request
         from google.oauth2 import id_token
         claims = id_token.verify_firebase_token(token, Request(), audience=PROJECT_ID)
-    except Exception:
-        raise HTTPException(401, "La sesión de Firebase venció o no es válida. Volvé a iniciar sesión.")
+    except Exception as exc:
+        # Diagnóstico local: nunca registrar ni devolver el token recibido.
+        logging.getLogger("uvicorn.error").warning(
+            "[Pitch Replay auth] Falló verify_firebase_token: %s: %s",
+            type(exc).__name__, str(exc)[:300]
+        )
+        raise HTTPException(401, "Firebase no pudo validar el token de sesión. Revisá el diagnóstico [Pitch Replay auth] en PowerShell.")
     uid = str(claims.get("user_id") or claims.get("sub") or "").strip()
     if not uid:
         raise HTTPException(401, "El token de Firebase no contiene un usuario válido.")
