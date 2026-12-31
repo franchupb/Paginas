@@ -424,7 +424,7 @@ function suscribirEstadoPaqueteAnalisis(){
   analysisExportRecord=rows[0]||null;
   if(!analysisExportRecord){status.textContent="Todavía no hay una ficha de análisis automatizado para esta categoría.";return;}
   const state=restoreVideoAnalysisExportState(analysisExportRecord);
-  status.textContent="Análisis "+analysisExportRecord.id+" · paquete: "+state.exportState+" · exportado: "+(state.exportedAt||"sin fecha")+". "+(state.relinkRequired?"Re-vinculación USB/SSD pendiente.":"Estado de exportación sincronizado.");
+  status.textContent="Análisis "+analysisExportRecord.id+" · paquete: "+state.exportState+" · exportado: "+(state.exportedAt||"sin fecha")+" · manifiesto: "+(Array.isArray(analysisExportRecord.package_manifest?.files)?analysisExportRecord.package_manifest.files.length+" archivo(s)":"no guardado")+". "+(state.relinkRequired?"Re-vinculación USB/SSD pendiente.":"Estado de exportación sincronizado.");
  },error=>{status.textContent="No se pudo recuperar el estado del paquete desde Firestore: "+(error.message||error);console.error("Estado de paquete Pitch Replay",error);});
 }
 async function reVincularPaqueteAnalisis(){
@@ -791,7 +791,7 @@ async function generarInformePitchReplayIA(){
     const reportBlob=new Blob([payload.report],{type:"text/plain;charset=utf-8"});
     pitchReplayArtifacts.report=reportBlob;
     pitchReplayMetadata={...pitchReplayMetadata,analysis_modules:{...pitchReplayMetadata.analysis_modules,reports:"report_available"},artifacts:{...pitchReplayMetadata.artifacts,report:{available:true,storage:"local",relative_path:"informe.txt",mime_type:"text/plain",size_bytes:reportBlob.size,sha256:null}}};
-    if(pitchReplayArtifacts.analysisId)await runTransaction(db,async tx=>tx.set(doc(db,COLECCION,pitchReplayArtifacts.analysisId),{resultadoVideoV1:pitchReplayMetadata,informeGenerado:true,fechaInforme:new Date().toISOString()},{merge:true}));
+    if(pitchReplayArtifacts.analysisId)await runTransaction(db,async tx=>tx.set(doc(db,COLECCION,pitchReplayArtifacts.analysisId),{resultadoVideoV1:pitchReplayMetadata,informeTactico:String(payload.report).slice(0,12000),informeGenerado:true,fechaInforme:new Date().toISOString()},{merge:true}));
   }
   status.textContent="Informe generado localmente. Revisá sus interpretaciones con el video.";
  }finally{btn.disabled=false;}
