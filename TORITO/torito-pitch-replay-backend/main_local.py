@@ -331,6 +331,10 @@ async def create_job(
     authorization: Optional[str] = Header(default=None),
 ):
     owner_uid = require_local_session(authorization)
+    with LOCK:
+        active_jobs = sum(1 for item in JOBS.values() if item.get("status") in {"queued", "processing"})
+        if active_jobs >= MAX_JOBS:
+            raise HTTPException(429, "Se alcanzó el límite de trabajos locales en cola. Esperá a que finalice uno.")
     if category not in ALLOWED_CATEGORIES:
         raise HTTPException(400, "Categoría TORITO no válida.")
     if not video.filename or Path(video.filename).suffix.lower() not in {".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv"}:
