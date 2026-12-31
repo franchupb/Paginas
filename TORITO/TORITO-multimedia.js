@@ -1,5 +1,6 @@
 import { collection, getDocs, query, where, addDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { db } from "./TORITO-auth.js?v=20261224-auth4";
+import { mountVideoAnalysisShared } from "./torito-video-analysis-shared.js?v=1";
 
 const COLLECTION="torito_multimedia_archivos";
 const DIVISIONS=["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
@@ -196,3 +197,4 @@ async function init(){
   }catch(error){setStatus("mmListStatus","No se pudo inicializar Multimedia: "+(error.message||error),"error");}
 }
 init();
+mountVideoAnalysisShared("multimedia");
