@@ -60,6 +60,9 @@ export function normalizeVideoAnalysisV1({ stats, video, category, engineVersion
 
 export function buildVideoAnalysisManifest({ analysisId, metadata, files }) {
   if (!safeText(analysisId, 180) || !isObject(metadata) || !Array.isArray(files)) throw new Error("Paquete de análisis incompleto.");
+  const paths = files.map(file => safeText(file.path, 500));
+  if (new Set(paths).size !== paths.length) throw new Error("El paquete contiene rutas duplicadas.");
+  if (files.some(file => !/^[a-f0-9]{64}$/i.test(safeText(file.sha256, 64)) || !Number.isFinite(Number(file.size)) || Number(file.size) < 0)) throw new Error("El paquete contiene checksums o tamaños inválidos.");
   return {
     format: "TORITO_VIDEO_ANALYSIS_PACKAGE",
     schema_version: VIDEO_ANALYSIS_SCHEMA_VERSION,
@@ -88,8 +91,10 @@ export async function writePackageToDirectory({ directory, analysisId, metadata,
   if (!entries.some(([name]) => name === "source")) throw new Error("Falta el video original; el paquete no se exportó.");
   const files = [];
   for (const [name, blob] of entries) {
-    const filename = ({ source: "origen", tracking: "tracking", replay: "replay.mp4", stats: "stats.json", report: "informe.txt" })[name] || name;
-    const path = filename.includes("/") ? filename : "analisis/" + analysisId + "/" + filename;
+    const originalName = name === "source" ? (metadata.artifacts?.source?.relative_path || "origen") : null;
+    const filename = name === "source" ? String(originalName).split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "_") :
+      ({ tracking: "tracking.zip", replay: "replay.mp4", stats: "stats.json", report: "informe.txt" })[name] || name;
+    const path = "analisis/" + analysisId + "/" + filename;
     const parts = path.split("/");
     let folder = directory;
     for (const part of parts.slice(0, -1)) folder = await folder.getDirectoryHandle(part, { create: true });
@@ -119,6 +124,7 @@ export async function verifyPackageDirectory(directory) {
       if (manifest.format !== "TORITO_VIDEO_ANALYSIS_PACKAGE" || manifest.schema_version !== VIDEO_ANALYSIS_SCHEMA_VERSION) throw new Error("Formato o versión no compatible.");
       const checks = [];
       for (const entry of manifest.files || []) {
+        if (!String(entry.path).startsWith("analisis/" + analysisId + "/") || String(entry.path).split("/").some(part => !part || part === "." || part === "..")) throw new Error("Ruta de archivo fuera del paquete.");
         const parts = String(entry.path).split("/");
         let folder = directory;
         for (const part of parts.slice(0, -1)) folder = await folder.getDirectoryHandle(part);
