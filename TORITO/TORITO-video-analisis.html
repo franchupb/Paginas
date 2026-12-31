@@ -639,7 +639,7 @@ async function ejecutarPitchReplay(){
  }
  if(!calibration)throw new Error("Capturá un fotograma y marcá las cuatro esquinas, o adjuntá un calibration.json existente.");
  if(calibration.size>256*1024)throw new Error("El archivo de calibración supera 256 KB.");
- const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;$("btnCancelarPitchReplay").disabled=false;
+ const btn=$("btnRunPitchReplay"),status=$("pitchReplayEstado");btn.disabled=true;$("btnCancelarPitchReplay").disabled=true;pitchReplayJobId=null;
  $("pitchReplayResultados").classList.add("oculto");status.textContent="Descargando el video a esta computadora para procesarlo localmente…";
  try{
   const token=await auth.currentUser.getIdToken(true);
@@ -656,7 +656,7 @@ async function ejecutarPitchReplay(){
   form.append("video_id",videoActual.id);form.append("category",categoria());form.append("calibration",calibration,calibration.name);
   status.textContent="Enviando video al procesador local…";
   const payload=await subirPitchReplayConProgreso(PITCH_REPLAY_API+"/v1/jobs",form,token,status);
-  validarContratoPitchReplay(payload);const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;
+  validarContratoPitchReplay(payload);const jobId=payload.job_id;if(!jobId)throw new Error("El servidor local no devolvió un identificador de trabajo.");pitchReplayJobId=jobId;$("btnCancelarPitchReplay").disabled=false;
   status.textContent="Trabajo "+jobId.slice(0,8)+" en cola local…";
   let estadoAnterior="queued";
   const limite=Date.now()+3*60*60*1000;
