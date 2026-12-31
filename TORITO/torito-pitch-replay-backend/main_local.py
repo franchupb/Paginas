@@ -121,9 +121,16 @@ def persist_job(job):
 
 def update(job_id, **values):
     with LOCK:
-        if job_id in JOBS:
-            JOBS[job_id].update(values)
-            persist_job(JOBS[job_id])
+        if job_id not in JOBS:
+            return
+        current = JOBS[job_id]
+        validate_schema_version(current.get("schema_version"))
+        if "status" in values:
+            validate_transition(current.get("status"), values["status"])
+        if "progress" in values and (isinstance(values["progress"], bool) or not isinstance(values["progress"], int) or not 0 <= values["progress"] <= 100):
+            raise ValueError("Progreso fuera del rango 0-100.")
+        current.update(values)
+        persist_job(current)
 
 # Recupera los trabajos finalizados si el servidor local se reinicia.
 for job_file in ROOT.glob("*/job.json"):
