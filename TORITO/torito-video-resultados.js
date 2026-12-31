@@ -110,7 +110,9 @@ export async function writePackageToDirectory({ directory, analysisId, metadata,
   const writable = await handle.createWritable();
   await writable.write(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }));
   await writable.close();
-  return { manifest, fileCount: files.length };
+  const audit = await verifyPackageDirectory(directory);
+  if (!audit.some(item => item.analysisId === analysisId && item.ok)) throw new Error("El paquete se escribió, pero la verificación de integridad no fue satisfactoria.");
+  return { manifest, fileCount: files.length, integrityVerified: true };
 }
 
 export async function verifyPackageDirectory(directory) {
