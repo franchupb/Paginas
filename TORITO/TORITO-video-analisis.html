@@ -418,9 +418,9 @@ function suscribirPlantel(){if(unsubscribePlantel)unsubscribePlantel();const cat
 function suscribirEstadoPaqueteAnalisis(){
  if(unsubscribeAnalysisExports){unsubscribeAnalysisExports();unsubscribeAnalysisExports=null;}
  const status=$("pitchReplayPackageStatus");if(!status||permisos?.rol!=="admin")return;
- const consulta=query(collection(db,COLECCION),where("tipoRegistro","==","analisis_automatizado"),where("categoria","==",categoria()));
+ const consulta=query(collection(db,COLECCION),where("tipoRegistro","==","analisis_automatizado"));
  unsubscribeAnalysisExports=onSnapshot(consulta,snap=>{
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(item=>normalizarCategoria(item.categoria)===normalizarCategoria(categoria())).sort((a,b)=>String(b.creadoEn||"").localeCompare(String(a.creadoEn||"")));
   analysisExportRecord=rows[0]||null;
   if(!analysisExportRecord){status.textContent="Todavía no hay una ficha de análisis automatizado para esta categoría.";return;}
   const state=restoreVideoAnalysisExportState(analysisExportRecord);
