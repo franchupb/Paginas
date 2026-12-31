@@ -75,7 +75,7 @@ function aggregate(records) {
   return [...groups.values()].map(item => ({...item, average: item.total / item.count}));
 }
 
-export function mountVideoAnalysisShared(kind) {
+export async function mountVideoAnalysisShared(kind) {
   if (!["multimedia","informes","estadisticas","jugadoras"].includes(kind)) return;
   const main = document.querySelector("main") || document.querySelector(".main") || document.body;
   if (main.querySelector(".torito-video-shared")) return;
