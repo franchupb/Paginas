@@ -3,7 +3,7 @@
  * Lectura exclusivamente administrativa: las reglas Firestore mantienen torito_video_analisis
  * cerrado a admin. No copia blobs ni genera métricas; USB/SSD sigue siendo local.
  */
-import { collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { db, auth } from "./TORITO-auth.js?v=20261224-auth4";
 
 const COLLECTION = "torito_video_analisis";
@@ -87,7 +87,7 @@ export function mountVideoAnalysisShared(kind) {
   const list = panel.querySelector("[data-video-shared-list]");
   let unsubscribe = null;
   let records = [];
-  const profile = window.TORITO_PERMISOS || null;
+  const profile = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY || null;
   const render = () => {
     let selected = records;
     if (kind === "jugadoras") selected = records.filter(item => item.jugadoraId);
@@ -104,14 +104,19 @@ export function mountVideoAnalysisShared(kind) {
       return;
     }
     if (!auth.currentUser) { status.textContent = "La sesión de Firebase no está disponible."; return; }
-    status.textContent = "Consultando fichas autorizadas…";
+    status.textContent = "Conectando sincronización de fichas…";
     try {
-      const snapshot = await getDocs(collection(db, COLLECTION));
-      records = snapshot.docs.map(item => ({id:item.id,...item.data()}));
-      render();
-      status.textContent = records.length + " registro(s) cargado(s) desde Firestore. Los binarios permanecen locales/USB.";
+      if (unsubscribe) unsubscribe();
+      unsubscribe = onSnapshot(collection(db, COLLECTION), snapshot => {
+        records = snapshot.docs.map(item => ({id:item.id,...item.data()}));
+        render();
+        status.textContent = records.length + " registro(s) sincronizados desde Firestore. Los binarios permanecen locales/USB.";
+      }, error => {
+        status.textContent = "No se pudieron sincronizar las fichas: " + (error?.message || error);
+        console.error("TORITO Vídeo Análisis compartido:", error);
+      });
     } catch (error) {
-      status.textContent = "No se pudieron cargar las fichas: " + (error?.message || error);
+      status.textContent = "No se pudo iniciar la sincronización: " + (error?.message || error);
       console.error("TORITO Vídeo Análisis compartido:", error);
     }
   };
