@@ -38,6 +38,8 @@ try {
   check(readFileSync(join(folder, "TORITO-tiempos-en-vivo.js"), "utf8"), true, "TORITO-tiempos-en-vivo.js");
   check(readFileSync(join(folder, "TORITO-tiempos-informes.js"), "utf8"), true, "TORITO-tiempos-informes.js");
   check(readFileSync(join(folder, "TORITO-tiempos-clasificacion.js"), "utf8"), true, "TORITO-tiempos-clasificacion.js");
+  check(readFileSync(join(folder, "torito-video-resultados.js"), "utf8"), true, "torito-video-resultados.js");
+  check(readFileSync(join(folder, "torito-video-analysis-shared.js"), "utf8"), true, "torito-video-analysis-shared.js");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
