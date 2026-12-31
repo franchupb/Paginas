@@ -20,7 +20,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from pitch_replay_contracts import SCHEMA_VERSION, JOB_STATUSES, job_document, statistics_document
+from pitch_replay_contracts import (
+    SCHEMA_VERSION,
+    JOB_STATUSES,
+    job_document,
+    statistics_document,
+    validate_schema_version,
+    validate_status,
+    validate_transition,
+)
 
 ROOT = Path(os.getenv("TORITO_LOCAL_DATA", Path.home() / "TORITO-Pitch-Replay"))
 ROOT.mkdir(parents=True, exist_ok=True)
