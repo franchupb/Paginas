@@ -441,7 +441,8 @@ async function reVincularPaqueteAnalisis(){
   if(remote.tipoRegistro!=="analisis_automatizado"||remote.categoria!==analysisExportRecord.categoria||remote.videoId!==analysisExportRecord.videoId)throw new Error("La ficha cambió de categoría o video. No se actualizó.");
   tx.update(reference,{export_state:"verified",package_manifest:result.manifest,package_integrity:"verified",package_verified_at:new Date().toISOString()});
  });
- pitchReplayArtifacts={analysisId:analysisExportRecord.id,...result.files};
+ const sourceName=String(analysisExportRecord.resultadoVideoV1?.artifacts?.source?.relative_path||"").split(/[\\/]/).pop();
+ pitchReplayArtifacts={analysisId:analysisExportRecord.id,source:result.files[sourceName],...(result.files["replay.mp4"]?{replay:result.files["replay.mp4"]}:{}),...(result.files["stats.json"]?{stats:result.files["stats.json"]}:{}),...(result.files["tracking.zip"]?{tracking:result.files["tracking.zip"]}:{}),...(result.files["informe.txt"]?{report:result.files["informe.txt"]}:{})};
  pitchReplayMetadata=analysisExportRecord.resultadoVideoV1||null;
  if(result.files["replay.mp4"]){if(pitchReplayObjectUrl)URL.revokeObjectURL(pitchReplayObjectUrl);pitchReplayObjectUrl=URL.createObjectURL(result.files["replay.mp4"]);$("pitchReplayVideo").src=pitchReplayObjectUrl;$("pitchReplayResultados").classList.remove("oculto");}
  if(result.files["stats.json"])$("pitchReplayStats").textContent=await result.files["stats.json"].text();
