@@ -29,8 +29,14 @@ test("normaliza resultados sin inventar métricas ni atribuciones individuales",
   assert.equal(result.analysis_modules.heatmaps, "requires_valid_calibration_and_positions");
 });
 
-test("rechaza resultados sin vínculo de video/categoría y esquema desconocido", () => {
-  assert.throws(() => normalizeVideoAnalysisV1({ stats, category: "Primera" }), /video/);
+test("acepta el vínculo de video desde stats.source y rechaza vínculos/categorías ausentes y esquemas desconocidos", () => {
+  // El ID del video puede llegar desde la ficha original o desde stats.source.video_id.
+  const fromEngineSource = normalizeVideoAnalysisV1({ stats, category: "Primera" });
+  assert.equal(fromEngineSource.video_id, "match-01");
+
+  const statsWithoutVideo = { ...stats, source: { category: "Primera", engine: "pitch-replay" } };
+  assert.throws(() => normalizeVideoAnalysisV1({ stats: statsWithoutVideo, category: "Primera" }), /video/);
+  assert.throws(() => normalizeVideoAnalysisV1({ stats, video: { id: "match-01" } }), /categoría/);
   assert.throws(() => normalizeVideoAnalysisV1({ stats: { ...stats, schema_version: 2 }, video: { id: "x" }, category: "Primera" }), /esquema/);
 });
 
