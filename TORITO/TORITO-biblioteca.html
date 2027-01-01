@@ -646,9 +646,49 @@ function actualizarFiltroSubcategorias(){const area=$("filtroArea")?.value||"",s
  $("lista").innerHTML=rows.length?rows.map(r=>'<article class="saved-card"><div class="saved-card-top"><div><div class="saved-card-area">'+(r.areaKey==="fisica"?"PREPARACIÓN FÍSICA":"TÉCNICO · TÁCTICO")+'</div><h4>'+esc(r.nombre)+'</h4></div>'+(r.favorito?'<span class="saved-star" title="Favorito">★</span>':'')+'</div><p>'+esc(r.objetivo||r.desarrollo||"Sin objetivo detallado")+'</p><div class="saved-card-tags"><span>'+esc(r.categoria||"Todas las categorías")+'</span>'+(r.duracion?'<span>'+esc(r.duracion)+'</span>':'')+(r.area?'<span>'+esc(r.area)+'</span>':'')+'<span>'+esc(r.subcategoria||"Sin clasificar")+'</span>'+'</div>'+((Array.isArray(r.boardData)&&r.boardData.length)||r.boardBackground?makeBoardPreview(r):'')+'<div class="saved-card-actions"><button class="btn light small" data-action="view" data-id="'+esc(r.id)+'">Ver ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar</button><button class="btn light small" data-action="usb-export" data-id="'+esc(r.id)+'">Guardar en USB</button><button class="btn light small" data-action="duplicate" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Duplicar</button><button class="btn danger small" data-action="delete" data-id="'+esc(r.id)+'" '+(!canDelete()?'hidden':'')+'>Eliminar</button></div></article>').join(""):'<div class="saved-empty"><strong>'+(registros.length?"No encontramos ejercicios con esos filtros":"Todavía no hay ejercicios guardados")+'</strong><span>'+(registros.length?"Probá modificar la búsqueda o los filtros.":"Cuando guardes una tarea desde Técnico - Táctico o Preparación Física, va a aparecer automáticamente en esta biblioteca.")+'</span></div>';
 }
 function makeBoardPreview(r){if((!Array.isArray(r.boardData)||!r.boardData.length)&&!r.boardBackground)return "";const kind=r.areaKey==="fisica"?"fisica":"tactico",canvas=document.createElement("canvas");canvas.width=900;canvas.height=520;boardDraw(kind,canvas,null,Array.isArray(r.boardData)?r.boardData:[]);const id="board-preview-"+(++boardPreviewSequence),initial=canvas.toDataURL("image/png");if(r.boardBackground){const bg=new Image();bg.onload=()=>{boardDraw(kind,canvas,bg,Array.isArray(r.boardData)?r.boardData:[]);const el=$(id);if(el)el.src=canvas.toDataURL("image/png")};bg.onerror=()=>console.warn("No se pudo cargar la imagen de vista previa del ejercicio",r.id);bg.src=r.boardBackground}return '<img class="preview" id="'+id+'" alt="Diseño de '+esc(r.nombre)+'" src="'+initial+'">'}
+function renderCatalogReferencePanel(r){
+ const host=$("usbCatalogReferencePanel");if(!host)return;
+ const linked=r.catalogReference||null;
+ host.innerHTML='<section class="usb-record-media"><h4>Referencia al catálogo maestro USB</h4><p>Vincula esta ficha existente con un ejercicio del catálogo sin duplicar sus datos ni importar registros.</p>'+
+  (linked?'<p><strong>Vinculado:</strong> '+esc(linked.name||linked.recordId)+' · '+esc(linked.recordId)+' · '+esc(linked.source||"")+'</p><button type="button" class="btn light small" data-catalog-unlink '+(!canEdit()?'disabled':'')+'>Quitar referencia</button>':'<p>Esta ficha todavía no tiene una referencia al catálogo maestro.</p>')+
+  '<div class="usb-media-toolbar" style="margin-top:10px"><input id="usbCatalogLibraryQuery" type="search" placeholder="Buscar en el catálogo USB" aria-label="Buscar ejercicio del catálogo" '+(!canEdit()?'disabled':'')+'><button type="button" class="btn light small" id="usbCatalogLibrarySearch" '+(!canEdit()?'disabled':'')+'>Buscar</button></div><div id="usbCatalogLibraryResults" class="usb-media-list"></div></section>';
+ const input=$("usbCatalogLibraryQuery"),results=$("usbCatalogLibraryResults");
+ async function search(){
+  try{
+   const api=window.TORITO_USB_CATALOG;if(!api)throw new Error("El lector del catálogo todavía no está disponible.");
+   if(!api.getCatalog())await api.scan();
+   const matches=api.search(input.value,{limit:20});
+   results.innerHTML=matches.length?matches.map(item=>'<article class="usb-media-item"><span class="usb-media-name" style="flex:1"><strong>'+esc(item.NameSpanish||item.NameOriginal||item.Slug)+'</strong><small>'+esc(item.RecordID)+' · '+esc(item.Source||"")+'</small></span><button type="button" class="btn primary small" data-catalog-link="'+esc(item.RecordID)+'">Vincular</button></article>').join(""):'<p class="usb-media-empty">No se encontraron coincidencias.</p>';
+  }catch(error){results.textContent=error.message||"No se pudo buscar en el catálogo USB."}
+ }
+ $("usbCatalogLibrarySearch")?.addEventListener("click",search);
+ input?.addEventListener("keydown",event=>{if(event.key==="Enter")search()});
+ host.addEventListener("click",async event=>{
+  const link=event.target.closest("[data-catalog-link]"),unlink=event.target.closest("[data-catalog-unlink]");
+  if(!link&&!unlink)return;
+  if(!canEdit()){aviso("Tu perfil tiene permisos de solo lectura.");return}
+  try{
+   let next;
+   if(link){
+    const api=window.TORITO_USB_CATALOG,record=api?.getRecord(link.dataset.catalogLink);
+    if(!record)throw new Error("El ejercicio del catálogo ya no está disponible. Volvé a leer el catálogo.");
+    next=api.attachReference(r,record);
+   }else{
+    next={...r};delete next.catalogReference;
+   }
+   next.actualizadoEn=new Date().toISOString();
+   const saved=await saveRecord(next);if(!saved)throw new Error("No se pudo guardar la referencia. La ficha existente se conservó.");
+   const index=registros.findIndex(item=>String(item.id)===String(next.id));
+   if(index>=0)registros[index]={...next};else registros.unshift({...next});
+   if(!persistLocal())throw new Error("La referencia quedó guardada, pero no se pudo actualizar la copia local.");
+   render();detail(next);aviso(link?"Referencia al catálogo guardada en la ficha existente.":"Referencia al catálogo quitada. No se eliminó ningún ejercicio.");
+  }catch(error){aviso(error.message||"No se pudo actualizar la referencia del catálogo.");}
+ });
+}
 function detail(r){
  const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Jugadoras / organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo y consignas"],["variantes","Variantes / progresiones"]];
- $("detalle").innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre)+'</h3><button class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+makeBoardPreview(r)+'<div id="usbMediaRecordPanel"></div><div class="actions" style="margin-top:14px"><button class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>';
+ $("detalle").innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre)+'</h3><button class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+makeBoardPreview(r)+'<div id="usbMediaRecordPanel"></div><div id="usbCatalogReferencePanel"></div><div class="actions" style="margin-top:14px"><button class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>';
+ renderCatalogReferencePanel(r);
  window.TORITO_USB_MEDIA?.renderRecordPanel(r,async next=>{
   next.actualizadoEn=new Date().toISOString();
   const saved=await saveRecord(next);
