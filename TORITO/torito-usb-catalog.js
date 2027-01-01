@@ -68,7 +68,7 @@
   function sourceFolder(record) {
     const source = norm(record.Source);
     if (source === "movekit") return "MOVEKIT";
-    if (source === "workout-free" || source === "workoutfree" || source === "workout free") return "WORKOUT-FREE";
+    if (source === "workout-free" || source === "workoutfree" || source === "workout free" || source === "workout free videos") return "WORKOUT-FREE";
     return null;
   }
   function exercisePaths(record) {
