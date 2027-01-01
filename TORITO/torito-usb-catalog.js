@@ -155,6 +155,12 @@
         const record = typeof recordOrId === "string" ? requireCatalog().records.find(item => item.RecordID === recordOrId) : recordOrId;
         if (!record) throw new Error("No se encontró el ejercicio del catálogo.");
         return makeLibraryReference(record);
+      },
+      attachReference: (libraryRecord, recordOrId) => {
+        if (!libraryRecord || typeof libraryRecord !== "object" || Array.isArray(libraryRecord)) throw new Error("La ficha existente de Biblioteca no es válida.");
+        const reference = typeof recordOrId === "string" ? (requireCatalog().records.find(item => item.RecordID === recordOrId)) : recordOrId;
+        if (!reference) throw new Error("No se encontró el ejercicio del catálogo.");
+        return { ...libraryRecord, catalogReference: makeLibraryReference(reference) };
       }
     };
   }
