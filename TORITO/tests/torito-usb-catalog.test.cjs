@@ -25,6 +25,12 @@ test("búsqueda cubre nombre, alias, músculo, patrón y equipamiento",()=>{
  const c=api.parseCatalog(fixture());
  for(const q of ["sentadilla","sentadilla libre","quadriceps","squat","barbell"]) assert.equal(api.searchCatalog(c,q).length,1,q);
 });
+test("reconoce el nombre exacto de fuente Workout Free Videos del catálogo maestro",()=>{
+ const record={RecordID:"workout:c01",Source:"Workout Free Videos",Slug:"dumbbell-bench-press"};
+ const p=api.exercisePaths(record);
+ assert.equal(p.ficha,"EJERCICIOS/EJERCICIOS-INDIVIDUALES/WORKOUT-FREE/dumbbell-bench-press/ficha.json");
+ assert.equal(p.video,"EJERCICIOS/EJERCICIOS-INDIVIDUALES/WORKOUT-FREE/dumbbell-bench-press/video.mp4");
+});
 test("rutas apuntan a fichas existentes y no trasladan medios",()=>{
  const p=api.exercisePaths(fixture().Exercises[1]);assert.equal(p.ficha,"EJERCICIOS/EJERCICIOS-INDIVIDUALES/WORKOUT-FREE/squat/ficha.json");assert.equal(p.video,"EJERCICIOS/EJERCICIOS-INDIVIDUALES/WORKOUT-FREE/squat/video.mp4");
  assert.equal(api.exercisePaths(fixture().Exercises[0]).video,null);
