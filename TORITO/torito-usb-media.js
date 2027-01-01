@@ -295,13 +295,56 @@
       status("Importación terminada · ejercicios agregados: " + result.imported + " · duplicados: " + result.duplicates + " · pendientes de nube: " + result.pending + " · inválidos: " + result.failed + " · conflictos recuperados: " + conflictsResult.imported + " · conflictos ya existentes: " + conflictsResult.existing + " · conflictos inválidos: " + conflictsResult.invalid + ". No se sobrescribieron datos existentes.", result.failed || result.pending || conflictsResult.invalid ? "warn" : "ok");
     } catch (error) { status(error.message || "No se pudo importar el respaldo.", "error"); }
   }
+  async function loadExerciseCatalog() {
+    const catalog = window.TORITO_USB_CATALOG;
+    if (!catalog || typeof catalog.scan !== "function") { status("El lector del catálogo USB todavía no terminó de cargar.", "warn"); return; }
+    try {
+      const result = await catalog.scan();
+      status("Catálogo USB leído · " + result.count + " ejercicios · " + result.files + " archivos indexados · faltantes: " + result.missing.length + ". Solo lectura; no se modificó el USB.", result.missing.length ? "warn" : "ok");
+      searchExerciseCatalog();
+    } catch (error) { status(error.message || "No se pudo leer el catálogo maestro.", "error"); }
+  }
+  function searchExerciseCatalog() {
+    const catalog = window.TORITO_USB_CATALOG, input = $("usbCatalogSearch"), host = $("usbCatalogResults");
+    if (!catalog || !host) return;
+    try {
+      const results = catalog.search(input?.value || "", { limit: 40 });
+      host.innerHTML = results.length ? results.map(record => {
+        const id = esc(record.RecordID), name = esc(record.NameSpanish || record.NameOriginal || record.Slug);
+        const source = esc(record.Source || ""), muscles = esc([...(record.Muscles?.Primary || []), ...(record.Muscles?.Secondary || [])].join(", "));
+        const video = record.Source === "Workout Free" || record.Source === "Workout-Free";
+        return '<article class="usb-media-item"><div class="usb-media-name" style="flex:1"><strong>' + name + '</strong><small>' + id + ' · ' + source + (muscles ? ' · ' + muscles : '') + '</small></div><button type="button" class="btn light small" data-catalog-ficha="' + id + '">Ficha</button>' + (video ? '<button type="button" class="btn primary small" data-catalog-video="' + id + '">Video</button>' : '') + '</article>';
+      }).join("") : '<p class="usb-media-empty">No se encontraron ejercicios para esa búsqueda.</p>';
+    } catch (error) { host.textContent = error.message || "Primero leé el catálogo maestro."; }
+  }
+  async function openCatalogFicha(recordId) {
+    try {
+      const catalog = window.TORITO_USB_CATALOG, ficha = await catalog.getFicha(recordId);
+      closeViewer();
+      const modal = $("usbMediaViewer");
+      modal.innerHTML = '<div class="usb-media-viewer-card"><header><strong>Ficha del catálogo · ' + esc(recordId) + '</strong><button type="button" class="btn light small" data-usb-close>Cerrar</button></header><div class="usb-media-viewer-body" style="display:block;padding:14px;color:#fff"><pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">' + esc(JSON.stringify(ficha,null,2)) + '</pre></div><p>Lectura local del USB/SSD. No se modificó la ficha.</p></div>';
+      modal.hidden = false; modal.querySelector("[data-usb-close]").addEventListener("click", closeViewer);
+    } catch (error) { status(error.message || "No se pudo abrir la ficha JSON.", "error"); }
+  }
+  async function playCatalogVideo(recordId) {
+    try {
+      const file = await window.TORITO_USB_CATALOG.getVideo(recordId);
+      closeViewer(); state.objectUrl = URL.createObjectURL(file);
+      const modal = $("usbMediaViewer");
+      modal.innerHTML = '<div class="usb-media-viewer-card"><header><strong>Video del ejercicio · ' + esc(recordId) + '</strong><button type="button" class="btn light small" data-usb-close>Cerrar</button></header><div class="usb-media-viewer-body"><video controls playsinline preload="metadata" src="' + state.objectUrl + '"></video></div><p>Reproducción local desde WORKOUT-FREE. El video permanece en su carpeta original.</p></div>';
+      modal.hidden = false; modal.querySelector("[data-usb-close]").addEventListener("click", closeViewer);
+    } catch (error) { status(error.message || "No se pudo reproducir el video local.", "error"); }
+  }
   function init() {
     const host = $("usbMediaManager"); if (!host) return;
     injectStyles();
-    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
+    host.innerHTML = '<section class="usb-media-manager"><h3>Almacenamiento multimedia USB/SSD</h3><p>Conectá el almacenamiento para explorar videos, imágenes y PDF. TORITO no sube ni copia estos archivos a Firebase.</p><div class="usb-media-toolbar"><button type="button" class="btn primary" id="usbConnect">Conectar carpeta USB/SSD</button><button type="button" class="btn light" id="usbChooseFiles">Elegir archivos desde Archivos</button><button type="button" class="btn light" id="usbRefresh">Actualizar lista</button><button type="button" class="btn light" id="usbReadExerciseCatalog">Leer catálogo de ejercicios</button><button type="button" class="btn light" id="usbAuditLinks">Revisar vínculos</button><button type="button" class="btn light" id="usbExportBackup">Exportar respaldo JSON</button><button type="button" class="btn light" id="usbImportBackup">Importar respaldo JSON</button></div><input id="usbBackupFile" type="file" accept="application/json,.json" hidden><p class="usb-media-status" id="usbMediaStatus" data-state="warn">Todavía no hay un USB/SSD conectado.</p><section class="usb-record-media"><h4>Catálogo maestro TORITO · 993 ejercicios</h4><div class="usb-media-toolbar"><input id="usbCatalogSearch" type="search" placeholder="Nombre, alias, músculo, patrón o equipamiento" aria-label="Buscar en catálogo maestro"><button type="button" class="btn light small" id="usbCatalogSearchButton">Buscar</button></div><div class="usb-media-list" id="usbCatalogResults"></div></section><div class="usb-media-list" id="usbMediaFilesList"></div><input id="usbMediaFiles" type="file" multiple accept="video/*,image/*,application/pdf" hidden></section><div class="usb-media-viewer" id="usbMediaViewer" hidden></div>';
     $("usbConnect").addEventListener("click", connectFolder);
     $("usbChooseFiles").addEventListener("click", chooseFiles);
     $("usbRefresh").addEventListener("click", refresh);
+    $("usbReadExerciseCatalog").addEventListener("click", loadExerciseCatalog);
+    $("usbCatalogSearchButton").addEventListener("click", searchExerciseCatalog);
+    $("usbCatalogSearch").addEventListener("keydown", event => { if (event.key === "Enter") searchExerciseCatalog(); });
     $("usbAuditLinks").addEventListener("click", auditLibraryLinks);
     $("usbExportBackup").addEventListener("click", exportLibraryBackup);
     $("usbImportBackup").addEventListener("click", () => $("usbBackupFile").click());
@@ -332,6 +375,11 @@
       if (resolver) resolver(null);
       $("usbMediaFiles").accept = "video/*,image/*,application/pdf";
     });
+    $("usbCatalogResults").addEventListener("click", event => {
+      const ficha = event.target.closest("[data-catalog-ficha]"), video = event.target.closest("[data-catalog-video]");
+      if (ficha) openCatalogFicha(ficha.dataset.catalogFicha);
+      if (video) playCatalogVideo(video.dataset.catalogVideo);
+    });
     $("usbMediaFilesList").addEventListener("click", async event => {
       const select = event.target.closest("[data-usb-select]"); const play = event.target.closest("[data-usb-play]"); const use = event.target.closest("[data-usb-use]"); const cancelPick = event.target.closest("[data-usb-cancel-pick]");
       if (cancelPick && state.pendingPickerResolve) { const resolve = state.pendingPickerResolve; state.pendingPickerResolve = null; resolve(null); status("Selección cancelada.", "info"); renderFiles(); return; }
@@ -356,6 +404,6 @@
     refresh();
     renderFiles();
   }
-  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure, auditLibraryLinks, pickVideoFile, resolveLinkedFile };
+  window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure, auditLibraryLinks, pickVideoFile, resolveLinkedFile, loadExerciseCatalog, searchExerciseCatalog, openCatalogFicha, playCatalogVideo };
   document.addEventListener("DOMContentLoaded", init, { once: true });
 })();
