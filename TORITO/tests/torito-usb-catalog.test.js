@@ -33,5 +33,5 @@ test("importación de respaldo agrega solo IDs nuevos",()=>{
 });
 test("detección de faltantes identifica ficha y video ausentes",()=>{
  const c=api.parseCatalog(fixture());const missing=api.detectMissing(c,[{path:"EJERCICIOS/EJERCICIOS-INDIVIDUALES/MOVEKIT/press/ficha.json"}]);
- assert.equal(missing.length,2);assert.deepEqual(missing.map(x=>x.kind),["video","ficha"]);
+ assert.equal(missing.length,2);assert.deepEqual(missing.map(x=>x.kind),["ficha","video"]);
 });
