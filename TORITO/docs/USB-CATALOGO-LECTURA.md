@@ -43,47 +43,29 @@ Para revisar las fichas originales:
 
 Esta exploración no importa ejercicios, no crea carpetas, no copia ni modifica archivos y no cambia Firestore. La referencia a un ejercicio de la Biblioteca existente se realiza desde la ficha guardada y conserva el control de permisos y revisión de concurrencia.
 
-## Lectura local de los 993 registros
-1. Ejecutá el Hosting Emulator local (no requiere facturación ni despliegue):
+## Prueba local sin producción
+
+Para revisar la rama antes de desplegar, ejecutá el Hosting Emulator local (no requiere facturación ni despliegue):
 
 ```powershell
 Set-Location "$HOME\Documents\Paginas-TORITO-QA\TORITO"
 firebase.cmd emulators:start --only hosting --project torito-56078
 ```
 
-2. Abrí la URL local que informa Firebase Hosting Emulator (habitualmente `http://127.0.0.1:5000`).
-3. Abrí el módulo Multimedia y pulsá **Conectar USB/SSD**. Seleccioná la raíz `D:\TORITO-USB`. La conexión debe solicitar solo lectura.
-4. En la consola del navegador ejecutá:
+Abrí la URL local informada por Firebase Hosting Emulator. En **Biblioteca de ejercicios → Ejercicios guardados**, conectá la raíz del USB y usá el panel **Catálogo maestro del USB/SSD**. No hace falta abrir la consola del navegador ni recorrer manualmente los MP4.
 
-```javascript
-const scan = await window.TORITO_USB_CATALOG.scan();
-console.table(scan);
-if (scan.count !== 993) throw new Error("Se esperaban 993 ejercicios; encontrados: " + scan.count);
-if (scan.missing.length) console.warn("Archivos faltantes:", scan.missing);
-else console.info("Catálogo, fichas y videos esperados verificados.");
-```
+## Referencias desde una ficha existente
 
-7. Probá búsquedas por nombre, alias, músculo, patrón y equipamiento:
+1. Abrí una ficha ya existente de la Biblioteca.
+2. En **Referencia al catálogo maestro USB**, buscá el ejercicio del catálogo.
+3. Elegí **Vincular**. Se guarda únicamente el campo `catalogReference` dentro del registro existente, usando el guardado habitual de Biblioteca, permisos por categoría y control de revisión de Firestore.
+4. Recargá y volvé a abrir esa ficha para verificar la referencia.
+5. **Quitar referencia** elimina solo ese campo; no elimina la ficha ni el ejercicio de Biblioteca.
 
-```javascript
-for (const term of ["sentadilla", "press militar", "quadriceps", "Plyometric", "dumbbell"]) {
-  console.log(term, window.TORITO_USB_CATALOG.search(term).length);
-}
-```
-
-8. Abrí una ficha y leé un video local sin copiarlo:
-
-```javascript
-const catalog = window.TORITO_USB_CATALOG;
-const record = catalog.search("sentadilla", { limit: 1 })[0];
-const ficha = await catalog.getFicha(record.RecordID);
-console.log("Ficha:", ficha);
-const video = await catalog.getVideo(record.RecordID);
-console.log("Video:", video.name, video.size, video.type);
-```
+No se importan los 993 ejercicios como registros nuevos. La escritura de la referencia reutiliza la ruta de guardado existente; la prueba específica de persistencia entre recarga/dispositivos debe completarse en el emulador o entorno de prueba antes de producción.
 
 ## Limitaciones conocidas
 - La File System Access API está disponible en navegadores de escritorio compatibles y contextos seguros; Safari/iPhone no permite seleccionar una carpeta raíz completa de esta manera. En iPhone se mantienen las funciones de Firebase y la selección manual de archivos soportada por el navegador.
 - La búsqueda/indexación inicial lee metadatos y el JSON maestro; no calcula hashes nuevos ni reescribe índices.
-- Las referencias al catálogo se preparan como `catalogReference` en memoria. No se persisten automáticamente en Firestore: la integración de interfaz y guardado debe probarse contra el esquema real de Biblioteca antes de habilitar escritura.
+- La interfaz de Biblioteca guarda y quita `catalogReference` mediante el guardado normal del registro existente; no crea una ficha duplicada. Verificá persistencia tras recarga y concurrencia en el entorno de prueba antes de producción.
 - No se deben fusionar alias compartidos automáticamente.
