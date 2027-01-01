@@ -28,6 +28,21 @@ node --check .\torito-usb-catalog.js
 node --check .\TORITO-layout.js
 ```
 
+## Uso desde la interfaz de Biblioteca
+
+El selector **USB / Adjuntos → Seleccionar adjuntos** sirve para copiar archivos elegidos al USB; no es el explorador del catálogo y no debe usarse para recorrer los 993 ejercicios.
+
+Para revisar las fichas originales:
+
+1. Abrí **Biblioteca de ejercicios** y entrá en la pestaña **Ejercicios guardados**.
+2. Abrí **USB / Adjuntos → Conectar USB/SSD** y elegí la raíz `D:\\TORITO-USB` en modo lectura.
+3. En **Catálogo maestro del USB/SSD**, pulsá **Leer catálogo USB/SSD**.
+4. Usá el buscador por nombre, alias, músculo, patrón de movimiento o equipamiento.
+5. En cada resultado, **Ver ficha JSON** muestra el contenido de `ficha.json`; **Ver video MP4** reproduce el video local cuando el ejercicio tiene uno.
+6. El panel informa cantidad de ejercicios, archivos indexados y rutas esperadas faltantes.
+
+Esta exploración no importa ejercicios, no crea carpetas, no copia ni modifica archivos y no cambia Firestore. La referencia a un ejercicio de la Biblioteca existente se realiza desde la ficha guardada y conserva el control de permisos y revisión de concurrencia.
+
 ## Lectura local de los 993 registros
 1. Ejecutá el Hosting Emulator local (no requiere facturación ni despliegue):
 
