@@ -1,4 +1,4 @@
-/* Tests de contrato del catálogo USB TORITO. Ejecutar: node --test TORITO/tests/torito-usb-catalog.test.js */
+/* Tests de contrato del catálogo USB TORITO. Ejecutar: npm run test:usb-catalog */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -34,9 +34,9 @@ test("vinculación es referencia estable, no copia de ficha",()=>{
 });
 test("importación de respaldo agrega solo IDs nuevos",()=>{
  const r=api.mergeBackupNonDestructive([{id:"a",value:1}],[{id:"a",value:2},{id:"b",value:3},{value:4}]);
- assert.deepEqual(r.records,[{id:"a",value:1},{id:"b",value:3}]);assert.equal(r.imported,1);assert.deepEqual(r.duplicates,["a"]);assert.equal(r.invalid.length,1);
+ assert.equal(JSON.stringify(r.records),JSON.stringify([{id:"a",value:1},{id:"b",value:3}]));assert.equal(r.imported,1);assert.equal(r.duplicates.join(","),"a");assert.equal(r.invalid.length,1);
 });
 test("detección de faltantes identifica ficha y video ausentes",()=>{
  const c=api.parseCatalog(fixture());const missing=api.detectMissing(c,[{path:"EJERCICIOS/EJERCICIOS-INDIVIDUALES/MOVEKIT/press/ficha.json"}]);
- assert.equal(missing.length,2);assert.deepEqual(missing.map(x=>x.kind),["ficha","video"]);
+ assert.equal(missing.length,2);assert.equal(missing.map(x=>x.kind).join(","),"ficha,video");
 });
