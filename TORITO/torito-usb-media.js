@@ -74,60 +74,16 @@
     return ({ mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",ogv:"video/ogg",avi:"video/x-msvideo",mkv:"video/x-matroska", "3gp":"video/3gpp","3g2":"video/3gpp2",mpg:"video/mpeg",mpeg:"video/mpeg",mts:"video/mp2t",m2ts:"video/mp2t",wmv:"video/x-ms-wmv",flv:"video/x-flv",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf" })[ext] || "application/octet-stream";
   }
   async function connectFolder() {
-    if (!window.showDirectoryPicker) {
-      status("Este navegador no permite conectar una carpeta completa. Usá «Elegir archivos desde Archivos» para seleccionar material del USB/SSD.", "warn");
+    const manager = window.TORITO_USB_GLOBAL;
+    if (!manager || typeof manager.connect !== "function") {
+      status("El gestor USB compartido todavía no está disponible. Recargá TORITO y volvé a intentar.", "warn");
       return;
     }
-    try {
-      const handle = await window.showDirectoryPicker({ mode: "readwrite" });
-      if (!(await permission(handle, true, "readwrite"))) throw new Error("No se concedió permiso de lectura y escritura para la carpeta.");
-      state.root = handle;
-      await storeRoot(handle);
-      const folders = ["01_EJERCICIOS","02_RUTINAS","03_MICROCICLOS","04_VIDEOS","05_IMAGENES","06_DOCUMENTOS","07_RESPALDOS","08_PARTIDOS","09_PIZARRAS","10_INFORMES","11_RENDIMIENTOS","12_RECURSOS"];
-      for (const name of folders) await state.root.getDirectoryHandle(name, { create: true });
-      status("USB/SSD conectado. Estructura completa creada automáticamente; organizando ejercicios…", "ok");
-      await refresh();
-      let bridgeReady = false;
-      for (let attempt = 0; attempt < 20; attempt++) {
-        const bridge = window.TORITO_BIBLIOTECA_BACKUP;
-        if (bridge && typeof bridge.exportRecords === "function") { bridgeReady = true; break; }
-        await new Promise(resolve => setTimeout(resolve, 250));
-      }
-      if (bridgeReady) await organizeExerciseFolders();
-      else status("Carpetas generales creadas. La biblioteca todavía no terminó de cargar; al estar lista se podrán generar sus subcarpetas por ejercicio.", "warn");
-    } catch (error) {
-      if (error && error.name === "AbortError") return;
-      status(error.message || "No se pudo conectar el almacenamiento.", "error");
-    }
+    try { await manager.connect(); await refresh(); }
+    catch (error) { status(error.message || "No se pudo conectar el USB/SSD.", "error"); }
   }
   async function prepareFolderStructure() {
-    if (!state.root) { status("Primero conectá la carpeta raíz del USB/SSD.", "warn"); return; }
-    if (!("showDirectoryPicker" in window)) {
-      status("La creación automática de carpetas no está disponible en este navegador. En iPhone/iPad, crealas desde Archivos.", "warn");
-      return;
-    }
-    try {
-      if (!(await permission(state.root, true, "readwrite"))) throw new Error("No se concedió permiso de escritura para preparar las carpetas.");
-      const folders = ["01_EJERCICIOS","02_RUTINAS","03_MICROCICLOS","04_VIDEOS","05_IMAGENES","06_DOCUMENTOS","07_RESPALDOS"];
-      const created = [];
-      for (const name of folders) {
-        await state.root.getDirectoryHandle(name, { create: true });
-        created.push(name);
-      }
-      status("Estructura preparada. Ahora se están creando las subcarpetas de cada ejercicio…", "info");
-      await refresh();
-      // Espera a que la Biblioteca exponga sus registros antes de organizar.
-      let bridgeReady = false;
-      for (let attempt = 0; attempt < 20; attempt++) {
-        const bridge = window.TORITO_BIBLIOTECA_BACKUP;
-        if (bridge && typeof bridge.exportRecords === "function") { bridgeReady = true; break; }
-        await new Promise(resolve => setTimeout(resolve, 250));
-      }
-      if (!bridgeReady) throw new Error("Las carpetas principales quedaron creadas, pero la Biblioteca todavía no terminó de cargar. Volvé a pulsar «Preparar carpetas» en unos segundos.");
-      await organizeExerciseFolders();
-    } catch (error) {
-      status(error.message || "No se pudo preparar la estructura del USB/SSD.", "error");
-    }
+    status("Preparación automática deshabilitada para proteger la estructura existente del USB. La lectura e indexación no crean carpetas.", "warn");
   }
   function slugPart(value, max = 40) {
     // Normaliza tildes sin eliminar letras del nombre original.
@@ -193,27 +149,24 @@
     }
   }
   async function refresh() {
-    if (!state.root) state.root = await readRoot();
-    if (!state.root) {
+    const manager = window.TORITO_USB_GLOBAL;
+    if (!manager || !manager.getStatus?.().connected) {
       state.files.clear();
       state.mobileFiles.forEach((file,path) => state.files.set(path,{path,name:file.name,type:normalizedType(file.name,file.type),size:file.size,lastModified:file.lastModified,source:"selection"}));
-      status("No hay carpeta USB/SSD conectada. Se conservan los archivos seleccionados manualmente en esta sesión.", "warn");
+      status("No hay USB/SSD conectado al gestor compartido. Podés elegir archivos desde Archivos.", "warn");
       renderFiles(); return;
     }
     try {
-      if (!(await permission(state.root, false, "read"))) {
-        state.files.clear();
-        state.mobileFiles.forEach((file,path) => state.files.set(path,{path,name:file.name,type:normalizedType(file.name,file.type),size:file.size,lastModified:file.lastModified,source:"selection"}));
-        status("El navegador necesita permiso para volver a leer el USB/SSD. Usá «Conectar carpeta USB/SSD» para autorizarlo. Se ocultaron los archivos de la carpeta hasta recuperar el acceso.", "warn");
-        renderFiles(); return;
-      }
+      const listing = await manager.listFiles({ maxDepth: 12, maxFiles: 5000, askPermission: false });
       state.files.clear();
-      await scanDirectory(state.root, "", 0);
+      (listing.files || []).filter(item => SUPPORTED.test(item.name)).forEach(item => {
+        state.files.set(item.path, { path:item.path, name:item.name, type:normalizedType(item.name,item.type), size:item.size, lastModified:item.lastModified, source:"usb" });
+      });
       state.mobileFiles.forEach((file,path) => { if(!state.files.has(path)) state.files.set(path,{path,name:file.name,type:normalizedType(file.name,file.type),size:file.size,lastModified:file.lastModified,source:"selection"}); });
-      status("USB/SSD conectado · " + state.files.size + " archivos encontrados. Los archivos no se copiaron a la nube.", "ok");
+      status("USB/SSD conectado · " + state.files.size + " archivos multimedia encontrados. Lectura compartida; no se crearon carpetas ni se copiaron archivos a la nube.", "ok");
       renderFiles();
     } catch (error) {
-      status("No se pudo leer el USB/SSD. Comprobá que siga conectado y volvé a intentar.", "error");
+      status(error.message || "No se pudo leer el USB/SSD desde el gestor compartido.", "error");
     }
   }
   function chooseFiles() {
@@ -268,7 +221,11 @@
     renderFiles();
   }
   async function getFile(item) {
-    if (item.handle) return item.handle.getFile();
+    if (item.source === "usb") {
+      const manager = window.TORITO_USB_GLOBAL;
+      if (!manager || !manager.getStatus?.().connected) throw new Error("Reconectá el USB/SSD para leer el archivo.");
+      return manager.getFile(item.path);
+    }
     return state.mobileFiles.get(item.path) || null;
   }
   function renderFiles() {
@@ -508,12 +465,7 @@
         } catch (error) { status(error.message || "No se pudo seleccionar el video.", "error"); }
       }
     });
-    readRoot().then(async root => {
-      if (!root) return;
-      state.root = root;
-      if (await permission(root, false, "read")) refresh();
-      else status("Hay una carpeta USB/SSD guardada. Reconectala y autorizá el acceso para explorarla.", "warn");
-    });
+    refresh();
     renderFiles();
   }
   window.TORITO_USB_MEDIA = { init, refresh, renderRecordPanel, openFile, closeViewer, prepareFolderStructure, auditLibraryLinks, pickVideoFile, resolveLinkedFile };
