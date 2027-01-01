@@ -206,7 +206,7 @@
   }
   async function getFile(path){
     if(!state.root)throw new Error("Primero conectá el USB/SSD.");
-    if(!await permission(state.root,true))throw new Error("No se concedió permiso para leer el USB/SSD.");
+    if(!await permission(state.root,true,"read"))throw new Error("No se concedió permiso para leer el USB/SSD.");
     const parts=String(path||"").split("/").filter(Boolean);
     if(!parts.length||parts.some(part=>part==="."||part===".."))throw new Error("La ruta del archivo no es válida.");
     let dir=state.root;
