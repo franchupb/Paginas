@@ -48,7 +48,7 @@ if (scan.missing.length) console.warn("Archivos faltantes:", scan.missing);
 else console.info("Catálogo, fichas y videos esperados verificados.");
 ```
 
-5. Probá búsquedas por nombre, alias, músculo, patrón y equipamiento:
+7. Probá búsquedas por nombre, alias, músculo, patrón y equipamiento:
 
 ```javascript
 for (const term of ["sentadilla", "press militar", "quadriceps", "Plyometric", "dumbbell"]) {
@@ -56,7 +56,7 @@ for (const term of ["sentadilla", "press militar", "quadriceps", "Plyometric", "
 }
 ```
 
-6. Abrí una ficha y leé un video local sin copiarlo:
+8. Abrí una ficha y leé un video local sin copiarlo:
 
 ```javascript
 const catalog = window.TORITO_USB_CATALOG;
