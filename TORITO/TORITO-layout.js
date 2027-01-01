@@ -1626,6 +1626,13 @@ const actual = normalizarArchivo(ARCHIVO_ACTUAL);
   usbGlobal.src = "./torito-usb-global.js?v=20261226-global4";
   usbGlobal.async = true;
   usbGlobal.onerror = () => console.warn("TORITO: no se pudo cargar el administrador USB/SSD global.");
+  usbGlobal.onload = () => {
+    const catalog = document.createElement("script");
+    catalog.src = "./torito-usb-catalog.js?v=20270101-catalog1";
+    catalog.async = true;
+    catalog.onerror = () => console.warn("TORITO: no se pudo cargar el lector no destructivo del catálogo USB.");
+    document.head.appendChild(catalog);
+  };
   document.head.appendChild(usbGlobal);
 
 
