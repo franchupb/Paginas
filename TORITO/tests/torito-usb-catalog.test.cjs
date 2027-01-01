@@ -77,8 +77,8 @@ test("adaptador lee catálogo, ficha y video sin ejecutar escrituras",async()=>{
  assert.equal(scan.count,2);
  assert.equal(scan.truncated,false);
  assert.equal(scan.missing.length,0);
- assert.deepEqual(await adapter.getFicha("movekit:press"),fichaMove);
- assert.deepEqual(await adapter.getFicha("workout-free:squat"),fichaWorkout);
+ assert.equal(JSON.stringify(await adapter.getFicha("movekit:press")),JSON.stringify(fichaMove));
+ assert.equal(JSON.stringify(await adapter.getFicha("workout-free:squat")),JSON.stringify(fichaWorkout));
  assert.equal(await adapter.getVideo("workout-free:squat"),video);
  assert.equal(writes,0);
 });
