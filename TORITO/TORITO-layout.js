@@ -1623,12 +1623,12 @@ const actual = normalizarArchivo(ARCHIVO_ACTUAL);
   // Gestor USB/SSD único: se carga desde el layout compartido en todos los módulos.
   // La Biblioteca conserva su integración específica, pero el acceso global vive aquí.
   const usbGlobal = document.createElement("script");
-  usbGlobal.src = "./torito-usb-global.js?v=20261226-global4";
+  usbGlobal.src = "./torito-usb-global.js?v=20270101-json-picker2";
   usbGlobal.async = true;
   usbGlobal.onerror = () => console.warn("TORITO: no se pudo cargar el administrador USB/SSD global.");
   usbGlobal.onload = () => {
     const catalog = document.createElement("script");
-    catalog.src = "./torito-usb-catalog.js?v=20270101-catalog1";
+    catalog.src = "./torito-usb-catalog.js?v=20270101-catalog-ui2";
     catalog.async = true;
     catalog.onerror = () => console.warn("TORITO: no se pudo cargar el lector no destructivo del catálogo USB.");
     document.head.appendChild(catalog);
