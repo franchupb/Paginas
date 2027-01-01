@@ -51,10 +51,10 @@
   async function loadHandle(){
     try{const db=await openDB();const value=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get("root");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}catch(_){return null;}
   }
-  async function permission(handle,ask=true){
+  async function permission(handle,ask=true,mode="readwrite"){
     if(!handle)return false;
-    let p=await handle.queryPermission({mode:"readwrite"});
-    if(p!=="granted"&&ask)p=await handle.requestPermission({mode:"readwrite"});
+    let p=await handle.queryPermission({mode});
+    if(p!=="granted"&&ask)p=await handle.requestPermission({mode});
     return p==="granted";
   }
   function notify(message,kind="info"){
@@ -80,15 +80,15 @@
   async function connect(){
     if(!window.showDirectoryPicker){notify("Este navegador no permite escribir directamente en carpetas USB. En iPhone/iPad usá Archivos para copiar los elementos seleccionados.","warn");return;}
     try{
-      const h=await window.showDirectoryPicker({id:"torito-usb-global",mode:"readwrite"});
-      if(!await permission(h))throw new Error("No se otorgó permiso de lectura y escritura.");
-      state.root=h;await saveHandle(h);await ensureRoots();state.manifest=await readManifest();state.manifest.version=VERSION;await writeManifest();render();
-      notify("USB/SSD conectado. Carpetas verificadas; no se movió ni eliminó ningún archivo.","ok");
+      const h=await window.showDirectoryPicker({id:"torito-usb-global",mode:"read"});
+      if(!await permission(h,true,"read"))throw new Error("No se otorgó permiso de lectura.");
+      state.root=h;await saveHandle(h);state.manifest=await readManifest();render();
+      notify("USB/SSD conectado en modo lectura. No se crearon carpetas ni se escribió ningún índice.","ok");
     }catch(error){if(error?.name!=="AbortError")notify(error.message||"No se pudo conectar el USB/SSD.","error");}
   }
   async function restore(){
     const h=await loadHandle();
-    if(h&&await permission(h,false)){state.root=h;try{state.manifest=await readManifest();}catch(e){notify(e.message,"error");}}
+    if(h&&await permission(h,false,"read")){state.root=h;try{state.manifest=await readManifest();}catch(e){notify(e.message,"error");}}
     render();
   }
   function nextCode(){
@@ -156,7 +156,7 @@
   }
   async function listFiles(options={}){
     if(!state.root)throw new Error("Primero conectá el USB/SSD.");
-    if(!await permission(state.root,options.askPermission!==false))throw new Error("El permiso del USB/SSD no está disponible. Volvé a conectarlo.");
+    if(!await permission(state.root,options.askPermission!==false,"read"))throw new Error("El permiso de lectura del USB/SSD no está disponible. Volvé a conectarlo.");
     const maxDepth=Math.min(12,Math.max(1,Number(options.maxDepth)||8));
     const maxFiles=Math.min(5000,Math.max(50,Number(options.maxFiles)||2000));
     const files=[];
