@@ -312,7 +312,7 @@
       host.innerHTML = results.length ? results.map(record => {
         const id = esc(record.RecordID), name = esc(record.NameSpanish || record.NameOriginal || record.Slug);
         const source = esc(record.Source || ""), muscles = esc([...(record.Muscles?.Primary || []), ...(record.Muscles?.Secondary || [])].join(", "));
-        const video = record.Source === "Workout Free" || record.Source === "Workout-Free";
+        const video = /workout/i.test(String(record.Source || ""));
         return '<article class="usb-media-item"><div class="usb-media-name" style="flex:1"><strong>' + name + '</strong><small>' + id + ' · ' + source + (muscles ? ' · ' + muscles : '') + '</small></div><button type="button" class="btn light small" data-catalog-ficha="' + id + '">Ficha</button>' + (video ? '<button type="button" class="btn primary small" data-catalog-video="' + id + '">Video</button>' : '') + '</article>';
       }).join("") : '<p class="usb-media-empty">No se encontraron ejercicios para esa búsqueda.</p>';
     } catch (error) { host.textContent = error.message || "Primero leé el catálogo maestro."; }
