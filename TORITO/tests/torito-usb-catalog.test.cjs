@@ -82,3 +82,18 @@ test("adaptador lee catálogo, ficha y video sin ejecutar escrituras",async()=>{
  assert.equal(await adapter.getVideo("workout-free:squat"),video);
  assert.equal(writes,0);
 });
+
+
+test("selector global admite JSON además de multimedia y documentos",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"../torito-usb-global.js"),"utf8");
+ assert.match(source,/accept="[^"]*application\/json[^"]*\.json/i);
+});
+test("Biblioteca expone lectura separada de ficha JSON y reproducción MP4 del catálogo",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"../TORITO-biblioteca.html"),"utf8");
+ assert.match(source,/id="bibliotecaCatalogScan"/);
+ assert.match(source,/data-usb-ficha/);
+ assert.match(source,/data-usb-video/);
+ assert.match(source,/api\.getFicha\(recordId\)/);
+ assert.match(source,/api\.getVideo\(recordId\)/);
+ assert.match(source,/JSON\.stringify\(ficha,null,2\)/);
+});
