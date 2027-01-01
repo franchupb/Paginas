@@ -89,6 +89,11 @@
       sourceAttribution: String(record.SourceAttribution || "")
     });
   }
+  function attachReference(libraryRecord, record) {
+    if (!libraryRecord || typeof libraryRecord !== "object" || Array.isArray(libraryRecord)) throw new Error("La ficha existente de Biblioteca no es válida.");
+    if (!record || !record.RecordID) throw new Error("No se encontró el ejercicio del catálogo.");
+    return { ...libraryRecord, catalogReference: makeLibraryReference(record) };
+  }
   function mergeBackupNonDestructive(existing, incoming, getId = item => item?.id) {
     if (!Array.isArray(existing) || !Array.isArray(incoming)) throw new Error("La importación requiere arreglos de registros.");
     const seen = new Set(existing.map(getId).filter(Boolean));
@@ -157,12 +162,10 @@
         return makeLibraryReference(record);
       },
       attachReference: (libraryRecord, recordOrId) => {
-        if (!libraryRecord || typeof libraryRecord !== "object" || Array.isArray(libraryRecord)) throw new Error("La ficha existente de Biblioteca no es válida.");
         const reference = typeof recordOrId === "string" ? (requireCatalog().records.find(item => item.RecordID === recordOrId)) : recordOrId;
-        if (!reference) throw new Error("No se encontró el ejercicio del catálogo.");
-        return { ...libraryRecord, catalogReference: makeLibraryReference(reference) };
+        return attachReference(libraryRecord, reference);
       }
     };
   }
-  return { parseCatalog, searchCatalog, exercisePaths, makeLibraryReference, mergeBackupNonDestructive, detectMissing, createBrowserAdapter, CATALOG_PATH };
+  return { parseCatalog, searchCatalog, exercisePaths, makeLibraryReference, attachReference, mergeBackupNonDestructive, detectMissing, createBrowserAdapter, CATALOG_PATH };
 });
