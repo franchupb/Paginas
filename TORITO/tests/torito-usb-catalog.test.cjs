@@ -46,3 +46,39 @@ test("detección de faltantes identifica ficha y video ausentes",()=>{
  const c=api.parseCatalog(fixture());const missing=api.detectMissing(c,[{path:"EJERCICIOS/EJERCICIOS-INDIVIDUALES/MOVEKIT/press/ficha.json"}]);
  assert.equal(missing.length,2);assert.equal(missing.map(x=>x.kind).join(","),"ficha,video");
 });
+
+test("adaptador lee catálogo, ficha y video sin ejecutar escrituras",async()=>{
+ const data=fixture();
+ const fichaMove={RecordID:"movekit:press",NameSpanish:"Press de hombros"};
+ const fichaWorkout={RecordID:"workout-free:squat",NameSpanish:"Sentadilla"};
+ const video={name:"video.mp4",size:1234,type:"video/mp4",lastModified:10};
+ const paths=[
+  api.CATALOG_PATH,
+  "EJERCICIOS/EJERCICIOS-INDIVIDUALES/MOVEKIT/press/ficha.json",
+  "EJERCICIOS/EJERCICIOS-INDIVIDUALES/WORKOUT-FREE/squat/ficha.json",
+  "EJERCICIOS/EJERCICIOS-INDIVIDUALES/WORKOUT-FREE/squat/video.mp4"
+ ];
+ let writes=0;
+ const manager={
+  getStatus:()=>({connected:true}),
+  listFiles:async()=>({files:paths.map(path=>({path,name:path.split("/").pop()})),truncated:false}),
+  getFile:async path=>{
+   if(path===api.CATALOG_PATH)return {text:async()=>JSON.stringify(data)};
+   if(path.endsWith("/MOVEKIT/press/ficha.json"))return {text:async()=>JSON.stringify(fichaMove)};
+   if(path.endsWith("/WORKOUT-FREE/squat/ficha.json"))return {text:async()=>JSON.stringify(fichaWorkout)};
+   if(path.endsWith("/WORKOUT-FREE/squat/video.mp4"))return video;
+   throw new Error("Ruta inesperada: "+path);
+  },
+  writeTextFile:async()=>{writes++;throw new Error("No debe escribir");},
+  addFiles:async()=>{writes++;throw new Error("No debe copiar");}
+ };
+ const adapter=api.createBrowserAdapter({TORITO_USB_GLOBAL:manager});
+ const scan=await adapter.scan();
+ assert.equal(scan.count,2);
+ assert.equal(scan.truncated,false);
+ assert.equal(scan.missing.length,0);
+ assert.deepEqual(await adapter.getFicha("movekit:press"),fichaMove);
+ assert.deepEqual(await adapter.getFicha("workout-free:squat"),fichaWorkout);
+ assert.equal(await adapter.getVideo("workout-free:squat"),video);
+ assert.equal(writes,0);
+});
