@@ -144,10 +144,10 @@ service cloud.firestore {
         id in ['sub14', 'Sub14'] ? 'Sub 14' :
         id in ['sub16', 'Sub16'] ? 'Sub 16' :
         id in ['primera', 'Primera'] ? 'Primera' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2010' ? 'Sub 10' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2012' ? 'Sub 12' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2014' ? 'Sub 14' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2016' ? 'Sub 16' :
+        id in ['diasEntrenamientoSemanaTORITO_sub10', 'diasEntrenamientoSemanaTORITO_sub%2010'] ? 'Sub 10' :
+        id in ['diasEntrenamientoSemanaTORITO_sub12', 'diasEntrenamientoSemanaTORITO_sub%2012'] ? 'Sub 12' :
+        id in ['diasEntrenamientoSemanaTORITO_sub14', 'diasEntrenamientoSemanaTORITO_sub%2014'] ? 'Sub 14' :
+        id in ['diasEntrenamientoSemanaTORITO_sub16', 'diasEntrenamientoSemanaTORITO_sub%2016'] ? 'Sub 16' :
         id == 'diasEntrenamientoSemanaTORITO_primera' ? 'Primera' : '';
     }
     function categoryIdForScopedDocument(id) {
@@ -156,10 +156,10 @@ service cloud.firestore {
         id in ['sub14', 'Sub14'] ? 'Sub 14' :
         id in ['sub16', 'Sub16'] ? 'Sub 16' :
         id in ['primera', 'Primera'] ? 'Primera' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2010' ? 'Sub 10' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2012' ? 'Sub 12' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2014' ? 'Sub 14' :
-        id == 'diasEntrenamientoSemanaTORITO_sub%2016' ? 'Sub 16' :
+        id in ['diasEntrenamientoSemanaTORITO_sub10', 'diasEntrenamientoSemanaTORITO_sub%2010'] ? 'Sub 10' :
+        id in ['diasEntrenamientoSemanaTORITO_sub12', 'diasEntrenamientoSemanaTORITO_sub%2012'] ? 'Sub 12' :
+        id in ['diasEntrenamientoSemanaTORITO_sub14', 'diasEntrenamientoSemanaTORITO_sub%2014'] ? 'Sub 14' :
+        id in ['diasEntrenamientoSemanaTORITO_sub16', 'diasEntrenamientoSemanaTORITO_sub%2016'] ? 'Sub 16' :
         id == 'diasEntrenamientoSemanaTORITO_primera' ? 'Primera' : '';
     }
     function isCategoryScopedId(id) {
@@ -370,8 +370,10 @@ service cloud.firestore {
     match /torito_configuracionAsistenciaTORITO/{id} {
       allow get: if canGetCategoryDocument(id, resource.data);
       allow list: if canListCategoryDocument(resource.data);
-      allow create: if canCreateCategoryDocument(id);
-      allow update: if canUpdateCategoryDocument(id);
+      // La primera configuración nace en revisión 1; las posteriores deben avanzar exactamente una revisión.
+      allow create: if canCreateCategoryDocument(id) &&
+        request.resource.data.get('_syncRevision', 0) == 1;
+      allow update: if canUpdateCategoryDocument(id) && syncRevisionTransition();
       allow delete: if canDeleteCategoryDocument(resource.data);
     }
     match /torito_lesiones/{id} {
