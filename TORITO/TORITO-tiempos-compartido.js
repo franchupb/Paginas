@@ -3,10 +3,10 @@
 "use strict";
 const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function puedeGestionar(perfil,categoria){
- if(!perfil||perfil.rol==="jugadora")return false;
+ if(!perfil||String(perfil.rol||"").toLowerCase()==="jugadora")return false;
  const rol=String(perfil.rol||"").toLowerCase(),cat=normalizarCategoria(categoria);
- if(!cat)return false;
  if(rol==="admin")return true;
+ if(!cat)return false;
  if(rol==="coordinadora"&&cat!=="primera")return false;
  const categorias=(perfil.categorias||[]).map(normalizarCategoria);
  return ["coordinadora","cuerpo_tecnico"].includes(rol)&&categorias.includes(cat) ||
