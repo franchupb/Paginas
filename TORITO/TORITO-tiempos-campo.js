@@ -37,7 +37,18 @@ function tabs(){
  if(requestedLive)setAddress("live");
 }
 function fill(){const all=ps(),a=$("campoJugadoraIndividual"),b=$("campoJugadorasGrupal"),old=a.value,sel=new Set(Array.from(b.selectedOptions).map(o=>o.value)),opts=all.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");a.innerHTML='<option value="">Seleccioná una jugadora</option>'+opts;if(all.some(p=>p.id===old))a.value=old;b.innerHTML=opts;Array.from(b.options).forEach(o=>o.selected=sel.has(o.value));renderGroupSelector(all,sel);}function renderGroupSelector(all=ps(),selected=new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value))){const list=$("campoGrupoLista"),search=$("campoGrupoBuscar"),count=$("campoGrupoSeleccionadas");if(!list)return;const term=(search?.value||"").trim().toLocaleLowerCase("es");const visible=all.filter(p=>p.name.toLocaleLowerCase("es").includes(term));count.textContent=selected.size+" seleccionada"+(selected.size===1?"":"s");list.innerHTML=visible.length?visible.map(p=>'<label class="campo-selector-opcion"><input type="checkbox" data-player-id="'+esc(p.id)+'" '+(selected.has(p.id)?"checked":"")+'><span>'+esc(p.name)+'</span></label>').join(""):'<div class="campo-selector-vacio">'+(all.length?"No hay coincidencias con esa búsqueda.":"No hay jugadoras cargadas en esta categoría.")+'</div>';list.querySelectorAll("input[data-player-id]").forEach(input=>input.addEventListener("change",()=>{const option=Array.from($("campoJugadorasGrupal").options).find(o=>o.value===input.dataset.playerId);if(option)option.selected=input.checked;renderGroupSelector(all,new Set(Array.from($("campoJugadorasGrupal").selectedOptions).map(o=>o.value)));}));}
-function auth(category=cat()){const p=window.TORITO_PERMISOS;if(!p||p.rol==="jugadora"||p.puedeEditar!==true)throw Error("Tu perfil no tiene permiso para registrar mediciones.");if(!category)throw Error("Seleccioná primero la categoría del plantel.");if(p.rol!=="admin"&&!(p.categorias||[]).includes(category))throw Error("Tu perfil no tiene permiso para registrar mediciones en "+category+".");}
+function normalizarCategoriaCampo(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function auth(category=cat()){
+ const p=window.TORITO_PERMISOS,role=String(p?.rol||"").toLowerCase();
+ if(!p||role==="jugadora")throw Error("Tu perfil no tiene permiso para registrar mediciones.");
+ if(!category)throw Error("Seleccioná primero la categoría del plantel.");
+ const normalized=normalizarCategoriaCampo(category);
+ const allowed=(p.categorias||[]).some(value=>normalizarCategoriaCampo(value)===normalized);
+ const staffRole=["admin","coordinadora","cuerpo_tecnico"].includes(role);
+ if(!staffRole&&p.puedeEditar!==true)throw Error("Tu perfil no tiene permiso para registrar mediciones.");
+ if(role!=="admin"&&!allowed)throw Error("Tu perfil no tiene permiso para registrar mediciones en "+category+".");
+ if(role==="coordinadora"&&normalized!=="primera")throw Error("La coordinación solo puede gestionar Primera.");
+}
 async function save(mode,players,blocks,dist,rest,start,end,track=[],area="VELOCIDAD",category=cat(),planificacion=null){
  auth(category);for(let i=0;i<80&&typeof window.guardarRegistroTiemposNube!=="function";i++)await wait(150);
  if(typeof window.guardarRegistroTiemposNube!=="function")throw Error("La conexión con la nube todavía no está lista.");
