@@ -97,10 +97,14 @@ test("Biblioteca expone lectura separada de ficha JSON y reproducción MP4 del c
  assert.match(source,/api\.getVideo\(recordId\)/);
  assert.match(source,/JSON\.stringify\(ficha,null,2\)/);
 });
-test("las fichas guardadas usan botones no-submit y delegación global resistente al render de Firebase",()=>{
+test("las fichas guardadas se abren aunque los registros antiguos tengan datos multimedia o pizarras incompletas",()=>{
  const source=fs.readFileSync(path.join(__dirname,"../TORITO-biblioteca.html"),"utf8");
  assert.match(source,/document\.addEventListener\("click",async e=>\{const target=e\.target instanceof Element\?e\.target:null;const b=target\?\.closest\("#lista \[data-action\],#detalle \[data-action\],#detalle \[data-close-detail\]"\)/);
  assert.match(source,/data-action="view"/);
  assert.match(source,/<button type="button" class="btn light small" data-action="view"/);
  assert.match(source,/if\(action==="view"\)\{try\{detail\(r\)\}catch\(error\)/);
+ assert.match(source,/if\(!r\|\|typeof r!=="object"\)throw new Error\("El registro seleccionado no contiene una ficha válida\."/);
+ assert.match(source,/try\{boardPreview=makeBoardPreview\(r\)\|\|""\}catch\(error\)/);
+ assert.match(source,/mediaFiles:Array\.isArray\(r\.mediaFiles\)\?r\.mediaFiles\.filter\(item=>item&&typeof item==="object"&&!Array\.isArray\(item\)\):\[\]/);
+ assert.match(source,/No se encontró este ejercicio en la lista sincronizada/);
 });
