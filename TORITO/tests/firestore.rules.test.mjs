@@ -594,6 +594,7 @@ test("una encuesta anónima acepta una sola respuesta por jugadora sin guardar i
   const survey = doc(player, "torito_encuestas", "survey-anon");
   const marker = doc(player, "torito_encuestas", "survey-anon", "participacion", "jugadora-primera");
   const response = doc(collection(player, "torito_encuestas", "survey-anon", "respuestas"));
+  await assertFails(updateDoc(survey, { tieneRespuestas: true }));
   await assertSucceeds(runTransaction(player, async tx => {
     const surveySnap = await tx.get(survey);
     const markerSnap = await tx.get(marker);
