@@ -83,12 +83,16 @@ async function loadRoster(category) {
   const snap=await getDocs(query(collection(db,"torito_jugadoras"),where("categoria","==",category)));
   return snap.docs.map(d=>({id:d.id,...d.data()})).map(p=>({...p,nombreVisible:playerName(p)})).filter(p=>p.nombreVisible);
 }
-function attendanceIds(data) {
-  const ids=new Set();
+function attendanceIds(data,roster) {
+  const ids=new Set(),byName=new Map((roster||[]).map(p=>[norm(p.nombreVisible),String(p.id)]));
   const states=data.asistencias&&typeof data.asistencias==="object"?data.asistencias:{};
-  Object.entries(states).forEach(([id,value])=>{
+  Object.entries(states).forEach(([key,value])=>{
     const status=String(typeof value==="object"?(value.estado||value.status||""):value||"").toLowerCase();
-    if(["presente","present","tarde","late"].includes(status))ids.add(String(id));
+    if(!["presente","present","tarde","late"].includes(status))return;
+    let id=String(key);
+    if(id.startsWith("id:"))id=id.slice(3);
+    else if(id.startsWith("nombre:"))id=byName.get(id.slice(7))||"";
+    if(id)ids.add(id);
   });
   if(data.jugadoraId && ["presente","present","tarde","late"].includes(String(data.estado||"").toLowerCase()))ids.add(String(data.jugadoraId));
   return ids;
@@ -96,7 +100,7 @@ function attendanceIds(data) {
 async function loadAttendanceRecipients(category,date) {
   const snap=await getDocs(query(collection(db,"torito_asistenciaTORITO"),where("categoria","==",category),where("fecha","==",date)));
   const ids=new Set();
-  snap.forEach(d=>attendanceIds(d.data()||{}).forEach(id=>ids.add(id)));
+  snap.forEach(d=>attendanceIds(d.data()||{},state.roster).forEach(id=>ids.add(id)));
   return [...ids];
 }
 function selectedIds(){return [...document.querySelectorAll("#encuestaCloudRoster input[data-recipient]:checked")].map(x=>x.value);}
