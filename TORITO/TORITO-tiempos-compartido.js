@@ -24,6 +24,7 @@ function crearEvaluacion(data){
  const tiempos=Array.isArray(data.pasadas)?data.pasadas.map(Number).filter(v=>Number.isFinite(v)&&v>0):[];
  const bloques=Array.isArray(data.bloques)?data.bloques.map((b,i)=>crearPasada(b.numero||i+1,b.tiempoSegundos??b.tiempo,b.inicio,b.fin)):[];
  return {
+  ...data,
   id:String(data.id||crypto.randomUUID?.()||("tiempo-"+Date.now())),
   jugadoraId:String(data.jugadoraId||""),jugadora:String(data.jugadora||""),
   categoria:String(data.categoria||data.division||""),division:String(data.division||data.categoria||""),
