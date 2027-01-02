@@ -451,9 +451,7 @@ service cloud.firestore {
       allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_partidos/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data) ||
-        (!exists(/databases/$(database)/documents/torito_configuracionAsistenciaTORITO/$(id)) &&
-          canCheckMissingCategoryDocument(id));
+      allow get: if canGetCategoryDocument(id, resource.data);
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
@@ -471,7 +469,9 @@ service cloud.firestore {
       allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_configuracionAsistenciaTORITO/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
+      allow get: if canGetCategoryDocument(id, resource.data) ||
+        (!exists(/databases/$(database)/documents/torito_configuracionAsistenciaTORITO/$(id)) &&
+          canCheckMissingCategoryDocument(id));
       allow list: if canListCategoryDocument(resource.data);
       // La primera configuración nace en revisión 1; las posteriores deben avanzar exactamente una revisión.
       allow create: if canCreateCategoryDocument(id) &&
