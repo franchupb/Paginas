@@ -574,7 +574,8 @@ service cloud.firestore {
       match /jugadoras/{jugadoraId} {
         allow get: if activeUser() && (
           // Permite comprobar subdocumentos inexistentes durante el alta atómica.
-          staffCanManageLive(profileData()) && !exists(livePlayerPath(sessionId, jugadoraId)) ||
+          staffCanManageLive(profileData()) && !exists(livePlayerPath(sessionId, jugadoraId)) &&
+            (!exists(liveSessionPath(sessionId)) || liveSessionCategoryAllowed(sessionId)) ||
           liveSessionCategoryAllowed(sessionId) && (
             playerProfile(profileData()) &&
               liveSessionData(sessionId).get('modoVista', 'privado') == 'en_vivo' &&
