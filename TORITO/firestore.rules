@@ -337,16 +337,8 @@ service cloud.firestore {
     }
     // Predicado sencillo y alineado con los filtros de las consultas por destinataria.
     function encuestaPlayerCanList(data, p) {
-      let playerId = p is map ? p.get('jugadoraId', '') : '';
-      let categories = p is map ? p.get('categorias', p.get('categoria', [])) : [];
-      let category = data is map ? data.get('categoria', '') : '';
-      return activeProfile(p) && playerProfile(p) &&
-        playerId is string && playerId != '' &&
-        data is map && category is string && category != '' &&
-        data.get('destinatarios', []) is list &&
-        data.get('destinatarios', []).hasAny([playerId]) &&
-        ((categories is list && categories.hasAny([category])) ||
-          (categories is string && categories == category));
+      // La misma validación canónica protege lecturas individuales y consultas.
+      return encuestaRecipient(data, p);
     }
     function encuestaStaffCanRead(data, p) {
       return activeProfile(p) && staffProfile(p) && data is map &&
@@ -364,21 +356,12 @@ service cloud.firestore {
             (!(role is string && role.lower().trim() == 'coordinadora') || category == 'Primera')));
     }
     function encuestaStaffCanManage(data, p) {
-      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
-      let permissions = p is map ? p.get('permisos', {}) : {};
-      let roleCanEdit = role is string && role.lower().trim() in [
-        'editor', 'editora', 'coordinador', 'coordinadora',
-        'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
-        'entrenadora', 'preparadorfisico', 'preparador'
-      ];
-      let canEdit = adminProfile(p) ||
-        (role is string && role.lower().trim() in ['coordinadora', 'cuerpo_tecnico']) ||
-        (p is map && p.get('puedeEditar', roleCanEdit) == true) ||
-        (permissions is map && permissions.get('puedeEditar', false) == true);
       let category = data is map ? data.get('categoria', '') : '';
-      return activeProfile(p) && staffProfile(p) && canEdit &&
-        data is map && canonicalCategory(category) != '' &&
-        (adminProfile(p) || profileHasCategory(p, category));
+      // Reutiliza los predicados generales para evitar repetir la evaluación
+      // de rol, estado y permisos dentro del límite de expresiones de Rules.
+      return staffProfile(p) && data is map &&
+        canonicalCategory(category) != '' &&
+        (adminProfile(p) || (canEditProfile(p) && profileHasCategory(p, category)));
     }
     function encuestaSafe(data) {
       return data is map &&
