@@ -45,5 +45,5 @@ test("agrupa sesiones, compara valores y recupera historial por jugadora", () =>
   assert.equal(comparison.promedio, 20);
   assert.equal(comparison.mediana, 20);
   assert.equal(comparison.menor.valor, 10);
-  assert.deepEqual(api.historial(records, "j1").map(x => x.id), ["a", "c"]);
+  assert.deepEqual(Array.from(api.historial(records, "j1"), x => x.id), ["a", "c"]);
 });
