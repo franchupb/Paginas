@@ -660,3 +660,42 @@ test("el cuerpo técnico gestiona encuestas solo dentro de sus categorías", asy
   await assertSucceeds(getDoc(doc(coordinator, "torito_encuestas", "survey-anon")));
   await assertFails(getDoc(doc(coordinator, "torito_encuestas", "survey-sub14")));
 });
+
+
+test("admin, coordinadora y cuerpo técnico pueden crear sesiones grupales con subdocumentos en una transacción", async () => {
+  async function crear(uid, categoria, jugadoraId, sessionId) {
+    const db = env.authenticatedContext(uid).firestore();
+    const parent = doc(db, "torito_tiempos_live", sessionId);
+    const child = doc(db, "torito_tiempos_live", sessionId, "jugadoras", jugadoraId);
+    await assertSucceeds(runTransaction(db, async tx => {
+      const parentSnap = await tx.get(parent);
+      const childSnap = await tx.get(child);
+      assert.equal(parentSnap.exists(), false);
+      assert.equal(childSnap.exists(), false);
+      tx.set(parent, {
+        sessionId, categoria, estado: "running", modo: "grupal", modoVista: "en_vivo",
+        bloqueActual: 1, totalBloques: 2, distanciaMetros: 100, metrosPorPasada: 100,
+        areaFuncional: "VELOCIDAD", descansoSegundos: 60, seriesTotal: 2,
+        inicioSesion: "2027-01-02T12:00:00.000Z", actualizadoEn: "2027-01-02T12:00:00.000Z",
+        version: 2, _syncRevision: 1
+      });
+      tx.set(child, {
+        sessionId, jugadoraId, nombre: "Jugadora de prueba", posicion: "",
+        categoria, estado: "running", estadoIndividual: "running",
+        bloqueActual: 1, serieActual: 0, totalBloques: 2, totalSeries: 2,
+        bloques: [], series: [], tiemposPorBloque: [], elapsedMs: 0,
+        blockStartedAt: null, startedAt: null, finishedAt: null, restUntil: null,
+        bloqueFinalizado: false, gpsRelativo: [], areaFuncional: "VELOCIDAD",
+        metrosPorPasada: 100, inicioSesion: "2027-01-02T12:00:00.000Z",
+        actualizadoEn: "2027-01-02T12:00:00.000Z", _syncRevision: 1
+      });
+    }));
+  }
+  await crear("admin-uid", "Sub 14", "jugadora-sub14", "grp-admin-1");
+  await crear("liana-uid", "Primera", "jugadora-primera", "grp-coord-1");
+  await crear("staff-sub14-uid", "Sub 14", "jugadora-sub14", "grp-coach-1");
+  const coordinator = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(getDoc(doc(coordinator, "torito_tiempos_live", "grp-admin-1")));
+  const coach = env.authenticatedContext("staff-sub14-uid").firestore();
+  await assertFails(getDoc(doc(coach, "torito_tiempos_live", "grp-coord-1")));
+});
