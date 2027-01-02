@@ -58,6 +58,7 @@ function renderShell() {
       <div class="form-group"><label for="encuestaCloudPrivacidad">Privacidad de respuestas</label><select id="encuestaCloudPrivacidad"><option value="identificada">Identificada · el personal autorizado ve quién respondió</option><option value="anonima">Anónima · las respuestas no incluyen identidad</option></select></div>
       <div class="form-group"><label for="encuestaCloudModo">Destinatarias</label><select id="encuestaCloudModo"><option value="division">Todas las jugadoras de la división</option><option value="asistencia">Presentes o tardías en una fecha de Asistencia</option><option value="manual">Selección manual</option></select></div>
       <div class="form-group" id="encuestaCloudFechaWrap" hidden><label for="encuestaCloudFecha">Fecha de asistencia</label><input id="encuestaCloudFecha" type="date"></div>
+      <div class="form-group" id="encuestaCloudEstadoWrap" hidden><label for="encuestaCloudEstadoAsistencia">Estado de asistencia</label><select id="encuestaCloudEstadoAsistencia"><option value="presentes">Presentes y tardías</option><option value="ausentes">Ausentes</option><option value="justificadas">Justificadas</option><option value="todas">Todas las registradas</option></select></div>
       <div class="form-group encuesta-cloud-destinatarias"><div class="encuesta-cloud-list-head"><label>Jugadoras destinatarias</label><button class="btn-secundario" id="encuestaCloudTodas" type="button">Seleccionar todas</button></div><div id="encuestaCloudRoster" class="encuesta-cloud-roster">Cargando plantel…</div><small id="encuestaCloudDestCount"></small></div>
       <div class="encuesta-cloud-question-head"><div><h4>Preguntas</h4><p>Agregá, editá o eliminá preguntas y revisá la vista previa.</p></div><button class="btn-secundario" id="encuestaCloudAgregarPregunta" type="button">+ Pregunta</button></div>
       <div id="encuestaCloudPreguntas"></div>
@@ -83,24 +84,31 @@ async function loadRoster(category) {
   const snap=await getDocs(query(collection(db,"torito_jugadoras"),where("categoria","==",category)));
   return snap.docs.map(d=>({id:d.id,...d.data()})).map(p=>({...p,nombreVisible:playerName(p)})).filter(p=>p.nombreVisible);
 }
-function attendanceIds(data,roster) {
+function attendanceStatusIncluded(status,filter) {
+  const value=String(status||"").toLowerCase();
+  if(filter==="presentes")return ["presente","present","tarde","late"].includes(value);
+  if(filter==="ausentes")return ["ausente","absent"].includes(value);
+  if(filter==="justificadas")return ["justificada","justificado","justified"].includes(value);
+  return ["presente","present","tarde","late","ausente","absent","justificada","justificado","justified"].includes(value);
+}
+function attendanceIds(data,roster,filter) {
   const ids=new Set(),byName=new Map((roster||[]).map(p=>[norm(p.nombreVisible),String(p.id)]));
   const states=data.asistencias&&typeof data.asistencias==="object"?data.asistencias:{};
   Object.entries(states).forEach(([key,value])=>{
     const status=String(typeof value==="object"?(value.estado||value.status||""):value||"").toLowerCase();
-    if(!["presente","present","tarde","late"].includes(status))return;
+    if(!attendanceStatusIncluded(status,filter))return;
     let id=String(key);
     if(id.startsWith("id:"))id=id.slice(3);
     else if(id.startsWith("nombre:"))id=byName.get(id.slice(7))||"";
     if(id)ids.add(id);
   });
-  if(data.jugadoraId && ["presente","present","tarde","late"].includes(String(data.estado||"").toLowerCase()))ids.add(String(data.jugadoraId));
+  if(data.jugadoraId && attendanceStatusIncluded(data.estado,filter))ids.add(String(data.jugadoraId));
   return ids;
 }
-async function loadAttendanceRecipients(category,date) {
+async function loadAttendanceRecipients(category,date,filter) {
   const snap=await getDocs(query(collection(db,"torito_asistenciaTORITO"),where("categoria","==",category),where("fecha","==",date)));
   const ids=new Set();
-  snap.forEach(d=>attendanceIds(d.data()||{},state.roster).forEach(id=>ids.add(id)));
+  snap.forEach(d=>attendanceIds(d.data()||{},state.roster,filter).forEach(id=>ids.add(id)));
   return [...ids];
 }
 function selectedIds(){return [...document.querySelectorAll("#encuestaCloudRoster input[data-recipient]:checked")].map(x=>x.value);}
@@ -143,12 +151,13 @@ async function loadRecipientMode(){
   const mode=$("encuestaCloudModo").value;
   state.mode=mode;
   $("encuestaCloudFechaWrap").hidden=mode!=="asistencia";
+  $("encuestaCloudEstadoWrap").hidden=mode!=="asistencia";
   if(mode==="division"){state.recipients=state.roster.map(p=>p.id);renderRoster(state.recipients);}
   else if(mode==="manual"){renderRoster(state.recipients);}
   else{
     const date=$("encuestaCloudFecha").value;
     if(!date){renderRoster([]);return;}
-    try{const ids=await loadAttendanceRecipients(state.category,date);state.recipients=ids.filter(id=>state.roster.some(p=>p.id===id));renderRoster(state.recipients);}
+    try{const ids=await loadAttendanceRecipients(state.category,date,$("encuestaCloudEstadoAsistencia").value);state.recipients=ids.filter(id=>state.roster.some(p=>p.id===id));renderRoster(state.recipients);}
     catch(error){setFormError("No se pudo consultar la asistencia: "+error.message);}
   }
 }
@@ -300,6 +309,7 @@ function bindEvents(){
   $("encuestaCloudCancelar").addEventListener("click",closeEditor);
   $("encuestaCloudModo").addEventListener("change",()=>{const next=$("encuestaCloudModo").value;if(next==="manual"&&state.mode!=="manual")state.recipients=[];loadRecipientMode().catch(e=>setFormError(e.message));});
   $("encuestaCloudFecha").addEventListener("change",()=>{if($("encuestaCloudModo").value==="asistencia")loadRecipientMode().catch(e=>setFormError(e.message));});
+  $("encuestaCloudEstadoAsistencia").addEventListener("change",()=>{if($("encuestaCloudModo").value==="asistencia")loadRecipientMode().catch(e=>setFormError(e.message));});
   $("encuestaCloudRoster").addEventListener("change",updateRecipientCount);
   $("encuestaCloudTodas").addEventListener("click",()=>{document.querySelectorAll("#encuestaCloudRoster input[data-recipient]").forEach(x=>x.checked=true);updateRecipientCount();});
   $("encuestaCloudAgregarPregunta").addEventListener("click",()=>{readQuestionInputs();if(state.questions.length>=20){setFormError("El máximo es 20 preguntas.");return;}state.questions.push(newQuestion());renderQuestions();setFormError("");});
