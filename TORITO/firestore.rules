@@ -227,6 +227,11 @@ service cloud.firestore {
     function canListCategoryDocument(data) {
       return signedIn() && listCategoryAllowed(profileData(), data);
     }
+    function canCheckMissingCategoryDocument(id) {
+      let p = profileData();
+      return activeUser() && staffProfile(p) &&
+        (adminProfile(p) || profileHasCategory(p, categoryIdCategory(id)));
+    }
     function canGetCategoryDocument(id, data) {
       return signedIn() && getCategoryAllowed(profileData(), id, data);
     }
@@ -446,7 +451,9 @@ service cloud.firestore {
       allow delete: if activeUser() && canStaffDeleteCategory(profileData(), resource.data);
     }
     match /torito_partidos/{id} {
-      allow get: if canGetCategoryDocument(id, resource.data);
+      allow get: if canGetCategoryDocument(id, resource.data) ||
+        (!exists(/databases/$(database)/documents/torito_configuracionAsistenciaTORITO/$(id)) &&
+          canCheckMissingCategoryDocument(id));
       allow list: if canListCategoryDocument(resource.data);
       allow create: if canCreateCategoryDocument(id);
       allow update: if canUpdateCategoryDocument(id);
