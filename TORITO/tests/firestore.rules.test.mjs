@@ -583,8 +583,8 @@ test("las jugadoras solo consultan encuestas asignadas y no pueden listar respue
   await assertFails(getDoc(doc(player, "torito_encuestas", "survey-sub14")));
   const assigned = await assertSucceeds(getDocs(query(
     collection(player, "torito_encuestas"),
-    where("destinatarios", "array-contains", "jugadora-primera"),
-    where("estado", "==", "publicada")
+    where("categoria", "==", "Primera"),
+    where("destinatarios", "array-contains", "jugadora-primera")
   )));
   assert.equal(assigned.size, 2);
   await assertFails(getDocs(collection(player, "torito_encuestas")));
