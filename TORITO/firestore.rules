@@ -495,6 +495,15 @@ service cloud.firestore {
     function liveSessionData(sessionId) {
       return get(liveSessionPath(sessionId)).data;
     }
+    function liveSessionDataAfter(sessionId) {
+      return getAfter(liveSessionPath(sessionId)).data;
+    }
+    function liveSessionCategoryAllowedAfter(sessionId) {
+      let p = profileData();
+      let session = liveSessionDataAfter(sessionId);
+      return activeProfile(p) && staffCanManageLive(p) && session is map &&
+        (adminProfile(p) || profileHasCategory(p, session.get('categoria', '')));
+    }
     function liveSessionCategoryAllowed(sessionId) {
       let p = profileData();
       let session = liveSessionData(sessionId);
@@ -523,7 +532,8 @@ service cloud.firestore {
       ]);
     }
     function livePlayerSafeData(sessionId, jugadoraId, data) {
-      let session = liveSessionData(sessionId);
+      // El padre y los subdocumentos se crean juntos; validar la categoría final.
+      let session = liveSessionDataAfter(sessionId);
       return data is map && data.keys().hasOnly([
         'sessionId', 'jugadoraId', 'nombre', 'posicion', 'categoria', 'estado',
         'estadoIndividual', 'bloqueActual', 'serieActual', 'totalBloques', 'totalSeries',
@@ -557,10 +567,10 @@ service cloud.firestore {
         );
         allow list: if activeUser() && staffCanManageLive(profileData()) && liveSessionCategoryAllowed(sessionId);
         allow create: if activeUser() && staffCanManageLive(profileData()) &&
-          liveSessionCategoryAllowed(sessionId) &&
+          liveSessionCategoryAllowedAfter(sessionId) &&
           livePlayerSafeData(sessionId, jugadoraId, request.resource.data) && request.resource.data.get('_syncRevision', 0) == 1;
         allow update: if activeUser() && staffCanManageLive(profileData()) &&
-          liveSessionCategoryAllowed(sessionId) &&
+          liveSessionCategoryAllowedAfter(sessionId) &&
           livePlayerSafeData(sessionId, jugadoraId, request.resource.data) && syncRevisionTransition();
         allow delete: if isAdmin();
       }
