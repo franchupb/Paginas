@@ -18,7 +18,7 @@ function pasadas(registro){
  return fuente.map(Number).filter(v=>Number.isFinite(v)&&v>0);
 }
 function crearPasada(numero,tiempo,inicio=null,fin=null){
- return {numero:Number(numero)||1,tiempoSegundos:Number.isFinite(Number(tiempo))&&Number(tiempo)>0?Number(tiempo):null,inicio:inicio||null,fin:fin||null};
+ const valor=Number.isFinite(Number(tiempo))&&Number(tiempo)>0?Number(tiempo):null;return {numero:Number(numero)||1,tiempo:valor,tiempoSegundos:valor,inicio:inicio||null,fin:fin||null};
 }
 function crearEvaluacion(data){
  const tiempos=Array.isArray(data.pasadas)?data.pasadas.map(Number).filter(v=>Number.isFinite(v)&&v>0):[];
