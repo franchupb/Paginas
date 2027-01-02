@@ -12,6 +12,7 @@ const api = context.window.TORITO_TIEMPOS_SHARED;
 test("normaliza categorías y respeta alcance de admin, coordinadora y cuerpo técnico", () => {
   assert.equal(api.normalizarCategoria("Sub 14"), "sub14");
   assert.equal(api.puedeGestionar({ rol: "admin" }, "Sub 10"), true);
+  assert.equal(api.puedeGestionar({ rol: "admin" }, ""), true);
   assert.equal(api.puedeGestionar({ rol: "coordinadora", categorias: ["Primera"] }, "Primera"), true);
   assert.equal(api.puedeGestionar({ rol: "coordinadora", categorias: ["Primera", "Sub 14"] }, "Sub 14"), false);
   assert.equal(api.puedeGestionar({ rol: "cuerpo_tecnico", categorias: ["Sub 14"] }, "Sub 14"), true);
