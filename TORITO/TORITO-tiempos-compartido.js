@@ -1,7 +1,7 @@
 /* Helpers compartidos de TIEMPOS: captura, historial, comparación y grupos. */
 (function(){
 "use strict";
-const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const normalizarCategoria=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function puedeGestionar(perfil,categoria){
  if(!perfil||perfil.rol==="jugadora")return false;
  const rol=String(perfil.rol||"").toLowerCase(),cat=normalizarCategoria(categoria);
