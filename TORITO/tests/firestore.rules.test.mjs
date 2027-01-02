@@ -137,6 +137,13 @@ before(async () => {
       estado: "publicada", creadaPor: "Fran", creadaEn: new Date(), actualizadoEn: new Date(),
       tieneRespuestas: false, _syncRevision: 1, version: 1
     });
+    await setDoc(doc(db, "torito_encuestas", "survey-anon-identity"), {
+      titulo: "Encuesta anónima de prueba", categoria: "Primera", destinatarios: ["jugadora-primera"],
+      modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "anonima",
+      preguntas: [{ id: "q1", texto: "Pregunta anónima", tipo: "texto", obligatoria: true, opciones: [] }],
+      estado: "publicada", creadaPor: "Fran", creadaEn: new Date(), actualizadoEn: new Date(),
+      tieneRespuestas: false, _syncRevision: 1, version: 1
+    });
     await setDoc(doc(db, "torito_encuestas", "survey-identified"), {
       titulo: "Encuesta identificada", categoria: "Primera", destinatarios: ["jugadora-primera"],
       modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "identificada",
@@ -698,4 +705,31 @@ test("admin, coordinadora y cuerpo técnico pueden crear sesiones grupales con s
   await assertFails(getDoc(doc(coordinator, "torito_tiempos_live", "grp-admin-1")));
   const coach = env.authenticatedContext("staff-sub14-uid").firestore();
   await assertFails(getDoc(doc(coach, "torito_tiempos_live", "grp-coord-1")));
+});
+
+
+test("las encuestas anónimas rechazan identidad y bloquean edición después de la primera respuesta", async () => {
+  const player = env.authenticatedContext("player-uid").firestore();
+  const survey = doc(player, "torito_encuestas", "survey-anon-identity");
+  const marker = doc(player, "torito_encuestas", "survey-anon-identity", "participacion", "jugadora-primera");
+  const response = doc(collection(player, "torito_encuestas", "survey-anon-identity", "respuestas"));
+  await assertFails(runTransaction(player, async tx => {
+    const surveySnap = await tx.get(survey);
+    const markerSnap = await tx.get(marker);
+    assert.equal(surveySnap.exists(), true);
+    assert.equal(markerSnap.exists(), false);
+    tx.update(survey, { tieneRespuestas: true });
+    tx.set(response, {
+      encuestaId: "survey-anon-identity", privacidad: "anonima",
+      respuestas: { q1: "Respuesta" }, jugadoraId: "jugadora-primera",
+      jugadoraNombre: "Jugadora Primera", creadaEn: new Date()
+    });
+    tx.set(marker, {
+      encuestaId: "survey-anon-identity", responseId: response.id, creadaEn: new Date()
+    });
+  }));
+  const staff = env.authenticatedContext("staff-primera-uid").firestore();
+  await assertFails(updateDoc(survey.withConverter ? survey : doc(staff, "torito_encuestas", "survey-anon-identity"), {
+    titulo: "Intento de editar después de responder", _syncRevision: 2
+  }));
 });
