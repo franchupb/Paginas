@@ -51,10 +51,10 @@
   async function loadHandle(){
     try{const db=await openDB();const value=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get("root");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();return value;}catch(_){return null;}
   }
-  async function permission(handle,ask=true){
+  async function permission(handle,ask=true,mode="readwrite"){
     if(!handle)return false;
-    let p=await handle.queryPermission({mode:"readwrite"});
-    if(p!=="granted"&&ask)p=await handle.requestPermission({mode:"readwrite"});
+    let p=await handle.queryPermission({mode});
+    if(p!=="granted"&&ask)p=await handle.requestPermission({mode});
     return p==="granted";
   }
   function notify(message,kind="info"){
@@ -80,15 +80,15 @@
   async function connect(){
     if(!window.showDirectoryPicker){notify("Este navegador no permite escribir directamente en carpetas USB. En iPhone/iPad usá Archivos para copiar los elementos seleccionados.","warn");return;}
     try{
-      const h=await window.showDirectoryPicker({id:"torito-usb-global",mode:"readwrite"});
-      if(!await permission(h))throw new Error("No se otorgó permiso de lectura y escritura.");
-      state.root=h;await saveHandle(h);await ensureRoots();state.manifest=await readManifest();state.manifest.version=VERSION;await writeManifest();render();
-      notify("USB/SSD conectado. Carpetas verificadas; no se movió ni eliminó ningún archivo.","ok");
+      const h=await window.showDirectoryPicker({id:"torito-usb-global",mode:"read"});
+      if(!await permission(h,true,"read"))throw new Error("No se otorgó permiso de lectura.");
+      state.root=h;await saveHandle(h);state.manifest=await readManifest();render();
+      notify("USB/SSD conectado en modo lectura. No se crearon carpetas ni se escribió ningún índice.","ok");
     }catch(error){if(error?.name!=="AbortError")notify(error.message||"No se pudo conectar el USB/SSD.","error");}
   }
   async function restore(){
     const h=await loadHandle();
-    if(h&&await permission(h,false)){state.root=h;try{state.manifest=await readManifest();}catch(e){notify(e.message,"error");}}
+    if(h&&await permission(h,false,"read")){state.root=h;try{state.manifest=await readManifest();}catch(e){notify(e.message,"error");}}
     render();
   }
   function nextCode(){
@@ -156,7 +156,7 @@
   }
   async function listFiles(options={}){
     if(!state.root)throw new Error("Primero conectá el USB/SSD.");
-    if(!await permission(state.root,options.askPermission!==false))throw new Error("El permiso del USB/SSD no está disponible. Volvé a conectarlo.");
+    if(!await permission(state.root,options.askPermission!==false,"read"))throw new Error("El permiso de lectura del USB/SSD no está disponible. Volvé a conectarlo.");
     const maxDepth=Math.min(12,Math.max(1,Number(options.maxDepth)||8));
     const maxFiles=Math.min(5000,Math.max(50,Number(options.maxFiles)||2000));
     const files=[];
@@ -206,7 +206,7 @@
   }
   async function getFile(path){
     if(!state.root)throw new Error("Primero conectá el USB/SSD.");
-    if(!await permission(state.root,true))throw new Error("No se concedió permiso para leer el USB/SSD.");
+    if(!await permission(state.root,true,"read"))throw new Error("No se concedió permiso para leer el USB/SSD.");
     const parts=String(path||"").split("/").filter(Boolean);
     if(!parts.length||parts.some(part=>part==="."||part===".."))throw new Error("La ruta del archivo no es válida.");
     let dir=state.root;
@@ -237,7 +237,7 @@
     document.head.appendChild(style);
     const button=document.createElement("button");button.id="toritoUsbGlobalLauncher";button.type="button";button.textContent="USB / Adjuntos";button.setAttribute("aria-expanded","false");
     const panel=document.createElement("section");panel.id="toritoUsbGlobalPanel";panel.hidden=true;
-    panel.innerHTML='<div class="tug-head"><b>TORITO · Adjuntar archivos</b><button type="button" id="toritoUsbGlobalClose" aria-label="Cerrar">✕</button></div><p id="toritoUsbGlobalStatus" data-kind="warn">Comprobando USB/SSD…</p><div class="tug-actions"><button id="toritoUsbGlobalConnect" type="button">Conectar USB/SSD</button><button id="toritoUsbGlobalChoose" type="button">Seleccionar archivos</button><button id="toritoUsbGlobalBackup" type="button">Respaldar índice</button></div><label class="tug-field">Nombre del elemento o actividad<input id="toritoUsbGlobalName" type="text" placeholder="Ej.: Ejercicio de definición"></label><label class="tug-field">Referencia opcional (ID o nombre del registro)<input id="toritoUsbGlobalReference" type="text" placeholder="Ej.: ID del ejercicio o de la rutina"></label><input id="toritoUsbGlobalFiles" type="file" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt" hidden><p class="tug-muted" style="font-size:12px">Los archivos se copian a carpetas separadas de imágenes, videos y documentos, identificadas con el mismo código. Los originales no se mueven ni se borran.</p><div id="toritoUsbGlobalRecords"></div>';
+    panel.innerHTML='<div class="tug-head"><b>TORITO · Adjuntar archivos</b><button type="button" id="toritoUsbGlobalClose" aria-label="Cerrar">✕</button></div><p id="toritoUsbGlobalStatus" data-kind="warn">Comprobando USB/SSD…</p><div class="tug-actions"><button id="toritoUsbGlobalConnect" type="button">Conectar USB/SSD</button><button id="toritoUsbGlobalChoose" type="button">Seleccionar adjuntos</button><button id="toritoUsbGlobalBackup" type="button">Respaldar índice</button></div><label class="tug-field">Nombre del elemento o actividad<input id="toritoUsbGlobalName" type="text" placeholder="Ej.: Ejercicio de definición"></label><label class="tug-field">Referencia opcional (ID o nombre del registro)<input id="toritoUsbGlobalReference" type="text" placeholder="Ej.: ID del ejercicio o de la rutina"></label><input id="toritoUsbGlobalFiles" type="file" multiple accept="image/*,video/*,application/json,.json,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt" hidden><p class="tug-muted" style="font-size:12px">Este selector es solo para adjuntar/copiar archivos. Para buscar y abrir las fichas JSON del catálogo maestro, entrá en Biblioteca de ejercicios → Ejercicios guardados → Catálogo maestro del USB/SSD. Los originales no se mueven ni se borran.</p><div id="toritoUsbGlobalRecords"></div>';
     document.body.append(button,panel);
     button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
     $("toritoUsbGlobalClose").addEventListener("click",()=>{panel.hidden=true;button.setAttribute("aria-expanded","false");});

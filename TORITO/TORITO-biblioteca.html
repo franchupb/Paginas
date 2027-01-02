@@ -253,6 +253,17 @@ main.main{padding-top:24px;background:linear-gradient(180deg,#fff 0,#f6f7f9 310p
    <div class="saved-summary-card"><span class="saved-summary-icon">★</span><div><strong id="savedFav">0</strong><small>Favoritos</small></div></div>
   </div>
   <div id="usbMediaManager"></div>
+  <section class="panel" id="bibliotecaUsbCatalog" style="margin:14px 0;border-color:#dfe3e8;background:#fbfcfd">
+   <div class="head"><div><h3>Catálogo maestro del USB/SSD</h3><p class="muted" style="margin:5px 0 0">Buscá los ejercicios del catálogo, abrí sus fichas JSON y reproducí los videos locales. No importa ni modifica los archivos del USB.</p></div><span class="count">LECTURA</span></div>
+   <div class="actions" style="margin:12px 0"><button type="button" class="btn primary" id="bibliotecaCatalogScan">Leer catálogo USB/SSD</button></div>
+   <p id="bibliotecaCatalogStatus" class="form-save-status" role="status" aria-live="polite">Conectá primero la raíz de D:\TORITO-USB con el botón USB / Adjuntos de la esquina inferior.</p>
+   <div class="usb-media-toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <input id="bibliotecaCatalogQuery" type="search" placeholder="Buscar por nombre, alias, músculo, patrón o equipamiento" aria-label="Buscar en catálogo USB" style="flex:1;min-width:220px;padding:10px;border:1px solid #dfe3e8;border-radius:8px" disabled>
+    <button type="button" class="btn light" id="bibliotecaCatalogSearch" disabled>Buscar ejercicios</button>
+   </div>
+   <div id="bibliotecaCatalogResults" class="usb-media-list"></div>
+   <div id="bibliotecaCatalogPreview" style="margin-top:12px"></div>
+  </section>
   <section class="panel saved-panel">
    <div class="saved-panel-heading"><div><h3>Todos los ejercicios</h3><p class="muted">Filtrá por área, categoría o nombre para encontrar una tarea rápidamente.</p></div><button class="btn primary" type="button" data-tab="tactico">＋ Crear ejercicio</button></div>
    <div class="saved-filters">
@@ -643,24 +654,136 @@ function actualizarFiltroSubcategorias(){const area=$("filtroArea")?.value||"",s
  const tactico=registros.filter(r=>r.areaKey!=="fisica").length,fisica=registros.filter(r=>r.areaKey==="fisica").length,favoritos=registros.filter(r=>r.favorito).length;
  const totalEl=$("savedTotal");if(totalEl)totalEl.textContent=registros.length;$("savedTactico").textContent=tactico;$("savedFisica").textContent=fisica;$("savedFav").textContent=favoritos;
  $("count").textContent=rows.length+" de "+registros.length+" ejercicios";
- $("lista").innerHTML=rows.length?rows.map(r=>'<article class="saved-card"><div class="saved-card-top"><div><div class="saved-card-area">'+(r.areaKey==="fisica"?"PREPARACIÓN FÍSICA":"TÉCNICO · TÁCTICO")+'</div><h4>'+esc(r.nombre)+'</h4></div>'+(r.favorito?'<span class="saved-star" title="Favorito">★</span>':'')+'</div><p>'+esc(r.objetivo||r.desarrollo||"Sin objetivo detallado")+'</p><div class="saved-card-tags"><span>'+esc(r.categoria||"Todas las categorías")+'</span>'+(r.duracion?'<span>'+esc(r.duracion)+'</span>':'')+(r.area?'<span>'+esc(r.area)+'</span>':'')+'<span>'+esc(r.subcategoria||"Sin clasificar")+'</span>'+'</div>'+((Array.isArray(r.boardData)&&r.boardData.length)||r.boardBackground?makeBoardPreview(r):'')+'<div class="saved-card-actions"><button class="btn light small" data-action="view" data-id="'+esc(r.id)+'">Ver ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar</button><button class="btn light small" data-action="usb-export" data-id="'+esc(r.id)+'">Guardar en USB</button><button class="btn light small" data-action="duplicate" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Duplicar</button><button class="btn danger small" data-action="delete" data-id="'+esc(r.id)+'" '+(!canDelete()?'hidden':'')+'>Eliminar</button></div></article>').join(""):'<div class="saved-empty"><strong>'+(registros.length?"No encontramos ejercicios con esos filtros":"Todavía no hay ejercicios guardados")+'</strong><span>'+(registros.length?"Probá modificar la búsqueda o los filtros.":"Cuando guardes una tarea desde Técnico - Táctico o Preparación Física, va a aparecer automáticamente en esta biblioteca.")+'</span></div>';
+ $("lista").innerHTML=rows.length?rows.map(r=>'<article class="saved-card"><div class="saved-card-top"><div><div class="saved-card-area">'+(r.areaKey==="fisica"?"PREPARACIÓN FÍSICA":"TÉCNICO · TÁCTICO")+'</div><h4>'+esc(r.nombre)+'</h4></div>'+(r.favorito?'<span class="saved-star" title="Favorito">★</span>':'')+'</div><p>'+esc(r.objetivo||r.desarrollo||"Sin objetivo detallado")+'</p><div class="saved-card-tags"><span>'+esc(r.categoria||"Todas las categorías")+'</span>'+(r.duracion?'<span>'+esc(r.duracion)+'</span>':'')+(r.area?'<span>'+esc(r.area)+'</span>':'')+'<span>'+esc(r.subcategoria||"Sin clasificar")+'</span>'+'</div>'+((Array.isArray(r.boardData)&&r.boardData.length)||r.boardBackground?makeBoardPreview(r):'')+'<div class="saved-card-actions"><button type="button" class="btn light small" data-action="view" data-id="'+esc(r.id)+'">Ver ficha</button><button type="button" class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar</button><button type="button" class="btn light small" data-action="usb-export" data-id="'+esc(r.id)+'">Guardar en USB</button><button type="button" class="btn light small" data-action="duplicate" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Duplicar</button><button type="button" class="btn danger small" data-action="delete" data-id="'+esc(r.id)+'" '+(!canDelete()?'hidden':'')+'>Eliminar</button></div></article>').join(""):'<div class="saved-empty"><strong>'+(registros.length?"No encontramos ejercicios con esos filtros":"Todavía no hay ejercicios guardados")+'</strong><span>'+(registros.length?"Probá modificar la búsqueda o los filtros.":"Cuando guardes una tarea desde Técnico - Táctico o Preparación Física, va a aparecer automáticamente en esta biblioteca.")+'</span></div>';
 }
 function makeBoardPreview(r){if((!Array.isArray(r.boardData)||!r.boardData.length)&&!r.boardBackground)return "";const kind=r.areaKey==="fisica"?"fisica":"tactico",canvas=document.createElement("canvas");canvas.width=900;canvas.height=520;boardDraw(kind,canvas,null,Array.isArray(r.boardData)?r.boardData:[]);const id="board-preview-"+(++boardPreviewSequence),initial=canvas.toDataURL("image/png");if(r.boardBackground){const bg=new Image();bg.onload=()=>{boardDraw(kind,canvas,bg,Array.isArray(r.boardData)?r.boardData:[]);const el=$(id);if(el)el.src=canvas.toDataURL("image/png")};bg.onerror=()=>console.warn("No se pudo cargar la imagen de vista previa del ejercicio",r.id);bg.src=r.boardBackground}return '<img class="preview" id="'+id+'" alt="Diseño de '+esc(r.nombre)+'" src="'+initial+'">'}
-function detail(r){
- const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Jugadoras / organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo y consignas"],["variantes","Variantes / progresiones"]];
- $("detalle").innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre)+'</h3><button class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+makeBoardPreview(r)+'<div id="usbMediaRecordPanel"></div><div class="actions" style="margin-top:14px"><button class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>';
- window.TORITO_USB_MEDIA?.renderRecordPanel(r,async next=>{
-  next.actualizadoEn=new Date().toISOString();
-  const saved=await saveRecord(next);
-  if(!saved)return;
-  const index=registros.findIndex(x=>String(x.id)===String(next.id));
-  if(index>=0)registros[index]={...next};else registros.unshift({...next});
-  persistLocal();render();detail(next);
-  aviso("Cambios de referencias multimedia guardados. Los archivos originales siguen en el USB/SSD.");
-  return true;
+let bibliotecaCatalogVideoUrl="";
+async function bibliotecaCatalogScan(){
+ const status=$("bibliotecaCatalogStatus"),button=$("bibliotecaCatalogScan"),query=$("bibliotecaCatalogQuery"),search=$("bibliotecaCatalogSearch");
+ try{
+  const api=window.TORITO_USB_CATALOG;
+  if(!api)throw new Error("El lector del catálogo todavía se está cargando. Esperá unos segundos y volvé a intentar.");
+  button.disabled=true;if(status)status.textContent="Leyendo el catálogo maestro y verificando las rutas de las fichas…";
+  const result=await api.scan();
+  if(status)status.textContent="Catálogo leído: "+result.count+" ejercicios · "+result.files+" archivos indexados · "+result.missing.length+" rutas esperadas faltantes"+(result.truncated?" · índice incompleto (límite de archivos alcanzado)":" · lectura completa")+".";
+  query.disabled=false;search.disabled=false;
+  if(result.missing.length)console.warn("TORITO USB: rutas faltantes",result.missing);
+  await bibliotecaCatalogSearch();
+ }catch(error){if(status)status.textContent=error.message||"No se pudo leer el catálogo USB.";}
+ finally{button.disabled=false;}
+}
+async function bibliotecaCatalogSearch(){
+ const status=$("bibliotecaCatalogStatus"),input=$("bibliotecaCatalogQuery"),host=$("bibliotecaCatalogResults"),api=window.TORITO_USB_CATALOG;
+ try{
+  if(!api)throw new Error("El lector del catálogo todavía no está disponible.");
+  if(!api.getCatalog())await bibliotecaCatalogScan();
+  if(!api.getCatalog())return;
+  const matches=api.search(input.value,{limit:30});
+  host.innerHTML=matches.length?matches.map(item=>'<article class="usb-media-item" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid #e8ebef"><span class="usb-media-name" style="flex:1;min-width:180px"><strong>'+esc(item.NameSpanish||item.NameOriginal||item.Slug)+'</strong><small style="display:block;color:#737985">'+esc(item.RecordID)+' · '+esc(item.Source||"")+'</small></span><span class="actions"><button type="button" class="btn light small" data-usb-ficha="'+esc(item.RecordID)+'">Ver ficha JSON</button>'+(String(item.Source||"").toLowerCase().includes("workout")?'<button type="button" class="btn light small" data-usb-video="'+esc(item.RecordID)+'">Ver video MP4</button>':'')+'</span></article>').join(""):'<p class="muted">No se encontraron ejercicios. Probá otro nombre, alias o término.</p>';
+  if(status)status.textContent=matches.length+" coincidencia(s) mostradas. Las fichas JSON se abren desde el botón de cada ejercicio; los MP4 se reproducen por separado.";
+ }catch(error){host.textContent=error.message||"No se pudo buscar en el catálogo USB."}
+}
+function bibliotecaCatalogShowFicha(recordId){
+ const preview=$("bibliotecaCatalogPreview"),api=window.TORITO_USB_CATALOG;
+ return api.getFicha(recordId).then(ficha=>{
+  const wrap=document.createElement("section");wrap.className="panel";wrap.style.cssText="padding:14px;background:#fff;border:1px solid #e1e5e9";
+  const heading=document.createElement("div");heading.className="head";
+  const title=document.createElement("strong");title.textContent="Ficha JSON · "+recordId;
+  const close=document.createElement("button");close.type="button";close.className="btn light small";close.textContent="Cerrar ficha";close.addEventListener("click",()=>{preview.replaceChildren()});
+  heading.append(title,close);
+  const pre=document.createElement("pre");pre.style.cssText="max-height:440px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:8px;background:#f5f6f8;font:12px/1.5 Consolas,monospace";pre.textContent=JSON.stringify(ficha,null,2);
+  wrap.append(heading,pre);preview.replaceChildren(wrap);
+ }).catch(error=>{preview.textContent=error.message||"No se pudo abrir la ficha JSON."});
+}
+async function bibliotecaCatalogPlayVideo(recordId){
+ const preview=$("bibliotecaCatalogPreview"),api=window.TORITO_USB_CATALOG;
+ try{
+  const file=await api.getVideo(recordId);
+  if(bibliotecaCatalogVideoUrl)URL.revokeObjectURL(bibliotecaCatalogVideoUrl);
+  bibliotecaCatalogVideoUrl=URL.createObjectURL(file);
+  const wrap=document.createElement("section");wrap.className="panel";wrap.style.cssText="padding:14px;background:#fff;border:1px solid #e1e5e9";
+  const heading=document.createElement("div");heading.className="head";
+  const title=document.createElement("strong");title.textContent="Video local · "+file.name;
+  const close=document.createElement("button");close.type="button";close.className="btn light small";close.textContent="Cerrar video";close.addEventListener("click",()=>{const video=wrap.querySelector("video");video?.pause();if(bibliotecaCatalogVideoUrl)URL.revokeObjectURL(bibliotecaCatalogVideoUrl);bibliotecaCatalogVideoUrl="";preview.replaceChildren()});
+  heading.append(title,close);
+  const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.style.cssText="display:block;width:100%;max-height:480px;margin-top:10px;background:#111;border-radius:8px";video.src=bibliotecaCatalogVideoUrl;
+  wrap.append(heading,video);preview.replaceChildren(wrap);
+ }catch(error){preview.textContent=error.message||"No se pudo abrir el video local."}
+}
+$("bibliotecaCatalogScan")?.addEventListener("click",bibliotecaCatalogScan);
+$("bibliotecaCatalogSearch")?.addEventListener("click",bibliotecaCatalogSearch);
+$("bibliotecaCatalogQuery")?.addEventListener("keydown",event=>{if(event.key==="Enter")bibliotecaCatalogSearch()});
+$("bibliotecaCatalogResults")?.addEventListener("click",event=>{
+ const ficha=event.target.closest("[data-usb-ficha]"),video=event.target.closest("[data-usb-video]");
+ if(ficha)bibliotecaCatalogShowFicha(ficha.dataset.usbFicha);
+ if(video)bibliotecaCatalogPlayVideo(video.dataset.usbVideo);
+});
+function renderCatalogReferencePanel(r){
+ const host=$("usbCatalogReferencePanel");if(!host)return;
+ const linked=r.catalogReference&&typeof r.catalogReference==="object"&&!Array.isArray(r.catalogReference)?r.catalogReference:null;
+ host.innerHTML='<section class="usb-record-media"><h4>Referencia al catálogo maestro USB</h4><p>Vincula esta ficha existente con un ejercicio del catálogo sin duplicar sus datos ni importar registros.</p>'+
+  (linked?'<p><strong>Vinculado:</strong> '+esc(linked.name||linked.recordId)+' · '+esc(linked.recordId)+' · '+esc(linked.source||"")+'</p><button type="button" class="btn light small" data-catalog-unlink '+(!canEdit()?'disabled':'')+'>Quitar referencia</button>':'<p>Esta ficha todavía no tiene una referencia al catálogo maestro.</p>')+
+  '<div class="usb-media-toolbar" style="margin-top:10px"><input id="usbCatalogLibraryQuery" type="search" placeholder="Buscar en el catálogo USB" aria-label="Buscar ejercicio del catálogo" '+(!canEdit()?'disabled':'')+'><button type="button" class="btn light small" id="usbCatalogLibrarySearch" '+(!canEdit()?'disabled':'')+'>Buscar</button></div><div id="usbCatalogLibraryResults" class="usb-media-list"></div></section>';
+ const input=$("usbCatalogLibraryQuery"),results=$("usbCatalogLibraryResults");
+ async function search(){
+  try{
+   const api=window.TORITO_USB_CATALOG;if(!api)throw new Error("El lector del catálogo todavía no está disponible.");
+   if(!api.getCatalog())await api.scan();
+   const matches=api.search(input.value,{limit:20});
+   results.innerHTML=matches.length?matches.map(item=>'<article class="usb-media-item"><span class="usb-media-name" style="flex:1"><strong>'+esc(item.NameSpanish||item.NameOriginal||item.Slug)+'</strong><small>'+esc(item.RecordID)+' · '+esc(item.Source||"")+'</small></span><button type="button" class="btn primary small" data-catalog-link="'+esc(item.RecordID)+'">Vincular</button></article>').join(""):'<p class="usb-media-empty">No se encontraron coincidencias.</p>';
+  }catch(error){results.textContent=error.message||"No se pudo buscar en el catálogo USB."}
+ }
+ $("usbCatalogLibrarySearch")?.addEventListener("click",search);
+ input?.addEventListener("keydown",event=>{if(event.key==="Enter")search()});
+ host.addEventListener("click",async event=>{
+  const link=event.target.closest("[data-catalog-link]"),unlink=event.target.closest("[data-catalog-unlink]");
+  if(!link&&!unlink)return;
+  if(!canEdit()){aviso("Tu perfil tiene permisos de solo lectura.");return}
+  try{
+   let next;
+   if(link){
+    const api=window.TORITO_USB_CATALOG,record=api?.getRecord(link.dataset.catalogLink);
+    if(!record)throw new Error("El ejercicio del catálogo ya no está disponible. Volvé a leer el catálogo.");
+    next=api.attachReference(r,record);
+   }else{
+    next={...r};delete next.catalogReference;
+   }
+   next.actualizadoEn=new Date().toISOString();
+   const saved=await saveRecord(next);if(!saved)throw new Error("No se pudo guardar la referencia. La ficha existente se conservó.");
+   const index=registros.findIndex(item=>String(item.id)===String(next.id));
+   if(index>=0)registros[index]={...next};else registros.unshift({...next});
+   if(!persistLocal())throw new Error("La referencia quedó guardada, pero no se pudo actualizar la copia local.");
+   render();detail(next);aviso(link?"Referencia al catálogo guardada en la ficha existente.":"Referencia al catálogo quitada. No se eliminó ningún ejercicio.");
+  }catch(error){aviso(error.message||"No se pudo actualizar la referencia del catálogo.");}
  });
-}function printRecord(r){const w=window.open("","_blank");if(!w){aviso("Permití las ventanas emergentes para imprimir.");return}const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo"],["variantes","Variantes"]];w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(r.nombre)+'</title><style>body{font:14px Arial;padding:30px;color:#222}h1{color:#171717}h2{font-size:12px;color:#777;text-transform:uppercase}p{white-space:pre-wrap;line-height:1.5}img{max-width:100%;margin-top:15px}</style>\n<h1>'+esc(r.nombre)+'</h1><h2>TORITO · '+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+' · '+esc(r.categoria||"Todas")+'</h2>'+labels.map(([k,l])=>'<h3>'+l+'</h3><p>'+esc(r[k]||"—")+'</p>').join("")+makeBoardPreview(r)+'</html>');w.document.close();w.focus();w.print()}
-$("lista").addEventListener("click",async e=>{const b=e.target.closest("[data-action],[data-close-detail]");if(!b)return;if(b.hasAttribute("data-close-detail")){$("detalle").innerHTML="";return}const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r)return;if(b.dataset.action==="usb-export"){try{const api=window.TORITO_USB_GLOBAL;if(!api?.writeTextFile)throw new Error("El gestor USB todavía se está cargando.");const safeName=String(r.nombre||"ejercicio").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,48);const fileName=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"_")+"_"+safeName+".json";const result=await api.writeTextFile("01_EJERCICIOS/RESPALDOS_BIBLIOTECA/"+fileName,JSON.stringify({format:"TORITO_BIBLIOTECA_BACKUP",version:1,createdAt:new Date().toISOString(),records:[r]},null,2));aviso("Ejercicio guardado en USB: "+result.path);}catch(error){aviso(error.message||"No se pudo guardar el ejercicio en el USB.");}return;}const action=b.dataset.action;if(action==="view"){detail(r);return}if(action==="edit"){editRecord(r);return}if(action==="print"){printRecord(r);return}if(action==="favorite"){if(!canEdit()){aviso("Tu perfil no tiene permiso para modificar favoritos.");return}r.favorito=!r.favorito;r.actualizadoEn=new Date().toISOString();await saveRecord(r);render();if($("detalle").innerHTML)detail(r);return}if(action==="duplicate"){if(!canEdit())return;const copy={...r,id:"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),_syncRevision:0,nombre:r.nombre+" (copia)",creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString(),favorito:false,boardData:Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[]};registros.unshift(copy);await saveRecord(copy);render();detail(copy);aviso("Se creó una copia independiente del ejercicio.");return}if(action==="delete"){if(!canDelete()){aviso("Tu perfil no tiene permiso para eliminar.");return}if(!confirm("¿Eliminar definitivamente “"+r.nombre+"”?"))return;const backup=registros.slice();registros=registros.filter(x=>String(x.id)!==String(r.id));persistLocal();const ok=await removeRecord(r.id,Number(r._syncRevision)||0);if(!ok){registros=backup;persistLocal();aviso("No se pudo eliminar de la nube. El ejercicio se conservó.");return}$("detalle").innerHTML="";render();aviso("Ejercicio eliminado.")}});
+}
+function detail(r){
+ if(!r||typeof r!=="object")throw new Error("El registro seleccionado no contiene una ficha válida.");
+ const host=$("detalle");if(!host)throw new Error("No se encontró el panel donde mostrar la ficha.");
+ const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Jugadoras / organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo y consignas"],["variantes","Variantes / progresiones"]];
+ let boardPreview="";
+ try{boardPreview=makeBoardPreview(r)||""}catch(error){console.warn("TORITO Biblioteca: la ficha existe, pero su pizarra guardada no pudo previsualizarse.",r.id,error);boardPreview='<p class="muted">La ficha se abrió; la vista previa de la pizarra no está disponible para este registro antiguo.</p>'}
+ host.innerHTML='<div class="detail"><div class="head"><h3>'+esc(r.nombre||"Ejercicio sin nombre")+'</h3><button type="button" class="btn light small" data-close-detail>Cerrar ficha</button></div><div class="chips"><span>'+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+'</span><span>'+esc(r.area||"")+'</span><span>'+esc(r.categoria||"Todas")+'</span></div><dl>'+labels.map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(r[k]||"—")+'</dd>').join("")+'</dl>'+boardPreview+'<div id="usbMediaRecordPanel"></div><div id="usbCatalogReferencePanel"></div><div class="actions" style="margin-top:14px"><button type="button" class="btn light small" data-action="print" data-id="'+esc(r.id)+'">Imprimir ficha</button><button type="button" class="btn light small" data-action="edit" data-id="'+esc(r.id)+'" '+(!canEdit()?'hidden':'')+'>Editar ejercicio</button></div></div>';
+ try{renderCatalogReferencePanel(r)}catch(error){console.warn("TORITO Biblioteca: no se pudo mostrar la referencia del catálogo USB; la ficha principal sigue disponible.",error);const panel=$("usbCatalogReferencePanel");if(panel)panel.textContent="La referencia al catálogo USB no está disponible en este momento."}
+ try{
+  const media=window.TORITO_USB_MEDIA;
+  if(media&&typeof media.renderRecordPanel==="function"){
+   const recordForMedia={...r,mediaFiles:Array.isArray(r.mediaFiles)?r.mediaFiles.filter(item=>item&&typeof item==="object"&&!Array.isArray(item)):[]};
+   media.renderRecordPanel(recordForMedia,async next=>{
+    next.actualizadoEn=new Date().toISOString();
+    const saved=await saveRecord(next);
+    if(!saved)return false;
+    const index=registros.findIndex(x=>String(x.id)===String(next.id));
+    if(index>=0)registros[index]={...next};else registros.unshift({...next});
+    persistLocal();render();detail(next);
+    aviso("Cambios de referencias multimedia guardados. Los archivos originales siguen en el USB/SSD.");
+    return true;
+   });
+  }
+ }catch(error){console.warn("TORITO Biblioteca: no se pudo cargar el panel multimedia; la ficha principal se muestra igualmente.",error);const panel=$("usbMediaRecordPanel");if(panel)panel.textContent="El panel multimedia no está disponible; los datos del ejercicio sí se conservaron."}
+}
+function printRecord(r){const w=window.open("","_blank");if(!w){aviso("Permití las ventanas emergentes para imprimir.");return}const labels=r.areaKey==="fisica"?[["objetivo","Objetivo / contenido"],["duracion","Duración / volumen"]]:[["objetivo","Objetivo"],["organizacion","Organización"],["espacio","Espacio"],["duracion","Duración / volumen"],["intensidad","Intensidad / pausa"],["materiales","Materiales"],["desarrollo","Desarrollo"],["variantes","Variantes"]];w.document.write('<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(r.nombre)+'</title><style>body{font:14px Arial;padding:30px;color:#222}h1{color:#171717}h2{font-size:12px;color:#777;text-transform:uppercase}p{white-space:pre-wrap;line-height:1.5}img{max-width:100%;margin-top:15px}</style>\n<h1>'+esc(r.nombre)+'</h1><h2>TORITO · '+(r.areaKey==="fisica"?"Preparación Física":"Técnico - Táctico")+' · '+esc(r.categoria||"Todas")+'</h2>'+labels.map(([k,l])=>'<h3>'+l+'</h3><p>'+esc(r[k]||"—")+'</p>').join("")+makeBoardPreview(r)+'</html>');w.document.close();w.focus();w.print()}
+document.addEventListener("click",async e=>{const target=e.target instanceof Element?e.target:null;const b=target?.closest("#lista [data-action],#detalle [data-action],#detalle [data-close-detail]");if(!b)return;e.preventDefault();if(b.hasAttribute("data-close-detail")){$("detalle").innerHTML="";return}const r=registros.find(x=>String(x.id)===b.dataset.id);if(!r){console.warn("TORITO Biblioteca: no se encontró el registro solicitado al abrir la ficha.",{requestedId:b.dataset.id,availableIds:registros.map(x=>String(x.id))});aviso("No se encontró este ejercicio en la lista sincronizada. Actualizá la biblioteca y comprobá si sigue guardado en Firebase.");return}if(b.dataset.action==="usb-export"){try{const api=window.TORITO_USB_GLOBAL;if(!api?.writeTextFile)throw new Error("El gestor USB todavía se está cargando.");const safeName=String(r.nombre||"ejercicio").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,48);const fileName=String(r.id).replace(/[^a-zA-Z0-9_-]/g,"_")+"_"+safeName+".json";const result=await api.writeTextFile("01_EJERCICIOS/RESPALDOS_BIBLIOTECA/"+fileName,JSON.stringify({format:"TORITO_BIBLIOTECA_BACKUP",version:1,createdAt:new Date().toISOString(),records:[r]},null,2));aviso("Ejercicio guardado en USB: "+result.path);}catch(error){aviso(error.message||"No se pudo guardar el ejercicio en el USB.");}return;}const action=b.dataset.action;if(action==="view"){try{detail(r)}catch(error){console.error("TORITO Biblioteca: no se pudo abrir la ficha guardada:",error);aviso("No se pudo abrir la ficha. Revisá la consola para ver el error.");}return}if(action==="edit"){editRecord(r);return}if(action==="print"){printRecord(r);return}if(action==="favorite"){if(!canEdit()){aviso("Tu perfil no tiene permiso para modificar favoritos.");return}r.favorito=!r.favorito;r.actualizadoEn=new Date().toISOString();await saveRecord(r);render();if($("detalle").innerHTML)detail(r);return}if(action==="duplicate"){if(!canEdit())return;const copy={...r,id:"ej_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),_syncRevision:0,nombre:r.nombre+" (copia)",creadoEn:new Date().toISOString(),actualizadoEn:new Date().toISOString(),favorito:false,boardData:Array.isArray(r.boardData)?r.boardData.map(x=>({...x})):[]};registros.unshift(copy);await saveRecord(copy);render();detail(copy);aviso("Se creó una copia independiente del ejercicio.");return}if(action==="delete"){if(!canDelete()){aviso("Tu perfil no tiene permiso para eliminar.");return}if(!confirm("¿Eliminar definitivamente “"+r.nombre+"”?"))return;const backup=registros.slice();registros=registros.filter(x=>String(x.id)!==String(r.id));persistLocal();const ok=await removeRecord(r.id,Number(r._syncRevision)||0);if(!ok){registros=backup;persistLocal();aviso("No se pudo eliminar de la nube. El ejercicio se conservó.");return}$("detalle").innerHTML="";render();aviso("Ejercicio eliminado.")}});
 $("busqueda").addEventListener("input",render);$("filtroArea").addEventListener("change",()=>{actualizarFiltroSubcategorias();render()});$("filtroSubcategoria")?.addEventListener("change",render);["orden","soloFavoritos"].forEach(id=>$(id)?.addEventListener("change",render));actualizarFiltroSubcategorias();
 window.__setClubRecords=list=>{
  const pendientes=leerPendientesBiblioteca(),nube=Array.isArray(list)?list:[],mapa=new Map(nube.map(r=>[String(r.id),{...r}]));
