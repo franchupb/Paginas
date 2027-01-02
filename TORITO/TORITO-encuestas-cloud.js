@@ -9,6 +9,12 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;",
 const uid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : "survey-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10));
 const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categories = ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
+const dateInputValue = (date = new Date()) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+};
 const profile = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
 if (!profile) throw new Error("No se pudo validar el perfil para Encuestas.");
 
@@ -18,7 +24,7 @@ const isAdmin = role === "admin";
 const canManage = !isPlayer && (isAdmin || ["coordinadora","cuerpo_tecnico"].includes(role) || profile.puedeEditar === true);
 const allowedCategories = isAdmin ? categories : role === "coordinadora" ? ["Primera"] : categories.filter(category => (profile.categorias || []).some(value => norm(value) === norm(category)));
 const playerId = String(profile.jugadoraId || "").trim();
-let state = { category: allowedCategories[0] || "", roster: [], recipients: [], questions: [], mode: "division", editId: null, surveys: [], attendanceDate: new Date().toLocaleDateString("en-CA") };
+let state = { category: allowedCategories[0] || "", roster: [], recipients: [], questions: [], mode: "division", editId: null, surveys: [], attendanceDate: dateInputValue() };
 
 function assertCategory(category) {
   if (!allowedCategories.includes(category) || (role === "coordinadora" && category !== "Primera")) {
