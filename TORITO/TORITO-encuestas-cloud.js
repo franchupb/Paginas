@@ -228,7 +228,7 @@ async function loadSurveys(){
     let snap;
     if(isPlayer){
       if(!playerId)throw new Error("Tu cuenta todavía no está vinculada a una jugadora.");
-      snap=await getDocs(query(collection(db,"torito_encuestas"),where("destinatarios","array-contains",playerId)));
+      snap=await getDocs(query(collection(db,"torito_encuestas"),where("categoria","==",category),where("destinatarios","array-contains",playerId)));
     }else{
       assertCategory(category);
       snap=await getDocs(query(collection(db,"torito_encuestas"),where("categoria","==",category)));
