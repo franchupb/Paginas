@@ -1953,6 +1953,19 @@ a {
 <meta name="mobile-web-app-capable" content="yes">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("TORITO PWA",e)));}</script>
 <link rel="stylesheet" href="./TORITO-tema-oscuro.css?v=20261227-dark2">
+
+<style id="torito-asistencia-dark-contrast">
+:root{--as-fondo:#101318;--as-superficie:#191f27;--as-superficie-2:#222a34;--as-borde:#394451;--as-texto:#f2f5f8;--as-muted:#b8c2ce}
+body{background:var(--as-fondo)!important;color:var(--as-texto)!important}
+.barra-superior,.sidebar,.panel,.card,.contenedor,.calendario,.planilla,.tabla-contenedor,.modal-contenido,.configuracion,.seccion,.tarjeta,.seguimiento-card{background:var(--as-superficie)!important;color:var(--as-texto)!important;border-color:var(--as-borde)!important}
+th,.tabla thead,.cabecera-tabla,.encabezado-planilla,.dia-cabecera{background:var(--as-superficie-2)!important;color:var(--as-texto)!important}
+td,.tabla td,.celda-dia,.celda-asistencia,.fila-jugadora{background:var(--as-superficie)!important;color:var(--as-texto)!important;border-color:var(--as-borde)!important}
+input,select,textarea,.filtro-item,.estado-vacio,.empty-state{background:#111820!important;color:#f2f5f8!important;border-color:#465362!important}
+input::placeholder,textarea::placeholder,.texto-secundario,.descripcion,.subtitulo{color:var(--as-muted)!important}
+option{background:#111820!important;color:#f2f5f8!important}
+.estado-presente{background:#123b2a!important;color:#9af0bd!important}.estado-ausente{background:#4a2025!important;color:#ffc0c5!important}.estado-tarde{background:#493916!important;color:#ffe09a!important}.estado-justificada{background:#202f4b!important;color:#c3d7ff!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff9b50!important;outline-offset:2px}
+</style>
 </head>
 
 <body>
@@ -2894,11 +2907,11 @@ function cargarDiasEntrenamiento(categoria) {
   let valor = leerJSON(clavePropia, null);
 
   if (!Array.isArray(valor)) {
-    valor = leerJSON(CLAVE_DIAS_SEMANA, [1, 3, 5]);
+    valor = leerJSON(CLAVE_DIAS_SEMANA, []);
   }
 
   if (!Array.isArray(valor)) {
-    valor = [1, 3, 5];
+    valor = [];
   }
 
   return [...new Set(
