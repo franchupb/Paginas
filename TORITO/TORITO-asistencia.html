@@ -2701,28 +2701,26 @@ function inicialesJugadora(nombre) {
 ===================================================== */
 
 function obtenerCategoriasDisponibles() {
-  const mapa = new Map();
+  // Las cinco divisiones existen aunque todavía no tengan jugadoras cargadas:
+  // así se pueden configurar sus días habituales desde Asistencia.
+  const base = ["Sub 10", "Sub 12", "Sub 14", "Sub 16", "Primera"];
+  const mapa = new Map(base.map(categoria => [normalizarCategoria(categoria), categoria]));
 
   jugadoras.forEach(j => {
     const categoria = obtenerCategoriaJugadora(j);
     const clave = normalizarCategoria(categoria);
-
-    if (clave && !mapa.has(clave)) {
-      mapa.set(clave, categoria);
-    }
+    if (clave && !mapa.has(clave)) mapa.set(clave, categoria);
   });
 
+  const orden = new Map(base.map((categoria, indice) => [normalizarCategoria(categoria), indice]));
   return [...mapa.values()].sort((a, b) => {
-    const aSin = normalizarCategoria(a) === "sin categoria";
-    const bSin = normalizarCategoria(b) === "sin categoria";
-
-    if (aSin && !bSin) return 1;
-    if (!aSin && bSin) return -1;
-
-    return a.localeCompare(b, "es", {
-      numeric: true,
-      sensitivity: "base"
-    });
+    const ka = normalizarCategoria(a), kb = normalizarCategoria(b);
+    const ia = orden.has(ka) ? orden.get(ka) : 99;
+    const ib = orden.has(kb) ? orden.get(kb) : 99;
+    if (ia !== ib) return ia - ib;
+    if (ka === "sin categoria") return 1;
+    if (kb === "sin categoria") return -1;
+    return a.localeCompare(b, "es", { numeric: true, sensitivity: "base" });
   });
 }
 
@@ -2730,7 +2728,7 @@ let categoriasDisponibles = obtenerCategoriasDisponibles();
 
 function obtenerCategoriaInicial() {
   const permisos = window.TORITO_PERMISOS;
-  if (permisos?.rol === "jugadora" || permisos?.rol === "cuerpo_tecnico" || permisos?.rol === "editor") {
+  if (permisos?.rol === "jugadora" || permisos?.rol === "cuerpo_tecnico" || permisos?.rol === "editor" || permisos?.rol === "coordinadora") {
     const permitida = (permisos.categorias || [])[0];
     const coincidePermitida = categoriasDisponibles.find(c =>
       normalizarCategoria(c) === normalizarCategoria(permitida)
