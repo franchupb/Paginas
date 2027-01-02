@@ -2910,7 +2910,8 @@ function cargarDiasEntrenamiento(categoria) {
   let valor = leerJSON(clavePropia, null);
 
   if (!Array.isArray(valor)) {
-    valor = leerJSON(CLAVE_DIAS_SEMANA, []);
+    // Cada división mantiene su configuración propia; no heredar el antiguo valor global.
+    valor = [];
   }
 
   if (!Array.isArray(valor)) {
