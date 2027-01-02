@@ -782,7 +782,8 @@ service cloud.firestore {
       allow delete: if false;
 
       match /respuestas/{responseId} {
-        allow get, list: if encuestaStaffCanRead(encuestaData(encuestaId), profileData());
+        // El padre fija una sola categoría para toda la colección de respuestas.
+        allow get, list: if encuestaStaffCanList(encuestaData(encuestaId), profileData());
         allow create: if encuestaResponseSafe(encuestaId, responseId);
         allow update, delete: if false;
       }
