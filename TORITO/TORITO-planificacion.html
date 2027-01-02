@@ -2835,8 +2835,8 @@ window.firebasePlanificacionReady = (async () => {
     // valores predeterminados al crear/normalizar sesiones nuevas; los días
     // históricos que ya tienen diaSemana no se reescriben.
     await Promise.all(permitidas.map(async categoria => {
-      const normalizada = normalizarCategoriaPermisoPlanificacion(categoria).replace(/[^a-z0-9]/g, "");
-      const idConfig = "diasEntrenamientoSemanaTORITO_" + normalizada;
+      const normalizada = normalizarCategoriaPermisoPlanificacion(categoria);
+      const idConfig = "diasEntrenamientoSemanaTORITO_" + encodeURIComponent(normalizada);
       try {
         const configDias = await getDoc(doc(db, "torito_configuracionAsistenciaTORITO", idConfig));
         if (!configDias.exists()) return;
