@@ -565,6 +565,8 @@ test("planificación exige revisión global incremental en el servidor", async (
 test("la configuración de días de Sub 14 admite el ID real y exige revisión incremental", async () => {
   const db = env.authenticatedContext("staff-sub14-uid").firestore();
   const ref = doc(db, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub%2014");
+  await assertSucceeds(getDoc(ref));
+  await assertFails(getDoc(doc(db, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_primera")));
   await assertSucceeds(setDoc(ref, {
     categoria: "Sub 14", dias: [1, 3, 5], _syncRevision: 1,
     actualizadoEn: "2027-01-02T12:00:00.000Z"
