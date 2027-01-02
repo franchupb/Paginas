@@ -6,6 +6,7 @@ import {
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : "survey-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10));
 const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const categories = ["Sub 10","Sub 12","Sub 14","Sub 16","Primera"];
 const profile = window.TORITO_PERMISOS || await window.TORITO_PERMISOS_READY;
@@ -188,7 +189,7 @@ function validateSurvey(){
 }
 async function saveSurvey(){
   if(!canManage)throw new Error("No tenés permisos para publicar encuestas.");
-  const data=validateSurvey(),id=state.editId||("enc_"+crypto.randomUUID().replace(/-/g,""));
+  const data=validateSurvey(),id=state.editId||("enc_"+uid().replace(/-/g,""));
   const ref=doc(db,"torito_encuestas",id);
   if(state.editId){
     await runTransaction(db,async tx=>{
@@ -293,7 +294,7 @@ function bindEvents(){
   $("encuestaCloudNueva")?.addEventListener("click",()=>openEditor().catch(e=>setStatus(e.message,true)));
   $("encuestaCloudCerrar").addEventListener("click",closeEditor);
   $("encuestaCloudCancelar").addEventListener("click",closeEditor);
-  $("encuestaCloudModo").addEventListener("change",()=>loadRecipientMode().catch(e=>setFormError(e.message)));
+  $("encuestaCloudModo").addEventListener("change",()=>{const next=$("encuestaCloudModo").value;if(next==="manual"&&state.mode!=="manual")state.recipients=[];loadRecipientMode().catch(e=>setFormError(e.message));});
   $("encuestaCloudFecha").addEventListener("change",()=>{if($("encuestaCloudModo").value==="asistencia")loadRecipientMode().catch(e=>setFormError(e.message));});
   $("encuestaCloudRoster").addEventListener("change",updateRecipientCount);
   $("encuestaCloudTodas").addEventListener("click",()=>{document.querySelectorAll("#encuestaCloudRoster input[data-recipient]").forEach(x=>x.checked=true);updateRecipientCount();});
