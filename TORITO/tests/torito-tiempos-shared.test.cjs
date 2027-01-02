@@ -2,8 +2,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
 
-const source = readFileSync(new URL("../TORITO-tiempos-compartido.js", "file://" + __filename), "utf8");
+const source = readFileSync(join(__dirname, "..", "TORITO-tiempos-compartido.js"), "utf8");
 const context = { window: {}, crypto: { randomUUID: () => "uuid-test" }, Date, Number, String, Array, Map, Object, Math };
 vm.runInNewContext(source, context);
 const api = context.window.TORITO_TIEMPOS_SHARED;
