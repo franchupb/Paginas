@@ -2831,6 +2831,24 @@ window.firebasePlanificacionReady = (async () => {
     revisionesMicrocicloLeidas.clear();
     const pares = await Promise.all(permitidas.map(async categoria => [categoria, await leerSemanasCategoriaPlanificacion(categoria)]));
     const datosPermitidos = Object.fromEntries(pares);
+    // La asistencia define los días habituales por categoría. Se usan como
+    // valores predeterminados al crear/normalizar sesiones nuevas; los días
+    // históricos que ya tienen diaSemana no se reescriben.
+    await Promise.all(permitidas.map(async categoria => {
+      const normalizada = String(categoria || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/\\bsub\\s*(\\d+)/g, "sub $1");
+      const idConfig = "diasEntrenamientoSemanaTORITO_" + encodeURIComponent(normalizada);
+      try {
+        const configDias = await getDoc(doc(db, "torito_configuracionAsistenciaTORITO", idConfig));
+        if (!configDias.exists()) return;
+        const datosDias = configDias.data() || {};
+        if (normalizarCategoriaPermisoPlanificacion(datosDias.categoria || "") !== normalizarCategoriaPermisoPlanificacion(categoria)) return;
+        const dias = [...new Set((Array.isArray(datosDias.dias) ? datosDias.dias : [])
+          .map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((x, y) => x - y);
+        if (dias.length && typeof DIAS_BASE_POR_CATEGORIA === "object") DIAS_BASE_POR_CATEGORIA[categoria] = dias;
+      } catch (error) {
+        console.warn("No se pudieron cargar los días habituales desde Asistencia para " + categoria + ":", error);
+      }
+    }));
     Object.entries(datosPermitidos).forEach(([categoria, semanas]) => Object.entries(semanas).forEach(([claveSemana, registro]) => {
       revisionesMicrocicloLeidas.set(claveRevisionMicrociclo(categoria, claveSemana),
         Number.isSafeInteger(Number(registro?._syncRevision)) && Number(registro?._syncRevision) >= 0 ? Number(registro._syncRevision) : 0);
