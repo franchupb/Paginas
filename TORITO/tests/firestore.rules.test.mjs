@@ -612,6 +612,13 @@ test("una encuesta anónima acepta una sola respuesta por jugadora sin guardar i
   const marker = doc(player, "torito_encuestas", "survey-anon", "participacion", "jugadora-primera");
   const response = doc(collection(player, "torito_encuestas", "survey-anon", "respuestas"));
   await assertFails(updateDoc(survey, { tieneRespuestas: true }));
+  // Un marcador sin una respuesta real tampoco puede bloquear la encuesta.
+  await assertFails(runTransaction(player, async tx => {
+    tx.update(survey, { tieneRespuestas: true });
+    tx.set(marker, {
+      encuestaId: "survey-anon", responseId: "respuesta-inexistente", creadaEn: new Date()
+    });
+  }));
   await assertFails(setDoc(response, {
     encuestaId: "survey-anon", privacidad: "anonima",
     respuestas: { q1: "Bien" }, creadaEn: new Date()
@@ -698,6 +705,13 @@ test("el cuerpo técnico gestiona encuestas solo dentro de sus categorías", asy
   const coordinator = env.authenticatedContext("liana-uid").firestore();
   await assertSucceeds(getDoc(doc(coordinator, "torito_encuestas", "survey-anon")));
   await assertFails(getDoc(doc(coordinator, "torito_encuestas", "survey-sub14")));
+  const coordinatorList = await assertSucceeds(getDocs(query(
+    collection(coordinator, "torito_encuestas"), where("categoria", "==", "Primera")
+  )));
+  assert.ok(coordinatorList.size >= 1);
+  await assertFails(getDocs(query(
+    collection(coordinator, "torito_encuestas"), where("categoria", "==", "Sub 14")
+  )));
 });
 
 
