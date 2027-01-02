@@ -328,14 +328,57 @@ service cloud.firestore {
     }
     function encuestaRecipient(data, p) {
       let playerId = p is map ? p.get('jugadoraId', '') : '';
-      return playerProfile(p) && playerId is string && playerId != '' &&
+      let category = data is map ? data.get('categoria', '') : '';
+      return activeProfile(p) && playerProfile(p) &&
+        playerId is string && playerId != '' &&
         data is map && data.get('destinatarios', []) is list &&
         data.get('destinatarios', []).hasAny([playerId]) &&
-        profileHasCategory(p, data.get('categoria', ''));
+        profileHasCategory(p, category);
+    }
+    // Predicado sencillo y alineado con los filtros de las consultas por destinataria.
+    function encuestaPlayerCanList(data, p) {
+      let playerId = p is map ? p.get('jugadoraId', '') : '';
+      let categories = p is map ? p.get('categorias', p.get('categoria', [])) : [];
+      let category = data is map ? data.get('categoria', '') : '';
+      return activeProfile(p) && playerProfile(p) &&
+        playerId is string && playerId != '' &&
+        data is map && category is string && category != '' &&
+        data.get('destinatarios', []) is list &&
+        data.get('destinatarios', []).hasAny([playerId]) &&
+        ((categories is list && categories.hasAny([category])) ||
+          (categories is string && categories == category));
     }
     function encuestaStaffCanRead(data, p) {
-      return staffProfile(p) && data is map &&
+      return activeProfile(p) && staffProfile(p) && data is map &&
         (adminProfile(p) || profileHasCategory(p, data.get('categoria', '')));
+    }
+    function encuestaStaffCanList(data, p) {
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      let categories = p is map ? p.get('categorias', p.get('categoria', [])) : [];
+      let category = data is map ? data.get('categoria', '') : '';
+      return activeProfile(p) && staffProfile(p) && data is map &&
+        (adminProfile(p) ||
+          (category is string && category != '' &&
+            ((categories is list && categories.hasAny([category])) ||
+              (categories is string && categories == category)) &&
+            (!(role is string && role.lower().trim() == 'coordinadora') || category == 'Primera')));
+    }
+    function encuestaStaffCanManage(data, p) {
+      let role = p is map ? p.get('rol', p.get('tipo', '')) : '';
+      let permissions = p is map ? p.get('permisos', {}) : {};
+      let roleCanEdit = role is string && role.lower().trim() in [
+        'editor', 'editora', 'coordinador', 'coordinadora',
+        'cuerpo_tecnico', 'tecnico', 'tecnica', 'entrenador',
+        'entrenadora', 'preparadorfisico', 'preparador'
+      ];
+      let canEdit = adminProfile(p) ||
+        (role is string && role.lower().trim() in ['coordinadora', 'cuerpo_tecnico']) ||
+        p.get('puedeEditar', roleCanEdit) == true ||
+        (permissions is map && permissions.get('puedeEditar', false) == true);
+      let category = data is map ? data.get('categoria', '') : '';
+      return activeProfile(p) && staffProfile(p) && canEdit &&
+        data is map && canonicalCategory(category) != '' &&
+        (adminProfile(p) || profileHasCategory(p, category));
     }
     function encuestaSafe(data) {
       return data is map &&
@@ -363,28 +406,30 @@ service cloud.firestore {
       let playerId = p.get('jugadoraId', '');
       let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
       let marker = getAfter(markerPath).data;
-      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(marker.get('responseId', ''));
-      let response = getAfter(responsePath).data;
       return activeUser() && playerProfile(p) &&
         encuestaRecipient(resource.data, p) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tieneRespuestas']) &&
         request.resource.data.get('tieneRespuestas', false) == true &&
-        existsAfter(markerPath) && marker.get('encuestaId', '') == encuestaId &&
-        existsAfter(responsePath) && response.get('encuestaId', '') == encuestaId;
+        existsAfter(markerPath) &&
+        marker.get('encuestaId', '') == encuestaId &&
+        marker.get('responseId', '') is string &&
+        marker.get('responseId', '') != '';
     }
     function encuestaResponseSafe(encuestaId, responseId) {
+      let p = profileData();
       let encuesta = encuestaData(encuestaId);
-      let playerId = profileData().get('jugadoraId', '');
+      let playerId = p.get('jugadoraId', '');
       let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
       let marker = getAfter(markerPath).data;
       let data = request.resource.data;
-      return activeUser() && playerProfile(profileData()) &&
-        encuestaRecipient(encuesta, profileData()) &&
+      return activeUser() && playerProfile(p) &&
+        encuestaRecipient(encuesta, p) &&
         data is map && data.get('encuestaId', '') == encuestaId &&
         data.get('privacidad', '') == encuesta.get('privacidad', '') &&
         data.get('respuestas', {}) is map &&
         data.keys().hasAll(['encuestaId', 'privacidad', 'respuestas', 'creadaEn']) &&
-        existsAfter(markerPath) && marker.get('encuestaId', '') == encuestaId &&
+        existsAfter(markerPath) &&
+        marker.get('encuestaId', '') == encuestaId &&
         marker.get('responseId', '') == responseId &&
         (
           encuesta.get('privacidad', '') == 'anonima' &&
@@ -393,26 +438,24 @@ service cloud.firestore {
           data.keys().hasOnly(['encuestaId', 'privacidad', 'respuestas', 'creadaEn', 'jugadoraId', 'jugadoraNombre']) &&
           data.get('jugadoraId', '') == playerId &&
           data.get('jugadoraNombre', '') in [
-            profileData().get('jugadora', ''),
-            profileData().get('nombre', ''),
-            profileData().get('usuario', '')
+            p.get('jugadora', ''),
+            p.get('nombre', ''),
+            p.get('usuario', '')
           ]
         );
     }
+    // El marcador estable se crea una sola vez. La respuesta lo exige en la misma transacción.
     function encuestaMarkerSafe(encuestaId) {
+      let p = profileData();
       let encuesta = encuestaData(encuestaId);
-      let playerId = profileData().get('jugadoraId', '');
+      let playerId = p.get('jugadoraId', '');
       let responseId = request.resource.data.get('responseId', '');
-      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(responseId);
-      let response = getAfter(responsePath).data;
-      return activeUser() && playerProfile(profileData()) &&
+      return activeUser() && playerProfile(p) &&
         playerId is string && playerId != '' &&
-        encuestaRecipient(encuesta, profileData()) &&
+        encuestaRecipient(encuesta, p) &&
         request.resource.data.keys().hasOnly(['encuestaId', 'responseId', 'creadaEn']) &&
         request.resource.data.get('encuestaId', '') == encuestaId &&
-        responseId is string && responseId != '' && existsAfter(responsePath) &&
-        response.get('encuestaId', '') == encuestaId &&
-        response.get('privacidad', '') == encuesta.get('privacidad', '');
+        responseId is string && responseId != '';
     }
 
     match /usuarios/{uid} {
@@ -709,32 +752,32 @@ service cloud.firestore {
       allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
     match /torito_encuestas/{encuestaId} {
-      allow get, list: if activeUser() &&
+      allow get: if activeUser() &&
         (encuestaStaffCanRead(resource.data, profileData()) ||
           encuestaRecipient(resource.data, profileData()));
-      allow create: if activeUser() && canStaffCreateCategory(profileData(), encuestaId, request.resource.data) &&
+      allow list: if activeUser() && (
+        (playerProfile(profileData()) && encuestaPlayerCanList(resource.data, profileData())) ||
+        (staffProfile(profileData()) && encuestaStaffCanList(resource.data, profileData()))
+      );
+      allow create: if encuestaStaffCanManage(request.resource.data, profileData()) &&
         encuestaSafe(request.resource.data) &&
         request.resource.data.get('_syncRevision', 0) == 1 &&
         request.resource.data.get('tieneRespuestas', false) == false;
       allow update: if (
-        activeUser() && canStaffUpdateCategory(profileData(), encuestaId) &&
+        encuestaStaffCanManage(resource.data, profileData()) &&
+        encuestaStaffCanManage(request.resource.data, profileData()) &&
         !resource.data.get('tieneRespuestas', false) &&
         encuestaSafe(request.resource.data) &&
         categoryUnchanged() && syncRevisionTransition()
       ) || encuestaPlayerLock(encuestaId);
-      // No se borra una encuesta publicada: se conserva su trazabilidad e historial.
       allow delete: if false;
 
       match /respuestas/{responseId} {
-        // Las respuestas solo son legibles por personal de la categoría.
-        allow get, list: if activeUser() &&
-          encuestaStaffCanRead(encuestaData(encuestaId), profileData());
+        allow get, list: if encuestaStaffCanRead(encuestaData(encuestaId), profileData());
         allow create: if encuestaResponseSafe(encuestaId, responseId);
         allow update, delete: if false;
       }
       match /participacion/{jugadoraId} {
-        // El marcador privado permite que una jugadora compruebe su propia respuesta,
-        // pero ni el cuerpo técnico ni otras jugadoras pueden enumerar participantes.
         allow get: if activeUser() && playerProfile(profileData()) &&
           profileData().get('jugadoraId', '') == jugadoraId &&
           encuestaRecipient(encuestaData(encuestaId), profileData());
