@@ -617,6 +617,9 @@ test("una encuesta anónima acepta una sola respuesta por jugadora sin guardar i
   const staff = env.authenticatedContext("staff-primera-uid").firestore();
   const responses = await assertSucceeds(getDocs(collection(staff, "torito_encuestas", "survey-anon", "respuestas")));
   assert.equal(responses.size, 1);
+  await assertFails(updateDoc(doc(staff, "torito_encuestas", "survey-anon"), {
+    titulo: "No se puede editar después de responder", _syncRevision: 2
+  }));
   await env.withSecurityRulesDisabled(async context => {
     const stored = await getDoc(doc(context.firestore(), "torito_encuestas", "survey-anon", "respuestas", response.id));
     assert.equal(stored.data().jugadoraId, undefined);
@@ -708,7 +711,7 @@ test("admin, coordinadora y cuerpo técnico pueden crear sesiones grupales con s
 });
 
 
-test("las encuestas anónimas rechazan identidad y bloquean edición después de la primera respuesta", async () => {
+test("las encuestas anónimas rechazan identidad en la respuesta", async () => {
   const player = env.authenticatedContext("player-uid").firestore();
   const survey = doc(player, "torito_encuestas", "survey-anon-identity");
   const marker = doc(player, "torito_encuestas", "survey-anon-identity", "participacion", "jugadora-primera");
@@ -727,9 +730,5 @@ test("las encuestas anónimas rechazan identidad y bloquean edición después de
     tx.set(marker, {
       encuestaId: "survey-anon-identity", responseId: response.id, creadaEn: new Date()
     });
-  }));
-  const staff = env.authenticatedContext("staff-primera-uid").firestore();
-  await assertFails(updateDoc(doc(staff, "torito_encuestas", "survey-anon-identity"), {
-    titulo: "Intento de editar después de responder", _syncRevision: 2
   }));
 });
