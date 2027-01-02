@@ -314,6 +314,94 @@ service cloud.firestore {
       );
     }
 
+    // ENCUESTAS: destinatarias verificadas por perfil y respuestas protegidas en servidor.
+    function encuestaPath(encuestaId) {
+      return /databases/$(database)/documents/torito_encuestas/$(encuestaId);
+    }
+    function encuestaData(encuestaId) {
+      return get(encuestaPath(encuestaId)).data;
+    }
+    function encuestaRecipient(data, p) {
+      let playerId = p is map ? p.get('jugadoraId', '') : '';
+      return playerProfile(p) && playerId is string && playerId != '' &&
+        data is map && data.get('destinatarios', []) is list &&
+        data.get('destinatarios', []).hasAny([playerId]) &&
+        profileHasCategory(p, data.get('categoria', ''));
+    }
+    function encuestaStaffCanRead(data, p) {
+      return staffProfile(p) && data is map &&
+        (adminProfile(p) || profileHasCategory(p, data.get('categoria', '')));
+    }
+    function encuestaSafe(data) {
+      return data is map &&
+        data.keys().hasOnly([
+          'titulo', 'categoria', 'destinatarios', 'modoDestinatarios',
+          'fechaAsistencia', 'privacidad', 'preguntas', 'estado',
+          'creadaPor', 'creadaEn', 'actualizadoEn', 'tieneRespuestas',
+          '_syncRevision', 'version'
+        ]) &&
+        data.get('titulo', '') is string && data.get('titulo', '').size() >= 3 &&
+        data.get('titulo', '').size() <= 120 &&
+        data.get('categoria', '') is string && canonicalCategory(data.get('categoria', '')) != '' &&
+        data.get('destinatarios', []) is list && data.get('destinatarios', []).size() > 0 &&
+        data.get('destinatarios', []).size() <= 500 &&
+        data.get('modoDestinatarios', '') in ['division', 'asistencia', 'manual'] &&
+        data.get('fechaAsistencia', '') is string &&
+        data.get('privacidad', '') in ['anonima', 'identificada'] &&
+        data.get('preguntas', []) is list && data.get('preguntas', []).size() > 0 &&
+        data.get('preguntas', []).size() <= 20 &&
+        data.get('estado', 'publicada') == 'publicada' &&
+        data.get('_syncRevision', 0) is int && data.get('_syncRevision', 0) >= 1;
+    }
+    function encuestaPlayerLock(encuestaId) {
+      return activeUser() && playerProfile(profileData()) &&
+        encuestaRecipient(resource.data, profileData()) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tieneRespuestas']) &&
+        request.resource.data.get('tieneRespuestas', false) == true;
+    }
+    function encuestaResponseSafe(encuestaId, responseId) {
+      let encuesta = encuestaData(encuestaId);
+      let playerId = profileData().get('jugadoraId', '');
+      let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
+      let marker = getAfter(markerPath).data;
+      let data = request.resource.data;
+      return activeUser() && playerProfile(profileData()) &&
+        encuestaRecipient(encuesta, profileData()) &&
+        data is map && data.get('encuestaId', '') == encuestaId &&
+        data.get('privacidad', '') == encuesta.get('privacidad', '') &&
+        data.get('respuestas', {}) is map &&
+        data.keys().hasAll(['encuestaId', 'privacidad', 'respuestas', 'creadaEn']) &&
+        existsAfter(markerPath) && marker.get('encuestaId', '') == encuestaId &&
+        marker.get('responseId', '') == responseId &&
+        (
+          encuesta.get('privacidad', '') == 'anonima' &&
+          data.keys().hasOnly(['encuestaId', 'privacidad', 'respuestas', 'creadaEn']) ||
+          encuesta.get('privacidad', '') == 'identificada' &&
+          data.keys().hasOnly(['encuestaId', 'privacidad', 'respuestas', 'creadaEn', 'jugadoraId', 'jugadoraNombre']) &&
+          data.get('jugadoraId', '') == playerId &&
+          data.get('jugadoraNombre', '') in [
+            profileData().get('jugadora', ''),
+            profileData().get('nombre', ''),
+            profileData().get('usuario', '')
+          ]
+        );
+    }
+    function encuestaMarkerSafe(encuestaId) {
+      let encuesta = encuestaData(encuestaId);
+      let playerId = profileData().get('jugadoraId', '');
+      let responseId = request.resource.data.get('responseId', '');
+      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(responseId);
+      let response = getAfter(responsePath).data;
+      return activeUser() && playerProfile(profileData()) &&
+        playerId is string && playerId != '' &&
+        encuestaRecipient(encuesta, profileData()) &&
+        request.resource.data.keys().hasOnly(['encuestaId', 'responseId', 'creadaEn']) &&
+        request.resource.data.get('encuestaId', '') == encuestaId &&
+        responseId is string && responseId != '' && existsAfter(responsePath) &&
+        response.get('encuestaId', '') == encuestaId &&
+        response.get('privacidad', '') == encuesta.get('privacidad', '');
+    }
+
     match /usuarios/{uid} {
       // Liana puede administrar únicamente perfiles no administradores de Primera.
       // No puede editar su propio perfil ni ampliar categorías o elevar roles.
@@ -585,6 +673,43 @@ service cloud.firestore {
       allow update: if staffCanReadPrivateRecords(profileData()) && canUpdateCategoryDocument(id);
       allow delete: if staffCanReadPrivateRecords(profileData()) && canDeleteCategoryDocument(resource.data);
     }
+    match /torito_encuestas/{encuestaId} {
+      allow get, list: if activeUser() &&
+        (encuestaStaffCanRead(resource.data, profileData()) ||
+          encuestaRecipient(resource.data, profileData()));
+      allow create: if activeUser() && canStaffCreateCategory(profileData(), encuestaId, request.resource.data) &&
+        encuestaSafe(request.resource.data) &&
+        request.resource.data.get('_syncRevision', 0) == 1 &&
+        request.resource.data.get('tieneRespuestas', false) == false;
+      allow update: if (
+        activeUser() && canStaffUpdateCategory(profileData(), encuestaId) &&
+        !resource.data.get('tieneRespuestas', false) &&
+        encuestaSafe(request.resource.data) &&
+        categoryUnchanged() && syncRevisionTransition()
+      ) || encuestaPlayerLock(encuestaId);
+      // No se borra una encuesta publicada: se conserva su trazabilidad e historial.
+      allow delete: if false;
+
+      match /respuestas/{responseId} {
+        // Las respuestas solo son legibles por personal de la categoría.
+        allow get, list: if activeUser() &&
+          encuestaStaffCanRead(encuestaData(encuestaId), profileData());
+        allow create: if encuestaResponseSafe(encuestaId, responseId);
+        allow update, delete: if false;
+      }
+      match /participacion/{jugadoraId} {
+        // El marcador privado permite que una jugadora compruebe su propia respuesta,
+        // pero ni el cuerpo técnico ni otras jugadoras pueden enumerar participantes.
+        allow get: if activeUser() && playerProfile(profileData()) &&
+          profileData().get('jugadoraId', '') == jugadoraId &&
+          encuestaRecipient(encuestaData(encuestaId), profileData());
+        allow list: if false;
+        allow create: if profileData().get('jugadoraId', '') == jugadoraId &&
+          encuestaMarkerSafe(encuestaId);
+        allow update, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
