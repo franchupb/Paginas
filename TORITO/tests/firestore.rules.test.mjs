@@ -590,12 +590,13 @@ test("las jugadoras solo consultan encuestas asignadas y no pueden listar respue
   const player = env.authenticatedContext("player-uid").firestore();
   await assertSucceeds(getDoc(doc(player, "torito_encuestas", "survey-anon")));
   await assertFails(getDoc(doc(player, "torito_encuestas", "survey-sub14")));
+  await assertFails(getDoc(doc(player, "torito_encuestas", "survey-sub14-misdirected")));
   const assigned = await assertSucceeds(getDocs(query(
     collection(player, "torito_encuestas"),
     where("categoria", "==", "Primera"),
     where("destinatarios", "array-contains", "jugadora-primera")
   )));
-  assert.equal(assigned.size, 2);
+  assert.equal(assigned.size, 3);
   await assertFails(getDocs(query(
     collection(player, "torito_encuestas"),
     where("categoria", "==", "Sub 14"),
