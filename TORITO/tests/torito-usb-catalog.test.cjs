@@ -99,7 +99,7 @@ test("Biblioteca expone lectura separada de ficha JSON y reproducción MP4 del c
 });
 test("las fichas guardadas usan botones no-submit y delegación global resistente al render de Firebase",()=>{
  const source=fs.readFileSync(path.join(__dirname,"../TORITO-biblioteca.html"),"utf8");
- assert.match(source,/document\.addEventListener\("click",async e=>\{const target=e\.target instanceof Element\?e\.target:null;const b=target\?\.closest\("#lista \[data-action\],#lista \[data-close-detail\]"\)/);
+ assert.match(source,/document\.addEventListener\("click",async e=>\{const target=e\.target instanceof Element\?e\.target:null;const b=target\?\.closest\("#lista \[data-action\],#detalle \[data-action\],#detalle \[data-close-detail\]"\)/);
  assert.match(source,/data-action="view"/);
  assert.match(source,/<button type="button" class="btn light small" data-action="view"/);
  assert.match(source,/if\(action==="view"\)\{try\{detail\(r\)\}catch\(error\)/);
