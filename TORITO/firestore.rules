@@ -401,23 +401,27 @@ service cloud.firestore {
         data.get('estado', 'publicada') == 'publicada' &&
         data.get('_syncRevision', 0) is int && data.get('_syncRevision', 0) >= 1;
     }
-    function encuestaPlayerLock(encuestaId) {
-      let p = profileData();
-      let playerId = p.get('jugadoraId', '');
+    function encuestaPlayerLockFor(encuestaId, playerId) {
       let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
       let marker = getAfter(markerPath).data;
-      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(marker.get('responseId', ''));
+      let responseId = marker is map ? marker.get('responseId', '') : '';
+      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(responseId);
       let response = getAfter(responsePath).data;
-      return activeUser() && playerProfile(p) &&
-        encuestaRecipient(resource.data, p) &&
+      return encuestaRecipient(resource.data, profileData()) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tieneRespuestas']) &&
         request.resource.data.get('tieneRespuestas', false) == true &&
         existsAfter(markerPath) &&
         marker.get('encuestaId', '') == encuestaId &&
-        marker.get('responseId', '') is string &&
-        marker.get('responseId', '') != '' &&
+        responseId is string && responseId != '' &&
         existsAfter(responsePath) &&
         response.get('encuestaId', '') == encuestaId;
+    }
+    function encuestaPlayerLock(encuestaId) {
+      let p = profileData();
+      let playerId = p is map ? p.get('jugadoraId', '') : '';
+      return activeUser() && playerProfile(p) &&
+        playerId is string && playerId != '' &&
+        encuestaPlayerLockFor(encuestaId, playerId);
     }
     function encuestaResponseSafe(encuestaId, responseId) {
       let p = profileData();
