@@ -5,7 +5,8 @@
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore --project torito-56078 \"node --test ./tests/firestore.rules.test.mjs\"",
     "test:video-analysis": "node --test ./tests/video-analysis-contract.test.mjs",
-    "test:usb-catalog": "node --test ./tests/torito-usb-catalog.test.cjs"
+    "test:usb-catalog": "node --test ./tests/torito-usb-catalog.test.cjs",
+    "test:torito-modules": "node --check ./TORITO-tiempos-compartido.js && node --check ./TORITO-tiempos-campo.js && node --check ./TORITO-tiempos-informes.js && node --check ./TORITO-encuestas-cloud.js && node --check ./tests/firestore.rules.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
