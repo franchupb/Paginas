@@ -341,7 +341,8 @@ service cloud.firestore {
       return encuestaRecipient(data, p);
     }
     function encuestaStaffCanRead(data, p) {
-      return activeProfile(p) && staffProfile(p) && data is map &&
+      // staffProfile ya exige un perfil activo y un rol de personal.
+      return staffProfile(p) && data is map &&
         (adminProfile(p) || profileHasCategory(p, data.get('categoria', '')));
     }
     function encuestaStaffCanList(data, p) {
@@ -766,7 +767,7 @@ service cloud.firestore {
 
       match /respuestas/{responseId} {
         // El padre fija una sola categoría para toda la colección de respuestas.
-        allow get, list: if encuestaStaffCanList(encuestaData(encuestaId), profileData());
+        allow get, list: if encuestaStaffCanRead(encuestaData(encuestaId), profileData());
         allow create: if encuestaResponseSafe(encuestaId, responseId);
         allow update, delete: if false;
       }
