@@ -54,7 +54,7 @@ function agruparPorSesion(registros){
  })).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 function comparar(registros,metric){
- const valid=(Array.isArray(registros)?registros:[]).map(r=>({registro:r,valor:Number(metric(r))})).filter(x=>Number.isFinite(x.valor));
+ const valid=(Array.isArray(registros)?registros:[]).map(r=>{const raw=metric(r);return{registro:r,valor:raw===null||raw===undefined||raw===""?NaN:Number(raw)};}).filter(x=>Number.isFinite(x.valor));
  if(!valid.length)return {cantidad:0,promedio:null,menor:null,mayor:null,mediana:null};
  const valores=valid.map(x=>x.valor).sort((a,b)=>a-b),n=valores.length;
  return {cantidad:n,promedio:valores.reduce((s,x)=>s+x,0)/n,menor:valid.reduce((a,b)=>a.valor<=b.valor?a:b),mayor:valid.reduce((a,b)=>a.valor>=b.valor?a:b),mediana:n%2?valores[(n-1)/2]:(valores[n/2-1]+valores[n/2])/2};
