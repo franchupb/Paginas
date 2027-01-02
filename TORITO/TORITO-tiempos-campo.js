@@ -40,7 +40,8 @@ function fill(){const all=ps(),a=$("campoJugadoraIndividual"),b=$("campoJugadora
 function normalizarCategoriaCampo(value){return window.TORITO_TIEMPOS_SHARED?.normalizarCategoria(value)||String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function auth(category=cat()){
  const p=window.TORITO_PERMISOS;
- if(!window.TORITO_TIEMPOS_SHARED?.puedeGestionar(p,category))throw Error("Tu perfil no tiene permiso para registrar mediciones en "+(category||"esta categoría")+".");
+ if(!category)throw Error("Seleccioná primero la categoría del plantel.");
+ if(!window.TORITO_TIEMPOS_SHARED?.puedeGestionar(p,category))throw Error("Tu perfil no tiene permiso para registrar mediciones en "+category+".");
 }
 async function save(mode,players,blocks,dist,rest,start,end,track=[],area="VELOCIDAD",category=cat(),planificacion=null){
  auth(category);for(let i=0;i<80&&typeof window.guardarRegistroTiemposNube!=="function";i++)await wait(150);
