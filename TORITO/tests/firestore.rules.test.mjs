@@ -564,7 +564,7 @@ test("planificación exige revisión global incremental en el servidor", async (
 
 test("la configuración de días de Sub 14 admite el ID real y exige revisión incremental", async () => {
   const db = env.authenticatedContext("staff-sub14-uid").firestore();
-  const ref = doc(db, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub14");
+  const ref = doc(db, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub%2014");
   await assertSucceeds(setDoc(ref, {
     categoria: "Sub 14", dias: [1, 3, 5], _syncRevision: 1,
     actualizadoEn: "2027-01-02T12:00:00.000Z"
@@ -572,7 +572,7 @@ test("la configuración de días de Sub 14 admite el ID real y exige revisión i
   await assertSucceeds(updateDoc(ref, { dias: [1, 4], _syncRevision: 2 }));
   await assertFails(updateDoc(ref, { dias: [2, 4], _syncRevision: 2 }));
   const coordinator = env.authenticatedContext("liana-uid").firestore();
-  await assertFails(getDoc(doc(coordinator, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub14")));
+  await assertFails(getDoc(doc(coordinator, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub%2014")));
 });
 
 test("las jugadoras solo consultan encuestas asignadas y no pueden listar respuestas", async () => {
