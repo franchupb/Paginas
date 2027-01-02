@@ -587,6 +587,11 @@ test("las jugadoras solo consultan encuestas asignadas y no pueden listar respue
     where("destinatarios", "array-contains", "jugadora-primera")
   )));
   assert.equal(assigned.size, 2);
+  await assertFails(getDocs(query(
+    collection(player, "torito_encuestas"),
+    where("categoria", "==", "Sub 14"),
+    where("destinatarios", "array-contains", "jugadora-primera")
+  )));
   await assertFails(getDocs(collection(player, "torito_encuestas")));
   await assertFails(getDocs(collection(player, "torito_encuestas", "survey-anon", "respuestas")));
 });
@@ -597,6 +602,10 @@ test("una encuesta anónima acepta una sola respuesta por jugadora sin guardar i
   const marker = doc(player, "torito_encuestas", "survey-anon", "participacion", "jugadora-primera");
   const response = doc(collection(player, "torito_encuestas", "survey-anon", "respuestas"));
   await assertFails(updateDoc(survey, { tieneRespuestas: true }));
+  await assertFails(setDoc(response, {
+    encuestaId: "survey-anon", privacidad: "anonima",
+    respuestas: { q1: "Bien" }, creadaEn: new Date()
+  }));
   await assertSucceeds(runTransaction(player, async tx => {
     const surveySnap = await tx.get(survey);
     const markerSnap = await tx.get(marker);
@@ -662,6 +671,13 @@ test("el cuerpo técnico gestiona encuestas solo dentro de sus categorías", asy
     estado: "publicada", creadaPor: "staff", creadaEn: new Date(), actualizadoEn: new Date(),
     tieneRespuestas: false, _syncRevision: 1, version: 1
   }));
+  const ownSurveys = await assertSucceeds(getDocs(query(
+    collection(coach, "torito_encuestas"), where("categoria", "==", "Primera")
+  )));
+  assert.ok(ownSurveys.size >= 1);
+  await assertFails(getDocs(query(
+    collection(coach, "torito_encuestas"), where("categoria", "==", "Sub 14")
+  )));
   await assertFails(setDoc(doc(coach, "torito_encuestas", "survey-new-sub14"), {
     titulo: "Encuesta ajena", categoria: "Sub 14", destinatarios: ["jugadora-sub14"],
     modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "anonima",
