@@ -1312,11 +1312,11 @@ function puedeGestionarCategoriaTiempos(categoria) {
     }
     const rol = String(permisosIniciales.rol || "").toLowerCase();
     const normalizada = normalizarCategoriaTiemposPermiso(categoria);
-    return !!normalizada && rol !== "jugadora" &&
-      (rol === "admin" || (rol === "coordinadora" && normalizada === "primera" &&
+    return rol === "admin" || (!!normalizada && rol !== "jugadora" &&
+      ((rol === "coordinadora" && normalizada === "primera" &&
         categoriasPermitidasTiempos.includes(normalizada)) ||
        (rol === "cuerpo_tecnico" && categoriasPermitidasTiempos.includes(normalizada)) ||
-       (permisosIniciales.puedeEditar === true && categoriasPermitidasTiempos.includes(normalizada)));
+       (permisosIniciales.puedeEditar === true && categoriasPermitidasTiempos.includes(normalizada))));
 }
 function puedeVerRegistroTiempos(registro) {
     const categoria = registro?.categoria || registro?.division || "";
@@ -1481,7 +1481,8 @@ function gpsRelativo(track) {
 }
 window.TORITO_LIVE_TIMING_API = {
     async start(payload) {
-        if (!puedeGestionarCategoriaTiempos(payload?.categoria)) throw new Error("Solo el personal autorizado de esta categoría puede iniciar una sesión.");
+        if (!payload?.categoria) throw new Error("Seleccioná primero la categoría del plantel.");
+        if (!puedeGestionarCategoriaTiempos(payload.categoria)) throw new Error("Solo el personal autorizado de esta categoría puede iniciar una sesión.");
         const sessionId = String(payload.sessionId || "");
         if (!sessionId || !payload.categoria || !Array.isArray(payload.players) || !payload.players.length) throw new Error("Faltan datos para abrir la sesión en vivo.");
         const updated = new Date().toISOString();
