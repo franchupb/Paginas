@@ -16,7 +16,7 @@ const role = String(profile.rol || "").toLowerCase();
 const isPlayer = role === "jugadora";
 const isAdmin = role === "admin";
 const canManage = !isPlayer && (isAdmin || ["coordinadora","cuerpo_tecnico"].includes(role) || profile.puedeEditar === true);
-const allowedCategories = isAdmin ? categories : (profile.categorias || []).filter(c => categories.includes(c));
+const allowedCategories = isAdmin ? categories : role === "coordinadora" ? ["Primera"] : (profile.categorias || []).filter(c => categories.includes(c));
 const playerId = String(profile.jugadoraId || "").trim();
 let state = { category: allowedCategories[0] || "", roster: [], recipients: [], questions: [], mode: "division", editId: null, surveys: [], attendanceDate: new Date().toLocaleDateString("en-CA") };
 
