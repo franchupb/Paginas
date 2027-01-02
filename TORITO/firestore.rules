@@ -401,14 +401,14 @@ service cloud.firestore {
         data.get('estado', 'publicada') == 'publicada' &&
         data.get('_syncRevision', 0) is int && data.get('_syncRevision', 0) >= 1;
     }
-    function encuestaPlayerLockFor(encuestaId, playerId) {
+    function encuestaPlayerLockFor(encuestaId, playerId, p) {
       let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
       let marker = getAfter(markerPath).data;
       let rawResponseId = marker is map ? marker.get('responseId', '') : '';
       let responseId = rawResponseId is string && rawResponseId != '' ? rawResponseId : '__missing__';
       let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(responseId);
       let response = getAfter(responsePath).data;
-      return encuestaRecipient(resource.data, profileData()) &&
+      return encuestaRecipient(resource.data, p) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tieneRespuestas']) &&
         request.resource.data.get('tieneRespuestas', false) == true &&
         existsAfter(markerPath) &&
@@ -422,7 +422,7 @@ service cloud.firestore {
       let playerId = p is map ? p.get('jugadoraId', '') : '';
       return activeUser() && playerProfile(p) &&
         playerId is string && playerId != '' &&
-        encuestaPlayerLockFor(encuestaId, playerId);
+        encuestaPlayerLockFor(encuestaId, playerId, p);
     }
     function encuestaResponseSafe(encuestaId, responseId) {
       let p = profileData();
