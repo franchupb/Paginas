@@ -106,9 +106,13 @@ function attendanceIds(data,roster,filter) {
   return ids;
 }
 async function loadAttendanceRecipients(category,date,filter) {
-  const snap=await getDocs(query(collection(db,"torito_asistenciaTORITO"),where("categoria","==",category),where("fecha","==",date)));
+  // Consultar por categoría y filtrar la fecha localmente evita exigir un índice compuesto.
+  const snap=await getDocs(query(collection(db,"torito_asistenciaTORITO"),where("categoria","==",category)));
   const ids=new Set();
-  snap.forEach(d=>attendanceIds(d.data()||{},state.roster,filter).forEach(id=>ids.add(id)));
+  snap.forEach(d=>{
+    const data=d.data()||{};
+    if(String(data.fecha||"")===String(date))attendanceIds(data,state.roster,filter).forEach(id=>ids.add(id));
+  });
   return [...ids];
 }
 function selectedIds(){return [...document.querySelectorAll("#encuestaCloudRoster input[data-recipient]:checked")].map(x=>x.value);}
@@ -224,12 +228,12 @@ async function loadSurveys(){
     let snap;
     if(isPlayer){
       if(!playerId)throw new Error("Tu cuenta todavía no está vinculada a una jugadora.");
-      snap=await getDocs(query(collection(db,"torito_encuestas"),where("destinatarios","array-contains",playerId),where("estado","==","publicada")));
+      snap=await getDocs(query(collection(db,"torito_encuestas"),where("destinatarios","array-contains",playerId)));
     }else{
       assertCategory(category);
       snap=await getDocs(query(collection(db,"torito_encuestas"),where("categoria","==",category)));
     }
-    state.surveys=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.creadaEn?.seconds||0).localeCompare(String(a.creadaEn?.seconds||0)));
+    state.surveys=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.estado==="publicada").sort((a,b)=>Number(b.creadaEn?.seconds||0)-Number(a.creadaEn?.seconds||0));
     await renderSurveyCards();
     setStatus(state.surveys.length?state.surveys.length+" encuesta(s) sincronizada(s).":"No hay encuestas publicadas para esta división.");
   }catch(error){setStatus("No se pudieron cargar las encuestas: "+error.message,true);}
