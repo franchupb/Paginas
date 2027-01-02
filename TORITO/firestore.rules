@@ -373,7 +373,7 @@ service cloud.firestore {
       ];
       let canEdit = adminProfile(p) ||
         (role is string && role.lower().trim() in ['coordinadora', 'cuerpo_tecnico']) ||
-        p.get('puedeEditar', roleCanEdit) == true ||
+        (p is map && p.get('puedeEditar', roleCanEdit) == true) ||
         (permissions is map && permissions.get('puedeEditar', false) == true);
       let category = data is map ? data.get('categoria', '') : '';
       return activeProfile(p) && staffProfile(p) && canEdit &&
@@ -406,6 +406,8 @@ service cloud.firestore {
       let playerId = p.get('jugadoraId', '');
       let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
       let marker = getAfter(markerPath).data;
+      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(marker.get('responseId', ''));
+      let response = getAfter(responsePath).data;
       return activeUser() && playerProfile(p) &&
         encuestaRecipient(resource.data, p) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tieneRespuestas']) &&
@@ -413,7 +415,9 @@ service cloud.firestore {
         existsAfter(markerPath) &&
         marker.get('encuestaId', '') == encuestaId &&
         marker.get('responseId', '') is string &&
-        marker.get('responseId', '') != '';
+        marker.get('responseId', '') != '' &&
+        existsAfter(responsePath) &&
+        response.get('encuestaId', '') == encuestaId;
     }
     function encuestaResponseSafe(encuestaId, responseId) {
       let p = profileData();
