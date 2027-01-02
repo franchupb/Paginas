@@ -546,7 +546,12 @@ service cloud.firestore {
         data.get('categoria', '') == session.get('categoria', '');
     }
     match /torito_tiempos_live/{sessionId} {
-      allow get: if liveSessionCanBeRead(sessionId, resource.data);
+      // El personal puede comprobar que un código aleatorio no exista antes de crearlo.
+      // Si existe, la lectura sigue limitada a su categoría; no se exponen datos de sesiones ajenas.
+      allow get: if activeUser() && (
+        staffCanManageLive(profileData()) && !exists(liveSessionPath(sessionId)) ||
+        liveSessionCanBeRead(sessionId, resource.data)
+      );
       allow list: if activeUser() && staffCanManageLive(profileData()) &&
         (adminProfile(profileData()) || profileHasCategory(profileData(), resource.data.get('categoria', '')));
       allow create: if activeUser() && staffCanManageLive(profileData()) &&
@@ -559,11 +564,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
 
       match /jugadoras/{jugadoraId} {
-        allow get: if activeUser() && liveSessionCategoryAllowed(sessionId) && (
-          playerProfile(profileData()) &&
-            liveSessionData(sessionId).get('modoVista', 'privado') == 'en_vivo' &&
-            profileData().get('jugadoraId', '') == jugadoraId ||
-          staffCanManageLive(profileData())
+        allow get: if activeUser() && (
+          // Permite comprobar subdocumentos inexistentes durante el alta atómica.
+          staffCanManageLive(profileData()) && !exists(livePlayerPath(sessionId, jugadoraId)) ||
+          liveSessionCategoryAllowed(sessionId) && (
+            playerProfile(profileData()) &&
+              liveSessionData(sessionId).get('modoVista', 'privado') == 'en_vivo' &&
+              profileData().get('jugadoraId', '') == jugadoraId ||
+            staffCanManageLive(profileData())
+          )
         );
         allow list: if activeUser() && staffCanManageLive(profileData()) && liveSessionCategoryAllowed(sessionId);
         allow create: if activeUser() && staffCanManageLive(profileData()) &&
