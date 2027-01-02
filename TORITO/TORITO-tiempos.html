@@ -1319,9 +1319,10 @@ function puedeGestionarCategoriaTiempos(categoria) {
        (permisosIniciales.puedeEditar === true && categoriasPermitidasTiempos.includes(normalizada))));
 }
 function puedeVerRegistroTiempos(registro) {
+    if (esAdminTiempos) return true;
     const categoria = registro?.categoria || registro?.division || "";
     if (!normalizarCategoriaTiemposPermiso(categoria)) return false;
-    return esAdminTiempos || categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(categoria));
+    return categoriasPermitidasTiempos.includes(normalizarCategoriaTiemposPermiso(categoria));
 }
 function exigirEdicionTiempos(registro) {
     if (!puedeGestionarCategoriaTiempos(registro?.categoria || registro?.division) || !puedeVerRegistroTiempos(registro)) {
