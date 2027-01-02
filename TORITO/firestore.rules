@@ -404,7 +404,8 @@ service cloud.firestore {
     function encuestaPlayerLockFor(encuestaId, playerId) {
       let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
       let marker = getAfter(markerPath).data;
-      let responseId = marker is map ? marker.get('responseId', '') : '';
+      let rawResponseId = marker is map ? marker.get('responseId', '') : '';
+      let responseId = rawResponseId is string && rawResponseId != '' ? rawResponseId : '__missing__';
       let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(responseId);
       let response = getAfter(responsePath).data;
       return encuestaRecipient(resource.data, profileData()) &&
@@ -412,7 +413,7 @@ service cloud.firestore {
         request.resource.data.get('tieneRespuestas', false) == true &&
         existsAfter(markerPath) &&
         marker.get('encuestaId', '') == encuestaId &&
-        responseId is string && responseId != '' &&
+        rawResponseId is string && rawResponseId != '' &&
         existsAfter(responsePath) &&
         response.get('encuestaId', '') == encuestaId;
     }
