@@ -41,7 +41,7 @@ test("agrupa sesiones, compara valores y recupera historial por jugadora", () =>
   const groups = api.agruparPorSesion(records);
   assert.equal(groups.length, 2);
   assert.equal(groups.find(x => x.key === "s1").rows.length, 2);
-  const comparison = api.comparar([{ v: 10 }, { v: 20 }, { v: 30 }], x => x.v);
+  const comparison = api.comparar([{ v: 10 }, { v: null }, { v: 20 }, { v: 30 }], x => x.v);
   assert.equal(comparison.promedio, 20);
   assert.equal(comparison.mediana, 20);
   assert.equal(comparison.menor.valor, 10);
