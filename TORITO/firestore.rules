@@ -354,10 +354,18 @@ service cloud.firestore {
         data.get('_syncRevision', 0) is int && data.get('_syncRevision', 0) >= 1;
     }
     function encuestaPlayerLock(encuestaId) {
-      return activeUser() && playerProfile(profileData()) &&
-        encuestaRecipient(resource.data, profileData()) &&
+      let p = profileData();
+      let playerId = p.get('jugadoraId', '');
+      let markerPath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/participacion/$(playerId);
+      let marker = getAfter(markerPath).data;
+      let responsePath = /databases/$(database)/documents/torito_encuestas/$(encuestaId)/respuestas/$(marker.get('responseId', ''));
+      let response = getAfter(responsePath).data;
+      return activeUser() && playerProfile(p) &&
+        encuestaRecipient(resource.data, p) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tieneRespuestas']) &&
-        request.resource.data.get('tieneRespuestas', false) == true;
+        request.resource.data.get('tieneRespuestas', false) == true &&
+        existsAfter(markerPath) && marker.get('encuestaId', '') == encuestaId &&
+        existsAfter(responsePath) && response.get('encuestaId', '') == encuestaId;
     }
     function encuestaResponseSafe(encuestaId, responseId) {
       let encuesta = encuestaData(encuestaId);
