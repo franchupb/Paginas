@@ -729,7 +729,7 @@ test("las encuestas anónimas rechazan identidad y bloquean edición después de
     });
   }));
   const staff = env.authenticatedContext("staff-primera-uid").firestore();
-  await assertFails(updateDoc(survey.withConverter ? survey : doc(staff, "torito_encuestas", "survey-anon-identity"), {
+  await assertFails(updateDoc(doc(staff, "torito_encuestas", "survey-anon-identity"), {
     titulo: "Intento de editar después de responder", _syncRevision: 2
   }));
 });
