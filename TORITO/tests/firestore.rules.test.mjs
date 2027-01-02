@@ -158,6 +158,15 @@ before(async () => {
       estado: "publicada", creadaPor: "Toto", creadaEn: new Date(), actualizadoEn: new Date(),
       tieneRespuestas: false, _syncRevision: 1, version: 1
     });
+    // Fixture hostil: una encuesta de Sub 14 apunta por error a una jugadora de Primera.
+    // La regla de lectura debe impedir que esa destinataria vea una categoría ajena.
+    await setDoc(doc(db, "torito_encuestas", "survey-sub14-misdirected"), {
+      titulo: "Encuesta Sub 14 mal asignada", categoria: "Sub 14", destinatarios: ["jugadora-primera"],
+      modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "anonima",
+      preguntas: [{ id: "q1", texto: "Pregunta de control", tipo: "texto", obligatoria: true, opciones: [] }],
+      estado: "publicada", creadaPor: "Toto", creadaEn: new Date(), actualizadoEn: new Date(),
+      tieneRespuestas: false, _syncRevision: 1, version: 1
+    });
 
     await setDoc(doc(db, "torito_plantel", "jugadoras"), { lista: [] });
     await setDoc(doc(db, "torito_planificacionTORITO", "principal"), { datos: {} });
