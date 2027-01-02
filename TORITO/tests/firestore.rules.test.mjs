@@ -7,7 +7,7 @@ import {
   assertSucceeds
 } from "@firebase/rules-unit-testing";
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, or, query, setDoc, updateDoc, where
+  collection, deleteDoc, doc, getDoc, getDocs, or, query, runTransaction, setDoc, updateDoc, where
 } from "firebase/firestore";
 
 const projectId = "torito-56078";
@@ -130,6 +130,28 @@ before(async () => {
       destinos: ["cloud"], createdAt: "2026-12-27T12:00:00.000Z", estado: "guardado"
     });
     await setDoc(doc(db, "torito_configuracion_temporadaTORITO", "principal"), { configuracionTemporada: {} });
+    await setDoc(doc(db, "torito_encuestas", "survey-anon"), {
+      titulo: "Encuesta anónima", categoria: "Primera", destinatarios: ["jugadora-primera"],
+      modoDestinatarios: "division", fechaAsistencia: "", privacidad: "anonima",
+      preguntas: [{ id: "q1", texto: "¿Cómo te sentiste?", tipo: "texto", obligatoria: true, opciones: [] }],
+      estado: "publicada", creadaPor: "Fran", creadaEn: new Date(), actualizadoEn: new Date(),
+      tieneRespuestas: false, _syncRevision: 1, version: 1
+    });
+    await setDoc(doc(db, "torito_encuestas", "survey-identified"), {
+      titulo: "Encuesta identificada", categoria: "Primera", destinatarios: ["jugadora-primera"],
+      modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "identificada",
+      preguntas: [{ id: "q1", texto: "¿Cómo te sentiste?", tipo: "texto", obligatoria: true, opciones: [] }],
+      estado: "publicada", creadaPor: "Fran", creadaEn: new Date(), actualizadoEn: new Date(),
+      tieneRespuestas: false, _syncRevision: 1, version: 1
+    });
+    await setDoc(doc(db, "torito_encuestas", "survey-sub14"), {
+      titulo: "Encuesta Sub 14", categoria: "Sub 14", destinatarios: ["jugadora-sub14"],
+      modoDestinatarios: "division", fechaAsistencia: "", privacidad: "anonima",
+      preguntas: [{ id: "q1", texto: "Pregunta Sub 14", tipo: "texto", obligatoria: true, opciones: [] }],
+      estado: "publicada", creadaPor: "Toto", creadaEn: new Date(), actualizadoEn: new Date(),
+      tieneRespuestas: false, _syncRevision: 1, version: 1
+    });
+
     await setDoc(doc(db, "torito_plantel", "jugadoras"), { lista: [] });
     await setDoc(doc(db, "torito_planificacionTORITO", "principal"), { datos: {} });
     await setDoc(doc(db, "torito_gimnasioTORITO", "principal"), { datos: {} });
@@ -530,4 +552,111 @@ test("planificación exige revisión global incremental en el servidor", async (
   await assertFails(updateDoc(ref, { datos: { semanaNueva: {} }, _syncRevision: 2 }));
   await assertFails(updateDoc(ref, { datos: { semanaNueva: { valor: 2 } }, _syncRevision: 4 }));
   await assertSucceeds(updateDoc(ref, { datos: { semanaNueva: { valor: 3 } }, _syncRevision: 3 }));
+});
+
+
+test("la configuración de días de Sub 14 admite el ID real y exige revisión incremental", async () => {
+  const db = env.authenticatedContext("staff-sub14-uid").firestore();
+  const ref = doc(db, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub14");
+  await assertSucceeds(setDoc(ref, {
+    categoria: "Sub 14", dias: [1, 3, 5], _syncRevision: 1,
+    actualizadoEn: "2027-01-02T12:00:00.000Z"
+  }));
+  await assertSucceeds(updateDoc(ref, { dias: [1, 4], _syncRevision: 2 }));
+  await assertFails(updateDoc(ref, { dias: [2, 4], _syncRevision: 2 }));
+  const coordinator = env.authenticatedContext("liana-uid").firestore();
+  await assertFails(getDoc(doc(coordinator, "torito_configuracionAsistenciaTORITO", "diasEntrenamientoSemanaTORITO_sub14")));
+});
+
+test("las jugadoras solo consultan encuestas asignadas y no pueden listar respuestas", async () => {
+  const player = env.authenticatedContext("player-uid").firestore();
+  await assertSucceeds(getDoc(doc(player, "torito_encuestas", "survey-anon")));
+  await assertFails(getDoc(doc(player, "torito_encuestas", "survey-sub14")));
+  const assigned = await assertSucceeds(getDocs(query(
+    collection(player, "torito_encuestas"),
+    where("destinatarios", "array-contains", "jugadora-primera"),
+    where("estado", "==", "publicada")
+  )));
+  assert.equal(assigned.size, 2);
+  await assertFails(getDocs(collection(player, "torito_encuestas")));
+  await assertFails(getDocs(collection(player, "torito_encuestas", "survey-anon", "respuestas")));
+});
+
+test("una encuesta anónima acepta una sola respuesta por jugadora sin guardar identidad", async () => {
+  const player = env.authenticatedContext("player-uid").firestore();
+  const survey = doc(player, "torito_encuestas", "survey-anon");
+  const marker = doc(player, "torito_encuestas", "survey-anon", "participacion", "jugadora-primera");
+  const response = doc(collection(player, "torito_encuestas", "survey-anon", "respuestas"));
+  await assertSucceeds(runTransaction(player, async tx => {
+    const surveySnap = await tx.get(survey);
+    const markerSnap = await tx.get(marker);
+    assert.equal(surveySnap.exists(), true);
+    assert.equal(markerSnap.exists(), false);
+    tx.update(survey, { tieneRespuestas: true });
+    tx.set(response, {
+      encuestaId: "survey-anon", privacidad: "anonima",
+      respuestas: { q1: "Bien" }, creadaEn: new Date()
+    });
+    tx.set(marker, {
+      encuestaId: "survey-anon", responseId: response.id, creadaEn: new Date()
+    });
+  }));
+  await assertSucceeds(getDoc(marker));
+  await assertFails(getDoc(doc(env.authenticatedContext("staff-primera-uid").firestore(),
+    "torito_encuestas", "survey-anon", "participacion", "jugadora-primera")));
+  await assertFails(setDoc(marker, {
+    encuestaId: "survey-anon", responseId: "otra-respuesta", creadaEn: new Date()
+  }));
+  const staff = env.authenticatedContext("staff-primera-uid").firestore();
+  const responses = await assertSucceeds(getDocs(collection(staff, "torito_encuestas", "survey-anon", "respuestas")));
+  assert.equal(responses.size, 1);
+  await env.withSecurityRulesDisabled(async context => {
+    const stored = await getDoc(doc(context.firestore(), "torito_encuestas", "survey-anon", "respuestas", response.id));
+    assert.equal(stored.data().jugadoraId, undefined);
+    assert.equal(stored.data().jugadoraNombre, undefined);
+  });
+});
+
+test("una respuesta identificada debe corresponder al ID de jugadora autenticado", async () => {
+  const player = env.authenticatedContext("player-uid").firestore();
+  const survey = doc(player, "torito_encuestas", "survey-identified");
+  const marker = doc(player, "torito_encuestas", "survey-identified", "participacion", "jugadora-primera");
+  const response = doc(collection(player, "torito_encuestas", "survey-identified", "respuestas"));
+  await assertSucceeds(runTransaction(player, async tx => {
+    const surveySnap = await tx.get(survey);
+    const markerSnap = await tx.get(marker);
+    assert.equal(surveySnap.exists(), true);
+    assert.equal(markerSnap.exists(), false);
+    tx.update(survey, { tieneRespuestas: true });
+    tx.set(response, {
+      encuestaId: "survey-identified", privacidad: "identificada",
+      respuestas: { q1: "Bien" }, jugadoraId: "jugadora-primera",
+      jugadoraNombre: "Jugadora Primera", creadaEn: new Date()
+    });
+    tx.set(marker, {
+      encuestaId: "survey-identified", responseId: response.id, creadaEn: new Date()
+    });
+  }));
+  await assertFails(getDoc(doc(player, "torito_encuestas", "survey-identified", "respuestas", response.id)));
+});
+
+test("el cuerpo técnico gestiona encuestas solo dentro de sus categorías", async () => {
+  const coach = env.authenticatedContext("staff-primera-uid").firestore();
+  await assertSucceeds(setDoc(doc(coach, "torito_encuestas", "survey-new-primera"), {
+    titulo: "Nueva encuesta Primera", categoria: "Primera", destinatarios: ["jugadora-primera"],
+    modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "identificada",
+    preguntas: [{ id: "q1", texto: "Pregunta válida", tipo: "texto", obligatoria: true, opciones: [] }],
+    estado: "publicada", creadaPor: "staff", creadaEn: new Date(), actualizadoEn: new Date(),
+    tieneRespuestas: false, _syncRevision: 1, version: 1
+  }));
+  await assertFails(setDoc(doc(coach, "torito_encuestas", "survey-new-sub14"), {
+    titulo: "Encuesta ajena", categoria: "Sub 14", destinatarios: ["jugadora-sub14"],
+    modoDestinatarios: "manual", fechaAsistencia: "", privacidad: "anonima",
+    preguntas: [{ id: "q1", texto: "Pregunta válida", tipo: "texto", obligatoria: true, opciones: [] }],
+    estado: "publicada", creadaPor: "staff", creadaEn: new Date(), actualizadoEn: new Date(),
+    tieneRespuestas: false, _syncRevision: 1, version: 1
+  }));
+  const coordinator = env.authenticatedContext("liana-uid").firestore();
+  await assertSucceeds(getDoc(doc(coordinator, "torito_encuestas", "survey-anon")));
+  await assertFails(getDoc(doc(coordinator, "torito_encuestas", "survey-sub14")));
 });
