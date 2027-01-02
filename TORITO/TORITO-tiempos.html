@@ -1304,7 +1304,7 @@ const esAdminTiempos = permisosIniciales.rol === "admin";
 const categoriasPermitidasTiempos = [...new Set((permisosIniciales.categorias || []).map(normalizarCategoriaTiemposPermiso).filter(Boolean))];
 function normalizarCategoriaTiemposPermiso(valor) {
     return window.TORITO_TIEMPOS_SHARED?.normalizarCategoria(valor) ||
-      String(valor || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 function puedeGestionarCategoriaTiempos(categoria) {
     if (window.TORITO_TIEMPOS_SHARED?.puedeGestionar) {
